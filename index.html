@@ -646,6 +646,30 @@ function aoCards(s){
   }
   return h;
 }
+// (Daniel, 12 dez) nos postaletes o destino cabe sempre em 2 linhas: abrevia-se uma palavra de cada vez (Carvalhal Redondo → C. Redondo),
+// primeiro na parte do "via", da esquerda para a direita; se ainda não couber, a letra diminui um pouco
+const PDROP=[[/Portas Fronhas \(Metro\)/,'Portas Fronhas'],[/Vila das Aves \(Estação\)/i,'Vila das Aves']];
+const ABRV={'estação':'Est.','hospital':'Hosp.','escola':'Esc.','escolas':'Esc.','avenida':'Av.','centro':'C.','santo':'S.','santa':'Sta.','são':'S.','senhora':'Sra.','senhor':'Sr.','universitário':'Univ.','universidade':'Univ.','comercial':'Com.','industrial':'Ind.','zona':'Z.','bairro':'Bº','largo':'Lg.','rotunda':'Rot.','praceta':'Pct.','travessa':'Tv.','igreja':'Igr.','cemitério':'Cem.','mercado':'Merc.','shopping':'Shop.','interface':'Int.','circular':'Circ.'};
+function fitTiles(root){(root||document).querySelectorAll('.tiles.pt .dt').forEach(sp=>{const d=sp.parentElement;
+  if(!sp.dataset.o)sp.dataset.o=sp.textContent;else{sp.textContent=sp.dataset.o;d.style.fontSize=''}
+  const fs0=parseFloat(getComputedStyle(d).fontSize);const lines=()=>Math.round(sp.getBoundingClientRect().height/(parseFloat(getComputedStyle(d).fontSize)*1.15));
+  if(lines()<=2)return;
+  // (Daniel) se não couber, tira-se primeiro o que está a mais: Portas Fronhas (Metro) e Vila das Aves (Estação)
+  for(const [re,to] of PDROP)if(re.test(sp.textContent)){sp.textContent=sp.textContent.replace(re,to);if(lines()<=2)return}
+  const L=sp.textContent.split('\n').map(x=>x.split(' '));const put=()=>{sp.textContent=L.map(x=>x.join(' ')).join('\n');return lines()<=2};
+  const ord=[];for(let li=L.length-1;li>=0;li--)L[li].forEach((w,wi)=>ord.push([li,wi]));
+  // 1) abreviaturas habituais (Estação → Est., Hospital → Hosp., …), em qualquer palavra
+  for(const [li,wi] of ord){const m=/^(\(?)([^()]+?)(\)?[,]?)$/.exec(L[li][wi]);const a=m&&ABRV[m[2].toLowerCase()];if(a){L[li][wi]=m[1]+a+m[3];if(put())return}}
+  // 2) inicial + ponto: primeiro no "via" (menos a última palavra), depois no destino (as do meio antes da primeira)
+  const ok=w=>w.length>=4&&!/\.\)?$/.test(w)&&/^\(?[A-ZÀ-Ý]/.test(w);
+  const c2=[];for(let li=L.length-1;li>=1;li--)L[li].forEach((w,wi)=>{if(wi<L[li].length-1&&ok(w))c2.push([li,wi])});
+  const nv=c2.length;if(L[0]){L[0].forEach((w,wi)=>{if(wi>0&&wi<L[0].length-1&&ok(w))c2.push([0,wi])});if(L[0].length>1&&ok(L[0][0]))c2.push([0,0])}
+  for(let q=0;q<c2.length;q++){
+    // antes de abreviar o nome do destino, tenta-se primeiro uma letra um pouco mais pequena
+    if(q===nv){d.style.fontSize=(fs0*.88)+'px';if(lines()<=2)return}
+    const [li,wi]=c2[q],w=L[li][wi];L[li][wi]=(w[0]==='('?'('+w[1]:w[0])+'.'+(w.endsWith(')')?')':'');if(put())return}
+  let f=fs0;while(lines()>2&&f>fs0*.7){f*=.93;d.style.fontSize=f+'px'}})}
+addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeout(()=>fitTiles(document.getElementById('view')),200)});
 function renderStop(){
   const v=$('view');const s=(D.stops||[])[st.ps];
   document.documentElement.style.setProperty('--lc',LCOL['4']);document.documentElement.style.setProperty('--lt',LTX('4'));
@@ -654,7 +678,7 @@ function renderStop(){
   const WQ=new Set((s.w||[]).map(x=>x[0]+'|'+x[1]));const OB=new Set(s.ob||[]);
   // (Daniel, 12 dez) postaletes: número da linha sempre a preto; nos noturnos (51XX de Matosinhos e 92XX do lote 4) fundo preto e número na cor do lote
   const NIGHT=(k,ln)=>k==='4N'||(k==='1'&&/^51\d\d$/.test(ln));
-  const tile=([ln,dst],j)=>{const k=LOTOF[ln];const bg=LC(k,lineObj(ln)),nt=NIGHT(k,ln);return `<button class="tile${nt?' nt':''}" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${nt?'#15171a':bg};--lt:${nt?bg:'#15171a'}"><span class="n">${esc(ln)}</span><span class="d">${esc(dst.replace(/\s+VIA\s+/i,'\nvia ').toLowerCase().replace(/(^|[\s(\-\/+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVia\b/g,'via').replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase()))}</span>${WQ.has(ln+'|'+dst)?'<span class="wq">Apenas às quartas-feiras, entre as 07:00 e 19:00</span>':''}${OB.has(ln)?'<span class="wq">Paragem temporariamente desativada devido a obras</span>':''}</button>`};
+  const tile=([ln,dst],j)=>{const k=LOTOF[ln];const bg=LC(k,lineObj(ln)),nt=NIGHT(k,ln);return `<button class="tile${nt?' nt':''}" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${nt?'#15171a':bg};--lt:${nt?bg:'#15171a'}"><span class="n">${esc(ln)}</span><span class="d"><span class="dt">${esc(dst.replace(/\s+VIA\s+/i,'\nvia ').toLowerCase().replace(/(^|[\s(\-\/+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVia\b/g,'via').replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase()))}</span></span>${WQ.has(ln+'|'+dst)?'<span class="wq">Apenas às quartas-feiras, entre as 07:00 e 19:00</span>':''}${OB.has(ln)?'<span class="wq">Paragem temporariamente desativada devido a obras</span>':''}</button>`};
   let h;
   if(D===DA){h=aoCards(s)+'<div>'}else{
   // (Daniel, 12 dez) cada postalete da Unir tem 6 ou 9 destinos (3 colunas): placas de 9 cheias e a última de 6 (se tiver até 6) ou de 9
@@ -693,7 +717,7 @@ function renderStop(){
     }
   }
   h+='</section>';
-  v.innerHTML=h;
+  v.innerHTML=h;fitTiles(v);
 }
 function renderAll(){
   if(st.view==='par'){$('vsw').hidden=true;$('main').hidden=false;$('ligv').hidden=true;$('types').parentElement.hidden=false;renderLots();renderTypesStop();renderStopSide();renderStop();return}
