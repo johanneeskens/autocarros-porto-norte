@@ -783,7 +783,9 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
   else per=run(simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]));
   // (centro de controlo) 'segurar': a partir do ponto indicado o autocarro não passa antes da hora
-  if(CC&&CC.hold&&D===DU){const hi=ccLoad().hold[tripId(ln,h,c)];if(hi!=null){const ca=per.ca;per=per.map((v,i)=>v!=null&&i>=hi&&v<0?0:v);per.ca=ca}}
+  if(CC&&CC.hold&&D===DU){const hi=ccLoad().hold[tripId(ln,h,c)];if(hi!=null){const ca=per.ca,EE=h.e||[];let off=0;
+    // (Daniel) o motorista só aguarda nos pontos principais da grelha; nas paragens intermédias segue normalmente
+    per=per.map((v,i)=>{if(v==null||i<hi)return v;if(!EE[i]&&v+off<0)off=-v;return v+off});per.ca=ca}}
   cc=cc||{};cc[mk]={v:per,ts:Date.now()};SIM.cache.set(c,cc);return per}
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
@@ -962,7 +964,7 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
         h+=`<tr${dd>=2&&!held?' class="act"':''}><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${nm(x,r.end)}</td><td>${hm(x.c.t[f]%1440)}<br><small>${nm(x,f)}</small></td><td><small>a caminho de</small><br>${nm(x,r.nx)}</td><td><span class="dl e">−${dd} min</span>${r.per.ca&&r.per.ca.pp?'<br><small>🦶 pé pesado</small>':''}${dd>=2&&!held?'<br><span class="actb">⚠️ Ação a tomar!</span>':''}</td>
           <td>${tp!=null?`${nm(x,tp)}<br><small>passa às ${H2(K(x.c.t[tp])+(r.per[tp]||0))} · horário ${hm(x.c.t[tp]%1440)}</small>`:'—'}</td>
           <td><button class="ccbtn" data-ccmap="${esc(r.id)}">Ver no mapa</button>${held?`<button class="ccbtn" data-ccunhold="${esc(r.id)}">Deixar seguir</button><br><small>A aguardar a hora nos pontos seguintes</small>`:tp!=null?`<button class="ccbtn p" data-cchold="${esc(r.id)}|${tp}">Segurar até à hora</button>`:''}</td></tr>`}
-      h+=`</tbody></table></div><p class="obs2">Segurar até à hora: o motorista aguarda no próximo ponto principal e, daí para a frente, nunca passa antes da hora do horário.</p>`}}
+      h+=`</tbody></table></div><p class="obs2">Segurar até à hora (só por ordem manual): o motorista aguarda no próximo ponto principal da grelha e, daí para a frente, nunca sai de um ponto principal antes da hora. Nas paragens intermédias não pára para esperar.</p>`}}
   {const HS=ccHot(L.filter(r=>!CCF.lote||r.x.k===CCF.lote));const li=(o,u)=>`<li><b>${esc(o.lab)}</b> · ${o.n} ${o.n===1?'autocarro':'autocarros'} (${[...o.ls].slice(0,6).map(esc).join(', ')}${o.ls.size>6?'…':''}) · ${u} ${Math.round(o.v)} min no total</li>`;
     h+=`<h3>Pontos críticos agora</h3><div class="hot">`;
     h+=`<div><h4>🚗 Trânsito</h4>${HS.T.length?`<ol>${HS.T.map(o=>li(o,'perderam')).join('')}</ol>`:'<p class="obs2">Sem pontos críticos.</p>'}</div>`;
