@@ -214,8 +214,8 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .pnext .dd{flex:1;min-width:0;font:600 18px/1.2 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .wq{display:block;font:700 13px/1.25 "Barlow",sans-serif;margin-top:6px;padding:4px 6px;color:#46bdc6;background:#fff;border-radius:6px;text-align:center}
 .pnext .cais{font:700 15px/1 "Barlow Condensed",sans-serif;padding:3px 7px;border:1.5px solid currentColor;border-radius:6px;white-space:nowrap;color:var(--ink)}
-.pnext .lv{font-size:14px;color:#2e9e4f;font-weight:600;margin-right:4px}.pnext .lv.late{color:#d9480f}.pnext .tt{font:500 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pnext .tt b{font-size:22px;font-weight:700}
+.pnext .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.pnext .r1{display:flex;gap:10px;align-items:center;min-width:0}.pnext .r2{font:500 15px/1.2 "Barlow",sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}.pnext .r2 s{opacity:.8}.pnext .r2 .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.pnext .r2 .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.pnext .r2 .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}.pnext .tt{display:flex;flex-direction:column;align-items:flex-end;line-height:1}.pnext .tt small{font-size:14px;color:var(--mute);margin-top:2px}.pnext .tt{font:500 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pnext .tt b{font-size:26px;font-weight:700}
 .pnext .sub2{font-size:13px;color:var(--mute);margin:10px 0 0}
 .oops{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .lgx p{margin:4px 0;font-size:15px;line-height:1.5}.lgx .cpn{display:inline-block;font:700 12px/1 "Barlow Condensed",sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 4px;margin-right:2px}
@@ -235,6 +235,24 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 @media(prefers-reduced-motion:no-preference){.nowc{transition:background .3s}}
 tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .rmap>svg{width:100%;height:auto;background:var(--card,rgba(127,127,127,.08));border-radius:12px}.rmap .ml{fill:none;stroke:var(--lc,#e53935);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;opacity:.85}.rmap .mp{fill:#fff;stroke:var(--lc,#e53935);stroke-width:3}.rmap .me{fill:var(--lc,#e53935);opacity:.75}.rmap .mt{font-size:12px;fill:currentColor;paint-order:stroke;stroke:var(--bg,#111);stroke-width:3px}
+.trip{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.trip .trh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.trip .trh b{font:700 22px "Barlow Condensed",sans-serif}.trip .trh small{color:var(--mute);font-size:14px;width:100%}
+.trip .trt{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:8px 0 4px}
+.trip .trt button{all:unset;cursor:pointer;padding:8px 14px;font:600 17px "Barlow",sans-serif;font-variant-numeric:tabular-nums;border-bottom:3px solid transparent;white-space:nowrap}
+.trip .trt button[aria-selected=true]{border-bottom-color:var(--lc)}.trip .trt .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2b8a3e;margin-right:6px;vertical-align:middle;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.trip .trp{all:unset;cursor:pointer;color:var(--mute);font:600 15px "Barlow",sans-serif;padding:8px 0}
+.trip .trl{list-style:none;margin:0;padding:0 4px 0 18px;position:relative;max-height:440px;overflow-y:auto}
+.trip .trl:before{content:"";position:absolute;left:5px;top:10px;height:calc(100% - 20px);min-height:100%;width:4px;background:var(--lc);border-radius:2px}
+.trip .trl li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);position:relative}
+.trip .tdot{position:absolute;left:-17px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--lc)}
+.trip li.here .tdot{width:16px;height:16px;left:-20px;background:#fff;box-shadow:0 0 0 3px var(--lc)}
+.trip li.gone{opacity:.5}.trip li.est .tn{font-weight:400}
+.trip .tn{flex:1;min-width:0;font:600 17px/1.25 "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px}
+.trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
+.trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
+.trip .tv{font:600 18px "Barlow",sans-serif;font-variant-numeric:tabular-nums}.trip li.here .tv{font-size:24px;font-weight:700}
+.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -384,6 +402,7 @@ function renderView(){
     else nxt='<span class="next">Sem mais partidas hoje neste sentido.</span>';
   }
   html+=`<div class="bar">${nxt||'<span></span>'}<span class="seg" role="group" aria-label="Vista"><button data-m="grid" aria-pressed="${st.mode==='grid'}">Grelha</button><button data-m="hour" aria-pressed="${st.mode==='hour'}">Por hora</button></span></div>`;
+  if(st.mode==='grid')html+=tripPanel(line.l,h,t);
   // variants legend
   const vars=[];const vk=c=>c.d||'';
   h.c.forEach(c=>{if(c.d&&!vars.includes(c.d))vars.push(c.d)});
@@ -498,8 +517,8 @@ function renderNext(s){
   let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
   else if(!L.length)h+=`<div class="none">Sem passagens previstas para o resto do dia nas linhas com horas nesta paragem.</div>`;
-  else h+=`<ol>${L.map(p=>`<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt">${p.lv!=null?`<span class="lv${p.lv>=2?' late':''}" title="Tempo real (simulado)">● ${p.lv>=1?'+'+p.lv:'a horas'}</span> `:''}${p.dl===0?'<b>agora</b>':p.dl<60?`<b>${p.dl}</b> min`:`<b>${hm(p.x%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
-  h+=`<p class="sub2">Horas previstas pelo horário de hoje. ● = tempo real simulado (viagens já a circular; não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
+  else h+=`<ol>${L.map(p=>`<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?`<span class="sch">Horário · ${hm(p.x%1440)}</span>`:p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.dl===0?'<b>agora</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
+  h+=`<p class="sub2">Horas previstas pelo horário de hoje. Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
   return h;
 }
 function renderStopSide(){
@@ -621,6 +640,32 @@ const MAPT=new Set(['9207']);
 let LFP=null;
 function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LFP=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return LFP}
 let LMAP=null;
+// (Daniel, 12 dez) painel "viagem em tempo real" por cima da grelha, como no Google Maps (simulado)
+let TRIPSEL=null,TRIPH=null,TRIPLN=null,TRIPT=null,TRIPPAST=false;
+function tripPanel(ln,h,t){
+  if(D===DA||!isLive())return '';TRIPH=h;TRIPLN=ln;TRIPT=t;
+  const d=new Date();const nf=K(d.getHours()*60+d.getMinutes())+d.getSeconds()/60;
+  const C=h.c.map((c,ci)=>{const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;const per=simDelays(ln,h,c,t)||[];
+    const f=R[0],l=R[R.length-1];const started=nf>=K(c.t[f]);const pt=i=>K(c.t[i])+(started&&per[i]!=null?per[i]:0);
+    return {ci,c,R,per,started,pt,end:pt(l),dep:K(c.t[f])}}).filter(Boolean);
+  const run=C.filter(x=>x.started&&x.end>=nf).sort((a,b)=>a.dep-b.dep);
+  const nxt=C.filter(x=>!x.started).sort((a,b)=>a.dep-b.dep).slice(0,Math.max(2,4-run.length));
+  const tabs=[...run,...nxt];if(!tabs.length)return '';
+  let sel=tabs.find(x=>x.ci===TRIPSEL);if(!sel){sel=tabs[0];TRIPSEL=sel.ci}
+  const st2=(x,i)=>{if(!x.started||x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
+    return v>=1?`<span class="late">${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="early">${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">A horas</span>`};
+  const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
+  const past=sel.started?cur:0;
+  let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small></div>`;
+  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" onclick="tripSel(${x.ci})">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.started?x.pt(x.R[0]):x.dep)%1440)}</button>`).join('')}</div>`;
+  if(past>0)o+=`<button class="trp" onclick="TRIPPAST=!TRIPPAST;tripRefresh()">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
+  o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn">${esc(h.s[r.i])}<span class="ts">${st2(sel,r.i)}</span></span><span class="tv">${hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
+  o+=`<p class="sub2">${sel.started?'Viagem a circular. ':'Viagem ainda por partir: horas do horário. '}Tempo real simulado (não é GPS).</p></section>`;
+  return o}
+function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
+function tripRefresh(){const el=document.getElementById('trip');if(!el||!TRIPH)return;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(n)el.outerHTML=n;else el.remove()}
+setInterval(tripRefresh,20000);
 // (Daniel, 12 dez) TEMPO REAL SIMULADO. Não há dados reais: para cada viagem do dia sorteia-se (sempre igual para o mesmo dia e viagem)
 // o atraso paragem a paragem. Trânsito = hora do dia × densidade de paragens da zona (muitas paragens = zona urbana = mais trânsito);
 // incidentes nas paragens (1 a 4 min); recuperação nos troços livres. Só para a Unir e só depois de a viagem ter partido.
@@ -639,13 +684,14 @@ function simDelays(ln,h,c,t){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const rnd=simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]);per=new Array(c.t.length).fill(null);
-  let dl=rnd()<.3?rnd()*2:0;per[R[0]]=dl;
+  let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.25;per[R[0]]=dl;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
     const cong=simPeak(c.t[a],t)*dens;
     dl=Math.max(0,dl+dt*cong*(.04+.22*rnd())-dt*.1*(1-cong));
     if(q<R.length-1&&rnd()<.35/R.length)dl+=1+rnd()*3;
-    per[b]=dl}
+    if(eT&&cong<.2)e=Math.max(-2.5,e-dt*.06*rnd());if(dl>.5)e=0;
+    per[b]=dl>.5?dl:e}
   SIM.cache.set(c,per);return per}
 // atraso (min, arredondado) da viagem c na linha ri, ou null se a viagem ainda não partiu / não há simulação
 function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==null)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());if(n<K(c.t[f]))return null;return per[ri]}
