@@ -49,6 +49,7 @@ body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.m
 .ccbtn{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;font-weight:600;margin:0 4px 4px 0}.ccbtn.p{background:#0074c8;border-color:#0074c8;color:#fff}
 .ccshort{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cctw{overflow-x:auto}
 .ccact{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fce8e6;color:#a50e0e;font-size:15px}.cct tr.act td{background:rgba(217,48,37,.08)}.actb{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:#fff;background:#d93025;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.hot{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.hot>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hot h4{margin:0 0 6px;font-size:15px}.hot ol{margin:0;padding-left:20px;font-size:13px;line-height:1.45}.cct td.cause{font-size:12.5px;line-height:1.35;color:var(--ink);min-width:180px}
 .soon{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute)}
 .mapv{padding:12px max(4vw,16px) 0}.mapv[hidden]{display:none}#gmap{height:calc(100vh - 210px);min-height:420px;border-radius:12px;z-index:0}
 .gbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}.gbar small{color:var(--mute)}
@@ -759,17 +760,20 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
-  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);
+  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};per.ca=CA;
   const hold=(i,v)=>LD&&LD[i]!=null&&K(c.t[i])+v<LD[i]+.5&&LD[i]+.5-K(c.t[i])<=25?LD[i]+.5-K(c.t[i]):v;
-  let dl=hold(R[0],Math.max(rnd()<.3?rnd()*2:0,cr)),e=0;const eT=rnd()<.35;per[R[0]]=dl;
+  const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;const eT=rnd()<.35;per[R[0]]=dl;
+  // (Daniel) causas do atraso, para o centro de controlo
+  if(cr>=st0)CA.carry=cr;else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
     const rr=ga&&gb&&soon?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2)):null;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
-    dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
-    if(q<R.length-1&&rnd()<.35/R.length)dl+=1+rnd()*3;
+    const d0=dl;dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
+    const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+    if(q<R.length-1&&rnd()<.35/R.length){const x=1+rnd()*3;dl+=x;CA.inc+=x;CA.iB[b]=x}
     if(eT&&cong<.2)e=Math.max(-2.5,e-dt*.06*rnd());if(dl>.5)e=0;
-    const v0=dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){dl=Math.max(dl,v1);e=0}
+    const v0=dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
     per[b]=v1}
   return per};
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
@@ -901,6 +905,18 @@ function ccScan(){if(!GTRIPS||GTRIPS.day!==simDay())gBuild();const d=new Date(),
     out.push({x,per,R,nx,dd,end:last,endT:K(x.c.t[last])+(per[last]||0),id:tripId(x.l.l,x.h,x.c),sh:ccLoad().short[tripId(x.l.l,x.h,x.c)]!=null})}}finally{CO=co0}
   return out}
 function ccNext(x){const dirs=simDirs(x.l.l,x.h);const m=simChain(dirs);for(const [c,p] of m)if(p.c===x.c){const h=dirs.find(h=>h.c.includes(c));return h?{h,c}:null}return null}
+function ccCause(r){const ca=r.per.ca;if(!ca)return '';const x=r.x,nm=i=>esc(x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]));const mx=o=>{let b=null,v=0;for(const k in o)if(o[k]>v){v=o[k];b=+k}return b};
+  const L=[];if(ca.carry>=1)L.push([ca.carry,`🔁 Viagem anterior chegou atrasada (+${Math.round(ca.carry)})`]);if(ca.start>=1)L.push([ca.start,`⏱️ Partida atrasada do terminal (+${Math.round(ca.start)})`]);
+  if(ca.traffic>=1){const a=mx(ca.tB);L.push([ca.traffic,`🚗 Trânsito${a!=null?' perto de '+nm(a):''} (+${Math.round(ca.traffic)})`])}
+  if(ca.queue>=1){const b=mx(ca.qB);L.push([ca.queue,`🚌 Fila atrás de outros autocarros${b!=null?' em '+nm(b):''} (+${Math.round(ca.queue)})`])}
+  if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
+  return L.sort((a,b)=>b[0]-a[0]).slice(0,2).map(z=>z[1]).join('<br>')}
+function ccHot(L){const Q=new Map(),T=new Map(),C=new Map();const add=(M,k,v,lab)=>{const o=M.get(k)||{v:0,n:0,lab,ls:new Set()};o.v+=v;o.n++;M.set(k,o);return o};
+  for(const r of L){const ca=r.per.ca;if(!ca)continue;const x=r.x,kk=x.h.k||[],nm=i=>x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]);
+    for(const i in ca.qB)if(ca.qB[i]>=.4)add(Q,kk[i]||x.h.s[i],ca.qB[i],nm(+i)).ls.add(x.l.l);
+    for(const i in ca.tB)if(ca.tB[i]>=.4){const j=r.R[r.R.indexOf(+i)+1];add(T,(kk[i]||x.h.s[i])+'>'+(kk[j]||''),ca.tB[i],nm(+i)+(j!=null?' → '+nm(j):'')).ls.add(x.l.l)}
+    if(ca.carry>=2)add(C,kk[r.R[0]]||x.h.s[r.R[0]],ca.carry,nm(r.R[0])).ls.add(x.l.l)}
+  const top=(M,n)=>[...M.values()].sort((a,b)=>b.v-a.v).slice(0,n);return {Q:top(Q,5),T:top(T,5),C:top(C,5)}}
 function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();const n=L.length;const on=L.filter(r=>Math.abs(r.dd)<1).length,w5=L.filter(r=>r.dd>=5).length,w10=L.filter(r=>r.dd>=10).length,ea=L.filter(r=>r.dd<=-1).length;
   const C=ccLoad();const nsh=Object.keys(C.short).length;const H=(x,vv)=>hm((Math.round(vv)+x.co)%1440);const nm=(x,i)=>esc(x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]));
   let h=`<h2 style="margin:4px 0 2px">🎛️ Centro de controlo <span class="beta" style="display:inline-block;vertical-align:middle;font:700 11px/1 Barlow,sans-serif;background:#0074c8;color:#fff;border-radius:5px;padding:3px 7px">BETA</span></h2><p class="obs2">Tudo simulado a partir dos horários de hoje (não é GPS). Atualiza a cada 20 s.</p>`;
@@ -910,13 +926,18 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
   h+=`<h3>Atrasos em direto</h3><div class="ccf">Lote <select data-ccf="lote"><option value="">Todos</option>${ks.map(k=>`<option value="${k}"${CCF.lote===k?' selected':''}>${esc(LNAME(k))}</option>`).join('')}</select> Atraso mínimo <select data-ccf="min">${[3,5,10,15].map(m=>`<option value="${m}"${CCF.min===m?' selected':''}>${m} min</option>`).join('')}</select></div>`;
   const F=L.filter(r=>(!CCF.lote||r.x.k===CCF.lote)&&r.dd>=CCF.min).sort((a,b)=>b.dd-a.dd).slice(0,60);
   if(!F.length)h+=`<div class="soon">Nenhum autocarro com ${CCF.min} min ou mais de atraso neste momento. 👌</div>`;
-  else{h+=`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Destino</th><th>Partiu</th><th>Agora</th><th>Atraso</th><th>Chega ao fim</th><th>Próxima viagem do autocarro</th><th></th></tr></thead><tbody>`;
+  else{h+=`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Destino</th><th>Partiu</th><th>Agora</th><th>Atraso</th><th>Causa provável</th><th>Chega ao fim</th><th>Próxima viagem do autocarro</th><th></th></tr></thead><tbody>`;
     for(const r of F){const x=r.x;const f=r.R[0];const nb=ccNext(x);let nt='—';if(nb){const pb=simDelays(x.l.l,nb.h,nb.c,x.t,true);const Rb=servedR(x.l.l,nb.h,nb.c);const fb=Rb[0];const db=pb&&pb[fb]!=null?Math.round(pb[fb]):0;nt=`${hm(nb.c.t[fb]%1440)} → ${esc(TC(nb.h.s[Rb[Rb.length-1]]))}${db>=1?` <span class="dl ${db>=10?'r':'w'}">+${db}</span>`:' <span class="dl g">a horas</span>'}`}
       const dd=Math.round(r.dd);const cls=dd>=10?'r':dd>=5?'w':'g';
       const opts=r.R.filter(i=>i>r.nx&&i<r.end&&!(x.h.e&&x.h.e[i]));
-      h+=`<tr${dd>20&&!r.sh?' class="act"':''}><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${nm(x,r.end)}${r.sh?' <small>(encurtada)</small>':''}</td><td>${hm(x.c.t[f]%1440)}<br><small>${nm(x,f)}</small></td><td><small>a caminho de</small><br>${nm(x,r.nx)}</td><td><span class="dl ${cls}">+${dd} min</span>${dd>20&&!r.sh?'<br><span class="actb">⚠️ Ação a tomar!</span>':''}</td><td>${H(x,r.endT)}</td><td>${nt}</td>
+      h+=`<tr${dd>20&&!r.sh?' class="act"':''}><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${nm(x,r.end)}${r.sh?' <small>(encurtada)</small>':''}</td><td>${hm(x.c.t[f]%1440)}<br><small>${nm(x,f)}</small></td><td><small>a caminho de</small><br>${nm(x,r.nx)}</td><td><span class="dl ${cls}">+${dd} min</span>${dd>20&&!r.sh?'<br><span class="actb">⚠️ Ação a tomar!</span>':''}</td><td class="cause">${ccCause(r)}</td><td>${H(x,r.endT)}</td><td>${nt}</td>
         <td><button class="ccbtn" data-ccmap="${esc(r.id)}">Ver no mapa</button>${r.sh?'':opts.length?`<button class="ccbtn" data-ccopen="${esc(r.id)}">Encurtar…</button>`:''}${CCOPEN===r.id&&opts.length?`<div class="ccshort"><select data-ccsel="${esc(r.id)}">${opts.map(i=>`<option value="${i}">Terminar em ${nm(x,i)} (${H(x,K(x.c.t[i])+(r.per[i]||0))})</option>`).join('')}</select><button class="ccbtn p" data-ccdo="${esc(r.id)}">Confirmar</button><button class="ccbtn" data-ccopen="">Cancelar</button></div>`:''}</td></tr>`}
     h+=`</tbody></table></div><p class="obs2">Encurtar: a viagem termina no ponto escolhido e os passageiros seguintes já não são servidos. A viagem seguinte do mesmo autocarro passa a começar aí (se passar nesse ponto), recuperando o atraso.</p>`}
+  {const HS=ccHot(L.filter(r=>!CCF.lote||r.x.k===CCF.lote));const li=(o,u)=>`<li><b>${esc(o.lab)}</b> · ${o.n} ${o.n===1?'autocarro':'autocarros'} (${[...o.ls].slice(0,6).map(esc).join(', ')}${o.ls.size>6?'…':''}) · ${u} ${Math.round(o.v)} min no total</li>`;
+    h+=`<h3>Pontos críticos agora</h3><div class="hot">`;
+    h+=`<div><h4>🚗 Trânsito</h4>${HS.T.length?`<ol>${HS.T.map(o=>li(o,'perderam')).join('')}</ol>`:'<p class="obs2">Sem pontos críticos.</p>'}</div>`;
+    h+=`<div><h4>🚌 Filas de autocarros</h4>${HS.Q.length?`<ol>${HS.Q.map(o=>li(o,'à espera')).join('')}</ol>`:'<p class="obs2">Sem filas.</p>'}</div>`;
+    h+=`<div><h4>🔁 Terminais com partidas atrasadas</h4>${HS.C.length?`<ol>${HS.C.map(o=>li(o,'herdaram')).join('')}</ol>`:'<p class="obs2">Sem atrasos herdados.</p>'}</div></div>`}
   h+=`<h3>Viagens encurtadas hoje</h3>`;
   const ids=Object.keys(C.short);
   h+=ids.length?`<table class="cct"><tbody>${ids.map(id=>{const g=(C.log||[]).find(z=>z.id===id)||{};return `<tr><td>${esc(g.txt||id)}</td><td><button class="ccbtn" data-ccundo="${esc(id)}">Desfazer</button></td></tr>`}).join('')}</tbody></table>`:`<div class="soon">Nenhuma viagem encurtada hoje.</div>`;
