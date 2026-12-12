@@ -150,6 +150,18 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .tile .n{font:700 clamp(44px,6vw,62px)/1 "Barlow Condensed",sans-serif;text-align:center;padding:2px 0 6px}
 .tile .d{white-space:pre-line;background:#fff;color:#15171a;border-radius:8px;padding:8px 6px;font:600 17px/1.15 "Barlow Condensed",sans-serif;text-align:center;min-height:3.4em;display:flex;align-items:center;justify-content:center}
 .tile[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+/* (Daniel, 12 dez) postalete da Unir: placa branca, logo, 3 colunas (6 ou 9 destinos) */
+.pwrap .pmeta{margin:0 0 10px}
+.pcard.pu{background:#fff;color:#15171a;--ink:#15171a;--bg:#fff;max-width:760px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.pcard.pu .ptop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pcard.pu .ulogo{height:clamp(28px,5vw,44px);width:auto;display:block}
+.tiles.pt{grid-template-columns:repeat(3,1fr)}
+.tiles.pt .tile .n{font-size:clamp(34px,7.5vw,62px)}
+.tiles.pt .tile .d{font-size:clamp(13px,2.6vw,17px)}
+.tslot{min-height:1px}
+.plab{font:700 18px "Barlow Condensed",sans-serif;margin:16px 0 8px}
+.plab small{font-weight:600;color:var(--mute)}
+
 
 /* Postaletes por concelho (Daniel): logo, cor e esquema de cada concelho */
 .apc.cx{--ac:#15171a;--at:#fff;border-top:10px solid var(--ac)}
@@ -627,12 +639,19 @@ function renderStop(){
   if(!s){v.innerHTML='<div class="none">Escolhe uma paragem na lista.</div>';return}
   if(st.pl>=s.l.length)st.pl=0;const G=D===DA?MG(s):null;if(G&&G.includes(st.pl))st.pl=G[0];
   const WQ=new Set((s.w||[]).map(x=>x[0]+'|'+x[1]));const OB=new Set(s.ob||[]);
-  const tile=([ln,dst],j)=>{const k=LOTOF[ln];return `<button class="tile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,lineObj(ln))};--lt:${LT(k,lineObj(ln))}"><span class="n">${esc(ln)}</span><span class="d">${esc(dst.replace(/\s+VIA\s+/i,'\nvia ').toLowerCase().replace(/(^|[\s(\-\/+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVia\b/g,'via').replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase()))}</span>${WQ.has(ln+'|'+dst)?'<span class="wq">Apenas às quartas-feiras, entre as 07:00 e 19:00</span>':''}${OB.has(ln)?'<span class="wq">Paragem temporariamente desativada devido a obras</span>':''}</button>`};
+  // (Daniel, 12 dez) postaletes: número da linha sempre a preto; nos noturnos (51XX de Matosinhos e 92XX do lote 4) fundo preto e número na cor do lote
+  const NIGHT=(k,ln)=>k==='4N'||(k==='1'&&/^51\d\d$/.test(ln));
+  const tile=([ln,dst],j)=>{const k=LOTOF[ln];const bg=LC(k,lineObj(ln)),nt=NIGHT(k,ln);return `<button class="tile${nt?' nt':''}" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${nt?'#15171a':bg};--lt:${nt?bg:'#15171a'}"><span class="n">${esc(ln)}</span><span class="d">${esc(dst.replace(/\s+VIA\s+/i,'\nvia ').toLowerCase().replace(/(^|[\s(\-\/+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVia\b/g,'via').replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase()))}</span>${WQ.has(ln+'|'+dst)?'<span class="wq">Apenas às quartas-feiras, entre as 07:00 e 19:00</span>':''}${OB.has(ln)?'<span class="wq">Paragem temporariamente desativada devido a obras</span>':''}</button>`};
   let h;
   if(D===DA){h=aoCards(s)+'<div>'}else{
-  h=`<div class="pcard">${s.z?`<div class="zt"><span>ZONA ANDANTE<b>${esc(s.z)}</b></span></div>`:''}<div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(s.c)}</span></div><p class="pmeta">${s.a?`<span>${esc(s.a)}</span>`:''}<span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Ver no mapa</a>`:s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`;
-  if(s.k){const idx=new Map(s.l.map((x,i)=>[x[0]+'|'+x[1],i]));const used=new Set();for(const [cais,ls] of s.k){const ok=ls.filter(x=>idx.has(x[0]+'|'+x[1]));ok.forEach(x=>used.add(x[0]+'|'+x[1]));if(ok.length)h+=`<h4>${esc(cais)}</h4><div class="tiles">${ok.map(x=>tile(x,idx.get(x[0]+'|'+x[1]))).join('')}</div>`}const rest=s.l.map((x,i)=>[x,i]).filter(([x])=>!used.has(x[0]+'|'+x[1]));if(rest.length)h+=`<h4>Outras linhas</h4><div class="tiles">${rest.map(([x,i])=>tile(x,i)).join('')}</div>`}
-  else h+=`<div class="tiles">${s.l.map(tile).join('')}</div>`;
+  // (Daniel, 12 dez) cada postalete da Unir tem 6 ou 9 destinos (3 colunas): com mais linhas, divide-se por várias placas
+  const head=`<div class="ptop"><img class="ulogo" src="logos/unir.png" alt="Unir · Mobilidade da Área Metropolitana do Porto">${s.z?`<div class="zt"><span>ZONA ANDANTE<b>${esc(s.z)}</b></span></div>`:''}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(s.c)}</span></div>`;
+  const groups=[];
+  if(s.k){const idx=new Map(s.l.map((x,i)=>[x[0]+'|'+x[1],i]));const used=new Set();for(const [cais,ls] of s.k){const ok=ls.filter(x=>idx.has(x[0]+'|'+x[1]));ok.forEach(x=>used.add(x[0]+'|'+x[1]));if(ok.length)groups.push([cais,ok.map(x=>[x,idx.get(x[0]+'|'+x[1])])])}const rest=s.l.map((x,i)=>[x,i]).filter(([x])=>!used.has(x[0]+'|'+x[1]));if(rest.length)groups.push(['Outras linhas',rest])}
+  else groups.push([null,s.l.map((x,i)=>[x,i])]);
+  const plates=[];for(const [cais,L] of groups){const n=Math.max(1,Math.ceil(L.length/9)),per=Math.ceil(L.length/n);for(let q=0;q<n;q++)plates.push([cais,L.slice(q*per,(q+1)*per),q,n])}
+  h=`<div class="pwrap"><p class="pmeta">${s.a?`<span>${esc(s.a)}</span>`:''}<span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Ver no mapa</a>`:s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`+plates.map(([cais,L,q,n])=>{const cap=L.length<=6?6:9;
+    return `${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pcard pu">${head}<div class="tiles pt">${L.map(([x,i])=>tile(x,i)).join('')}${'<span class="tslot"></span>'.repeat(cap-L.length)}</div></div>`}).join('');
   const tc=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
   }
   h+='</div>';
