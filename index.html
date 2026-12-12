@@ -1096,7 +1096,9 @@ function busLayer(m,P,h,col,ll){
 // (Daniel, 12 dez) tabuleiro inferior da Ponte Luiz I: entre Ponte Luiz I (vng:904/vng:2017) e Elevador dos Guindais (prt:131/prt:83)
 // os autocarros passam em linha recta (o OSRM mandava-os pela Ponte do Infante)
 const STRAIGHT=[[[41.138555,-8.609881],[41.138807,-8.609608]],[[41.141224,-8.610701],[41.141189,-8.610562]]];
-function isStraight(p,q){const m=(x,L)=>L.some(c=>Math.abs(c[0]-x[0])<2e-4&&Math.abs(c[1]-x[1])<2e-4);const[A,B]=STRAIGHT;return(m(p,A)&&m(q,B))||(m(p,B)&&m(q,A))}
+// pontas do tabuleiro inferior (lado de Gaia, lado do Porto)
+const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
+function isStraight(p,q){const m=(x,L)=>L.some(c=>Math.abs(c[0]-x[0])<2e-4&&Math.abs(c[1]-x[1])<2e-4);const[A,B]=STRAIGHT;return m(p,A)&&m(q,B)?1:m(p,B)&&m(q,A)?-1:0}
 async function osrmRun(pts,out){const N=25;
   for(let a=0;a<pts.length-1;a+=N-1){
     const seg=pts.slice(a,a+N);if(a||out.length)await new Promise(r=>setTimeout(r,1100));
@@ -1106,14 +1108,14 @@ async function osrmRun(pts,out){const N=25;
   return true}
 async function roadPath(ll){
   const pts=ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]);if(pts.length<2)return null;
-  const key='rd2:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;const ck='rd2:'+hk+':'+pts.length;
+  const key='rd4:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;const ck='rd4:'+hk+':'+pts.length;
   try{const c=localStorage.getItem(ck);if(c)return JSON.parse(c)}catch(e){}
   const out=[];let run=[pts[0]];
   for(let i=1;i<=pts.length;i++){
     if(i<pts.length&&!isStraight(pts[i-1],pts[i])){run.push(pts[i]);continue}
     if(run.length>1){if(!await osrmRun(run,out))return null}else if(!out.length)out.push(run[0]);
-    if(i<pts.length){out.push([pts[i][0],pts[i][1]]);run=[pts[i]]}}
+    if(i<pts.length){const w=isStraight(pts[i-1],pts[i])>0?DECK:[DECK[1],DECK[0]];out.push(w[0],w[1],[pts[i][0],pts[i][1]]);run=[pts[i]]}}
   try{localStorage.setItem(ck,JSON.stringify(out.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])))}catch(e){}
   return out}
 // (Daniel, 12 dez) cortes de estrada, obras e acidentes em direto (TomTom Traffic Incidents), cache 5 min
