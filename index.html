@@ -150,14 +150,27 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .tile .n{font:700 clamp(44px,6vw,62px)/1 "Barlow Condensed",sans-serif;text-align:center;padding:2px 0 6px}
 .tile .d{white-space:pre-line;background:#fff;color:#15171a;border-radius:8px;padding:8px 6px;font:600 17px/1.15 "Barlow Condensed",sans-serif;text-align:center;min-height:3.4em;display:flex;align-items:center;justify-content:center}
 .tile[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
-/* (Daniel, 12 dez) postalete da Unir: placa branca, logo, 3 colunas (6 ou 9 destinos) */
+/* (Daniel, 12 dez) postalete da Unir com as medidas das placas reais: placa de 6 = 1188×967 (2 filas), placa de 9 = mais uma fila.
+   Tudo é medido em cqw (largura da placa), para a placa manter as proporções em qualquer ecrã. */
 .pwrap .pmeta{margin:0 0 10px}
-.pcard.pu{background:#fff;color:#15171a;--ink:#15171a;--bg:#fff;max-width:760px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.pcard.pu .ptop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pcard.pu .ulogo{height:clamp(28px,5vw,44px);width:auto;display:block}
-.tiles.pt{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
-.tiles.pt .tile .n{font-size:clamp(34px,7.5vw,62px)}
-.tiles.pt .tile .d{font-size:clamp(13px,2.6vw,17px)}
+.pbox{container-type:inline-size;width:min(100%,600px);margin:0 0 18px}
+.pcard.pu{box-sizing:border-box;width:100%;max-width:none;background:#fff;color:#15171a;--ink:#15171a;--bg:#fff;border:.25cqw solid #d0d0d0;border-radius:8cqw;padding:3cqw 7cqw 0;margin:0;box-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.18);overflow:hidden}
+.pcard.pu.c6{aspect-ratio:1188/967}
+.pcard.pu.c9{aspect-ratio:1075/1185}
+.pcard.pu .ptop{display:flex;align-items:center;justify-content:space-between;gap:2cqw;height:6cqw}
+.pcard.pu .ulogo{height:5cqw;width:auto;display:block}
+.pcard.pu .zt{font-size:1.4cqw}
+.pcard.pu .zt b{font-size:3.2cqw}
+.pcard.pu .phd{border-top-width:.5cqw;border-bottom-width:.5cqw;padding:1cqw 0;margin:1cqw 0 1.6cqw;flex-wrap:nowrap;gap:2cqw}
+.pcard.pu .phd h2{font-size:6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard.pu .pcode{font-size:3.6cqw;padding:.8cqw 5cqw}
+.pcard.pu .tiles.pt{grid-template-columns:repeat(3,1fr);gap:2cqw;margin:0 -.5cqw}
+.pcard.pu.c6 .tiles.pt{grid-template-rows:repeat(2,25.4cqw)}
+.pcard.pu.c9 .tiles.pt{grid-template-rows:repeat(3,25.4cqw)}
+.pcard.pu .tile{border-radius:1.4cqw;padding:1cqw 1.2cqw 1.4cqw;overflow:hidden;min-width:0}
+.pcard.pu .tile .n{font-size:13.5cqw;line-height:1;padding:.6cqw 0 .8cqw;letter-spacing:-.02em}
+.pcard.pu .tile .d{font-size:3.3cqw;border-radius:1.2cqw;padding:.6cqw;min-height:0;flex:1}
+.pcard.pu .tile .wq{font-size:1.6cqw;margin-top:.4cqw;padding:.3cqw}
 .tslot{min-height:1px}
 .plab{font:700 18px "Barlow Condensed",sans-serif;margin:16px 0 8px}
 .plab small{font-weight:600;color:var(--mute)}
@@ -651,7 +664,7 @@ function renderStop(){
   else groups.push([null,s.l.map((x,i)=>[x,i])]);
   const plates=[];for(const [cais,L] of groups){const n=Math.max(1,Math.ceil(L.length/9));for(let q=0;q<n;q++)plates.push([cais,L.slice(q*9,(q+1)*9),q,n])}
   h=`<div class="pwrap"><p class="pmeta">${s.a?`<span>${esc(s.a)}</span>`:''}<span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Ver no mapa</a>`:s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`+plates.map(([cais,L,q,n])=>{const cap=L.length<=6?6:9;
-    return `${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pcard pu">${head}<div class="tiles pt">${L.map(([x,i])=>tile(x,i)).join('')}${'<span class="tslot"></span>'.repeat(cap-L.length)}</div></div>`}).join('');
+    return `${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${L.map(([x,i])=>tile(x,i)).join('')}${'<span class="tslot"></span>'.repeat(cap-L.length)}</div></div></div>`}).join('');
   const tc=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
   }
   h+='</div>';
