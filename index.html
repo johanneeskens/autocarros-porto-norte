@@ -945,11 +945,11 @@ function gBuild(){const out=[];for(const k of Object.keys(DU.lotes))for(const l 
   dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}
   GTRIPS={day:simDay(),T:out};return out}
 function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D!==DU)return;if(!GTRIPS||GTRIPS.day!==simDay())gBuild();
-  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO;let n=0;
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO;let n=0;const GBB=GMAP.getZoom()>=12?GMAP.getBounds().pad(.2):null;GQ=GQ.filter(()=>false);
   try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;
     const P=gStops(x.h);if(P.length<2)continue;const per=simDelays(x.l.l,x.h,x.c,x.t);const sv=new Set(servedR(x.l.l,x.h,x.c));const T=[];P.forEach((p,j)=>{const v=x.c.t[p.ri];if(v!=null&&sv.has(p.ri))T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
-    const pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const dd=per?Math.round(per[P[j1].ri]||0):0;
+    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));if(G)pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*f);const dd=per?Math.round(per[P[j1].ri]||0):0;
     const dst=ccHas()&&ccLoad().short[tripId(x.l.l,x.h,x.c)]!=null?x.h.s[ccLoad().short[tripId(x.l.l,x.h,x.c)]]+' (encurtada)':(x.c.d?String(x.c.d):x.h.d).split(' - ').pop().replace(/\s+VIA\s.*$/i,'');
     const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null};on.add(x.c);n++;
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m)}else m.setLatLng(pos);
@@ -966,7 +966,7 @@ function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const 
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
-  const g=GROUTE;roadPath(ll).then(rd=>{if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
+  const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
 function openMapa(){if(D!==DU)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
@@ -1067,6 +1067,20 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.cchold){const z=b.dataset.cchold.lastIndexOf('|');const C=ccLoad();C.hold=C.hold||{};C.hold[b.dataset.cchold.slice(0,z)]=+b.dataset.cchold.slice(z+1);ccSave();renderCC();return}
   if(b.dataset.ccunhold){const C=ccLoad();if(C.hold)delete C.hold[b.dataset.ccunhold];ccSave();renderCC();return}
   if(b.dataset.ccmap){const x=ccFind(b.dataset.ccmap);openMapa();let k=0;const tryS=()=>{if(GMAP){gTick();if(GMK.get(x.c)){gSelect(x.c);return}}if(++k<20)setTimeout(tryS,250)};tryS()}},true);
+// (Daniel, 12 dez) geometria do percurso pela estrada: distância acumulada e posição de cada paragem ao longo do traçado
+function pathGeom(pp,P){const R=Math.PI/180;const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
+  const cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+dist(pp[i-1],pp[i]));
+  const sd=[];let k=0;P.forEach(p=>{const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])});
+  const at=d=>{let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [pp[lo][0]+(pp[hi][0]-pp[lo][0])*f,pp[lo][1]+(pp[hi][1]-pp[lo][1])*f]};
+  return {sd,at}}
+// (Daniel, 12 dez) mapa geral: cada autocarro anda em cima do traçado pela estrada (cache do browser; os que faltam pedem-se ao OSRM um de cada vez, primeiro os que estão à vista)
+const GGEO=new WeakMap();let GQ=[],GQRUN=false;
+function gGeom(h,P,vis){let g=GGEO.get(h);if(g!==undefined)return g;const ll=P.map(p=>[p.la,p.lo]);const rd=roadCached(ll);
+  if(rd){g=pathGeom(rd,P);GGEO.set(h,g);return g}
+  if(vis&&!GQ.includes(h)){GQ.push(h);gQueue()}return null}
+async function gQueue(){if(GQRUN)return;GQRUN=true;try{while(GQ.length){const h=GQ.shift();if(GGEO.has(h))continue;const P=gStops(h);
+  try{const rd=await roadPath(P.map(p=>[p.la,p.lo]));GGEO.set(h,rd?pathGeom(rd,P):null)}catch(e){GGEO.set(h,null)}
+  if(GMAP&&document.body.classList.contains('mapa'))gTick();await new Promise(r=>setTimeout(r,1100))}}finally{GQRUN=false}}
 function busLayer(m,P,h,col,ll){
   let path,cum,sd;const R=Math.PI/180;
   const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
@@ -1113,10 +1127,12 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.008415,-8.625526],[41.154139,-8.631637],[[41.039477,-8.631475,0],[41.094305,-8.628975,0]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W);else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>w.length>2?[w[0],w[1],(w[2]+180)%360]:w))}o.push(pts[i])}return o}
-async function roadPath(ll){
-  const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
+function roadKey(ll){const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
   const key='rd6:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;const ck='rd6:'+hk+':'+pts.length;
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd6:'+hk+':'+pts.length}}
+function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
+async function roadPath(ll){
+  const rk=roadKey(ll);if(!rk)return null;const pts=rk.pts,ck=rk.ck;
   try{const c=localStorage.getItem(ck);if(c)return JSON.parse(c)}catch(e){}
   const out=[];let run=[pts[0]];
   for(let i=1;i<=pts.length;i++){
