@@ -729,7 +729,7 @@ function busLayer(m,P,h,col,ll){
     sd=[];let k=0;P.forEach(p=>{const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])})}
   function at(d){let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [path[lo][0]+(path[hi][0]-path[lo][0])*f,path[lo][1]+(path[hi][1]-path[lo][1])*f]}
   setPath(ll);
-  const icon=L.divIcon({className:'busi',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:${col};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">🚌</span>`,iconSize:[26,26],iconAnchor:[13,13]});
+  const icon=L.divIcon({className:'busi',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0074c8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">🚌</span>`,iconSize:[26,26],iconAnchor:[13,13]});
   const mk={};
   function tick(){
     if(!m._container||!m._container.isConnected){clearInterval(iv);return}
@@ -763,7 +763,7 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
   const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.6,dashArray:'6 8'}).addTo(m);
   const bus=h?busLayer(m,P,h,col,ll):null;
   roadPath(ll).then(rd=>{if(!rd||!m._container||!m._container.isConnected)return;straight.remove();L.polyline(rd,{color:col,weight:5,opacity:.85}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
-  P.forEach(p=>{const big=!p.e;const mk=L.circleMarker([p.la,p.lo],{radius:big?7:4,color:col,weight:big?3:1,fillColor:big?'#fff':col,fillOpacity:big?1:.8}).addTo(m);
+  P.forEach(p=>{const big=!p.e;const mk=L.circleMarker([p.la,p.lo],{radius:big?7:4,color:col,weight:big?3:1.5,fillColor:'#fff',fillOpacity:1}).addTo(m);
     mk.bindPopup(`<b>${esc(p.n)}</b><br>${esc(p.c)}${big?'':' · hora estimada'}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">Abrir a paragem ↗</a>`);
     if(big)mk.bindTooltip(esc(p.n),{permanent:false,direction:'right'})});
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
