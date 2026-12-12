@@ -490,6 +490,7 @@ function renderView(){
   const sc=v.querySelector('.scroll');const vkey=st.lote+'|'+st.line+'|'+st.dir+'|'+t;
   if(sc){if(window._tick&&window._vk===vkey)sc.scrollLeft=window._sl||0;else if(nc)sc.scrollLeft=Math.max(0,nc.offsetLeft-sc.querySelector('th.st').offsetWidth-60);sc.addEventListener('scroll',()=>{window._sl=sc.scrollLeft},{passive:true})}
   window._vk=vkey;
+  if(TR&&TR.sc){TR.sc=0;later(()=>{const r=v.querySelector('tr.busr');if(r)r.scrollIntoView({block:'center'})})}
 }
 function renderLig(){
   const L=(D.lig||{})['4']||[];const q=st.lq.trim().toUpperCase();
@@ -960,13 +961,15 @@ function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
 let GROUTE=null;
 function gTripAttr(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc([x.k,x.l.l,x.t,d,ci,ri==null?'':ri].join('|'))}
+// (Daniel, 12 dez) abre num novo separador: #l<lote>-<linha>@<tipo>|<sentido>|<viagem>|<paragem>
+function gTripURL(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc(PURL+'#l'+x.k+'-'+encodeURIComponent(x.l.l)+'@'+[x.t,d,ci,ri==null?'':ri].join('|'))}
 function gClear(){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup()}
 function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
-  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><button type="button" class="glink" data-gtrip="${gTripAttr(x,i.stp?i.stp.ri:i.nx.ri)}">Abrir horário desta viagem (linha ${esc(x.l.l)})</button></div>`;
+  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
-  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><button type="button" class="glink" data-gtrip="${gTripAttr(x,p.ri)}">🕑 Esta viagem nesta paragem</button><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
+  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
 function openMapa(){if(D!==DU)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
@@ -1200,7 +1203,9 @@ const PURL=GH?location.origin+location.pathname:'https://claude.ai/artifact/XnVY
 const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
 function markCur(b){const p=b.parentElement&&b.closest('#side');if(p)p.querySelectorAll('.li[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true')}
 function setHash(){save();let h=st.view==='par'?HK(((D.stops||[])[st.ps]||{}).c):'l'+st.lote+'-'+encodeURIComponent(st.line||'');h=AP()+h;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
-function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#a-/,'#');const pm=/^#p-(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>s.c===pm[1]||HK(s.c)==='p-'+pm[1]);if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([0-9A-Z]+)-(.+)/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];return true}return false}
+function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#a-/,'#');const pm=/^#p-(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>s.c===pm[1]||HK(s.c)==='p-'+pm[1]);if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([0-9A-Z]+)-([^@]+)(?:@(.*))?/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];
+    if(m[3]){const [t,d,ci,ri]=m[3].split('|');st.view='h';st.dir=Math.max(0,+d||0);st.mode='grid';if(effType(curLine()).t!==t){st.type=t;st.manual=true}st.trip={k:m[1]+'|'+m[2]+'|'+st.dir+'|'+t,i:+ci,ri:ri===''||ri==null?null:+ri,sc:1};window._vk=null}
+    return true}return false}
 function pickFirst(){const l=lotes().find(l=>Object.keys(l.h).length)||lotes()[0];st.line=l?l.l:null;st.dir=0}
 document.addEventListener('click',e=>{
   if(e.target.closest('a[target=_blank]'))return;
