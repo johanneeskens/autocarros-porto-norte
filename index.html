@@ -561,9 +561,11 @@ function renderNext(s){
 }
 function renderStopSide(){
   const q=NZ(st.pq.trim());
-  const L=(D.stops||[]).map((s,i)=>[s,i]).filter(([s])=>!q||NZ(s.n+' '+s.c+' '+(s.f||'')+' '+(s.a||'')+' '+s.m+' '+s.l.map(x=>x[0]+' '+x[1]).join(' ')).includes(q));
   const ck=c=>{const m=/^([a-z]+)\s*[-:.]?\s*(\d*)/i.exec(c)||[0,c,''];return [m[1].toLowerCase(),m[2]===''?1e9:+m[2]]};
-  L.sort((a,b)=>{const x=ck(a[0].c),y=ck(b[0].c);return x[0]<y[0]?-1:x[0]>y[0]?1:(x[1]-y[1])||a[0].c.localeCompare(b[0].c)});
+  // (desempenho) a ordem e o texto de pesquisa de cada paragem calculam-se uma vez só
+  if(!D._pord){const K2=D.stops.map(x=>ck(x.c));D._pq=D.stops.map(s=>NZ(s.n+' '+s.c+' '+(s.f||'')+' '+(s.a||'')+' '+s.m+' '+s.l.map(x=>x[0]+' '+x[1]).join(' ')));
+    D._pord=D.stops.map((s,i)=>i).sort((a,b)=>{const x=K2[a],y=K2[b];return x[0]<y[0]?-1:x[0]>y[0]?1:(x[1]-y[1])||D.stops[a].c.localeCompare(D.stops[b].c)})}
+  const L=D._pord.filter(i=>!q||D._pq[i].includes(q)).map(i=>[D.stops[i],i]);
   if(!window.PFX){const cnt={};for(const x of D.stops){const p=ck(x.c)[0];if(x.m){cnt[p]=cnt[p]||{};cnt[p][x.m]=(cnt[p][x.m]||0)+1}}window.PFX={};for(const p in cnt)PFX[p]=Object.entries(cnt[p]).sort((a,b)=>b[1]-a[1])[0][0]}
   let h=`<div class="psearch"><input type="search" id="pq" placeholder="Procurar paragem, código ou linha" aria-label="Procurar paragem" value="${esc(st.pq)}"><p>${L.length} paragens</p></div>`,g=null;
   const lim=st.plim||300;
@@ -755,7 +757,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const R=servedR(ln,h,c);if(R.length<2)return null;
   // (Daniel, 12 dez) o autocarro vem da viagem anterior: se esta chega atrasada ao terminal, a partida atrasa também
   // memória curta (15 s): cada viagem é calculada uma vez por atualização, mesmo sendo pedida por várias outras
-  const mk=(fc?'F':'R')+lv;let cc=SIM.cache.get(c);if(cc&&cc[mk]&&Math.abs(Date.now()-cc[mk].ts)<15000)return cc[mk].v;
+  const mk=(fc?'F':'R')+lv;let cc=SIM.cache.get(c);if(cc&&cc[mk]&&Math.floor(Date.now()/60000)===Math.floor(cc[mk].ts/60000))return cc[mk].v; // (desempenho) válido durante o minuto: os resultados só mudam de minuto a minuto
   // níveis: 2 = com os autocarros da frente (calculados a nível 1), 1 = com os da frente a nível 0, 0 = sozinho. Assim o cálculo não se espalha pela rede toda.
   if(SIMBUSY.has(c))return cc&&cc[mk]?cc[mk].v:null;
   SIMBUSY.add(c);let cr=0,LD=null,cy=null;
@@ -766,6 +768,9 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
+  // (desempenho) densidade e trânsito de cada troço calculados uma vez (e não em cada uma das 8 simulações)
+  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null]})}
+  const SG=c._dn.map(x=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1])):null]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
@@ -775,8 +780,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel) causas do atraso, para o centro de controlo
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
-    const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
-    const rr=ga&&gb&&soon?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2)):null;
+    const dens=SG[q][0],rr=SG[q][1];
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     const d0=dl;dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
@@ -844,7 +848,7 @@ function simCarry(ln,h,c,t,lv){const p=simChain(simDirs(ln,h)).get(c);if(!p)retu
   return {v,p:pe!=null?Object.assign({},p,{l:pl}):p,ra,brk,pausa:S-ra<5&&brk>=0&&v>0&&brk>0}}
 // minutos de condução desde a última paragem de 5 min ou mais, no fim da viagem c (cache 15 s)
 const DRV=new Map();
-function simDrv(ln,h,c,t,lv){const k=lv,m=DRV.get(c);if(m&&m[k]&&Math.abs(Date.now()-m[k].ts)<15000)return m[k].v;const d=new Date(),n=K(d.getHours()*60+d.getMinutes());
+function simDrv(ln,h,c,t,lv){const k=lv,m=DRV.get(c);if(m&&m[k]&&Math.floor(Date.now()/60000)===Math.floor(m[k].ts/60000))return m[k].v;const d=new Date(),n=K(d.getHours()*60+d.getMinutes());
   const R=servedR(ln,h,c);if(R.length<2)return 0;const f=R[0],l=R[R.length-1];const per=simDelays(ln,h,c,t,n<K(c.t[f]),lv)||[];const dep=K(c.t[f])+(per[f]||0),arr=K(c.t[l])+(per[l]||0);
   const cy=simCarry(ln,h,c,t,lv);let s0=0;if(cy){const gap=dep-cy.ra;s0=gap>=5?0:simDrv(ln,cy.p.h,cy.p.c,t,lv)+Math.max(0,gap)}
   const v=s0+Math.max(0,arr-dep);const o=m||{};o[k]={v,ts:Date.now()};DRV.set(c,o);return v}
@@ -922,7 +926,7 @@ function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.
 let CC={day:'',short:{},start:{},log:[],hold:{}};
 function ccLoad(){const d=simDay();if(CC.day===d)return CC;try{const o=JSON.parse(localStorage.getItem('cc-'+d)||'null');CC=o&&o.day===d?Object.assign({short:{},start:{},log:[],hold:{}},o):{day:d,short:{},start:{},log:[],hold:{}}}catch(e){CC={day:d,short:{},start:{},log:[],hold:{}}}return CC}
 const ccHas=()=>{const C=ccLoad();return Object.keys(C.short).length>0};
-function ccSave(){try{localStorage.setItem('cc-'+CC.day,JSON.stringify(CC))}catch(e){}SIM.cache=new Map()}
+function ccSave(){try{localStorage.setItem('cc-'+CC.day,JSON.stringify(CC))}catch(e){}SIM.cache=new Map();DRV.clear()}
 const tripId=(ln,h,c)=>ln+'|'+h.d+'|'+c.t[c.t.findIndex(v=>v!=null)];
 function servedR(ln,h,c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(typeof DU==='undefined'||D!==DU||!CC)return R;const C=ccLoad();if(!Object.keys(C.short).length)return R;const id=tripId(ln,h,c);const e=C.short[id],s=C.start[id];return e==null&&s==null?R:R.filter(i=>(e==null||i<=e)&&(s==null||i>=s))}
 let CCF={lote:'',min:5},CCOPEN=null,CCIV=null;
@@ -1100,6 +1104,9 @@ const HK=c=>'p-'+String(c||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-$/,'');
 const AP=()=>(typeof DA!=='undefined'&&DA&&D===DA)?'a-':'';
 const GH=/github\.io$/.test(location.hostname);
 const PURL=GH?location.origin+location.pathname:'https://claude.ai/artifact/XnVYTTG3SyK8enF58YSYuT';
+// (desempenho) o botão carregado fica marcado logo; o resto desenha-se na frame seguinte
+const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
+function markCur(b){const p=b.parentElement&&b.closest('#side');if(p)p.querySelectorAll('.li[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true')}
 function setHash(){save();let h=st.view==='par'?HK(((D.stops||[])[st.ps]||{}).c):'l'+st.lote+'-'+encodeURIComponent(st.line||'');h=AP()+h;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#a-/,'#');const pm=/^#p-(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>s.c===pm[1]||HK(s.c)==='p-'+pm[1]);if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([0-9A-Z]+)-(.+)/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];return true}return false}
 function pickFirst(){const l=lotes().find(l=>Object.keys(l.h).length)||lotes()[0];st.line=l?l.l:null;st.dir=0}
@@ -1112,12 +1119,13 @@ document.addEventListener('click',e=>{
   if(b.dataset.v){st.view=b.dataset.v;renderAll();return}
   if(b.dataset.pmore){st.plim=(st.plim||300)+300;renderStopSide();return}
   if(b.dataset.pv){st.view='par';setHash();renderAll();return}
-  if(b.dataset.ps!=null){st.view='par';st.ps=+b.dataset.ps;st.pl=0;setHash();renderAll();if(b.classList.contains('li')&&innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});else if(!b.classList.contains('li'))scrollTo(0,0);return}
+  if(b.dataset.ps!=null){const was=st.view==='par';st.view='par';st.ps=+b.dataset.ps;st.pl=0;setHash();
+    if(was&&b.classList.contains('li')){markCur(b);later(()=>{renderTypesStop();renderStop()})}else renderAll();if(b.classList.contains('li')&&innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});else if(!b.classList.contains('li'))scrollTo(0,0);return}
   if(b.dataset.pl!=null){st.pl=+b.dataset.pl;renderStop();const pd=document.querySelector('.pdep');if(pd&&innerWidth<=760)pd.scrollIntoView({behavior:'smooth'});return}
   if(b.dataset.gl){st.view='h';st.lote=b.dataset.gk;st.line=b.dataset.gl;st.dir=b.dataset.gd!=null?+b.dataset.gd:0;st.stop=b.dataset.gs!=null?+b.dataset.gs:0;if(b.dataset.gs!=null)st.mode='hour';st.q='';$('q').value='';setHash();renderAll();scrollTo(0,0);return}
   if(b.dataset.t){st.type=b.dataset.t;st.manual=true;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView();return}
-  if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();renderAll();return}
-  if(b.classList.contains('li')){st.lote=b.dataset.k;st.line=b.dataset.l;st.dir=0;st.stop=0;save();setHash();renderAll();if(innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});return}
+  if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();b.parentElement.querySelectorAll('.lot').forEach(x=>x.setAttribute('aria-selected',x===b));later(renderAll);return}
+  if(b.classList.contains('li')){st.lote=b.dataset.k;st.line=b.dataset.l;st.dir=0;st.stop=0;save();setHash();markCur(b);later(renderAll);if(innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});return}
   if(b.dataset.d!=null){st.dir=+b.dataset.d;st.stop=0;renderView();return}
   if(b.dataset.m){st.mode=b.dataset.m;save();renderView();return}
   if(b.dataset.s!=null){st.stop=+b.dataset.s;st.mode='hour';save();renderView();return}
