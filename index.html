@@ -787,7 +787,7 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
   roadPath(ll).then(rd=>{if(!rd||!m._container||!m._container.isConnected)return;straight.remove();L.polyline(rd,{color:col,weight:6,opacity:1}).addTo(m).bringToBack();L.polyline(rd,{color:'#15171a',weight:11,opacity:.9}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
   // (Daniel) todas as paragens com o mesmo ponto branco (os pontos com hora não se distinguem)
   P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:4.5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).addTo(m);
-    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Todas as linhas na paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
+    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function routeMap(h){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
