@@ -657,8 +657,8 @@ function tripPanel(ln,h,t){
   const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
   const past=sel.started?cur:0;
   let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small></div>`;
-  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" onclick="tripSel(${x.ci})">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.started?x.pt(x.R[0]):x.dep)%1440)}</button>`).join('')}</div>`;
-  if(past>0)o+=`<button class="trp" onclick="TRIPPAST=!TRIPPAST;tripRefresh()">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
+  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.started?x.pt(x.R[0]):x.dep)%1440)}</button>`).join('')}</div>`;
+  if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
     return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn">${esc(h.s[r.i])}<span class="ts">${st2(sel,r.i)}</span></span><span class="tv">${hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':'Viagem ainda por partir: horas do horário. '}Tempo real simulado (não é GPS).</p></section>`;
@@ -666,6 +666,7 @@ function tripPanel(ln,h,t){
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
 function tripRefresh(){const el=document.getElementById('trip');if(!el||!TRIPH)return;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(n)el.outerHTML=n;else el.remove()}
 setInterval(tripRefresh,20000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-trip],#trip [data-trpast]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.trpast){TRIPPAST=!TRIPPAST;tripRefresh()}else tripSel(+b.dataset.trip)},true);
 // (Daniel, 12 dez) TEMPO REAL SIMULADO. Não há dados reais: para cada viagem do dia sorteia-se (sempre igual para o mesmo dia e viagem)
 // o atraso paragem a paragem. Trânsito = hora do dia × densidade de paragens da zona (muitas paragens = zona urbana = mais trânsito);
 // incidentes nas paragens (1 a 4 min); recuperação nos troços livres. Só para a Unir e só depois de a viagem ter partido.
