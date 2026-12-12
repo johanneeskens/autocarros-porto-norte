@@ -252,7 +252,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
 .trip .tv{font:600 18px "Barlow",sans-serif;font-variant-numeric:tabular-nums}.trip li.here .tv{font-size:24px;font-weight:700}
-.fc{font-style:italic}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -402,7 +402,7 @@ function renderView(){
     else nxt='<span class="next">Sem mais partidas hoje neste sentido.</span>';
   }
   html+=`<div class="bar">${nxt||'<span></span>'}<span class="seg" role="group" aria-label="Vista"><button data-m="grid" aria-pressed="${st.mode==='grid'}">Grelha</button><button data-m="hour" aria-pressed="${st.mode==='hour'}">Por hora</button></span></div>`;
-  if(st.mode==='grid')html+=tripPanel(line.l,h,t);
+  const TPH=st.mode==='grid'?tripPanel(line.l,h,t):'';html+=TPH;
   // variants legend
   const vars=[];const vk=c=>c.d||'';
   h.c.forEach(c=>{if(c.d&&!vars.includes(c.d))vars.push(c.d)});
@@ -410,6 +410,7 @@ function renderView(){
   const mark=c=>c.d?L(vars.indexOf(c.d)):'';
   if(st.mode==='grid'){
     const n=nowMin(),today=isLive();
+    if(TPH)html+=`<details class="gridd"${GRIDSHOW?' open':''}><summary>Mostrar a grelha completa do horário</summary>`;
     html+=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}" ${c.n?`title="${esc(c.n)}"`:''}>${mark(c)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>`;
     const ends=h.c.map(c=>{let f=-1,l=-1;c.t.forEach((v,k)=>{if(v!=null){if(f<0)f=k;l=k}});return [f,l]});
     const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
@@ -419,6 +420,7 @@ function renderView(){
       html+=`<tr${es?' class="est"':''}><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Abrir a paragem ${esc(D.stops[psI].c)} num novo separador" aria-label="Abrir a página da paragem num novo separador">↗</a>`:''}</th>`+h.c.map((c,i)=>{const x=c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}">${hm(x)}</td>`}).join('')+'</tr>';
     });
     html+='</tbody></table></div>';
+    if(TPH)html+='</details>';
     if(MAPT.has(line.l)||(GH&&h.k))html+=routeMap(h);
     if(h.e&&h.e.some(x=>x))html+='<p class="obs">As paragens a cinzento vêm da espinha e as horas delas são estimadas pela distância entre os pontos com hora.</p>';
   }else{
@@ -641,6 +643,7 @@ let LFP=null;
 function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LFP=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return LFP}
 let LMAP=null;
 // (Daniel, 12 dez) painel "viagem em tempo real" por cima da grelha, como no Google Maps (simulado)
+let GRIDSHOW=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gridd'))GRIDSHOW=e.target.open},true);
 let TRIPSEL=null,TRIPH=null,TRIPLN=null,TRIPT=null,TRIPPAST=false;
 function tripPanel(ln,h,t){
   if(D===DA||!isLive())return '';TRIPH=h;TRIPLN=ln;TRIPT=t;realFor(h);
