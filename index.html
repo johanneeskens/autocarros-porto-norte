@@ -763,7 +763,9 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
-  const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;const eT=rnd()<.35;per[R[0]]=dl;
+  const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;
+  // (Daniel, 12 dez) ~1 em cada 6 motoristas tem pé pesado: ganha tempo mesmo com algum trânsito e pode chegar a ir 6 min adiantado
+  const pp=rnd()<.17,eT=pp||rnd()<.35;CA.pp=pp;per[R[0]]=dl;
   // (Daniel) causas do atraso, para o centro de controlo
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
@@ -774,7 +776,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
     if(q<R.length-1&&!CA.inc&&rnd()<.35/R.length){const x=Math.min(4,1+rnd()*3);dl+=x;CA.inc+=x;CA.iB[b]=x}
-    if(eT&&cong<.2)e=Math.max(-2.5,e-dt*.06*rnd());if(dl>.5)e=0;
+    if(eT&&cong<(pp?.5:.2))e=Math.max(pp?-6:-2.5,e-dt*(pp?.16:.06)*rnd());if(dl>.5)e=0;
     const v0=dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
     per[b]=v1}
   return per};
@@ -957,7 +959,7 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
     if(!E.length)h+=`<div class="soon">Nenhum autocarro adiantado neste momento. 👌</div>`;
     else{h+=`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Destino</th><th>Partiu</th><th>Agora</th><th>Adiantado</th><th>Próximo ponto principal</th><th></th></tr></thead><tbody>`;
       for(const r of E){const x=r.x,f=r.R[0],dd=Math.round(-r.dd);const tp=r.R.find(i=>i>=r.nx&&!(x.h.e&&x.h.e[i]));const held=C.hold&&C.hold[r.id]!=null;const H2=v=>hm((Math.round(v)+x.co)%1440);
-        h+=`<tr${dd>=2&&!held?' class="act"':''}><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${nm(x,r.end)}</td><td>${hm(x.c.t[f]%1440)}<br><small>${nm(x,f)}</small></td><td><small>a caminho de</small><br>${nm(x,r.nx)}</td><td><span class="dl e">−${dd} min</span>${dd>=2&&!held?'<br><span class="actb">⚠️ Ação a tomar!</span>':''}</td>
+        h+=`<tr${dd>=2&&!held?' class="act"':''}><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${nm(x,r.end)}</td><td>${hm(x.c.t[f]%1440)}<br><small>${nm(x,f)}</small></td><td><small>a caminho de</small><br>${nm(x,r.nx)}</td><td><span class="dl e">−${dd} min</span>${r.per.ca&&r.per.ca.pp?'<br><small>🦶 pé pesado</small>':''}${dd>=2&&!held?'<br><span class="actb">⚠️ Ação a tomar!</span>':''}</td>
           <td>${tp!=null?`${nm(x,tp)}<br><small>passa às ${H2(K(x.c.t[tp])+(r.per[tp]||0))} · horário ${hm(x.c.t[tp]%1440)}</small>`:'—'}</td>
           <td><button class="ccbtn" data-ccmap="${esc(r.id)}">Ver no mapa</button>${held?`<button class="ccbtn" data-ccunhold="${esc(r.id)}">Deixar seguir</button><br><small>A aguardar a hora nos pontos seguintes</small>`:tp!=null?`<button class="ccbtn p" data-cchold="${esc(r.id)}|${tp}">Segurar até à hora</button>`:''}</td></tr>`}
       h+=`</tbody></table></div><p class="obs2">Segurar até à hora: o motorista aguarda no próximo ponto principal e, daí para a frente, nunca passa antes da hora do horário.</p>`}}
