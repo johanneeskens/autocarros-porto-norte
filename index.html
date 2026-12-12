@@ -670,6 +670,7 @@ function tripPanel(ln,h,t){
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
     return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+  {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
@@ -717,13 +718,15 @@ function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+
 // fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
 function simDelays(ln,h,c,t,fc){
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
-  const ck=fc?'f':'r';let cc=SIM.cache.get(c);if(cc&&cc[ck])return cc[ck];let per;
   const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;
+  // (Daniel, 12 dez) o autocarro vem da viagem anterior: se esta chega atrasada ao terminal, a partida atrasa também
+  const cy=simCarry(ln,h,c,t);const cr=cy?cy.v:0;
+  const ck=(fc?'f':'r')+Math.round(cr*4);let cc=SIM.cache.get(c);if(cc&&cc[ck])return cc[ck];let per;
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);
-  let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.35;per[R[0]]=dl;
+  let dl=Math.max(rnd()<.3?rnd()*2:0,cr),e=0;const eT=rnd()<.35;per[R[0]]=dl;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
     const rr=ga&&gb&&soon?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2)):null;
@@ -736,6 +739,24 @@ function simDelays(ln,h,c,t,fc){
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
   else per=run(simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]));
   cc=cc||{};cc[ck]=per;SIM.cache.set(c,cc);return per}
+// (Daniel, 12 dez) encadeamento das viagens: cada partida é feita pelo autocarro que chegou primeiro a esse terminal (até 90 min antes)
+const CHAIN=new WeakMap();
+function simDirs(ln,h){for(const k in D.lotes)for(const l of D.lotes[k]){if(l.l!==ln)continue;for(const a of Object.values(l.h))if(a.includes(h))return a}return [h]}
+function simChain(dirs){let m=CHAIN.get(dirs);if(m)return m;m=new Map();CHAIN.set(dirs,m);
+  const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
+  const nm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+  const geo=k=>{const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
+  const same=(a,b)=>{if(a.k&&a.k===b.k)return true;if(a.n&&a.n===b.n)return true;if(a.g&&b.g){const dy=(a.g[0]-b.g[0])*111,dx=(a.g[1]-b.g[1])*111*Math.cos(a.g[0]*Math.PI/180);return Math.hypot(dx,dy)<.3}return false};
+  const T=[];dirs.forEach(h=>h.c.forEach(c=>{const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return;const f=R[0],l=R[R.length-1];
+    const kf=h.k&&h.k[f],kl=h.k&&h.k[l];T.push({h,c,l,dep:K(c.t[f]),arr:K(c.t[l]),a:{k:kf,n:nm(h.s[f]),g:geo(kf)},b:{k:kl,n:nm(h.s[l]),g:geo(kl)}})}));
+  T.sort((x,y)=>x.dep-y.dep);const used=new Set();
+  for(const x of T){let best=null;for(const y of T){if(y===x||used.has(y)||y.arr>x.dep||x.dep-y.arr>90)continue;if(!same(y.b,x.a))continue;if(!best||y.arr<best.arr)best=y}
+    if(best){used.add(best);m.set(x.c,best)}}
+  return m}
+function simCarry(ln,h,c,t){const p=simChain(simDirs(ln,h)).get(c);if(!p)return null;
+  const d=new Date(),n=K(d.getHours()*60+d.getMinutes());const pf=p.c.t.findIndex(v=>v!=null);
+  const pp=simDelays(ln,p.h,p.c,t,n<K(p.c.t[pf]));const pd=pp&&pp[p.l]!=null?pp[p.l]:0;
+  const v=Math.max(0,p.arr+pd+1-K(c.t[c.t.findIndex(v=>v!=null)]));return {v,p,ra:p.arr+pd}}
 // atraso (min, arredondado) da viagem c na linha ri, ou null se a viagem ainda não partiu / não há simulação
 function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==null)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());if(n<K(c.t[f]))return null;return per[ri]}
 // previsão (min) para uma viagem que parte nas próximas 3 h, ou null
