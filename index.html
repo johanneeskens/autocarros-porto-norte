@@ -253,7 +253,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
 .trip .tv{font:600 18px "Barlow",sans-serif;font-variant-numeric:tabular-nums}.trip li.here .tv{font-size:24px;font-weight:700}
-.fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.pass{font-size:18px!important;color:light-dark(#2b8a3e,#69db7c);animation:blink 1.6s infinite}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.pass{font-size:18px!important;color:light-dark(#2b8a3e,#69db7c);animation:blink 1.6s infinite}.cut{color:#e2261c;font-size:12px;font-weight:600;white-space:nowrap}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -669,7 +669,7 @@ function tripPanel(ln,h,t){
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}</button>`).join('')}</div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
   {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
@@ -799,16 +799,41 @@ async function roadPath(ll){
     const g=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);if(out.length)g.shift();out.push(...g)}
   try{localStorage.setItem(ck,JSON.stringify(out.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])))}catch(e){}
   return out}
+// (Daniel, 12 dez) cortes de estrada, obras e acidentes em direto (TomTom Traffic Incidents), cache 5 min
+const INC_ST=new Set();
+const INC_T={1:['💥','Acidente'],7:['⚠️','Via cortada'],8:['⛔','Estrada cortada'],9:['🚧','Obras'],11:['🌊','Inundação'],14:['🚗','Veículo avariado']};
+async function incFetch(bb){if(!GH||!TT_KEY)return [];const k='inc:'+bb.map(v=>v.toFixed(3)).join(',');const now=Date.now();
+  try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&now-c.ts<300000)return c.v}catch(e){}
+  const f='{incidents{type,geometry{type,coordinates},properties{iconCategory,magnitudeOfDelay,events{description,code},startTime,endTime,from,to,roadNumbers,delay}}}';
+  const r=await fetch(`https://api.tomtom.com/traffic/services/5/incidentDetails?key=${TT_KEY}&bbox=${bb.map(v=>v.toFixed(5)).join(',')}&fields=${encodeURIComponent(f)}&language=pt-PT&categoryFilter=1,7,8,9,11,14&timeValidityFilter=present`);
+  if(!r.ok)return [];const j=await r.json();const v=(j.incidents||[]).filter(x=>x.geometry&&x.properties);
+  try{localStorage.setItem(k,JSON.stringify({ts:now,v}))}catch(e){}return v}
+function incNear(g,la,lo,mx){const R=Math.PI/180,kx=Math.cos(la*R)*111320,ky=110540;const L=g.type==='Point'?[g.coordinates]:g.type==='LineString'?g.coordinates:[].concat(...(g.coordinates||[]));
+  const pt=c=>[(c[0]-lo)*kx,(c[1]-la)*ky];let best=Infinity;
+  for(let i=0;i<L.length;i++){const a=pt(L[i]);if(i===L.length-1||L.length===1){best=Math.min(best,Math.hypot(a[0],a[1]));continue}const b=pt(L[i+1]);const dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy;let u=q?-(a[0]*dx+a[1]*dy)/q:0;u=Math.max(0,Math.min(1,u));best=Math.min(best,Math.hypot(a[0]+u*dx,a[1]+u*dy))}
+  return best<=mx}
+function incLayer(m,P,grp,mks){const la=P.map(p=>p.la),lo=P.map(p=>p.lo);const bb=[Math.min(...lo)-.01,Math.min(...la)-.01,Math.max(...lo)+.01,Math.max(...la)+.01];
+  incFetch(bb).then(v=>{if(!m._container||!m._container.isConnected)return;INC_ST.clear();const ft=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+    v.forEach(x=>{const pr=x.properties,T=INC_T[pr.iconCategory];if(!T)return;const g=x.geometry;
+      const near=P.filter(p=>incNear(g,p.la,p.lo,pr.iconCategory===8?45:25));if(!near.length&&!P.some(p=>incNear(g,p.la,p.lo,400)))return;
+      if(pr.iconCategory===8)near.forEach(p=>{INC_ST.add(p.c);const mk=mks.get(p.c);if(mk){mk.setStyle({fillColor:'#e2261c'});mk.setPopupContent(mk.getPopup().getContent()+'<br><b style="color:#e2261c">⛔ Pode não ser servida (estrada cortada)</b>')}});
+      const ll=g.type==='Point'?[[g.coordinates[1],g.coordinates[0]]]:(g.type==='LineString'?g.coordinates:[].concat(...g.coordinates)).map(c=>[c[1],c[0]]);
+      if(ll.length>1&&(pr.iconCategory===8||pr.iconCategory===7||pr.iconCategory===9))L.polyline(ll,{color:pr.iconCategory===8?'#e2261c':'#f5a623',weight:5,opacity:.9,dashArray:'4 6'}).addTo(grp);
+      const c=ll[Math.floor(ll.length/2)];const ev=(pr.events||[]).map(e=>e.description).filter(Boolean);
+      const html=`<b>${T[0]} ${T[1]}</b>${ev.length?'<br>'+esc(ev.join(' · ')):''}${pr.from||pr.to?`<br><small>${esc(pr.from||'')}${pr.to&&pr.to!==pr.from?' → '+esc(pr.to):''}</small>`:''}${pr.startTime||pr.endTime?`<br><small>${pr.startTime?'Desde '+ft(pr.startTime):''}${pr.endTime?' · Fim previsto '+ft(pr.endTime):''}</small>`:''}${pr.delay?`<br><small>Atraso: ${Math.round(pr.delay/60)} min</small>`:''}${near.length?`<br><small>Paragens ${pr.iconCategory===8?'afetadas':'perto'}: ${near.map(p=>esc(p.e?p.n:TC(p.n))).join(', ')}</small>`:''}<br><small style="color:#777">TomTom, em direto</small>`;
+      L.marker(c,{icon:L.divIcon({className:'inci',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#fff;border:2px solid ${pr.iconCategory===8?'#e2261c':'#f5a623'};box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">${T[0]}</span>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:500}).bindPopup(html).addTo(grp)});
+    if(INC_ST.size)tripRefresh()}).catch(()=>{})}
 function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)return;loadLeaflet().then(()=>{if(!el.isConnected)return;if(LMAP){try{LMAP.remove()}catch(e){}}
-  const m=L.map(el,{scrollWheelZoom:false});LMAP=m;
+  const m=L.map(el,{scrollWheelZoom:false});LMAP=m;let INCG=null;const MKS=new Map();
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
-  if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m);const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','tlg');d.innerHTML='<b>Trânsito</b><span><i style="background:transparent;border:1px solid #999"></i>Normal (sem cor)</span><span><i style="background:#f5a623"></i>Mais lento</span><span><i style="background:#e2261c"></i>Fila</span><span><i style="background:#7a1010"></i>Parado</span>';return d};lg.addTo(m)}
+  if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);INCG=L.layerGroup().addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr,'Cortes, obras e acidentes':INCG},{collapsed:false}).addTo(m);const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','tlg');d.innerHTML='<b>Trânsito</b><span><i style="background:transparent;border:1px solid #999"></i>Normal (sem cor)</span><span><i style="background:#f5a623"></i>Mais lento</span><span><i style="background:#e2261c"></i>Fila</span><span><i style="background:#7a1010"></i>Parado</span><span>⛔ Estrada cortada · 🚧 Obras · 💥 Acidente</span>';return d};lg.addTo(m)}
   const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.6,dashArray:'6 8'}).addTo(m);
   const bus=h?busLayer(m,P,h,col,ll):null;
   roadPath(ll).then(rd=>{if(!rd||!m._container||!m._container.isConnected)return;straight.remove();L.polyline(rd,{color:col,weight:6,opacity:1}).addTo(m).bringToBack();L.polyline(rd,{color:'#15171a',weight:11,opacity:.9}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
   // (Daniel) todas as paragens com o mesmo ponto branco (os pontos com hora não se distinguem)
-  P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:4.5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).addTo(m);
+  P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:4.5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).addTo(m);MKS.set(p.c,mk);
     mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
+  if(INCG)incLayer(m,P,INCG,MKS);
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function routeMap(h){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
