@@ -656,7 +656,7 @@ function tripPanel(ln,h,t){
     const f=R[0],l=R[R.length-1];const started=nf>=K(c.t[f]);const fc=!started&&K(c.t[f])-nf<=180;const per=(started?simDelays(ln,h,c,t):fc?simDelays(ln,h,c,t,true):null)||[];const pt=i=>K(c.t[i])+(per[i]!=null?per[i]:0);
     return {ci,c,R,per,started,fc,pt,end:pt(l),dep:K(c.t[f])}}).filter(Boolean);
   const run=C.filter(x=>x.started&&x.end>=nf).sort((a,b)=>a.dep-b.dep);
-  const nxt=C.filter(x=>!x.started).sort((a,b)=>a.dep-b.dep).slice(0,Math.max(2,4-run.length));
+  const nxt=C.filter(x=>!x.started).sort((a,b)=>a.dep-b.dep).slice(0,8);
   const tabs=[...run,...nxt];if(!tabs.length)return '';
   let sel=tabs.find(x=>x.ci===TRIPSEL);if(!sel){sel=tabs[0];TRIPSEL=sel.ci}
   const st2=(x,i,gone)=>{if(x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
