@@ -38,7 +38,7 @@ input[type=search]{width:min(260px,70vw)}
 .op[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
 .opv{padding:24px max(4vw,16px) 48px}.opv h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}.opv p{color:var(--mute);margin:0}
-body.mapa .top:has(#types),body.mapa #lots,body.mapa #pvn,body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load{display:none!important}
+body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load{display:none!important}
 .mapv{padding:12px max(4vw,16px) 0}.mapv[hidden]{display:none}#gmap{height:calc(100vh - 210px);min-height:420px;border-radius:12px;z-index:0}
 .gbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}.gbar small{color:var(--mute)}
 .busp{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 5px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);font:700 12px/1 "Barlow",sans-serif;white-space:nowrap;box-sizing:border-box}
@@ -272,7 +272,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
     <input type="search" id="q" placeholder="Procurar linha ou local" aria-label="Procurar linha ou local">
   </div>
 </header>
-<nav class="ops" id="ops" role="tablist" aria-label="Operadores"><button class="op" role="tab" data-op="unir" aria-selected="true">Unir<small id="opn"></small></button><button class="op" role="tab" data-op="antigas" aria-selected="false">Antigas Operadoras</button><button class="op opm" role="tab" data-mapa="1" aria-selected="false">🗺️ Mapa</button></nav>
+<nav class="ops" id="ops" role="tablist" aria-label="Operadores"><button class="op" role="tab" data-op="unir" aria-selected="true">Unir<small id="opn"></small></button><button class="op" role="tab" data-op="antigas" aria-selected="false">Antigas Operadoras</button></nav>
 <section class="opv" id="opv" hidden><h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p></section>
 <div class="top" style="padding-top:12px"><div class="chips" id="types" role="group" aria-label="Tipo de horário"></div></div>
 <nav class="lots" id="lots" role="tablist" aria-label="Lotes"></nav>
@@ -353,9 +353,9 @@ function renderTypesStop(){
   $('types').innerHTML=TYPES.map(([k,lab])=>`<button class="chip" data-t="${k}" aria-pressed="${k===t}">${lab}${k===a.t?`<span class="auto">${esc(isToday()?'hoje':'neste dia')}</span>`:''}</button>`).join('');
 }
 function renderLots(){
-  const par=st.view==='par';
-  $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
-  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`:'';
+  const gm=document.body.classList.contains('mapa');const par=st.view==='par'&&!gm;
+  $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
+  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DU?`<button class="lot pv" role="tab" data-gm="1" aria-selected="${gm}">🗺️ Mapa<small>autocarros agora</small></button>`:''):'';
 }
 function matches(l,q){
   if(!q)return true;q=q.toUpperCase();
@@ -803,7 +803,7 @@ function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;co
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:4,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
-function openMapa(){document.body.classList.add('mapa');document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(!!x.dataset.mapa)));
+function openMapa(){if(D!==DU)return;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();gTick();return}
@@ -812,7 +812,7 @@ function openMapa(){document.body.classList.add('mapa');document.querySelectorAl
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
     m.setView([41.18,-8.6],11);m.on('click',gClear);gTick();GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
-function closeMapa(){if(!document.body.classList.contains('mapa'))return;document.body.classList.remove('mapa');$('mapv').hidden=true}
+function closeMapa(){if(!document.body.classList.contains('mapa'))return;document.body.classList.remove('mapa');$('mapv').hidden=true;renderLots()}
 function busLayer(m,P,h,col,ll){
   let path,cum,sd;const R=Math.PI/180;
   const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
@@ -911,6 +911,8 @@ function pickFirst(){const l=lotes().find(l=>Object.keys(l.h).length)||lotes()[0
 document.addEventListener('click',e=>{
   if(e.target.closest('a[target=_blank]'))return;
   const b=e.target.closest('button,th[data-s]');if(!b)return;
+  if(b.dataset.gm){openMapa();return}
+  if(b.closest('#lots,#pvn'))closeMapa();
   if(b.dataset.v){st.view=b.dataset.v;renderAll();return}
   if(b.dataset.pmore){st.plim=(st.plim||300)+300;renderStopSide();return}
   if(b.dataset.pv){st.view='par';setHash();renderAll();return}
@@ -928,7 +930,7 @@ document.addEventListener('change',e=>{if(e.target.id==='stp'){st.stop=+e.target
 $('dt').addEventListener('change',e=>{if(!e.target.value)return;st.date=e.target.value;st.manual=false;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
-addEventListener('hashchange',()=>{if(document.body.classList.contains('mapa')){closeMapa();document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.op===(D===DA?'antigas':'unir'))))}const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
+addEventListener('hashchange',()=>{closeMapa();const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
 st.date=localISO(new Date());$('dt').value=st.date;
 let lastDay=localISO(new Date());
 function tick(){
@@ -968,7 +970,7 @@ async function setOp(op,fromH){
   const ks=lotKeys();if(!D.lotes[st.lote])st.lote=ks[0];
   if(!(fromH&&fromHash()))pickFirst();setHash();renderAll();
 }
-document.getElementById('ops').addEventListener('click',async e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();if(b.dataset.mapa){if(D&&D!==DU)await setOp('unir');openMapa();return}const was=document.body.classList.contains('mapa');closeMapa();if(was&&(b.dataset.op==='antigas')===(D===DA))document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x===b)));setOp(b.dataset.op)});
+document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();setOp(b.dataset.op)});
 }
 </script>
 </body>
