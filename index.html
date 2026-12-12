@@ -821,8 +821,10 @@ function declutter(m,mks){if(!m||!m._loaded)return;const ct=m.getContainer();ct.
   const arr=[...mks].filter(x=>x&&x._icon&&x._icon.firstChild).map(x=>{const sp=x._icon.firstChild;const p=m.latLngToLayerPoint(x.getLatLng());return {x,sp,p,w:sp.offsetWidth||34,hh:sp.offsetHeight||20}}).sort((a,b)=>a.p.y-b.p.y||a.p.x-b.p.x);
   const hit=(x0,y0,w,hh)=>{const cx=Math.floor(x0/CW),cy=Math.floor(y0/CH);for(let i=cx-2;i<=cx+2;i++)for(let j=cy-2;j<=cy+2;j++){const L=cell.get(i+','+j);if(L)for(const b of L)if(Math.abs(b.x-x0)<(b.w+w)/2+1&&Math.abs(b.y-y0)<(b.h+hh)/2+1)return true}return false};
   const put=(x0,y0,w,hh)=>{const k=Math.floor(x0/CW)+','+Math.floor(y0/CH);if(!cell.has(k))cell.set(k,[]);cell.get(k).push({x:x0,y:y0,w,h:hh})};
+  // (Daniel) com o mapa afastado os pontos ficam sempre no sítio certo (sem desvios); só as etiquetas, ao perto, se afastam um pouco
+  const far=m.getZoom()<13;
   for(const o of arr){const st=o.hh+2;let dx=0,dy=0,ok=false;
-    for(const [tx,ty] of [[0,0],[0,-st],[0,st],[o.w+2,0],[-o.w-2,0],[0,-2*st],[0,2*st],[o.w+2,-st],[-o.w-2,-st],[o.w+2,st],[-o.w-2,st],[0,-3*st],[0,3*st]]){if(!hit(o.p.x+tx,o.p.y+ty,o.w,o.hh)){dx=tx;dy=ty;ok=true;break}}
+    for(const [tx,ty] of far?[[0,0]]:[[0,0],[0,-st],[0,st],[o.w/2+2,-st/2],[-o.w/2-2,-st/2],[o.w/2+2,st/2],[-o.w/2-2,st/2]]){if(!hit(o.p.x+tx,o.p.y+ty,o.w,o.hh)){dx=tx;dy=ty;ok=true;break}}
     put(o.p.x+dx,o.p.y+dy,o.w,o.hh);o.sp.style.transform=dx||dy?`translate(${dx}px,${dy}px)`:''}}
 function busPill(ln,k,l){const bg=LC(k,l),fg=LT(k,l),w=Math.max(34,String(ln).length*9+14);
   return L.divIcon({className:'busi',html:`<span class="busp" style="background:${bg};color:${fg}">${esc(ln)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
