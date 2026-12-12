@@ -252,7 +252,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
 .trip .tv{font:600 18px "Barlow",sans-serif;font-variant-numeric:tabular-nums}.trip li.here .tv{font-size:24px;font-weight:700}
-.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fc{font-style:italic}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -502,11 +502,11 @@ function nextPass(s,max){
     const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440;
     const nf=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60})();
     for(const d of r.dirs)d.times.forEach((x,q)=>{
-      const lv=d.cols?simLive(ln,d.h,d.cols[q],d.ri,r.t):null;
+      const lv=d.cols?simLive(ln,d.h,d.cols[q],d.ri,r.t):null;const fv=lv==null&&d.cols?simFc(ln,d.h,d.cols[q],d.ri,r.t):null;
       const dl0=kk(x)-kk(n);if(dl0<-60)return;
       const dl=lv==null?dl0:Math.round(kk(x)+lv-(kk(Math.floor(nf))+nf%1));if(dl<0)return;
       const key=ln+'|'+d.d+'|'+x;if(seen.has(key))return;seen.add(key);
-      out.push({ln,k,dst,show:tripDest(ln,d.d,d.ends[q],dst),j,x,dl,lv:lv==null?null:Math.round(lv),gd:d.i,gs:d.ri});
+      out.push({ln,k,dst,show:tripDest(ln,d.d,d.ends[q],dst),j,x,dl:lv==null&&fv!=null?Math.max(0,dl+Math.round(fv)):dl,lv:lv==null?null:Math.round(lv),fv:fv==null?null:Math.round(fv),gd:d.i,gs:d.ri});
     });
   });
   out.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true}));
@@ -517,7 +517,7 @@ function renderNext(s){
   let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
   else if(!L.length)h+=`<div class="none">Sem passagens previstas para o resto do dia nas linhas com horas nesta paragem.</div>`;
-  else h+=`<ol>${L.map(p=>`<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?`<span class="sch">Horário · ${hm(p.x%1440)}</span>`:p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.dl===0?'<b>agora</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
+  else h+=`<ol>${L.map(p=>`<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?(p.fv!=null&&p.fv>=1?`<span class="fc late" title="Previsão pelo trânsito">Previsto ${p.fv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.fv!=null&&p.fv<=-1?`<span class="fc early" title="Previsão pelo trânsito">Previsto ${-p.fv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="sch">Horário · ${hm(p.x%1440)}</span>`):p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.dl===0?'<b>agora</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv!=null?p.lv:p.fv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
   h+=`<p class="sub2">Horas previstas pelo horário de hoje. Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
   return h;
 }
@@ -645,24 +645,25 @@ let TRIPSEL=null,TRIPH=null,TRIPLN=null,TRIPT=null,TRIPPAST=false;
 function tripPanel(ln,h,t){
   if(D===DA||!isLive())return '';TRIPH=h;TRIPLN=ln;TRIPT=t;realFor(h);
   const d=new Date();const nf=K(d.getHours()*60+d.getMinutes())+d.getSeconds()/60;
-  const C=h.c.map((c,ci)=>{const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;const per=simDelays(ln,h,c,t)||[];
-    const f=R[0],l=R[R.length-1];const started=nf>=K(c.t[f]);const pt=i=>K(c.t[i])+(started&&per[i]!=null?per[i]:0);
-    return {ci,c,R,per,started,pt,end:pt(l),dep:K(c.t[f])}}).filter(Boolean);
+  const C=h.c.map((c,ci)=>{const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;
+    const f=R[0],l=R[R.length-1];const started=nf>=K(c.t[f]);const fc=!started&&K(c.t[f])-nf<=180;const per=(started?simDelays(ln,h,c,t):fc?simDelays(ln,h,c,t,true):null)||[];const pt=i=>K(c.t[i])+(per[i]!=null?per[i]:0);
+    return {ci,c,R,per,started,fc,pt,end:pt(l),dep:K(c.t[f])}}).filter(Boolean);
   const run=C.filter(x=>x.started&&x.end>=nf).sort((a,b)=>a.dep-b.dep);
   const nxt=C.filter(x=>!x.started).sort((a,b)=>a.dep-b.dep).slice(0,Math.max(2,4-run.length));
   const tabs=[...run,...nxt];if(!tabs.length)return '';
   let sel=tabs.find(x=>x.ci===TRIPSEL);if(!sel){sel=tabs[0];TRIPSEL=sel.ci}
-  const st2=(x,i,gone)=>{if(!x.started||x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
+  const st2=(x,i,gone)=>{if(x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
+    if(!x.started)return v>=1?`<span class="fc late">Previsto ${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="fc early">Previsto ${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="fc ontime">Previsto a horas</span>`;
     if(gone)return v>=1?`<span class="plate2 late2">Partiu ${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="early2">Partiu ${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">Partiu a horas</span>`;
     return v>=1?`<span class="late">${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="early">${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">A horas</span>`};
   const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
   const past=sel.started?cur:0;
   let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small></div>`;
-  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.started?x.pt(x.R[0]):x.dep)%1440)}</button>`).join('')}</div>`;
+  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.pt(x.R[0]))%1440)}</button>`).join('')}</div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
     return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn">${esc(h.s[r.i])}<span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
-  o+=`<p class="sub2">${sel.started?'Viagem a circular. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
+  o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
 function tripRefresh(){const el=document.getElementById('trip');if(!el||!TRIPH)return;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(n)el.outerHTML=n;else el.remove()}
@@ -703,25 +704,32 @@ function simDens(la,lo){simGrid();return Math.min(1,simCount(la,lo)/SIM.norm)}
 function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function simDelays(ln,h,c,t){
+// fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
+function simDelays(ln,h,c,t,fc){
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
-  let per=SIM.cache.get(c);if(per)return per;
+  const ck=fc?'f':'r';let cc=SIM.cache.get(c);if(cc&&cc[ck])return cc[ck];let per;
   const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
-  const rnd=simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]);per=new Array(c.t.length).fill(null);
+  const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
+  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);
   let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.35;per[R[0]]=dl;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
-    const rr=ga&&gb?realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):null;
+    const rr=ga&&gb&&soon?realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):null;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     if(q<R.length-1&&rnd()<.35/R.length)dl+=1+rnd()*3;
     if(eT&&cong<.2)e=Math.max(-2.5,e-dt*.06*rnd());if(dl>.5)e=0;
     per[b]=dl>.5?dl:e}
-  SIM.cache.set(c,per);return per}
+  return per};
+  if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
+  else per=run(simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]));
+  cc=cc||{};cc[ck]=per;SIM.cache.set(c,cc);return per}
 // atraso (min, arredondado) da viagem c na linha ri, ou null se a viagem ainda não partiu / não há simulação
 function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==null)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());if(n<K(c.t[f]))return null;return per[ri]}
+// previsão (min) para uma viagem que parte nas próximas 3 h, ou null
+function simFc(ln,h,c,ri,t){if(D===DA)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());const w=K(c.t[f])-n;if(w<0||w>180)return null;const per=simDelays(ln,h,c,t,true);return per&&per[ri]!=null?per[ri]:null}
 // (Daniel, 12 dez) autocarros simulados: uma viagem em curso = um ícone que anda pelo traçado segundo as horas do horário (não é GPS).
 function busLayer(m,P,h,col,ll){
   let path,cum,sd;const R=Math.PI/180;
