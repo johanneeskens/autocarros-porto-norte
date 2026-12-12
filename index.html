@@ -965,7 +965,7 @@ function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const 
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
-  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:4,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
+  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
 function openMapa(){if(D!==DU)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
@@ -1143,14 +1143,14 @@ function incLayer(m,P,grp,mks){const la=P.map(p=>p.la),lo=P.map(p=>p.lo);const b
       L.marker(c,{icon:L.divIcon({className:'inci',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#fff;border:2px solid ${pr.iconCategory===8?'#e2261c':'#f5a623'};box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">${T[0]}</span>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:500}).bindPopup(html).addTo(grp)});
     if(INC_ST.size)tripRefresh()}).catch(()=>{})}
 function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)return;loadLeaflet().then(()=>{if(!el.isConnected)return;if(LMAP){try{LMAP.remove()}catch(e){}}
-  const m=L.map(el,{scrollWheelZoom:true});LMAP=m;LMAPK=h;let INCG=null;const MKS=new Map();
+  const m=L.map(el,{scrollWheelZoom:true});LMAP=m;LMAPK=h;m.createPane('stopsPane').style.zIndex=450;let INCG=null;const MKS=new Map();
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
   if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);INCG=L.layerGroup().addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr,'Cortes, obras e acidentes':INCG},{collapsed:false}).addTo(m);const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','tlg');d.innerHTML='<b>Trânsito</b><span><i style="background:transparent;border:1px solid #999"></i>Normal (sem cor)</span><span><i style="background:#f5a623"></i>Mais lento</span><span><i style="background:#e2261c"></i>Fila</span><span><i style="background:#7a1010"></i>Parado</span><span>⛔ Estrada cortada · 🚧 Obras · 💥 Acidente</span>';return d};lg.addTo(m)}
   const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.6,dashArray:'6 8'}).addTo(m);
   const bus=h?busLayer(m,P,h,col,ll):null;
   roadPath(ll).then(rd=>{if(!rd||m!==LMAP)return;straight.remove();L.polyline(rd,{color:col,weight:6,opacity:1}).addTo(m).bringToBack();L.polyline(rd,{color:'#15171a',weight:11,opacity:.9}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
   // (Daniel) todas as paragens com o mesmo ponto branco (os pontos com hora não se distinguem)
-  P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:4.5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).addTo(m);MKS.set(p.c,mk);
+  P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:6,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1,pane:'stopsPane'}).addTo(m);MKS.set(p.c,mk);
     mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
   if(INCG)incLayer(m,P,INCG,MKS);
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
