@@ -697,7 +697,7 @@ function tripPanel(ln,h,t){
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
     return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
-  {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
+  {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;if(cy.brk>=1)o+=`<p class="sub2 carry">☕ O motorista faz a pausa obrigatória de 5 min (2 h a conduzir) antes desta viagem.</p>`;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh(true)}
@@ -752,8 +752,8 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const mk=(fc?'F':'R')+lv;let cc=SIM.cache.get(c);if(cc&&cc[mk]&&Math.abs(Date.now()-cc[mk].ts)<15000)return cc[mk].v;
   // níveis: 2 = com os autocarros da frente (calculados a nível 1), 1 = com os da frente a nível 0, 0 = sozinho. Assim o cálculo não se espalha pela rede toda.
   if(SIMBUSY.has(c))return cc&&cc[mk]?cc[mk].v:null;
-  SIMBUSY.add(c);let cr=0,LD=null;
-  try{const cy=simCarry(ln,h,c,t,lv);cr=cy?cy.v:0;
+  SIMBUSY.add(c);let cr=0,LD=null,cy=null;
+  try{cy=simCarry(ln,h,c,t,lv);cr=cy?cy.v:0;
     // (Daniel, 12 dez) nenhum autocarro passa outro no mesmo troço (seja de que linha for): fica atrás dele, pelo menos 30 s
     LD=lv>0?simLeadTimes(c,lv-1):null}finally{SIMBUSY.delete(c)}
   let per;
@@ -764,7 +764,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const hold=(i,v)=>LD&&LD[i]!=null&&K(c.t[i])+v<LD[i]+.5&&LD[i]+.5-K(c.t[i])<=25?LD[i]+.5-K(c.t[i]):v;
   const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;const eT=rnd()<.35;per[R[0]]=dl;
   // (Daniel) causas do atraso, para o centro de controlo
-  if(cr>=st0)CA.carry=cr;else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
+  if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
     const rr=ga&&gb&&soon?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2)):null;
@@ -819,7 +819,17 @@ function simCarry(ln,h,c,t,lv){const p=simChain(simDirs(ln,h)).get(c);if(!p)retu
   const pp=simDelays(ln,p.h,p.c,t,n<K(p.c.t[pf]),lv==null?2:lv);
   // (centro de controlo) se a viagem anterior foi encurtada, o autocarro chega mais cedo ao ponto onde esta começa
   const C=ccLoad(),pe=C.short[tripId(ln,p.h,p.c)],cs=C.start[tripId(ln,h,c)];const pl=pe!=null?pe:p.l,parr=pe!=null?K(p.c.t[pe]):p.arr;const pd=pp&&pp[pl]!=null?pp[pl]:0;
-  const st0=cs!=null?cs:c.t.findIndex(v=>v!=null);const v=Math.max(0,parr+pd+1-K(c.t[st0]));return {v,p:pe!=null?Object.assign({},p,{l:pl}):p,ra:parr+pd}}
+  const st0=cs!=null?cs:c.t.findIndex(v=>v!=null);const S=K(c.t[st0]),ra=parr+pd;let v=Math.max(0,ra+1-S),brk=0;
+  // (Daniel, 12 dez) pausa obrigatória: 5 min a cada 2 h de condução. Se, ao fazer esta viagem, o motorista passa as 2 h sem uma paragem de 5 min, faz a pausa aqui.
+  // (por agora o motorista é o autocarro; com as chapas passa a ser o serviço do motorista)
+  if(S-ra<5){const sa=simDrv(ln,p.h,p.c,t,lv);const R2=servedR(ln,h,c);const dur=K(c.t[R2[R2.length-1]])-S;if(sa>=120||sa+Math.max(0,S-ra)+dur>120){const v2=Math.max(0,ra+5-S);if(v2>v){brk=v2-v;v=v2}}}
+  return {v,p:pe!=null?Object.assign({},p,{l:pl}):p,ra,brk,pausa:S-ra<5&&brk>=0&&v>0&&brk>0}}
+// minutos de condução desde a última paragem de 5 min ou mais, no fim da viagem c (cache 15 s)
+const DRV=new Map();
+function simDrv(ln,h,c,t,lv){const k=lv,m=DRV.get(c);if(m&&m[k]&&Math.abs(Date.now()-m[k].ts)<15000)return m[k].v;const d=new Date(),n=K(d.getHours()*60+d.getMinutes());
+  const R=servedR(ln,h,c);if(R.length<2)return 0;const f=R[0],l=R[R.length-1];const per=simDelays(ln,h,c,t,n<K(c.t[f]),lv)||[];const dep=K(c.t[f])+(per[f]||0),arr=K(c.t[l])+(per[l]||0);
+  const cy=simCarry(ln,h,c,t,lv);let s0=0;if(cy){const gap=dep-cy.ra;s0=gap>=5?0:simDrv(ln,cy.p.h,cy.p.c,t,lv)+Math.max(0,gap)}
+  const v=s0+Math.max(0,arr-dep);const o=m||{};o[k]={v,ts:Date.now()};DRV.set(c,o);return v}
 // atraso (min, arredondado) da viagem c na linha ri, ou null se a viagem ainda não partiu / não há simulação
 function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==null)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());if(n<K(c.t[f]))return null;return per[ri]}
 // previsão (min) para uma viagem que parte nas próximas 3 h, ou null
@@ -906,7 +916,7 @@ function ccScan(){if(!GTRIPS||GTRIPS.day!==simDay())gBuild();const d=new Date(),
   return out}
 function ccNext(x){const dirs=simDirs(x.l.l,x.h);const m=simChain(dirs);for(const [c,p] of m)if(p.c===x.c){const h=dirs.find(h=>h.c.includes(c));return h?{h,c}:null}return null}
 function ccCause(r){const ca=r.per.ca;if(!ca)return '';const x=r.x,nm=i=>esc(x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]));const mx=o=>{let b=null,v=0;for(const k in o)if(o[k]>v){v=o[k];b=+k}return b};
-  const L=[];if(ca.carry>=1)L.push([ca.carry,`🔁 Viagem anterior chegou atrasada (+${Math.round(ca.carry)})`]);if(ca.start>=1)L.push([ca.start,`⏱️ Partida atrasada do terminal (+${Math.round(ca.start)})`]);
+  const L=[];if(ca.brk>=1)L.push([ca.brk+.01,`☕ Pausa obrigatória do motorista (5 min após 2 h) (+${Math.round(ca.brk)})`]);if(ca.carry>=1)L.push([ca.carry,`🔁 Viagem anterior chegou atrasada (+${Math.round(ca.carry)})`]);if(ca.start>=1)L.push([ca.start,`⏱️ Partida atrasada do terminal (+${Math.round(ca.start)})`]);
   if(ca.traffic>=1){const a=mx(ca.tB);L.push([ca.traffic,`🚗 Trânsito${a!=null?' perto de '+nm(a):''} (+${Math.round(ca.traffic)})`])}
   if(ca.queue>=1){const b=mx(ca.qB);L.push([ca.queue,`🚌 Fila atrás de outros autocarros${b!=null?' em '+nm(b):''} (+${Math.round(ca.queue)})`])}
   if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
@@ -938,6 +948,13 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
     h+=`<div><h4>🚗 Trânsito</h4>${HS.T.length?`<ol>${HS.T.map(o=>li(o,'perderam')).join('')}</ol>`:'<p class="obs2">Sem pontos críticos.</p>'}</div>`;
     h+=`<div><h4>🚌 Filas de autocarros</h4>${HS.Q.length?`<ol>${HS.Q.map(o=>li(o,'à espera')).join('')}</ol>`:'<p class="obs2">Sem filas.</p>'}</div>`;
     h+=`<div><h4>🔁 Terminais com partidas atrasadas</h4>${HS.C.length?`<ol>${HS.C.map(o=>li(o,'herdaram')).join('')}</ol>`:'<p class="obs2">Sem atrasos herdados.</p>'}</div></div>`}
+  {// (Daniel) pausas obrigatórias dos motoristas (5 min a cada 2 h), na próxima hora
+    const d=new Date(),now=d.getHours()*60+d.getMinutes();const co0=CO;const B=[];
+    try{for(const x of GTRIPS.T){if(CCF.lote&&x.k!==CCF.lote)continue;const tn=((now-x.co)%1440+1440)%1440;if(x.dep<tn-2||x.dep>tn+60)continue;CO=x.co;const cy=simCarry(x.l.l,x.h,x.c,x.t,1);if(cy&&cy.brk>=1)B.push({x,cy})}}finally{CO=co0}
+    B.sort((a,b)=>a.x.dep-b.x.dep);
+    h+=`<h3>☕ Pausas obrigatórias dos motoristas (próxima hora)</h3><p class="obs2">Regra: 5 min de pausa a cada 2 h de condução. Por agora cada autocarro conta como um motorista; com as chapas passa a contar o serviço de cada motorista.</p>`;
+    h+=B.length?`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Terminal</th><th>Chega</th><th>Pausa</th><th>Parte</th><th>Atraso na partida</th></tr></thead><tbody>${B.slice(0,40).map(({x,cy})=>{const H=v=>hm((Math.round(v)+x.co)%1440);const f=servedR(x.l.l,x.h,x.c)[0];
+      return `<tr><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${esc(TC(x.h.s[f]))}</td><td>${H(cy.ra)}</td><td>${H(cy.ra)}–${H(cy.ra+5)}</td><td>${H(K(x.c.t[f])+cy.v)} <small>(era ${hm(x.c.t[f]%1440)})</small></td><td><span class="dl w">+${Math.round(cy.v)} min</span></td></tr>`}).join('')}</tbody></table></div>`:`<div class="soon">Nenhuma pausa obrigatória a provocar atrasos na próxima hora.</div>`}
   h+=`<h3>Viagens encurtadas hoje</h3>`;
   const ids=Object.keys(C.short);
   h+=ids.length?`<table class="cct"><tbody>${ids.map(id=>{const g=(C.log||[]).find(z=>z.id===id)||{};return `<tr><td>${esc(g.txt||id)}</td><td><button class="ccbtn" data-ccundo="${esc(id)}">Desfazer</button></td></tr>`}).join('')}</tbody></table>`:`<div class="soon">Nenhuma viagem encurtada hoje.</div>`;
