@@ -38,6 +38,11 @@ input[type=search]{width:min(260px,70vw)}
 .op[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
 .opv{padding:24px max(4vw,16px) 48px}.opv h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}.opv p{color:var(--mute);margin:0}
+body.mapa .top:has(#types),body.mapa #lots,body.mapa #pvn,body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load{display:none!important}
+.mapv{padding:12px max(4vw,16px) 0}.mapv[hidden]{display:none}#gmap{height:calc(100vh - 210px);min-height:420px;border-radius:12px;z-index:0}
+.gbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}.gbar small{color:var(--mute)}
+.busp{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 5px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);font:700 12px/1 "Barlow",sans-serif;white-space:nowrap;box-sizing:border-box}
+.busi{display:grid;place-items:center}.gpop{font:500 13px/1.45 "Barlow",sans-serif}.gpop .busp{box-shadow:none;border:0}
 body.op-off .top:has(#types),body.op-off #lots,body.op-off #pvn,body.op-off #vsw,body.op-off #main,body.op-off #ligv,body.op-off #load{display:none!important}
 .lots{display:flex;gap:0;margin-top:16px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
 .lot{flex:none;border:0;background:none;padding:10px 18px 12px;cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;color:var(--mute);border-bottom:5px solid transparent}
@@ -267,7 +272,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
     <input type="search" id="q" placeholder="Procurar linha ou local" aria-label="Procurar linha ou local">
   </div>
 </header>
-<nav class="ops" id="ops" role="tablist" aria-label="Operadores"><button class="op" role="tab" data-op="unir" aria-selected="true">Unir<small id="opn"></small></button><button class="op" role="tab" data-op="antigas" aria-selected="false">Antigas Operadoras</button></nav>
+<nav class="ops" id="ops" role="tablist" aria-label="Operadores"><button class="op" role="tab" data-op="unir" aria-selected="true">Unir<small id="opn"></small></button><button class="op" role="tab" data-op="antigas" aria-selected="false">Antigas Operadoras</button><button class="op opm" role="tab" data-mapa="1" aria-selected="false">🗺️ Mapa</button></nav>
 <section class="opv" id="opv" hidden><h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p></section>
 <div class="top" style="padding-top:12px"><div class="chips" id="types" role="group" aria-label="Tipo de horário"></div></div>
 <nav class="lots" id="lots" role="tablist" aria-label="Lotes"></nav>
@@ -275,6 +280,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 <div class="vsw" id="vsw" hidden role="tablist" aria-label="Secção"><button data-v="h" aria-selected="true">Horários</button></div>
 <div id="load">A carregar horários…</div>
 <section class="ligv" id="ligv" hidden></section>
+<section class="mapv" id="mapv" hidden></section>
 <div class="main" id="main" hidden>
   <aside class="side" id="side" aria-label="Linhas"></aside>
   <section class="view" id="view" aria-live="polite"></section>
@@ -763,6 +769,50 @@ function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==nu
 // previsão (min) para uma viagem que parte nas próximas 3 h, ou null
 function simFc(ln,h,c,ri,t){if(D===DA)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());const w=K(c.t[f])-n;if(w<0||w>180)return null;const per=simDelays(ln,h,c,t,true);return per&&per[ri]!=null?per[ri]:null}
 // (Daniel, 12 dez) autocarros simulados: uma viagem em curso = um ícone que anda pelo traçado segundo as horas do horário (não é GPS).
+function busPill(ln,k,l){const bg=LC(k,l),fg=LT(k,l),w=Math.max(34,String(ln).length*9+14);
+  return L.divIcon({className:'busi',html:`<span class="busp" style="background:${bg};color:${fg}">${esc(ln)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
+// (Daniel, 12 dez) botão "Mapa": todos os autocarros da Unir em circulação agora (simulados a partir dos horários). Tocar num autocarro mostra o percurso da linha.
+let GMAP=null,GMK=new Map(),GSEL=null,GIV=null,GTRIPS=null;
+const GP=new WeakMap();
+function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
+  P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
+function gType(k,l){const d=new Date();if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
+function gBuild(){const out=[];for(const k of Object.keys(DU.lotes))for(const l of DU.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
+  dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}
+  GTRIPS={day:simDay(),T:out};return out}
+function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D!==DU)return;if(!GTRIPS||GTRIPS.day!==simDay())gBuild();
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO;let n=0;
+  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;
+    const P=gStops(x.h);if(P.length<2)continue;const per=simDelays(x.l.l,x.h,x.c,x.t);const T=[];P.forEach((p,j)=>{const v=x.c.t[p.ri];if(v!=null)T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)continue;
+    if(tn<T[0][1]||tn>T[T.length-1][1])continue;let a=0;while(a<T.length-2&&T[a+1][1]<tn)a++;const [j0,t0]=T[a],[j1,t1]=T[a+1];const f=t1>t0?Math.min(1,Math.max(0,(tn-t0)/(t1-t0))):0;
+    const pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const dd=per?Math.round(per[P[j1].ri]||0):0;
+    const dst=(x.c.d?String(x.c.d):x.h.d).split(' - ').pop().replace(/\s+VIA\s.*$/i,'');
+    const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1]};on.add(x.c);n++;
+    let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m)}else m.setLatLng(pos);
+    m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}`;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'});
+    if(GSEL===x.c)gPopup(m)}}finally{CO=co0}
+  for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);if(GSEL===c)gClear()}
+  const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
+let GROUTE=null;
+function gClear(){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup()}
+function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
+  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}</small><br><a href="#l${esc(x.k)}-${encodeURIComponent(x.l.l)}">Abrir horário da linha ${esc(x.l.l)}</a></div>`;
+  if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}
+function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
+  GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
+  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:4,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
+  const g=GROUTE;roadPath(ll).then(rd=>{if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
+  gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
+function openMapa(){document.body.classList.add('mapa');document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(!!x.dataset.mapa)));
+  const v=$('mapv');v.hidden=false;
+  if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
+  if(GMAP){GMAP.invalidateSize();gTick();return}
+  v.innerHTML=`<div class="gbar"><b id="gcnt">A calcular…</b><small>Autocarros simulados a partir dos horários de hoje (não é GPS). Toca num autocarro para ver o percurso da linha.</small></div><div id="gmap"></div>`;
+  loadLeaflet().then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+    if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
+    m.setView([41.18,-8.6],11);m.on('click',gClear);gTick();GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+function closeMapa(){if(!document.body.classList.contains('mapa'))return;document.body.classList.remove('mapa');$('mapv').hidden=true}
 function busLayer(m,P,h,col,ll){
   let path,cum,sd;const R=Math.PI/180;
   const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
@@ -773,7 +823,8 @@ function busLayer(m,P,h,col,ll){
   // (Daniel) dentro de cada troço, o tempo reparte-se pela lentidão real (TomTom): onde está vermelho o autocarro anda devagar ou quase parado
   function segDist(d0,d1,f){if(!(d1>d0))return d0;const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const x=realF(realGet(p[0],p[1],450))||1;w.push(x);W+=x}
     let acc=0;const tgt=f*W;for(let i=0;i<N;i++){if(acc+w[i]>=tgt)return d0+(d1-d0)*(i+(tgt-acc)/w[i])/N;acc+=w[i]}return d1}
-  const icon=L.divIcon({className:'busi',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0074c8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">🚌</span>`,iconSize:[26,26],iconAnchor:[13,13]});
+  // (Daniel) em vez do 🚌, etiqueta com o número da linha na cor do lote (4N com letras pretas)
+  const icon=busPill(curLine().l,st.lote,curLine());
   const mk={};
   function tick(){
     if(m!==LMAP){clearInterval(iv);return}if(!m._container.isConnected)return;
@@ -877,7 +928,7 @@ document.addEventListener('change',e=>{if(e.target.id==='stp'){st.stop=+e.target
 $('dt').addEventListener('change',e=>{if(!e.target.value)return;st.date=e.target.value;st.manual=false;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
-addEventListener('hashchange',()=>{const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
+addEventListener('hashchange',()=>{if(document.body.classList.contains('mapa')){closeMapa();document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.op===(D===DA?'antigas':'unir'))))}const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
 st.date=localISO(new Date());$('dt').value=st.date;
 let lastDay=localISO(new Date());
 function tick(){
@@ -917,7 +968,7 @@ async function setOp(op,fromH){
   const ks=lotKeys();if(!D.lotes[st.lote])st.lote=ks[0];
   if(!(fromH&&fromHash()))pickFirst();setHash();renderAll();
 }
-document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();setOp(b.dataset.op)});
+document.getElementById('ops').addEventListener('click',async e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();if(b.dataset.mapa){if(D&&D!==DU)await setOp('unir');openMapa();return}const was=document.body.classList.contains('mapa');closeMapa();if(was&&(b.dataset.op==='antigas')===(D===DA))document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x===b)));setOp(b.dataset.op)});
 }
 </script>
 </body>
