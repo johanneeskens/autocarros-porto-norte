@@ -94,7 +94,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .tt thead th.st{background:var(--soft);z-index:3}
 .tt tr:hover th.st{text-decoration:underline}
 .tt td.e{color:var(--line)}
-.tt .nowc{background:var(--now)}
+.tt .nowc{background:var(--now)}.tt .busc{background:#ffe7a3!important;color:#111}.tt thead .busc{box-shadow:inset 0 3px 0 var(--lc)}.tt tr.busr td.busc{outline:2px solid var(--lc);outline-offset:-2px;font-weight:700}.glink{all:unset;cursor:pointer;color:#0b57d0;text-decoration:underline}
 .tt .past{color:var(--mute)}
 .tt td.b{font-weight:700}
 .leg{font-size:14px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none;display:grid;gap:2px}
@@ -442,7 +442,7 @@ function renderView(){
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
   html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=MAD(st.lote)?0:180;
-  const nx=nextIdx(h.c);
+  const nx=nextIdx(h.c);const TR=st.trip&&st.trip.k===st.lote+'|'+st.line+'|'+st.dir+'|'+t?st.trip:null;const bc=i=>TR&&i===TR.i?' busc':'';
   let nxt='';
   if(isLive()){
     if(nx>=0){const dep=colDep(h.c[nx]);const fi=h.c[nx].t.findIndex(x=>x!=null);let li=-1;h.c[nx].t.forEach((x,k)=>{if(x!=null)li=k});let diff=(dep-nowMin()+1440)%1440;nxt=`<span class="next">Próxima partida <b>${hm(dep)}</b> de ${esc(h.s[fi])}${li>fi?` com destino a <b>${esc(h.s[li])}</b>`:''} · ${diff===0?'A partir':'daqui a '+(diff<60?diff+' min':Math.floor(diff/60)+' h '+String(diff%60).padStart(2,'0'))}</span>`}
@@ -460,12 +460,12 @@ function renderView(){
   const PBTN=(psI)=>psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(D.stops[psI].c)} (novo separador)" aria-label="Ver todas as linhas na paragem">🚏</a>`:'';
   const gridTable=(onlyPts)=>{
     const n=nowMin(),today=isLive();
-    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}" ${c.n?`title="${esc(c.n)}"`:''}>${mark(c)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>`;
+    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${mark(c)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>`;
     const ends=h.c.map(c=>{let f=-1,l=-1;c.t.forEach((v,k)=>{if(v!=null){if(f<0)f=k;l=k}});return [f,l]});
     h.s.forEach((s,ri)=>{
       const ek=h.k&&h.k[ri],es=h.e&&h.e[ri];if(onlyPts&&es)return;
       const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,s,h.d);
-      g+=`<tr${es?' class="est"':''}><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const x=c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}">${hm(x)}</td>`}).join('')+'</tr>';
+      g+=`<tr class="${es?'est':''}${TR&&TR.ri===ri?' busr':''}"><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const x=c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}${bc(i)}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${bc(i)}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}">${hm(x)}</td>`}).join('')+'</tr>';
     });
     return g+'</tbody></table></div>'};
   const hasE=h.e&&h.e.some(x=>x);
@@ -486,7 +486,7 @@ function renderView(){
   if(vars.length)html+=`<ul class="leg">${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
   const gn=(st.lote==='4'||st.lote==='4N')?(((D.notes||{})['4']||{})[t]||[]):[];if(gn.length)html+=`<div class="notes">Observações do lote 4<ul>${gn.map(x=>`<li>${esc(x.replace(/^-\s*/,''))}</li>`).join('')}</ul></div>`;
   v.innerHTML=html;
-  const nc=v.querySelector('thead .nowc');
+  const nc=v.querySelector('thead .busc')||v.querySelector('thead .nowc');
   const sc=v.querySelector('.scroll');const vkey=st.lote+'|'+st.line+'|'+st.dir+'|'+t;
   if(sc){if(window._tick&&window._vk===vkey)sc.scrollLeft=window._sl||0;else if(nc)sc.scrollLeft=Math.max(0,nc.offsetLeft-sc.querySelector('th.st').offsetWidth-60);sc.addEventListener('scroll',()=>{window._sl=sc.scrollLeft},{passive:true})}
   window._vk=vkey;
@@ -959,13 +959,14 @@ function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D
   declutter(GMAP,GMK.values());
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
 let GROUTE=null;
+function gTripAttr(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc([x.k,x.l.l,x.t,d,ci,ri==null?'':ri].join('|'))}
 function gClear(){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup()}
 function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
-  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="#l${esc(x.k)}-${encodeURIComponent(x.l.l)}">Abrir horário da linha ${esc(x.l.l)}</a></div>`;
+  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><button type="button" class="glink" data-gtrip="${gTripAttr(x,i.stp?i.stp.ri:i.nx.ri)}">Abrir horário desta viagem (linha ${esc(x.l.l)})</button></div>`;
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
-  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem</a>`).addTo(GROUTE));
+  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><button type="button" class="glink" data-gtrip="${gTripAttr(x,p.ri)}">🕑 Esta viagem nesta paragem</button><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
 function openMapa(){if(D!==DU)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
@@ -1205,6 +1206,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('a[target=_blank]'))return;
   const b=e.target.closest('button,th[data-s]');if(!b)return;
   if(b.dataset.gm){openMapa();return}
+  // (Daniel, 12 dez) do mapa geral para o horário: mesma linha, tipo de dia, sentido e viagem do autocarro (coluna destacada)
+  if(b.dataset.gtrip!=null){const [k,l,t,d,ci,ri]=b.dataset.gtrip.split('|');closeMapa();st.view='h';st.lote=k;st.line=l;st.dir=Math.max(0,+d);st.mode='grid';st.q='';$('q').value='';
+    if(effType(curLine()).t!==t){st.type=t;st.manual=true}st.trip={k:k+'|'+l+'|'+st.dir+'|'+t,i:+ci,ri:ri===''?null:+ri};window._vk=null;setHash();renderAll();scrollTo(0,0);
+    later(()=>{const r=document.querySelector('#view tr.busr');if(r)r.scrollIntoView({block:'center'})});return}
   if(b.dataset.ccv){openCC();return}
   if(b.closest('#lots,#pvn'))closeMapa();
   if(b.dataset.v){st.view=b.dataset.v;renderAll();return}
@@ -1216,8 +1221,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.gl){st.view='h';st.lote=b.dataset.gk;st.line=b.dataset.gl;st.dir=b.dataset.gd!=null?+b.dataset.gd:0;st.stop=b.dataset.gs!=null?+b.dataset.gs:0;if(b.dataset.gs!=null)st.mode='hour';st.q='';$('q').value='';setHash();renderAll();scrollTo(0,0);return}
   if(b.dataset.t){st.type=b.dataset.t;st.manual=true;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView();return}
   if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();b.parentElement.querySelectorAll('.lot').forEach(x=>x.setAttribute('aria-selected',x===b));later(renderAll);return}
-  if(b.classList.contains('li')){st.lote=b.dataset.k;st.line=b.dataset.l;st.dir=0;st.stop=0;save();setHash();markCur(b);later(renderAll);if(innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});return}
-  if(b.dataset.d!=null){st.dir=+b.dataset.d;st.stop=0;renderView();return}
+  if(b.classList.contains('li')){st.trip=null;st.lote=b.dataset.k;st.line=b.dataset.l;st.dir=0;st.stop=0;save();setHash();markCur(b);later(renderAll);if(innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.d!=null){st.trip=null;st.dir=+b.dataset.d;st.stop=0;renderView();return}
   if(b.dataset.m){st.mode=b.dataset.m;save();renderView();return}
   if(b.dataset.s!=null){st.stop=+b.dataset.s;st.mode='hour';save();renderView();return}
 });
