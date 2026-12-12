@@ -242,11 +242,11 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .trt button[aria-selected=true]{border-bottom-color:var(--lc)}.trip .trt .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2b8a3e;margin-right:6px;vertical-align:middle;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.25}}
 .trip .trp{all:unset;cursor:pointer;color:var(--mute);font:600 15px "Barlow",sans-serif;padding:8px 0}
-.trip .trl{list-style:none;margin:0;padding:0 4px 0 18px;position:relative;max-height:440px;overflow-y:auto}
-.trip .trl:before{content:"";position:absolute;left:5px;top:10px;height:calc(100% - 20px);min-height:100%;width:4px;background:var(--lc);border-radius:2px}
+.trip .trl{list-style:none;margin:0;padding:0 4px 0 26px;position:relative;max-height:440px;overflow-y:auto}
+.trip .trl li:before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:4px;background:var(--lc)}.trip .trl li:first-child:before{top:50%}.trip .trl li:last-child:before{bottom:50%}
 .trip .trl li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);position:relative}
-.trip .tdot{position:absolute;left:-17px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--lc)}
-.trip li.here .tdot{width:16px;height:16px;left:-20px;background:#fff;box-shadow:0 0 0 3px var(--lc)}
+.trip .tdot{position:absolute;left:-19px;z-index:1;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--lc)}
+.trip li.here .tdot{width:16px;height:16px;left:-22px;background:#fff;box-shadow:0 0 0 3px var(--lc)}
 .trip li.gone{opacity:.5}.trip li.est .tn{font-weight:400}
 .trip .tn{flex:1;min-width:0;font:600 17px/1.25 "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
