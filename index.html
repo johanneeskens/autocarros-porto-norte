@@ -1129,9 +1129,9 @@ async function osrmRun(pts,out){const N=25;
 const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.008418,-8.626255],[41.154133,-8.631645],[[41.039477,-8.631475,0],[41.094305,-8.628975,0]]],
   [[41.008415,-8.625526],[41.154139,-8.631637],[[41.039477,-8.631475,0],[41.094305,-8.628975,0]]],
-  // (Daniel, 12 dez) 9514: Anta esp:45/esp:183 <-> vng:2072/vng:255 também pela A29 e A44 (não pela A1)
-  [[41.008418,-8.626255],[41.119145,-8.605826],[[41.039477,-8.631475,0],[41.094305,-8.628975,0]]],
-  [[41.008415,-8.625526],[41.119608,-8.606368],[[41.039477,-8.631475,0],[41.094305,-8.628975,0]]]];
+  // (Daniel, 12 dez) 9514: Anta esp:45/esp:183 <-> vng:2072/vng:255 pela A29 até ao nó com a A1, depois A1 até Santo Ovídio (só o ponto da A29)
+  [[41.008418,-8.626255],[41.119145,-8.605826],[[41.039477,-8.631475,0]]],
+  [[41.008415,-8.625526],[41.119608,-8.606368],[[41.039477,-8.631475,0]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W);else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>w.length>2?[w[0],w[1],(w[2]+180)%360]:w))}o.push(pts[i])}return o}
 function roadKey(ll){const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
