@@ -401,7 +401,7 @@ function renderView(){
     if(nx>=0){const dep=colDep(h.c[nx]);const fi=h.c[nx].t.findIndex(x=>x!=null);let li=-1;h.c[nx].t.forEach((x,k)=>{if(x!=null)li=k});let diff=(dep-nowMin()+1440)%1440;nxt=`<span class="next">Próxima partida <b>${hm(dep)}</b> de ${esc(h.s[fi])}${li>fi?` com destino a <b>${esc(h.s[li])}</b>`:''} · ${diff===0?'A partir':'daqui a '+(diff<60?diff+' min':Math.floor(diff/60)+' h '+String(diff%60).padStart(2,'0'))}</span>`}
     else nxt='<span class="next">Sem mais partidas hoje neste sentido.</span>';
   }
-  html+=`<div class="bar">${nxt||'<span></span>'}<span class="seg" role="group" aria-label="Vista"><button data-m="grid" aria-pressed="${st.mode==='grid'}">Grelha</button><button data-m="hour" aria-pressed="${st.mode==='hour'}">Por hora</button></span></div>`;
+  html+=`<div class="bar">${nxt||'<span></span>'}<span class="seg" role="group" aria-label="Vista"><button data-m="grid" aria-pressed="${st.mode==='grid'}">${D===DA?'Grelha':'Tempo real'}</button><button data-m="hour" aria-pressed="${st.mode==='hour'}">Por hora</button></span></div>`;
   const TPH=st.mode==='grid'?tripPanel(line.l,h,t):'';html+=TPH;
   // variants legend
   const vars=[];const vk=c=>c.d||'';
