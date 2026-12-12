@@ -681,7 +681,7 @@ const SIM={grid:null,norm:1,cache:new Map(),day:''};
 const TT_KEY='TDsMYS3N6WFf7l742lkvCeu0QtNEtshZ';
 const REAL=new Map(),REALQ=new Map();
 function realKey(la,lo){return la.toFixed(3)+','+lo.toFixed(3)}
-function realGet(la,lo){let b=null,bd=1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
+function realGet(la,lo,rad){let b=null,bd=rad||1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
 async function realFetch(pts){
   if(!GH||!TT_KEY)return;let got=0;
   for(const [la,lo] of pts){const k=realKey(la,lo);const now=Date.now();
@@ -698,8 +698,8 @@ async function realFetch(pts){
 const REALH=new WeakMap();
 function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.now()-last<300000)return;REALH.set(h,Date.now());
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
-  const P=[];h.k.forEach((c,i)=>{if(h.e&&h.e[i])return;const s=c&&SK[c]!=null?D.stops[SK[c]]:null;if(s&&s.g)P.push(s.g)});
-  const N=12,pick=P.length<=N?P:Array.from({length:N},(_,i)=>P[Math.round(i*(P.length-1)/(N-1))]);realFetch(pick)}
+  const P=[];h.k.forEach((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;if(s&&s.g)P.push(s.g)});
+  const N=24,pick=P.length<=N?P:Array.from({length:N},(_,i)=>P[Math.round(i*(P.length-1)/(N-1))]);realFetch(pick)}
 function simGrid(){if(SIM.grid)return;const g=new Map(),C=0.005;(D.stops||[]).forEach(s=>{if(!s.g)return;const k=Math.floor(s.g[0]/C)+'|'+Math.floor(s.g[1]/C);g.set(k,(g.get(k)||0)+1)});SIM.grid=g;
   const v=[];(D.stops||[]).forEach(s=>{if(s.g)v.push(simCount(s.g[0],s.g[1]))});v.sort((a,b)=>a-b);SIM.norm=v[Math.floor(v.length*.9)]||1}
 function simCount(la,lo){const C=0.005,a=Math.floor(la/C),b=Math.floor(lo/C);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=SIM.grid.get((a+i)+'|'+(b+j))||0;return n}
@@ -741,6 +741,9 @@ function busLayer(m,P,h,col,ll){
     sd=[];let k=0;P.forEach(p=>{const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])})}
   function at(d){let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [path[lo][0]+(path[hi][0]-path[lo][0])*f,path[lo][1]+(path[hi][1]-path[lo][1])*f]}
   setPath(ll);
+  // (Daniel) dentro de cada troço, o tempo reparte-se pela lentidão real (TomTom): onde está vermelho o autocarro anda devagar ou quase parado
+  function segDist(d0,d1,f){if(!(d1>d0))return d0;const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const r=realGet(p[0],p[1],450);const x=r==null?1:Math.min(r,8);w.push(x);W+=x}
+    let acc=0;const tgt=f*W;for(let i=0;i<N;i++){if(acc+w[i]>=tgt)return d0+(d1-d0)*(i+(tgt-acc)/w[i])/N;acc+=w[i]}return d1}
   const icon=L.divIcon({className:'busi',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0074c8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">🚌</span>`,iconSize:[26,26],iconAnchor:[13,13]});
   const mk={};
   function tick(){
@@ -748,7 +751,7 @@ function busLayer(m,P,h,col,ll){
     const live=isLive();const d=new Date();const tn=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);const on=new Set();
     if(live)h.c.forEach((c,ci)=>{const per=simDelays(curLine().l,h,c,effType(curLine()).t);const T=[];P.forEach((p,j)=>{const v=c.t[p.ri];if(v!=null)T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)return;
       if(tn<T[0][1]||tn>T[T.length-1][1])return;let a=0;while(a<T.length-2&&T[a+1][1]<tn)a++;
-      const [j0,t0]=T[a],[j1,t1]=T[a+1];const f=t1>t0?(tn-t0)/(t1-t0):0;const pos=at(sd[j0]+(sd[j1]-sd[j0])*Math.min(1,Math.max(0,f)));on.add(ci);
+      const [j0,t0]=T[a],[j1,t1]=T[a+1];const f=t1>t0?(tn-t0)/(t1-t0):0;const pos=at(segDist(sd[j0],sd[j1],Math.min(1,Math.max(0,f))));on.add(ci);
       const dd=per?Math.round(per[P[T[a+1][0]].ri]||0):0;const tip=`Partida ${hm(c.t[P[T[0][0]].ri])} · para ${esc(P[T[T.length-1][0]].n)} · ${dd>=1?'+'+dd+' min':'a horas'}`;if(!mk[ci]){mk[ci]=L.marker(pos,{icon,zIndexOffset:1000}).addTo(m).bindTooltip(tip,{direction:'top'})}else{mk[ci].setLatLng(pos);mk[ci].setTooltipContent(tip)}});
     for(const ci in mk)if(!on.has(+ci)){mk[ci].remove();delete mk[ci]}}
   const iv=setInterval(tick,3000);tick();
