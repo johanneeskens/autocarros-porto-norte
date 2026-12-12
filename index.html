@@ -247,7 +247,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .trl li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);position:relative}
 .trip .tdot{position:absolute;left:-19px;z-index:1;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--lc)}
 .trip li.here .tdot{width:16px;height:16px;left:-22px;background:#fff;box-shadow:0 0 0 3px var(--lc)}
-.trip li.gone{opacity:.5}.trip li.est .tn{font-weight:400}
+.trip li.gone{opacity:.75}.trip .late2{color:light-dark(#d9480f,#ffa94d);font-weight:600}.trip .early2{color:light-dark(#c92a2a,#ff6b6b);font-weight:600}.trip li.est .tn{font-weight:400}
 .trip .tn{flex:1;min-width:0;font:600 17px/1.25 "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
@@ -652,7 +652,8 @@ function tripPanel(ln,h,t){
   const nxt=C.filter(x=>!x.started).sort((a,b)=>a.dep-b.dep).slice(0,Math.max(2,4-run.length));
   const tabs=[...run,...nxt];if(!tabs.length)return '';
   let sel=tabs.find(x=>x.ci===TRIPSEL);if(!sel){sel=tabs[0];TRIPSEL=sel.ci}
-  const st2=(x,i)=>{if(!x.started||x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
+  const st2=(x,i,gone)=>{if(!x.started||x.per[i]==null)return `<span class="sch">Horário</span>`;const v=Math.round(x.per[i]),sh=hm(x.c.t[i]%1440);
+    if(gone)return v>=1?`<span class="plate2 late2">Partiu ${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="early2">Partiu ${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">Partiu a horas</span>`;
     return v>=1?`<span class="late">${v} min atrasado</span> · <s>${sh}</s>`:v<=-1?`<span class="early">${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">A horas</span>`};
   const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
   const past=sel.started?cur:0;
@@ -660,7 +661,7 @@ function tripPanel(ln,h,t){
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.started?x.pt(x.R[0]):x.dep)%1440)}</button>`).join('')}</div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn">${esc(h.s[r.i])}<span class="ts">${st2(sel,r.i)}</span></span><span class="tv">${hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn">${esc(h.s[r.i])}<span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
@@ -709,7 +710,7 @@ function simDelays(ln,h,c,t){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const rnd=simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]);per=new Array(c.t.length).fill(null);
-  let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.25;per[R[0]]=dl;
+  let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.35;per[R[0]]=dl;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
     const rr=ga&&gb?realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):null;
