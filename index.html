@@ -411,7 +411,7 @@ function renderView(){
   const mark=c=>c.d?L(vars.indexOf(c.d)):'';
   // (Daniel, 12 dez) grelha principal só com os pontos com hora (como a STCP); a grelha completa (todas as paragens) fica escondida por cima do mapa
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
-  const PBTN=(psI)=>psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Abrir os postaletes da paragem ${esc(D.stops[psI].c)} num novo separador" aria-label="Abrir os postaletes da paragem">🚏</a>`:'';
+  const PBTN=(psI)=>psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(D.stops[psI].c)} (novo separador)" aria-label="Ver todas as linhas na paragem">🚏</a>`:'';
   const gridTable=(onlyPts)=>{
     const n=nowMin(),today=isLive();
     let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}" ${c.n?`title="${esc(c.n)}"`:''}>${mark(c)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>`;
@@ -427,7 +427,7 @@ function renderView(){
     html+=gridTable(hasE);
   }else{
     if(st.stop>=h.s.length)st.stop=0;
-    {const ek=h.k&&h.k[st.stop];const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,h.s[st.stop]||'',h.d);html+=`<label style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;font-size:15px">Partidas de <select id="stp">${h.s.map((s,i)=>`<option value="${i}" ${i===st.stop?'selected':''}>${esc(s)}</option>`).join('')}</select>${psI!=null?`<a class="cl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none" title="Abrir num novo separador">🚏 Postaletes da paragem ${esc(D.stops[psI].c)}</a>`:''}</label>`;}
+    {const ek=h.k&&h.k[st.stop];const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,h.s[st.stop]||'',h.d);html+=`<label style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;font-size:15px">Partidas de <select id="stp">${h.s.map((s,i)=>`<option value="${i}" ${i===st.stop?'selected':''}>${esc(s)}</option>`).join('')}</select>${psI!=null?`<a class="cl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none" title="Abrir num novo separador">🚏 Todas as linhas na paragem ${esc(D.stops[psI].c)}</a>`:''}</label>`;}
     const by={};const n=nowMin(),today=isLive();
     const nxStop=today?(()=>{let b=null;h.c.forEach(c=>{const x=c.t[st.stop];if(x!=null&&K(x)>=K(n)&&(b==null||K(x)<K(b)))b=x});return b})():null;
     h.c.forEach(c=>{const x=c.t[st.stop];if(x==null)return;const hh=Math.floor(x/60);(by[hh]=by[hh]||[]).push([x,mark(c)])});
@@ -669,7 +669,7 @@ function tripPanel(ln,h,t){
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm(Math.round(x.pt(x.R[0]))%1440)}</button>`).join('')}</div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Abrir os postaletes da paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm(Math.round(r.p)%1440)}</span></li>`}).join('')+'</ol>';
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
@@ -787,7 +787,7 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
   roadPath(ll).then(rd=>{if(!rd||!m._container||!m._container.isConnected)return;straight.remove();L.polyline(rd,{color:col,weight:6,opacity:1}).addTo(m).bringToBack();L.polyline(rd,{color:'#15171a',weight:11,opacity:.9}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
   // (Daniel) todas as paragens com o mesmo ponto branco (os pontos com hora não se distinguem)
   P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:4.5,color:col,weight:2,fillColor:'#fff',fillOpacity:1}).addTo(m);
-    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir os postaletes</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
+    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Todas as linhas na paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function routeMap(h){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
