@@ -761,7 +761,8 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};per.ca=CA;
-  const hold=(i,v)=>LD&&LD[i]!=null&&K(c.t[i])+v<LD[i]+.5&&LD[i]+.5-K(c.t[i])<=25?LD[i]+.5-K(c.t[i]):v;
+  // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
+  let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;if(w<=0||w>2||qT+w>5)return v;qT+=w;return v+w};
   const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;const eT=rnd()<.35;per[R[0]]=dl;
   // (Daniel) causas do atraso, para o centro de controlo
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
