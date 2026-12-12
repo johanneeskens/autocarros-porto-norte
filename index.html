@@ -673,8 +673,9 @@ function tripPanel(ln,h,t){
   {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
-function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh()}
-function tripRefresh(){const el=document.getElementById('trip');if(!el||!TRIPH)return;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(n)el.outerHTML=n;else el.remove()}
+function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh(true)}
+// (Daniel) ao atualizar, a lista e os separadores mantêm a posição do scroll (só volta ao topo ao mudar de viagem)
+function tripRefresh(top){const el=document.getElementById('trip');if(!el||!TRIPH)return;const l=el.querySelector('.trl'),tb=el.querySelector('.trt');const st=l?l.scrollTop:0,sl=tb?tb.scrollLeft:0;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(!n){el.remove();return}el.outerHTML=n;const e2=document.getElementById('trip');if(!e2)return;const l2=e2.querySelector('.trl'),t2=e2.querySelector('.trt');if(t2)t2.scrollLeft=sl;if(l2&&top!==true)l2.scrollTop=st}
 setInterval(tripRefresh,20000);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-trip],#trip [data-trpast]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.trpast){TRIPPAST=!TRIPPAST;tripRefresh()}else tripSel(+b.dataset.trip)},true);
 // (Daniel, 12 dez) TEMPO REAL SIMULADO. Não há dados reais: para cada viagem do dia sorteia-se (sempre igual para o mesmo dia e viagem)
