@@ -1106,10 +1106,14 @@ async function osrmRun(pts,out){const N=25;
     const r=await fetch(u);if(!r.ok)return false;const j=await r.json();if(j.code!=='Ok'||!j.routes||!j.routes[0])return false;
     const g=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);if(out.length)g.shift();out.push(...g)}
   return true}
+// (Daniel, 12 dez) pontos de passagem escondidos: a 2046 vai de Feira (Z. Comercial) smf:564 a Guetim esp:114 pela N223 e A29 (nó de Maceda), não pela A1
+const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]]];
+function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
+  for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W);else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse())}o.push(pts[i])}return o}
 async function roadPath(ll){
-  const pts=ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]);if(pts.length<2)return null;
-  const key='rd4:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;const ck='rd4:'+hk+':'+pts.length;
+  const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
+  const key='rd5:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;const ck='rd5:'+hk+':'+pts.length;
   try{const c=localStorage.getItem(ck);if(c)return JSON.parse(c)}catch(e){}
   const out=[];let run=[pts[0]];
   for(let i=1;i<=pts.length;i++){
