@@ -252,7 +252,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
 .trip .tv{font:600 18px "Barlow",sans-serif;font-variant-numeric:tabular-nums}.trip li.here .tv{font-size:24px;font-weight:700}
-.fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.pass{font-size:18px!important;color:light-dark(#2b8a3e,#69db7c);animation:blink 1.6s infinite}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.pass{font-size:18px!important;color:light-dark(#2b8a3e,#69db7c);animation:blink 1.6s infinite}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -680,6 +680,9 @@ const SIM={grid:null,norm:1,cache:new Map(),day:''};
 // r = velocidade livre / velocidade atual (1 = sem trânsito). Guardado 5 min no browser. Sem resposta, fica a simulação por zona.
 const TT_KEY='TDsMYS3N6WFf7l742lkvCeu0QtNEtshZ';
 const REAL=new Map(),REALQ=new Map();
+// (Daniel, 12 dez) as nossas 4 classes, pela velocidade atual / velocidade normal (s = 1/r):
+// verde s≥0,75 (normal, ×1) · laranja 0,5–0,75 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
+function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.5?1.6:s>=.25?3:8}
 function realKey(la,lo){return la.toFixed(3)+','+lo.toFixed(3)}
 function realGet(la,lo,rad){let b=null,bd=rad||1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
 async function realFetch(pts){
@@ -719,7 +722,7 @@ function simDelays(ln,h,c,t,fc){
   let dl=rnd()<.3?rnd()*2:0,e=0;const eT=rnd()<.35;per[R[0]]=dl;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const ga=G(a),gb=G(b);const dens=ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4;
-    const rr=ga&&gb&&soon?realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):null;
+    const rr=ga&&gb&&soon?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2)):null;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     if(q<R.length-1&&rnd()<.35/R.length)dl+=1+rnd()*3;
@@ -742,7 +745,7 @@ function busLayer(m,P,h,col,ll){
   function at(d){let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [path[lo][0]+(path[hi][0]-path[lo][0])*f,path[lo][1]+(path[hi][1]-path[lo][1])*f]}
   setPath(ll);
   // (Daniel) dentro de cada troço, o tempo reparte-se pela lentidão real (TomTom): onde está vermelho o autocarro anda devagar ou quase parado
-  function segDist(d0,d1,f){if(!(d1>d0))return d0;const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const r=realGet(p[0],p[1],450);const x=r==null?1:Math.min(r,8);w.push(x);W+=x}
+  function segDist(d0,d1,f){if(!(d1>d0))return d0;const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const x=realF(realGet(p[0],p[1],450))||1;w.push(x);W+=x}
     let acc=0;const tgt=f*W;for(let i=0;i<N;i++){if(acc+w[i]>=tgt)return d0+(d1-d0)*(i+(tgt-acc)/w[i])/N;acc+=w[i]}return d1}
   const icon=L.divIcon({className:'busi',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0074c8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">🚌</span>`,iconSize:[26,26],iconAnchor:[13,13]});
   const mk={};
@@ -774,7 +777,7 @@ async function roadPath(ll){
 function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)return;loadLeaflet().then(()=>{if(!el.isConnected)return;if(LMAP){try{LMAP.remove()}catch(e){}}
   const m=L.map(el,{scrollWheelZoom:false});LMAP=m;
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
-  if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
+  if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m);const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','tlg');d.innerHTML='<b>Trânsito</b><span><i style="background:#34b233"></i>Normal</span><span><i style="background:#f5a623"></i>Mais lento</span><span><i style="background:#e2261c"></i>Fila</span><span><i style="background:#7a1010"></i>Parado</span>';return d};lg.addTo(m)}
   const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.6,dashArray:'6 8'}).addTo(m);
   const bus=h?busLayer(m,P,h,col,ll):null;
   roadPath(ll).then(rd=>{if(!rd||!m._container||!m._container.isConnected)return;straight.remove();L.polyline(rd,{color:col,weight:5,opacity:.85}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
