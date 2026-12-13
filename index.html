@@ -1303,10 +1303,10 @@ const STRAIGHT=[[[41.138555,-8.609881],[41.138807,-8.609608]],[[41.141224,-8.610
 const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 function isStraight(p,q){const m=(x,L)=>L.some(c=>Math.abs(c[0]-x[0])<2e-4&&Math.abs(c[1]-x[1])<2e-4);const[A,B]=STRAIGHT;return m(p,A)&&m(q,B)?1:m(p,B)&&m(q,A)?-1:0}
 // (Daniel, 13 dez) troços absurdos: quando uma paragem fica junto a uma autoestrada (ex.: Grijó e a A1) o OSRM encosta-a à autoestrada
-// e o traçado vai até ao nó seguinte e volta. Se algum troço entre duas paragens seguidas der mais de 2,5× a distância em linha reta (+800 m),
+// e o traçado vai até ao nó seguinte e volta. Se algum troço entre duas paragens seguidas der mais de 1,7× a distância em linha reta (+1 km),
 // pede-se outra vez deixando inverter o sentido nas paragens e, se ainda falhar, também sem autoestradas; fica o resultado com menos troços absurdos.
 function osrmBad(seg,j){const R=Math.PI/180,hv=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
-  const L=j.routes[0].legs||[];let n=0;L.forEach((l,i)=>{if(seg[i+1]&&l.distance>2.5*hv(seg[i],seg[i+1])+800)n++});return n}
+  const L=j.routes[0].legs||[];let n=0;L.forEach((l,i)=>{if(seg[i+1]&&l.distance>1.7*hv(seg[i],seg[i+1])+1000)n++});return n}
 async function osrmGet(seg,ex){const u='https://router.project-osrm.org/route/v1/driving/'+seg.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(';')+'?overview=full&geometries=geojson'+(ex===2?'&exclude=motorway&continue_straight=false':ex?'&continue_straight=false':'&continue_straight=true')+(seg.some(p=>p.length>2)?'&bearings='+seg.map(p=>p.length>2?p[2]+',90':'').join(';'):'');
   const r=await fetch(u);if(!r.ok)return null;const j=await r.json();return j.code==='Ok'&&j.routes&&j.routes[0]?j:null}
 async function osrmRun(pts,out){const N=25;
@@ -1327,9 +1327,9 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W.map(V));else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 function roadKey(ll){const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd7:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd7:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('rd6:'))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd8:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd8:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd[67]:/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 async function roadPath(ll){
   const rk=roadKey(ll);if(!rk)return null;const pts=rk.pts,ck=rk.ck;
