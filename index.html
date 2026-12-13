@@ -616,7 +616,7 @@ function renderNext(s){
   return h;
 }
 // (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
-const ISNET=()=>D!==DU&&D!==DA;const SCD=s=>String(s.c).replace(/^[a-z]+:/,'');
+const ISNET=()=>D!==DU&&D!==DA;const NETC=c=>{const m=/^([a-z]+):(.*)$/.exec(String(c));return m&&NETDATA.has(m[1])?m[2]:c};const SCD=s=>String(s.c).replace(/^[a-z]+:/,'');
 function renderStopSide(){
   const q=NZ(st.pq.trim());
   const ck=c=>{const m=/^([a-z]+)\s*[-:.]?\s*(\d*)/i.exec(c)||[0,c,''];return [m[1].toLowerCase(),m[2]===''?1e9:+m[2]]};
@@ -1007,7 +1007,7 @@ function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;tr
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}finally{D=D0}}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
-  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
+  P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
 function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
@@ -1219,7 +1219,7 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
   roadPath(ll).then(rd=>{if(!rd||m!==LMAP)return;straight.remove();L.polyline(rd,{color:col,weight:6,opacity:1}).addTo(m).bringToBack();L.polyline(rd,{color:'#15171a',weight:11,opacity:.9}).addTo(m).bringToBack();if(bus)bus.setPath(rd)}).catch(()=>{});
   // (Daniel) todas as paragens com o mesmo ponto branco (os pontos com hora não se distinguem)
   P.forEach(p=>{const mk=L.circleMarker([p.la,p.lo],{radius:6,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1,pane:'stopsPane'}).addTo(m);MKS.set(p.c,mk);
-    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
+    mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
   if(INCG)incLayer(m,P,INCG,MKS);
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function routeMap(h){
