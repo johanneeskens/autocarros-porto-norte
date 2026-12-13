@@ -115,7 +115,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .vsw{display:flex;gap:6px;padding:12px max(4vw,16px) 0}
 .vsw[hidden]{display:none}
 /* Antigas Operadoras: chapa da linha com o fundo e a letra da folha, sem inverter */
-body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0 2px var(--lt)}
+/* (Daniel, 13 dez) linhas com cor própria (GATO): chapa com fundo preto e letra branca */ .band.inv .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0 2px var(--lt)} body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0 2px var(--lt)}
 .vsw button{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .vsw button[aria-selected=true]{background:var(--lc);color:var(--lt);border-color:var(--lc)}
 .ligv{padding:16px max(4vw,16px) 40px}
@@ -506,7 +506,7 @@ function renderView(){
   const ttl=TYPES.find(x=>x[0]===t)[1];
   const dd=parseDate(st.date);
   const dlab=dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
-  let html=`<div class="band"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
+  let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
