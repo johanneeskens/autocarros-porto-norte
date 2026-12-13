@@ -174,6 +174,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .pcard.pu .tile .d{font-size:3.3cqw;border-radius:1.2cqw;padding:.6cqw;min-height:0;flex:1}
 .pcard.pu .tile .wq{font-size:1.6cqw;margin-top:.4cqw;padding:.3cqw}
 .tslot{min-height:1px}
+.cxall{margin:22px 0 8px}.cxall h3{margin:0 0 4px}.pcard.pu a.tile{text-decoration:none}.pcard.pu .tile .cop{display:block;text-align:center;font:600 1.9cqw/1.1 Barlow,sans-serif;margin-top:.5cqw;opacity:.9}.pcard.pu .ptop{justify-content:flex-start;gap:3cqw}
 .caisl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font:600 14px/1.2 Barlow,sans-serif}.caisl span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:8px;padding:4px 10px 4px 4px}.caisl i{font-style:normal;font:700 13px/1 'Barlow Condensed',sans-serif;background:#15171a;color:#fff;border-radius:6px;padding:4px 7px}.caisl .rv{color:var(--mute)}
 .pcard.pu .ulogo.nlg{max-width:60cqw;object-fit:contain;object-position:left center}
 .tv2wrap{max-width:440px;margin-bottom:18px}
@@ -899,11 +900,35 @@ async function fillShared(){
   if(D===DA)return;const s=(D.stops||[])[st.ps];if(!s)return;const me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());const D0=D,ps0=st.ps;
   await loadShr();if(!SHR)return;
   const L=SHR[me+':'+s.c];if(!L||!L.length)return;
+  const PART=[];
   const rows=[];for(const [n,c] of L){let ds;try{ds=n==='unir'?DU:await loadNet(n)}catch(e){continue}if(!ds)continue;const o=(ds.stops||[]).find(x=>x.c===c);if(!o)continue;
-    if(!o.l.length)continue;const col=shrCol(ds);const ls=[...new Set(o.l.map(x=>x[0]))].sort((a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true}));
+    PART.push([n,ds,o]);if(!o.l.length)continue;const col=shrCol(ds);const ls=[...new Set(o.l.map(x=>x[0]))].sort((a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true}));
     const nm=n==='unir'?'Unir':(Object.values(ds.names||{})[0]||n);
     rows.push(`<div class="shr-r"><a class="shr-n" href="#${HK(c,ds)}">${esc(nm)}</a><span>${ls.map(x=>{const q=col[x]||['#444','#fff',''];return `<a class="shr-l" href="#l${esc(q[2])}-${encodeURIComponent(x)}" title="Abrir horário da linha ${esc(x)} (${esc(nm)})" style="background:${q[0]};color:${q[1]}">${esc(x)}</a>`}).join('')}</span><a class="shr-s" href="#${HK(c,ds)}">${esc(o.n)}</a></div>`)}
   if(D!==D0||st.ps!==ps0||!rows.length)return;const v=$('view');if(v.querySelector('.shr'))return;
+  // (Daniel, 13 dez) centrais: ao abrir uma paragem de qualquer operadora, todos os cais da central com as linhas de todas as operadoras
+  if(s.k||PART.some(([,,o])=>o.k)){
+    const NETNM=(n,ds)=>n==='unir'?'Unir':(NETS[n]?NETS[n][0]:(Object.values(ds.names||{})[0]||n));
+    const LG=n=>n==='unir'?'logos/unir.png':(NLOGO.has(n)?`logos/net/${n}.png`:'');
+    const CM=new Map(),RV=new Map(),SEEN=new Set();const add=(cais,t)=>{const z=t.n+'|'+t.e[0]+'|'+t.e[1]+'|'+cais;if(SEEN.has(z))return;SEEN.add(z);if(!CM.has(cais))CM.set(cais,[]);CM.get(cais).push(t)};
+    const take=(n,ds,o,self)=>{const col=shrCol(ds);const done=new Set();
+      for(const [cais,es] of (o.k||[]))for(const e of es){const j=o.l.findIndex(x=>x[0]===e[0]&&x[1]===e[1]);if(j<0)continue;done.add(j);add(cais,{n,ds,o,e,j,self,col})}
+      o.l.forEach((e,j)=>{if(!done.has(j))add('Sem cais · '+NETNM(n,ds),{n,ds,o,e,j,self,col})});
+      for(const [c,t] of (o.kv||[]))if(!RV.has(c))RV.set(c,t)};
+    take(D===DU?'unir':OP,D,s,true);for(const [n,ds,o] of PART)take(n,ds,o,false);
+    const key=c=>{const m=/^Cais\s*(\d+)/.exec(c);if(m)return [0,+m[1],c];const q=/^Cais\s*([A-Z])/i.exec(c);if(q)return [0,q[1].toUpperCase().charCodeAt(0)-64,c];return [1,0,c]};
+    const cs=[...CM.keys()].sort((a,b)=>{const p=key(a),q=key(b);return p[0]-q[0]||p[1]-q[1]||p[2].localeCompare(q[2],'pt')});
+    const tileC=t=>{const [ln,dst]=t.e;const q=t.col[ln]||['#444','#fff',''];const nm=NETNM(t.n,t.ds);const [a,b]=ADEST(dst);
+      const inner=`<span class="n">${esc(ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span>`;
+      return t.self?`<button class="tile" data-pl="${t.j}" aria-pressed="${t.j===st.pl}" style="--lc:${q[0]};--lt:${q[1]}">${inner}</button>`:`<a class="tile" href="#${HK(t.o.c,t.ds)}" title="Abrir a paragem ${esc(t.o.n)} (${esc(nm)})" style="--lc:${q[0]};--lt:${q[1]}">${inner}</a>`};
+    let H=`<section class="cxall"><h3>Todos os cais desta central</h3><p class="obs2">Linhas de todas as operadoras, por cais. Toca numa linha de outra operadora para abrir a paragem dela.</p>`;
+    for(const c of cs){const T=CM.get(c);const nets=[...new Set(T.map(t=>t.n))];const n=Math.ceil(T.length/9);
+      for(let q=0;q<n;q++){const P=T.slice(q*9,(q+1)*9),cap=P.length<=6?6:9;
+        H+=`<h4 class="plab">${esc(c)}${n>1?`<small> · placa ${q+1} de ${n}</small>`:''}</h4><div class="pbox"><div class="pcard pu c${cap}"><div class="ptop">${nets.map(x=>LG(x)?`<img class="ulogo nlg" src="${LG(x)}" alt="${esc(NETNM(x,T.find(t=>t.n===x).ds))}">`:`<span class="nlogo" style="--nc:${NETS[x]?NETS[x][1]:'#444'};--nt:#fff">${esc(NETNM(x,T.find(t=>t.n===x).ds))}</span>`).join('')}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(c.replace(/^Sem cais · .*/,'—'))}</span></div><div class="tiles pt">${P.map(tileC).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div></div></div>`}}
+    if(RV.size)H+=`<p class="obs">${[...RV].map(([c,t])=>`<b>${esc(c)}</b>: ${esc(t)}`).join('<br>')}</p>`;
+    H+='</section>';const sec=document.createElement('div');sec.innerHTML=H;
+    const af=[...v.querySelectorAll('.s2wrap,.bw2wrap,.tub2wrap,.pwrap,.cxwrap,.apc,.gb2wrap,.tp2wrap')].pop();
+    if(af){let a=af;while(a.parentNode&&a.parentNode!==v)a=a.parentNode;a.after(sec.firstChild)}else v.prepend(sec.firstChild)}
   const box=document.createElement('section');box.className='shr';box.innerHTML='<h4>Também nesta paragem</h4>'+rows.join('');
   const after=[...v.querySelectorAll('.s2wrap,.bw2wrap,.tub2wrap,.pwrap,.cxwrap,.apc')].pop();
   if(after&&after.parentNode===v)after.after(box);else if(after){let a=after;while(a.parentNode&&a.parentNode!==v)a=a.parentNode;a.after(box)}else v.prepend(box)}
