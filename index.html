@@ -6,7 +6,7 @@
 <title>Autocarros Porto e Norte</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0074c8"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Autocarros"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* VOICE everyday tool, calm and exact
    IDEA the printed timetable placard fixed at a bus stop: line number plate, coloured lot band, stop-by-trip grid
@@ -247,6 +247,29 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .stile .n{background:var(--lc);color:var(--lt);font:700 clamp(48px,7vw,72px)/1 Barlow,sans-serif;padding:14px 6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .stile .d{background:#8c8c8c;color:#fff;font:600 17px/1.15 "Barlow Condensed",sans-serif;padding:6px 6px 8px;text-transform:uppercase;white-space:pre-line;min-height:3.2em;display:flex;align-items:center;justify-content:center}
 .stile[aria-pressed=true]{outline:3px solid #15171a;outline-offset:3px}
+/* (Daniel, 13 dez) postalete atual da STCP, à imagem do modelo ARS4: medidas em % da largura da placa */
+.s2wrap{max-width:720px;margin-bottom:18px}
+.stcp2{container-type:inline-size;background:#fff;color:#000;border:1px solid #cfd2d6;border-radius:5cqw;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:3.6cqw 1cqw 6cqw;aspect-ratio:1988/1850;box-sizing:border-box;font-family:var(--sf)}
+.stcp2{--sf:"STCPF","Barlow Semi Condensed","Barlow Condensed",sans-serif}
+.stcp2 .s2h{display:flex;align-items:stretch;gap:1.4cqw;height:18.2cqw;padding-left:6.3cqw}
+.stcp2 .s2h img{width:31.5cqw;height:auto;align-self:center;margin-right:auto;margin-top:-1cqw}
+.stcp2 .s2id{width:29.2cqw;display:flex;flex-direction:column;gap:.5cqw}
+.stcp2 .s2id span{flex:1 1 0;background:#00dec1;color:#fff;font:500 7.4cqw/1 var(--sf);display:flex;align-items:center;justify-content:center}
+.stcp2 .s2id span u{text-decoration:none;color:#0073ca}
+.stcp2 .s2id b{flex:1 1 0;background:#0073ca;color:#fff;font:700 9.6cqw/1 var(--sf);display:flex;align-items:center;justify-content:center}
+.stcp2 .s2z{width:17.6cqw;background:#283b59;color:#fff;display:flex;flex-direction:column;padding:1.6cqw 0 0 .3cqw;overflow:hidden;box-sizing:border-box}
+.stcp2 .s2z span{font:700 4.6cqw/.9 var(--sf)}
+.stcp2 .s2z b{font:700 7.2cqw/.95 var(--sf);margin-top:.2cqw;letter-spacing:-.01em}
+.stcp2 .s2z em{font:500 5.4cqw/.8 var(--sf);font-style:normal;margin-top:auto;letter-spacing:-.03em}
+.stcp2 hr{border:0;border-top:.32cqw solid #000;border-radius:1cqw;margin:3.5cqw 0 0}
+.stcp2 h2{margin:0;padding:2.6cqw 1cqw;text-align:center;font:700 7.4cqw/1.05 var(--sf);text-transform:uppercase;letter-spacing:.01em}
+.stcp2 h2+hr{margin:0 0 3.4cqw}
+.stcp2 .s2t{display:grid;grid-template-columns:repeat(3,1fr);column-gap:3.2cqw;row-gap:3cqw}
+.stcp2 .s2l{border:0;padding:0;background:#898b8d;cursor:pointer;display:flex;flex-direction:column;text-align:center;font:inherit;height:24.4cqw}
+.stcp2 .s2l .n{background:var(--lc);color:var(--lt);height:16.7cqw;display:flex;align-items:center;justify-content:center;font:700 13.6cqw/1 var(--sf);letter-spacing:-.01em}
+.stcp2 .s2l .d{color:#fff;font:600 3.5cqw/1.15 var(--sf);text-transform:uppercase;padding:.4cqw 1cqw;white-space:pre-line}
+.stcp2 .s2l[aria-pressed=true]{outline:.6cqw solid #000;outline-offset:.5cqw}
+.s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
 
 .pnext{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .pnext h3{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
@@ -592,20 +615,22 @@ function renderNext(s){
   h+=`<p class="sub2">Horas previstas pelo horário de hoje. Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
   return h;
 }
+// (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
+const ISNET=()=>D!==DU&&D!==DA;const SCD=s=>s.cs||String(s.c).replace(/^[a-z]+:/,'');
 function renderStopSide(){
   const q=NZ(st.pq.trim());
   const ck=c=>{const m=/^([a-z]+)\s*[-:.]?\s*(\d*)/i.exec(c)||[0,c,''];return [m[1].toLowerCase(),m[2]===''?1e9:+m[2]]};
   // (desempenho) a ordem e o texto de pesquisa de cada paragem calculam-se uma vez só
-  if(!D._pord){const K2=D.stops.map(x=>ck(x.c));D._pq=D.stops.map(s=>NZ(s.n+' '+s.c+' '+(s.f||'')+' '+(s.a||'')+' '+s.m+' '+s.l.map(x=>x[0]+' '+x[1]).join(' ')));
-    D._pord=D.stops.map((s,i)=>i).sort((a,b)=>{const x=K2[a],y=K2[b];return x[0]<y[0]?-1:x[0]>y[0]?1:(x[1]-y[1])||D.stops[a].c.localeCompare(D.stops[b].c)})}
+  if(!D._pord){const NT=ISNET();const K2=D.stops.map(x=>NT?[NZ(x.m||'~'),NZ(x.n)]:ck(x.c));D._pq=D.stops.map(s=>NZ(s.n+' '+s.c+' '+(s.f||'')+' '+(s.a||'')+' '+s.m+' '+s.l.map(x=>x[0]+' '+x[1]).join(' ')));
+    D._pord=D.stops.map((s,i)=>i).sort((a,b)=>{const x=K2[a],y=K2[b];return x[0]<y[0]?-1:x[0]>y[0]?1:NT?x[1].localeCompare(y[1],'pt'):(x[1]-y[1])||D.stops[a].c.localeCompare(D.stops[b].c)})}
   const L=D._pord.filter(i=>!q||D._pq[i].includes(q)).map(i=>[D.stops[i],i]);
-  if(!window.PFX){const cnt={};for(const x of D.stops){const p=ck(x.c)[0];if(x.m){cnt[p]=cnt[p]||{};cnt[p][x.m]=(cnt[p][x.m]||0)+1}}window.PFX={};for(const p in cnt)PFX[p]=Object.entries(cnt[p]).sort((a,b)=>b[1]-a[1])[0][0]}
+  if(!D._pfx){const cnt={};for(const x of D.stops){const p=ck(x.c)[0];if(x.m){cnt[p]=cnt[p]||{};cnt[p][x.m]=(cnt[p][x.m]||0)+1}}D._pfx={};for(const p in cnt)D._pfx[p]=Object.entries(cnt[p]).sort((a,b)=>b[1]-a[1])[0][0]}const PFX=D._pfx;
   let h=`<div class="psearch"><input type="search" id="pq" placeholder="Procurar paragem, código ou linha" aria-label="Procurar paragem" value="${esc(st.pq)}"><p>${L.length} paragens</p></div>`,g=null;
   const lim=st.plim||300;
   for(const [s,i] of L.slice(0,lim)){
-    const gg=PFX[ck(s.c)[0]]||ck(s.c)[0];
+    const gg=ISNET()?(s.m||'Outros'):PFX[ck(s.c)[0]]||ck(s.c)[0];
     if(gg!==g){h+=`<div class="grp" style="top:76px">${esc(gg)}</div>`;g=gg}
-    h+=`<button class="li" data-ps="${i}" aria-current="${i===st.ps}"><span class="code">${esc(s.c)}</span><span class="t">${esc(s.n)}<br><span class="o">${esc([s.f||s.a,s.m].filter(Boolean).join(' · '))}</span><br><span class="o">${esc([...new Set(s.l.map(x=>x[0]))].join(' · '))}</span></span></button>`;
+    h+=`<button class="li" data-ps="${i}" aria-current="${i===st.ps}"><span class="code">${esc(SCD(s))}</span><span class="t">${esc(s.n)}<br><span class="o">${esc([s.f||s.a,s.m].filter(Boolean).join(' · '))}</span><br><span class="o">${esc([...new Set(s.l.map(x=>x[0]))].join(' · '))}</span></span></button>`;
   }
   if(L.length>lim)h+=`<p style="padding:12px 16px"><button class="chip" data-pmore="1">Mostrar mais ${Math.min(300,L.length-lim)} (de ${L.length-lim} restantes)</button></p>`;
   if(!L.length)h+='<p class="none" style="margin:16px">Nenhuma paragem encontrada.</p>';
@@ -635,21 +660,24 @@ function aoCards(s){
   const CH=a=>{if(a.length<=12)return [a];const n=Math.ceil(a.length/12),z=Math.ceil(a.length/n);const o=[];for(let i=0;i<a.length;i+=z)o.push(a.slice(i,i+z));return o};
   const PL=(i,n)=>n>1?` · <b>Placa ${i+1} de ${n}</b>`:'';
   const zl=z=>`<div class="zn"><span>zona</span><b>${esc(z||'—')}</b><em>andante</em></div>`;
-  const name=(pl='')=>`<div class="nm"><h2>${esc(s.n)}</h2><p>${esc(s.c)}${s.f?' · '+esc(s.f):''}${s.m?' · '+esc(s.m):''}${s.g?` · <a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}${pl}</p></div>`;
+  const name=(pl='')=>`<div class="nm"><h2>${esc(s.n)}</h2><p>${esc(ISNET()?SCD(s):s.c)}${s.f?' · '+esc(s.f):''}${s.m?' · '+esc(s.m):''}${s.g?` · <a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}${pl}</p></div>`;
   let h='';
-  if(st_.length||(!ot.length&&s.cs&&!s.dsb)){
+  if(ISNET()&&st_.length){
+    const S9=a=>{if(a.length<=9)return [a];const n=Math.ceil(a.length/9),z=Math.ceil(a.length/n);const o=[];for(let i=0;i<a.length;i+=z)o.push(a.slice(i,i+z));return o};const SP=S9(st_);
+    SP.forEach((part,pi)=>{h+=`<div class="s2wrap"><div class="apc stcp2"><div class="s2h"><img src="logos/op/stcp-logo.png" alt="STCP"><div class="s2id"><span><u>ID</u>STOP</span><b>${esc(s.cs||SCD(s))}</b></div><div class="s2z"><span>zona</span><b>${esc(s.z||'—')}</b><em>andante</em></div></div><hr><h2>${esc(s.n)}</h2><hr><div class="s2t">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];return `<button class="s2l" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d">${esc(String(dst).toLocaleUpperCase('pt'))}</span></button>`}).join('')}</div></div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:'',SP.length>1?`<b>Placa ${pi+1} de ${SP.length}</b>`:''].filter(Boolean).join(' · ')}</p></div>`});
+  }else if(st_.length||(!ot.length&&s.cs&&!s.dsb)){
     const SC=CH(st_);SC.forEach((part,pi)=>{h+=`<div class="apc stcp"><div class="ah"><div class="slogo" aria-label="STCP"><i></i>STCP</div><div class="zbox"><div class="ids"><span><u>ID</u>STOP</span><b>${esc(s.cs||'—')}</b></div>${zl(s.z)}</div></div>${name(PL(pi,SC.length))}<div class="stiles">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="stile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d">${esc(a+(b?'\n'+b:''))}</span></button>`}).join('')}</div></div>`});
   }
   if(ot.length||!st_.length){
-    const T=CTH[s.m]||['','#4a4f55','#fff','cl'];const lay=T[3];
+    const NK=ISNET()?Object.keys(D.lotes)[0]:null;const T=NK?['',LC(NK),LT(NK),'cl']:CTH[s.m]||['','#4a4f55','#fff','cl'];const lay=T[3];
     const OC=s.dsb?[[]]:CH(ot);OC.forEach((part,pi)=>{const pl=PL(pi,OC.length);
     const rows=s.dsb?'<div class="dsb">Desembarque</div>':`<div class="arows">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=G&&j===G[0]?MLAB(s,G):ADEST(dst);return `<button class="arow" data-pl="${j}" aria-pressed="${j===st.pl||!!(G&&j===G[0]&&G.includes(st.pl))}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="aop">${OPI(l?l.op:'')}</span><span class="ln">${esc(l?l.n:ln)}</span><span class="ds">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></button>`}).join('')||'<p class="none" style="margin:0">Fim de linha.</p>'}</div>`;
     const meta=`${s.f?' · '+esc(s.f):''}${s.m?' · '+esc(s.m):''}${s.g?` · <a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}${pl}`.replace(/^ · /,'');
     if(lay==='mai'){
       h+=`<div class="apc mai"><div class="mh"><div class="mlogo">MAIA</div><div class="mn"><h2>${esc(s.n)}</h2><p>${esc(MCODE(s.c))}</p><p class="mm">${meta}</p></div>${BUS}<div class="mz">Zona<b>${esc(s.z||'—')}</b></div></div>${rows}</div>`;
     }else{
-      const logo=T[0]?`<div class="clg${lay==='fxb'?' bare':''}"><img src="logos/${T[0]}.png" alt="${esc(s.m)}"></div>`:`<div class="clg"><span class="tx">${esc(s.m||'Concelho')}</span></div>`;
-      h+=`<div class="apc cx${lay.startsWith('fx')?' fx':''}" style="--ac:${T[1]};--at:${T[2]}"><div class="ah">${logo}<div class="zbox">${zl(s.z)}</div></div>${name(pl)}${rows}</div>`;
+      const logo=T[0]?`<div class="clg${lay==='fxb'?' bare':''}"><img src="logos/${T[0]}.png" alt="${esc(s.m)}"></div>`:`<div class="clg"><span class="tx">${esc(NK?D.names[NK]:s.m||'Concelho')}</span></div>`;
+      h+=`<div class="apc cx${lay.startsWith('fx')?' fx':''}" style="--ac:${T[1]};--at:${T[2]}"><div class="ah">${logo}${NK?'':`<div class="zbox">${zl(s.z)}</div>`}</div>${name(pl)}${rows}</div>`;
     }});
   }
   return h;
