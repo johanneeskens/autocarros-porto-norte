@@ -907,12 +907,13 @@ async function fillShared(){
     rows.push(`<div class="shr-r"><a class="shr-n" href="#${HK(c,ds)}">${esc(nm)}</a><span>${ls.map(x=>{const q=col[x]||['#444','#fff',''];return `<a class="shr-l" href="#l${esc(q[2])}-${encodeURIComponent(x)}" title="Abrir horário da linha ${esc(x)} (${esc(nm)})" style="background:${q[0]};color:${q[1]}">${esc(x)}</a>`}).join('')}</span><a class="shr-s" href="#${HK(c,ds)}">${esc(o.n)}</a></div>`)}
   if(D!==D0||st.ps!==ps0||!rows.length)return;const v=$('view');if(v.querySelector('.shr'))return;
   // (Daniel, 13 dez) centrais: ao abrir uma paragem de qualquer operadora, todos os cais da central com as linhas de todas as operadoras
-  if(s.k||PART.some(([,,o])=>o.k)){
+  if(s.k||PART.some(([,,o])=>o.k)||/\bCais\s*[0-9A-Z]+\b/i.test(s.n)&&PART.length){
     const NETNM=(n,ds)=>n==='unir'?'Unir':(NETS[n]?NETS[n][0]:(Object.values(ds.names||{})[0]||n));
     const LG=n=>n==='unir'?'logos/unir.png':(NLOGO.has(n)?`logos/net/${n}.png`:'');
     const CM=new Map(),RV=new Map(),SEEN=new Set();const add=(cais,t)=>{const z=t.n+'|'+t.e[0]+'|'+t.e[1]+'|'+cais;if(SEEN.has(z))return;SEEN.add(z);if(!CM.has(cais))CM.set(cais,[]);CM.get(cais).push(t)};
     const take=(n,ds,o,self)=>{const col=shrCol(ds);const done=new Set();
-      for(const [cais,es] of (o.k||[]))for(const e of es){const j=o.l.findIndex(x=>x[0]===e[0]&&x[1]===e[1]);if(j<0)continue;done.add(j);add(cais,{n,ds,o,e,j,self,col})}
+      const KC=o.k||((m=>m?[['Cais '+m[1],o.l]]:[])(/\bCais\s*([0-9A-Z]+)\b/i.exec(o.n||'')));/* paragens que já são um cais (TUBA: «Barcelos (Central) - Cais 5») */
+      for(const [cais,es] of KC)for(const e of es){const j=o.l.findIndex(x=>x[0]===e[0]&&x[1]===e[1]);if(j<0)continue;done.add(j);add(cais,{n,ds,o,e,j,self,col})}
       o.l.forEach((e,j)=>{if(!done.has(j))add('Sem cais · '+NETNM(n,ds),{n,ds,o,e,j,self,col})});
       for(const [c,t] of (o.kv||[]))if(!RV.has(c))RV.set(c,t)};
     take(D===DU?'unir':OP,D,s,true);for(const [n,ds,o] of PART)take(n,ds,o,false);
@@ -924,7 +925,7 @@ async function fillShared(){
     let H=`<section class="cxall pwrap"><p class="pmeta"><span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}<span>Todos os cais da central, de todas as operadoras</span></p>`;
     for(const c of cs){const T=CM.get(c);const nets=[...new Set(T.map(t=>t.n))];const n=Math.ceil(T.length/9);
       for(let q=0;q<n;q++){const P=T.slice(q*9,(q+1)*9),cap=P.length<=6?6:9;
-        H+=`<h4 class="plab">${esc(c)}${n>1?`<small> · placa ${q+1} de ${n}</small>`:''}</h4><div class="pbox"><div class="pcard pu c${cap}"><div class="ptop">${nets.map(x=>LG(x)?`<img class="ulogo nlg" src="${LG(x)}" alt="${esc(NETNM(x,T.find(t=>t.n===x).ds))}">`:`<span class="nlogo" style="--nc:${NETS[x]?NETS[x][1]:'#444'};--nt:#fff">${esc(NETNM(x,T.find(t=>t.n===x).ds))}</span>`).join('')}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(c.replace(/^Sem cais · .*/,'—'))}</span></div><div class="tiles pt">${P.map(tileC).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div></div></div>`}}
+        H+=`<h4 class="plab">${esc(c)}${n>1?`<small> · placa ${q+1} de ${n}</small>`:''}</h4><div class="pbox"><div class="pcard pu c${cap}"><div class="ptop">${nets.map(x=>LG(x)?`<img class="ulogo nlg" src="${LG(x)}" alt="${esc(NETNM(x,T.find(t=>t.n===x).ds))}">`:`<span class="nlogo" style="--nc:${NETS[x]?NETS[x][1]:'#444'};--nt:#fff">${esc(NETNM(x,T.find(t=>t.n===x).ds))}</span>`).join('')}</div><div class="phd"><h2>${esc(s.n.replace(/\s*-?\s*\(?Cais\s*[0-9A-Z]+\)?\s*$/i,''))}</h2><span class="pcode">${esc(c.replace(/^Sem cais · .*/,'—'))}</span></div><div class="tiles pt">${P.map(tileC).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div></div></div>`}}
     if(RV.size)H+=`<p class="obs">${[...RV].map(([c,t])=>`<b>${esc(c)}</b>: ${esc(t)}`).join('<br>')}</p>`;
     H+='</section>';const sec=document.createElement('div');sec.innerHTML=H;
     // (Daniel, 13 dez) os cais de todas as operadoras substituem o postalete próprio da paragem (não ficam numa secção à parte)
