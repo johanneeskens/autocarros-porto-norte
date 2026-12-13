@@ -1122,7 +1122,7 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null};on.add(x.c);
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m);ch=true}else{const o=m.getLatLng();if(o.lat!==pos[0]||o.lng!==pos[1])m.setLatLng(pos)}
     m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}`;if(m._tt!==tt){m._tt=tt;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'})}
-    if(GSEL===x.c){gPopup(m);gFollow(pos)}}}finally{CO=co0;D=D0}
+    if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
   for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);ch=true;if(GSEL===c)gClear()}
   if(ch)declutter(GMAP,GMK.values());
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
@@ -1135,14 +1135,16 @@ function gTripURL(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x
 let GVIEW=null,GFPAN=false;
 function gFollow(pos){if(!GMAP)return;const c=GMAP.getCenter(),pt=GMAP.latLngToContainerPoint(pos),sz=GMAP.getSize();if(Math.abs(pt.x-sz.x/2)<2&&Math.abs(pt.y-sz.y/2)<2)return;GFPAN=true;GMAP.panTo(pos,{animate:true,duration:.8})}
 function gClear(keep){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup();if(!keep&&GVIEW&&GMAP){const v=GVIEW;GVIEW=null;GMAP.setView(v[0],v[1])}}
-function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
+// (Daniel, 13 dez) o balão abre ao selecionar e de novo em cada paragem a que o autocarro chega; fecha sozinho ao fim de 6 s
+let GPT=null;
+function gPopup(m,op){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
   const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
-  if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}finally{D=D0}}
+  if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(op&&!m.isPopupOpen())m.openPopup();if(op){clearTimeout(GPT);GPT=setTimeout(()=>{if(m.isPopupOpen())m.closePopup()},6000)}}finally{D=D0}}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!GVIEW&&GMAP)GVIEW=[GMAP.getCenter(),GMAP.getZoom()];GSEL=c;const {x,P}=m._info;const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c,x.ds)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
-  gPopup(m);gFollow(m.getLatLng())}
+  m._sk=undefined;gPopup(m,true);gFollow(m.getLatLng())}
 function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
