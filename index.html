@@ -6,7 +6,7 @@
 <title>Autocarros Porto e Norte</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0074c8"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Autocarros"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fira+Sans:wght@500;600;700&family=Fira+Sans+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fira+Sans:wght@500;600;700&family=Fira+Sans+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap">
 <style>
 /* VOICE everyday tool, calm and exact
    IDEA the printed timetable placard fixed at a bus stop: line number plate, coloured lot band, stop-by-trip grid
@@ -274,6 +274,17 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .pnext .opn{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.15);color:var(--mute);margin-left:6px;white-space:nowrap;align-self:center}
 .s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
 .tub2wrap{max-width:560px;margin-bottom:18px}
+.gb2wrap{max-width:420px;margin-bottom:18px}
+.gb2{container-type:inline-size;font-family:Montserrat,Arial,sans-serif;color:#1d1d1b;background:#eeeeee;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);border:1px solid #d6d9dc;overflow:hidden}
+.gb2 .gin{display:flex;gap:3cqw;padding:6cqw 6cqw 5cqw 5cqw}.gb2 .gx{flex:1;min-width:0}
+.gb2 .gi{position:relative;flex:none;width:8cqw;margin:1cqw 1.5cqw 1cqw 2.4cqw;border:1.6cqw solid #1d1d1b;border-radius:99px}.gb2 .gi::before,.gb2 .gi::after{content:'';position:absolute;left:50%;width:3.6cqw;height:3.6cqw;margin-left:-1.8cqw;border-radius:50%;background:#fbe800;border:.6cqw solid #1d1d1b;box-sizing:border-box}.gb2 .gi::before{top:1cqw}.gb2 .gi::after{bottom:1cqw}.gb2 .gi i{position:absolute;width:4.6cqw;height:3.8cqw;background:#1d1d1b;clip-path:polygon(0 0,100% 0,50% 100%)}.gb2 .gi i::after{content:'';position:absolute;inset:.6cqw 1cqw 1.3cqw;background:#fbe800;clip-path:polygon(0 0,100% 0,50% 100%)}.gb2 .gi i.a{left:-3.1cqw;top:36%}.gb2 .gi i.b{right:-3.1cqw;top:58%;transform:rotate(180deg)}
+.gb2 .gt h2{margin:0;font-weight:800;font-size:12cqw;line-height:1;letter-spacing:-.02em}
+.gb2 .gt p{margin:1.2cqw 0 0;font-weight:500;font-size:5cqw;line-height:1.15}.gb2 .gt p b{font-weight:700}
+.gb2 .gd{display:flex;flex-direction:column;gap:1cqw;margin-top:3cqw}
+.gb2 .gdb{all:unset;cursor:pointer;font-weight:800;font-size:9.5cqw;line-height:1.05;letter-spacing:-.02em;border-radius:1.5cqw;padding:.3cqw 1.5cqw;margin-left:-1.5cqw}
+.gb2 .gdb small{display:block;font-weight:600;font-size:3.6cqw;letter-spacing:0;color:#6b6b6b}
+.gb2 .gdb[aria-pressed=true]{background:#fbe800}.gb2 .gdb:focus-visible{outline:2px solid #1d1d1b}
+.gb2 .gp{margin:4cqw 0 0;font-weight:700;font-size:3.6cqw}.gb2 .gp span{font-weight:500}
 .bw2wrap{max-width:420px;margin-bottom:18px}
 .bw2{container-type:inline-size;font-family:Barlow,Arial,sans-serif;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.22);border:1px solid #d6d9dc}
 .bw2 .bh{display:flex;justify-content:center;padding:4cqw 0 3cqw}
@@ -742,6 +753,15 @@ function aoCards(s){
     const seen=new Map();ot.forEach(([x,j,l])=>{const n=String(l?l.n:x[0]);if(!seen.has(n))seen.set(n,[j,l])});
     const nums=[...seen.keys()].sort((a,b)=>(parseInt(a)||1e9)-(parseInt(b)||1e9)||a.localeCompare(b));const k0=Object.keys(D.lotes)[0];
     h+=`<div class="bw2wrap"><div class="bw2"><div class="bh"><div class="blogo"><i></i><b>BusWay</b><small>REGIÃO DE AVEIRO</small></div></div><div class="bn">${esc(s.n)}<small>${esc(SCD(s))}</small></div><div class="bb"><div class="bl">${nums.map(n=>{const [j,l]=seen.get(n);return `<button class="bwn" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k0,l)};--lt:${LT(k0,l)}">${esc(n)}</button>`}).join('')||'<span class="none">Fim de linha</span>'}</div><svg class="bbus" viewBox="0 0 40 60" aria-hidden="true"><rect x="2" y="2" width="36" height="48" rx="8" fill="none" stroke="#fff" stroke-width="4"/><rect x="8" y="9" width="24" height="16" rx="2" fill="#fff"/><circle cx="12" cy="38" r="3" fill="#fff"/><circle cx="28" cy="38" r="3" fill="#fff"/><rect x="8" y="50" width="6" height="8" rx="2" fill="#fff"/><rect x="26" y="50" width="6" height="8" rx="2" fill="#fff"/></svg></div><div class="bf"><span>Região de Aveiro</span><span>www.busway-cira.pt · 800 101 012</span></div></div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
+    return h;
+  }
+  // (Daniel, 13 dez) postalete da Getbus, à imagem do cartaz «Aeroporto ↔ Vila Real»: ícone, nome da paragem e só os destinos, em Montserrat
+  if(ISNET()&&Object.keys(D.lotes)[0]==='GETBUS'){
+    const nm=x=>String(x).replace(/\s*\([^)]*\)/g,'').trim();const pm=/\(([^)]*)\)/.exec(s.n);const apt=nm(s.n)==='Aeroporto';
+    const sub=apt?'Porto | Francisco Sá Carneiro':(s.m&&s.m!==nm(s.n)?s.m:'');
+    const seen=new Map();ot.forEach(([x,j,l])=>{const d=nm(x[1]);if(d===nm(s.n))return;if(!seen.has(d))seen.set(d,[j,[]]);const v=seen.get(d)[1];const n=String(l?l.n:x[0]);if(!v.includes(n))v.push(n)});
+    const GI='<span class="gi" aria-hidden="true"><i class="a"></i><i class="b"></i></span>';
+    h+=`<div class="gb2wrap"><div class="gb2"><div class="gin">${GI}<div class="gx"><div class="gt"><h2>${esc(nm(s.n))}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div><div class="gd">${[...seen].map(([d,[j,ls]])=>`<button class="gdb" data-pl="${j}" aria-pressed="${j===st.pl}">${esc(d)}</button>`).join('')||'<p class="none" style="margin:0">Fim de linha.</p>'}</div>${pm?`<p class="gp">Paragem: <span>${esc(pm[1])}</span></p>`:''}</div></div></div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
     return h;
   }
   // (Daniel, 13 dez) postalete dos TUB (Braga): logo, coroa e código, nome na faixa azul, placa do dia e placa da noite (linhas 9xx)
