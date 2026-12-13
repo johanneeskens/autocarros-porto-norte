@@ -621,9 +621,11 @@ function tripDest(ln,dir,e,dst){
   }
   return TC(e.n); // (Daniel) nome do ponto da grelha, não o da Lista de Paragens
 }
+// (Daniel, 13 dez) placares de passagem: destino exato da viagem. Se vai até ao fim, usa o destino completo (3.º campo de s.l, ex.: STCP 'Hospital S. João (Urgência)'); o postalete fica com o curto
+const FDEST=(sh,dst,fd)=>fd&&sh===dst?fd:sh;
 function nextPass(s,max){
   const n=nowMin(),out=[],seen=new Set(),past=[];
-  s.l.forEach(([ln,dst],j)=>{
+  s.l.forEach(([ln,dst,fd],j)=>{
     const k=LOTOF[ln];if(!k)return;const r=stopDeps(s,ln,dst,liveTypeOf(ln));if(!r)return;
     const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440;
     const nf=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60})();
@@ -639,9 +641,9 @@ function nextPass(s,max){
         const dw=first?2:((d.h.e&&d.h.e[d.ri])?.25:.6)+[0,.15,.6,1.2][STOPVOL[kc]||0];
         ph=dx<=0?'dep':dx<=dw?'stop':!first&&dx<=dw+1?'app':null}
       // (Daniel, 12 dez) partidas anteriores: as da última meia hora (máx. 8)
-      if(dx!=null?dx<-1:dl<0){if(dl>=-30){seen.add(key);past.push({ln,k,dst,show:tripDest(ln,d.d,d.ends[q],dst),j,x,dl,lv:lv==null?null:Math.round(lv),gd:d.i,gs:d.ri})}return}
+      if(dx!=null?dx<-1:dl<0){if(dl>=-30){seen.add(key);past.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dst),dst,fd),j,x,dl,lv:lv==null?null:Math.round(lv),gd:d.i,gs:d.ri})}return}
       seen.add(key);
-      out.push({ln,k,dst,show:tripDest(ln,d.d,d.ends[q],dst),j,x,dl:lv==null&&fv!=null?Math.max(0,dl+Math.round(fv)):dl,lv:lv==null?null:Math.round(lv),fv:fv==null?null:Math.round(fv),gd:d.i,gs:d.ri,ph});
+      out.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dst),dst,fd),j,x,dl:lv==null&&fv!=null?Math.max(0,dl+Math.round(fv)):dl,lv:lv==null?null:Math.round(lv),fv:fv==null?null:Math.round(fv),gd:d.i,gs:d.ri,ph});
     });
   });
   out.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true}));
