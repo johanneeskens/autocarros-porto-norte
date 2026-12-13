@@ -33,7 +33,8 @@ input[type=search]{width:min(260px,70vw)}
 .chip:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
 .chip .auto{font-size:12px;opacity:.75;margin-left:6px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.ops{display:flex;flex-wrap:wrap;gap:8px;padding:16px max(4vw,16px) 0}
+.ops{display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px max(4vw,16px) 0;align-items:flex-end}.og{display:flex;flex-direction:column;gap:6px}.og>small{font:700 11px "Barlow",sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}.og>div{display:flex;flex-wrap:wrap;gap:6px}.op i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}.op em{font:600 11px "Barlow",sans-serif;font-style:normal;margin-left:7px;padding:1px 6px;border-radius:6px;background:var(--line);color:var(--mute);vertical-align:2px}.op.arq{margin-left:auto;font-size:15px;height:36px;align-self:center}
+.home{display:grid;gap:8px}.home h3.sec{font:700 13px "Barlow",sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:18px 0 4px}.hc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.hc button{all:unset;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:14px 16px}.hc button b{display:block;font:700 20px "Barlow Condensed",sans-serif}.hc button span{display:block;color:var(--mute);font-size:13px}.hc button strong{display:block;margin-top:8px;font-size:14px}.hc button.off{opacity:.55}.hc button.off strong{color:var(--mute);font-weight:600}
 .op{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;color:var(--mute)}
 .op[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
@@ -303,7 +304,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 <body>
 <header class="top">
   <div>
-    <h1>Autocarros Porto e Norte</h1>
+    <h1 id="home" title="Página inicial" style="cursor:pointer">Autocarros do Norte</h1>
     <p class="sub">Horários fictícios, só para visualização pessoal. Não são horários oficiais.</p>
   </div>
   <div class="ctl">
@@ -311,7 +312,13 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
     <input type="search" id="q" placeholder="Procurar linha ou local" aria-label="Procurar linha ou local">
   </div>
 </header>
-<nav class="ops" id="ops" role="tablist" aria-label="Operadores"><button class="op" role="tab" data-op="unir" aria-selected="true">Unir<small id="opn"></small></button><button class="op" role="tab" data-op="antigas" aria-selected="false">Antigas Operadoras</button></nav>
+<nav class="ops" id="ops" role="tablist" aria-label="Redes">
+ <div class="og"><small>Área Metropolitana do Porto</small><div><button class="op" role="tab" data-op="stcp" aria-selected="false"><i style="background:#c8102e"></i>STCP<em>em breve</em></button><button class="op" role="tab" data-op="unir" aria-selected="true"><i style="background:#98c355"></i>Unir<small id="opn"></small></button></div></div>
+ <div class="og"><small>Regionais</small><div><button class="op" role="tab" data-op="linhas" aria-selected="false"><i style="background:#7b4fa0"></i>Linhas<em>em breve</em></button><button class="op" role="tab" data-op="ttm" aria-selected="false"><i style="background:#8d6e63"></i>Terras de Trás-os-Montes<em>em breve</em></button><button class="op" role="tab" data-op="ave" aria-selected="false"><i style="background:#0097a7"></i>Ave<em>em breve</em></button><button class="op" role="tab" data-op="cavado" aria-selected="false"><i style="background:#1565c0"></i>Cávado<em>em breve</em></button></div></div>
+ <div class="og"><small>Urbanos</small><div><button class="op" role="tab" data-op="tub" aria-selected="false">TUB<em>em breve</em></button><button class="op" role="tab" data-op="tug" aria-selected="false">TUG<em>em breve</em></button><button class="op" role="tab" data-op="tuvr" aria-selected="false">TUVR<em>em breve</em></button><button class="op" role="tab" data-op="tuba" aria-selected="false">TUBA<em>em breve</em></button></div></div>
+ <div class="og"><small>&nbsp;</small><div><button class="op" data-gmo="1">🗺️ Mapa ao vivo</button></div></div>
+ <button class="op arq" role="tab" data-op="antigas" aria-selected="false">Arquivo: Antigas Operadoras ›</button>
+</nav>
 <section class="opv" id="opv" hidden><h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p></section>
 <div class="top" style="padding-top:12px"><div class="chips" id="types" role="group" aria-label="Tipo de horário"></div></div>
 <nav class="lots" id="lots" role="tablist" aria-label="Lotes"></nav>
@@ -1238,7 +1245,7 @@ document.addEventListener('change',e=>{if(e.target.id==='stp'){st.stop=+e.target
 $('dt').addEventListener('change',e=>{if(!e.target.value)return;st.date=e.target.value;st.manual=false;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
-addEventListener('hashchange',()=>{closeMapa();const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
+addEventListener('hashchange',()=>{closeMapa();const r=/^#r-([a-z]+)/.exec(location.hash);if(r){setOp(r[1],true);return}const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
 st.date=localISO(new Date());$('dt').value=st.date;
 let lastDay=localISO(new Date());
 function tick(){
@@ -1260,27 +1267,41 @@ fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
   if(st.sdate){st.date=st.sdate;$('dt').value=st.date}
   renderAll();
-  if(wantA)setOp('antigas',true);else if(!location.hash||location.hash.length<3){try{if(localStorage.getItem('hor-op')==='antigas')setOp('antigas')}catch(_){}}
+  const wantR=/^#r-([a-z]+)/.exec(location.hash);
+  if(wantA)setOp('antigas',true);else if(wantR)setOp(wantR[1],true);else if(!location.hash||location.hash.length<3){try{const o=localStorage.getItem('hor-op');if(o&&o!=='unir')setOp(o)}catch(_){}}
 }).catch(err=>{$('load').textContent='Não foi possível carregar os horários ('+err.message+').'});
 
 let DU=null,DA=null,OP='unir';
+// (Daniel, 13 dez) redes do Norte: um separador por rede; as que ainda não têm dados mostram «em breve»
+const NETS={stcp:['STCP','#c8102e','Porto, Gaia, Matosinhos, Maia, Gondomar, Valongo','amp'],unir:['Unir','#98c355','','amp'],linhas:['Linhas','#7b4fa0','Tâmega e Sousa','reg'],ttm:['Terras de Trás-os-Montes','#8d6e63','Bragança e Trás-os-Montes','reg'],ave:['Ave Mobilidade','#0097a7','Ave (Guimarães, Famalicão…)','reg'],cavado:['Cávado Mobilidade','#1565c0','Cávado (Barcelos, Esposende…)','reg'],tub:['TUB','#e53935','Braga','urb'],tug:['TUG','#43a047','Guimarães','urb'],tuvr:['TUVR','#fb8c00','Vila Real','urb'],tuba:['TUBA','#d32f2f','Barcelos','urb']};
+function netPage(op){const v=document.getElementById('opv');
+  if(op==='inicio'){const n=DU?Object.values(DU.lotes).reduce((a,x)=>a+x.length,0):0;const card=k=>{const [nm,c,z]=NETS[k];const on=k==='unir';return `<button data-net="${k}" class="${on?'':'off'}" style="--c:${c}"><b>${nm}</b><span>${k==='unir'?'Lotes 1 a 5 + Madrugada · '+n+' linhas':esc(z)}</span><strong>${on?'Ver horários ›':'Em breve'}</strong></button>`};
+    const grp=(t,g)=>`<h3 class="sec">${t}</h3><div class="hc">${Object.keys(NETS).filter(k=>NETS[k][3]===g).map(card).join('')}</div>`;
+    v.innerHTML=`<h2>Redes de autocarros do Norte</h2><p>Escolhe a rede. Cada uma terá lista de linhas, horários por tipo de dia, paragens, mapa e autocarros ao vivo.</p><div class="home">${grp('Área Metropolitana do Porto','amp')}${grp('Regionais','reg')}${grp('Urbanos','urb')}</div>`}
+  else{const [nm,c,z]=NETS[op];v.innerHTML=`<h2 style="border-left:8px solid ${c};padding-left:12px">${esc(nm)}</h2><p>${esc(z)}</p><p style="margin-top:14px">Em breve. Os horários desta rede ainda estão a ser preparados.</p>`}
+  v.hidden=false}
 async function setOp(op,fromH){
+  if(op==='inicio'||(NETS[op]&&op!=='unir')){document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.op===op)));try{localStorage.setItem('hor-op',op)}catch(_){}
+    document.body.classList.remove('ao');document.body.classList.add('op-off');netPage(op);history.replaceState(null,'','#r-'+op);return}
   const b=document.querySelector('#ops .op[data-op='+op+']');if(!b)return;
   document.querySelectorAll('#ops .op').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   try{localStorage.setItem('hor-op',op)}catch(_){}
   document.body.classList.toggle('ao',op==='antigas');
   if(!D){OP=op;return}
   if(!DU)DU=D;
-  if(op==='antigas'&&!DA){try{const r=await fetch('data_ao.json');if(!r.ok)throw 0;DA=await r.json();DA.stops=DA.stops||[];const n=Object.values(DA.lotes).reduce((a,x)=>a+x.length,0);const sm=document.querySelector('#ops .op[data-op=antigas] small');if(sm)sm.textContent=n+' linhas'}catch(e){document.getElementById('opv').hidden=false;document.body.classList.add('op-off');return}}
+  if(op==='antigas'&&!DA){try{const r=await fetch('data_ao.json');if(!r.ok)throw 0;DA=await r.json();DA.stops=DA.stops||[];const n=Object.values(DA.lotes).reduce((a,x)=>a+x.length,0);const sm=document.querySelector('#ops .op[data-op=antigas] small');if(sm)sm.textContent=n+' linhas'}catch(e){document.getElementById('opv').innerHTML='<h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p>';document.getElementById('opv').hidden=false;document.body.classList.add('op-off');return}}
   OP=op;const same=(op==='antigas'?DA:DU)===D;D=op==='antigas'?DA:DU;
   document.getElementById('opv').hidden=true;document.body.classList.remove('op-off');
+  if(/^#r-/.test(location.hash))history.replaceState(null,'','#');
   document.querySelector('.foot').textContent=op==='antigas'?'Horários definitivos das antigas operadoras, lidos das folhas de cálculo da pasta do Google Drive (só leitura).':'Dados lidos das folhas de cálculo da pasta do Google Drive (só leitura). Os horários estão incompletos e vão sendo introduzidos.';
-  if(same)return;
+  if(same){setHash();return}
   indexStops();st.view='h';st.q='';$('q').value='';
   const ks=lotKeys();if(!D.lotes[st.lote])st.lote=ks[0];
   if(!(fromH&&fromHash()))pickFirst();setHash();renderAll();
 }
-document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();setOp(b.dataset.op)});
+document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();if(b.dataset.gmo){setOp('unir').then(()=>openMapa());return}setOp(b.dataset.op)});
+document.getElementById('opv').addEventListener('click',e=>{const b=e.target.closest('[data-net]');if(!b)return;e.stopPropagation();setOp(b.dataset.net)});
+document.getElementById('home').addEventListener('click',()=>{closeMapa();setOp('inicio')});
 }
 </script>
 </body>
