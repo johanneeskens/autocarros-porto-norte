@@ -651,23 +651,23 @@ function nextPassAll(s,max){
   const L=nextPass(s,max);if(D===DA)return L;
   if(!SHR){loadShr().then(()=>reStop());return L}
   const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const sh=SHR[me+':'+s.c];if(!sh||!sh.length)return L;
-  const X=[],XP=[],seen=new Set();
+  const X=[],XP=[],seen=new Set();let CUT=L.length>=max?L[L.length-1].dl:Infinity;
   for(const [n,c] of sh){
     const ds=n==='unir'?DU:DN[n];
     if(!ds){if(NETDATA.has(n)&&!SHRPEND.has(n)){SHRPEND.add(n);loadNet(n).then(()=>reStop()).catch(()=>{})}continue}
     if(!ds._cidx){ds._cidx=new Map();(ds.stops||[]).forEach(o=>ds._cidx.set(o.c,o))}
     const o=ds._cidx.get(c);if(!o||!o.l.length)continue;
     const op=n==='unir'?'Unir':(Object.values(ds.names||{})[0]||n);
-    withDS(ds,()=>{const r=nextPass(o,max);const f=p=>{const q=op+'|'+p.ln+'|'+p.x+'|'+p.show;if(seen.has(q))return null;seen.add(q);return Object.assign(p,{op,bg:LC(p.k,lineObj(p.ln)),fg:LT(p.k,lineObj(p.ln)),xh:'#l'+p.k+'-'+encodeURIComponent(p.ln)})};
+    withDS(ds,()=>{const r=nextPass(o,max);if(r.length>=max)CUT=Math.min(CUT,r[r.length-1].dl);const f=p=>{const q=op+'|'+p.ln+'|'+p.x+'|'+p.show;if(seen.has(q))return null;seen.add(q);return Object.assign(p,{op,bg:LC(p.k,lineObj(p.ln)),fg:LT(p.k,lineObj(p.ln)),xh:'#l'+p.k+'-'+encodeURIComponent(p.ln)})};
       r.forEach(p=>{if(f(p))X.push(p)});(r.past||[]).forEach(p=>{if(f(p))XP.push(p)})});
   }
   if(!X.length&&!XP.length)return L;
   const myop=D===DU?'Unir':(Object.values(D.names||{})[0]||'');L.forEach(p=>p.op=myop);(L.past||[]).forEach(p=>p.op=myop);
-  const out=[...L,...X].sort((a,b)=>a.dl-b.dl||String(a.ln).localeCompare(String(b.ln),'pt',{numeric:true})).slice(0,max+4);
+  const out=[...L,...X].filter(p=>p.dl<=CUT).sort((a,b)=>a.dl-b.dl||String(a.ln).localeCompare(String(b.ln),'pt',{numeric:true})).slice(0,max+4);
   out.past=[...(L.past||[]),...XP].sort((a,b)=>b.dl-a.dl).slice(0,8).reverse();out.ext=true;return out;
 }
 function renderNext(s){
-  const L=nextPassAll(s,10);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||L.ext||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
+  const L=nextPassAll(s,14);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||L.ext||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
   let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
   else if(!L.length)h+=`<div class="none">Sem passagens previstas para o resto do dia nas linhas com horas nesta paragem.</div>`;
