@@ -270,6 +270,26 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .stcp2 .s2l .d{color:#fff;font:600 3.5cqw/1.15 var(--sf);text-transform:uppercase;padding:.4cqw 1cqw;white-space:pre-line}
 .stcp2 .s2l[aria-pressed=true]{outline:.6cqw solid #000;outline-offset:.5cqw}
 .s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
+.tub2wrap{max-width:560px;margin-bottom:18px}
+.tub2{container-type:inline-size;font-family:Barlow,Arial,sans-serif;background:#f4f5f6;border-radius:1.6cqw;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.tub2 .th{display:flex;background:#fff}
+.tub2 .tlogo{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2.4cqw 4cqw}
+.tub2 .tlogo b{font:800 13cqw/0.9 Barlow,Arial,sans-serif;color:#2b6fb6;letter-spacing:-.04em}
+.tub2 .tlogo b i{font-style:normal;color:#e3262e}
+.tub2 .tlogo small{font:700 2.4cqw/1.1 Barlow,Arial,sans-serif;color:#e3262e;margin-top:.8cqw}
+.tub2 .tcode{width:46%;background:#2b82c6;color:#fff;border-bottom-left-radius:6cqw;padding:2cqw 4cqw 2.6cqw;display:flex;flex-direction:column}
+.tub2 .tcode span{font:700 4.2cqw/1 Barlow,Arial,sans-serif}
+.tub2 .tcode b{font:700 13cqw/1 Barlow,Arial,sans-serif;text-align:center;letter-spacing:.01em}
+.tub2 .tname{background:#2b82c6;color:#fff;font:700 8.4cqw/1.12 Barlow,Arial,sans-serif;padding:3.4cqw 5cqw 4cqw;position:relative;border-top:.4cqw solid #fff}
+.tub2 .tname small{position:absolute;right:3cqw;bottom:1.6cqw;font:600 2.2cqw/1 Barlow,Arial,sans-serif;opacity:.9}
+.tub2 .tinfo{background:#fff;color:#2b2b2b;font:600 2.6cqw/1 Barlow,Arial,sans-serif;padding:2.2cqw 5cqw;border-bottom:.6cqw solid #c9ccd0}
+.tub2 .tpl{display:flex;gap:3cqw;align-items:flex-start;background:#fff;padding:3cqw 4cqw;border-top:.8cqw solid #d6d9dc}
+.tub2 .tpl.nt{background:#1e1e1e;color:#fff;border-top-color:#9aa0a6}
+.tub2 .ti{display:flex;flex-direction:column;gap:2.4cqw;color:currentColor}
+.tub2 .ti svg{width:6cqw;height:6cqw}
+.tub2 .tn{display:flex;flex-wrap:wrap;gap:1.4cqw 5cqw;flex:1}
+.tub2 .tbn{all:unset;cursor:pointer;font:700 8cqw/1.1 Barlow,Arial,sans-serif;min-width:9cqw;text-align:center;border-radius:1cqw;padding:0 .6cqw}
+.tub2 .tbn[aria-pressed=true]{outline:.6cqw solid currentColor;outline-offset:.4cqw}
 
 .pnext{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .pnext h3{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
@@ -667,6 +687,18 @@ function aoCards(s){
     SP.forEach((part,pi)=>{h+=`<div class="s2wrap"><div class="apc stcp2"><div class="s2h"><img src="logos/op/stcp-logo.png" alt="STCP"><div class="s2id"><span><u>ID</u>STOP</span><b>${esc(s.cs||SCD(s))}</b></div><div class="s2z"><span>zona</span><b>${esc(s.z||'—')}</b><em>andante</em></div></div><hr><h2>${esc(s.n)}</h2><hr><div class="s2t">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];return `<button class="s2l" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d">${esc(String(dst).toLocaleUpperCase('pt'))}</span></button>`}).join('')}</div></div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:'',SP.length>1?`<b>Placa ${pi+1} de ${SP.length}</b>`:''].filter(Boolean).join(' · ')}</p></div>`});
   }else if(st_.length||(!ot.length&&s.cs&&!s.dsb)){
     const SC=CH(st_);SC.forEach((part,pi)=>{h+=`<div class="apc stcp"><div class="ah"><div class="slogo" aria-label="STCP"><i></i>STCP</div><div class="zbox"><div class="ids"><span><u>ID</u>STOP</span><b>${esc(s.cs||'—')}</b></div>${zl(s.z)}</div></div>${name(PL(pi,SC.length))}<div class="stiles">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="stile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d">${esc(a+(b?'\n'+b:''))}</span></button>`}).join('')}</div></div>`});
+  }
+  // (Daniel, 13 dez) postalete dos TUB (Braga): logo, coroa e código, nome na faixa azul, placa do dia e placa da noite (linhas 9xx)
+  if(ISNET()&&Object.keys(D.lotes)[0]==='TUB'){
+    const seen=new Map();ot.forEach(([x,j,l])=>{const n=String(l?l.n:x[0]);if(!seen.has(n))seen.set(n,j)});
+    const nums=[...seen.keys()].sort((a,b)=>(parseInt(a)||1e9)-(parseInt(b)||1e9)||a.localeCompare(b));const NIGHT=n=>/^9\d\d$/.test(n);
+    const btn=n=>`<button class="tbn" data-pl="${seen.get(n)}" aria-pressed="${seen.get(n)===st.pl}">${esc(n)}</button>`;
+    const day=nums.filter(n=>!NIGHT(n)),night=nums.filter(NIGHT);
+    const BI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="6" y="6" width="12" height="5" fill="currentColor"/><circle cx="8" cy="14.5" r="1.4" fill="currentColor"/><circle cx="16" cy="14.5" r="1.4" fill="currentColor"/><rect x="5" y="18" width="3" height="3" rx="1" fill="currentColor"/><rect x="16" y="18" width="3" height="3" rx="1" fill="currentColor"/></svg>';
+    const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>';
+    const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    h+=`<div class="tub2wrap"><div class="tub2"><div class="th"><div class="tlogo"><b><i>T</i>ub</b><small>TRANSPORTES<br>URBANOS DE BRAGA</small></div><div class="tcode"><span>${s.z?'COROA '+esc(s.z):'&nbsp;'}</span><b>${esc(SCD(s))}</b></div></div><div class="tname">${esc(s.n)}<small>${esc(SCD(s))}</small></div><div class="tinfo">www.tub.pt · geral@tub.pt · 253 606 890</div>${day.length?`<div class="tpl"><div class="ti">${BI}${SUN}</div><div class="tn">${day.map(btn).join('')}</div></div>`:''}${night.length?`<div class="tpl nt"><div class="ti">${BI}${MOON}</div><div class="tn">${night.map(btn).join('')}</div></div>`:''}${!nums.length?'<div class="tpl"><div class="tn"><p class="none" style="margin:0">Fim de linha.</p></div></div>':''}</div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
+    return h;
   }
   if(ot.length||!st_.length){
     const NK=ISNET()?Object.keys(D.lotes)[0]:null;const T=NK?['',LC(NK),LT(NK),'cl']:CTH[s.m]||['','#4a4f55','#fff','cl'];const lay=T[3];
