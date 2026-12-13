@@ -737,7 +737,7 @@ function renderNext(s){
   return h;
 }
 // (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
-const ISNET=()=>D!==DU&&D!==DA;const NETC=c=>{const m=/^([a-z]+):(.*)$/.exec(String(c));return m&&NETDATA.has(m[1])?m[2]:c};const SCD=s=>NETC(s.c);
+const ISNET=()=>D!==DU&&D!==DA;const NETC=c=>{const m=/^([a-z]+):(.*)$/.exec(String(c));const r=m&&NETDATA.has(m[1])?m[2]:String(c);return r.replace(/^VNF[A-Z]{3}:/,'')};/* (Daniel, 13 dez) Mobiave: só os algarismos do código (VNFSTR:908 → 908) */const SCD=s=>NETC(s.c);
 function renderStopSide(){
   const q=NZ(st.pq.trim());
   const ck=c=>{const m=/^([a-z]+)\s*[-:.]?\s*(\d*)/i.exec(c)||[0,c,''];return [m[1].toLowerCase(),m[2]===''?1e9:+m[2]]};
