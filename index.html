@@ -174,6 +174,19 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .pcard.pu .tile .d{font-size:3.3cqw;border-radius:1.2cqw;padding:.6cqw;min-height:0;flex:1}
 .pcard.pu .tile .wq{font-size:1.6cqw;margin-top:.4cqw;padding:.3cqw}
 .tslot{min-height:1px}
+.pcard.pu .ulogo.nlg{max-width:60cqw;object-fit:contain;object-position:left center}
+.tp2wrap{max-width:560px;margin-bottom:18px}
+.tp2{container-type:inline-size;display:grid;grid-template-columns:43% 1fr;gap:3cqw;background:#fff;border:1px solid #d6d9dc;border-radius:2.4cqw;padding:2.4cqw;aspect-ratio:560/380;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tp2 .tpb{background:#3d5da8;border-radius:1.2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;color:#fff}
+.tp2 .tpb svg{width:58%}.tp2 .tpb b{font:700 13cqw/1 Arial,Helvetica,sans-serif;letter-spacing:.01em}
+.tp2 .tpr{display:flex;flex-direction:column;gap:1.6cqw;padding-top:1cqw;min-width:0}
+.tp2 .tprow{all:unset;cursor:pointer;display:flex;align-items:center;gap:1.2cqw;border-radius:2cqw}
+.tp2 .tprow[aria-pressed=true]{outline:.5cqw solid #15171a;outline-offset:.4cqw}
+.tp2 .tpn{flex:none;width:6.4cqw;height:6.4cqw;border-radius:50%;background:#1d2f4f;color:#fff;border:.5cqw solid #c9d2e0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 3.2cqw/1 Arial,sans-serif}
+.tp2 .tpl{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:1cqw;background:var(--lc);color:#fff;border-radius:.8cqw;padding:.9cqw 1.4cqw}
+.tp2 .tpl span{font:700 2.5cqw/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp2 .tpl b{font:700 3.8cqw/1 Arial,sans-serif;white-space:nowrap}
+.tp2 .tplg{display:block;width:62%;margin:auto auto 2cqw}
 .pcard.pu .nlogo{display:inline-flex;align-items:center;height:5cqw;padding:0 2.4cqw;border-radius:1.2cqw;background:var(--nc);color:var(--nt);font:700 3.6cqw/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}.pcard.pu .nlogo[data-w]{box-shadow:inset 0 0 0 .3cqw #15171a}
 .plab{font:700 18px "Barlow Condensed",sans-serif;margin:16px 0 8px}
 .plab small{font-weight:600;color:var(--mute)}
@@ -746,7 +759,7 @@ function aoCards(s){
   if(ISNET()&&st_.length){
     const S9=a=>{if(a.length<=9)return [a];const n=Math.ceil(a.length/9),z=Math.ceil(a.length/n);const o=[];for(let i=0;i<a.length;i+=z)o.push(a.slice(i,i+z));return o};const SP=S9(st_);
     SP.forEach((part,pi)=>{const COLS=[[37,1008],[1153,993],[2246,993]],nf=Math.min(255,Math.round(3050/Math.max(1,s.n.length*.62)));h+=`<div class="s2wrap"><div class="apc stcp2${part.length>6?' r3':''}"><img class="s2lg" src="logos/op/stcp-logo.png" alt="STCP"><div class="s2id"><span><u>ID</u>STOP</span></div><div class="s2cd">${esc(s.cs||SCD(s))}</div><div class="s2z"><span>zona</span><b>${esc(s.z||'—')}</b><img src="logos/op/andante-w.png" alt="andante"></div><i class="s2r a"></i><h2 style="--nf:${nf}">${esc(s.n)}</h2><i class="s2r b"></i>${part.map(([[ln,dst],j,l],q)=>{const k=LOTOF[ln],[x,w]=COLS[q%3],y=1318+877*Math.floor(q/3),nm=String(l?l.n:ln),lf=Math.min(470,Math.round(w*.86/Math.max(1,nm.length*.56))),D=String(dst).toLocaleUpperCase('pt'),df=D.length>34?80:98;return `<button class="s2l" data-pl="${j}" aria-pressed="${j===st.pl}" style="--x:${x};--y:${y};--w:${w};--lf:${lf};--df:${df};--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(nm)}</span><span class="d">${esc(D)}</span></button>`}).join('')}</div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:'',SP.length>1?`<b>Placa ${pi+1} de ${SP.length}</b>`:''].filter(Boolean).join(' · ')}</p></div>`});
-  }else if(st_.length||(!ot.length&&s.cs&&!s.dsb)){
+  }else if(st_.length||(!ot.length&&s.cs&&!s.dsb&&(!ISNET()||OP==='stcp'))){ /* (Daniel, 13 dez) paragens sem linhas das outras redes também têm código (GTFS): não são da STCP */
     const SC=CH(st_);SC.forEach((part,pi)=>{h+=`<div class="apc stcp"><div class="ah"><div class="slogo" aria-label="STCP"><i></i>STCP</div><div class="zbox"><div class="ids"><span><u>ID</u>STOP</span><b>${esc(s.cs||'—')}</b></div>${zl(s.z)}</div></div>${name(PL(pi,SC.length))}<div class="stiles">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="stile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d">${esc(a+(b?'\n'+b:''))}</span></button>`}).join('')}</div></div>`});
   }
   // (Daniel, 13 dez) postalete da Busway (Região de Aveiro), à imagem da placa real: logo, faixa amarela, quadrados das linhas no azul
@@ -777,11 +790,19 @@ function aoCards(s){
     h+=`<div class="tub2wrap"><div class="tub2"><div class="th"><div class="tlogo"><b><i>T</i>ub</b><small>TRANSPORTES<br>URBANOS DE BRAGA</small></div><div class="tcode"><span>${s.z?'COROA '+esc(s.z):'&nbsp;'}</span><b>${esc(SCD(s))}</b></div></div><div class="tname">${esc(s.n)}<small>${esc(SCD(s))}</small></div><div class="tinfo">www.tub.pt · geral@tub.pt · 253 606 890</div>${day.length?`<div class="tpl"><div class="ti">${BI}${SUN}</div><div class="tn">${day.map(btn).join('')}</div></div>`:''}${night.length?`<div class="tpl nt"><div class="ti">${BI}${MOON}</div><div class="tn">${night.map(btn).join('')}</div></div>`:''}${!nums.length?'<div class="tpl"><div class="tn"><p class="none" style="margin:0">Fim de linha.</p></div></div>':''}</div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
     return h;
   }
+  // (Daniel, 13 dez) postalete da TUPR (Peso da Régua), à imagem da placa real: quadrado azul com o autocarro e BUS; à direita, por linha, o n.º da paragem nessa linha, o nome da linha e o minuto a que passa em cada hora
+  if(ISNET()&&OP==='tupr'){
+    const rows=ot.map(([x,j,l])=>{if(!l)return '';const hh=l.h.escolar||Object.values(l.h)[0]||[];let no='',mins=new Set();for(const h of hh){const i=(h.k||[]).indexOf(s.c);if(i<0)continue;no=no||String(i+1);h.c.forEach(c=>{const v=c.t[i];if(v!=null)mins.add(v%60)})}
+      const M=[...mins].sort((a,b)=>a-b).map(m=>'h:'+String(m).padStart(2,'0')+'m').join(' · ');
+      return `<button class="tprow" data-pl="${j}" aria-pressed="${j===st.pl}"><span class="tpn">${esc(no||'·')}</span><span class="tpl" style="--lc:${LC(Object.keys(D.lotes)[0],l)}"><span>${esc((l.ln||l.n).toUpperCase())}</span><b>${esc(M)}</b></span></button>`}).join('');
+    h+=`<div class="tp2wrap"><div class="tp2"><div class="tpb"><svg viewBox="0 0 60 56" aria-hidden="true"><rect x="6" y="2" width="48" height="44" rx="7" fill="none" stroke="#fff" stroke-width="4"/><rect x="2" y="12" width="4" height="10" rx="2" fill="#fff"/><rect x="54" y="12" width="4" height="10" rx="2" fill="#fff"/><rect x="12" y="8" width="16" height="18" rx="2" fill="#fff"/><rect x="32" y="8" width="16" height="18" rx="2" fill="#fff"/><circle cx="16" cy="36" r="3.5" fill="#fff"/><circle cx="44" cy="36" r="3.5" fill="#fff"/><rect x="24" y="34" width="12" height="3" rx="1.5" fill="#fff"/><rect x="11" y="46" width="8" height="8" rx="2" fill="#fff"/><rect x="41" y="46" width="8" height="8" rx="2" fill="#fff"/></svg><b>BUS</b></div><div class="tpr">${rows||'<p class="none" style="margin:0">Fim de linha.</p>'}<img class="tplg" src="logos/net/tupr.png" alt="TUPR · Transportes Urbanos Peso da Régua"></div></div><p class="s2meta">${[esc(s.n),s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
+    return h;
+  }
   // (Daniel, 13 dez) redes sem postalete próprio: placa com as medidas da Unir (6 destinos = 1188×967, 9 destinos = mais uma fila), 3 colunas; logo trocado pelo nome da rede na cor dela
   if(ISNET()&&(ot.length||!st_.length)){
-    const NK=Object.keys(D.lotes)[0],nc=LC(NK),nt=LT(NK),wh=/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(nc);
+    const NK=Object.keys(D.lotes)[0],NN=NETS[OP]||[D.names&&D.names[NK]||NK,LC(NK)],nc=NN[1],nt=LT(NK),wh=/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(nc);
     const L=ot.map(([x,j,l])=>[x,j,l]);const n=Math.max(1,Math.ceil(L.length/9));
-    const head=`<div class="ptop"><span class="nlogo" style="--nc:${nc};--nt:${nt}"${wh?' data-w="1"':''}>${esc(D.names&&D.names[NK]||NK)}</span></div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(SCD(s))}</span></div>`;
+    const head=`<div class="ptop">${NLOGO.has(OP)?`<img class="ulogo nlg" src="logos/net/${OP}.png" alt="${esc(NN[0])}">`:`<span class="nlogo" style="--nc:${nc};--nt:${nt}"${wh?' data-w="1"':''}>${esc(NN[0])}</span>`}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(SCD(s))}</span></div>`;
     h+=`<div class="pwrap"><p class="pmeta"><span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`;
     for(let q=0;q<n;q++){const P=L.slice(q*9,(q+1)*9),cap=P.length<=6?6:9;
       h+=`${n>1?`<h4 class="plab"><small>placa ${q+1} de ${n}</small></h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${P.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="tile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span></button>`}).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div>${!P.length?'<p class="none" style="margin:0">Fim de linha.</p>':''}</div></div>`}
@@ -1506,6 +1527,8 @@ function netPage(op){const v=document.getElementById('opv');
   else{const [nm,c,z]=NETS[op];v.innerHTML=`<h2 style="border-left:8px solid ${c};padding-left:12px;${c==='#ffffff'?'box-shadow:-1px 0 0 #9aa0a6':''}">${esc(nm)}</h2><p>${esc(z)}</p><p style="margin-top:14px">Em breve. Os horários desta rede ainda estão a ser preparados.</p>`}
   v.hidden=false}
 // (Daniel, 13 dez) redes com horários do GTFS: cada uma tem o seu data_<rede>.json (mesmo formato das Antigas)
+// (Daniel, 13 dez) logos das redes (logos/net/<rede>.png) no cimo das placas tamanho Unir
+const NLOGO=new Set(['linhas','ttm','ave','mobiave','cavado','move','tug','tuviana','tuba','stub','rodoamarante','tupr']);
 const NETDATA=new Set(['ttm','stcp','linhas','cavado','mobiave','move','tub','tug','tuba','stub','tuviana','rodoamarante','tupr','verdinho','ave','busway','getbus']);const DN={};
 async function setOp(op,fromH){
   const hasData=op==='unir'||op==='antigas'||NETDATA.has(op);
