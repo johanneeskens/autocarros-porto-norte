@@ -465,7 +465,7 @@ function renderTypesStop(){
 function renderLots(){
   const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc');const par=st.view==='par'&&!gm;
   $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
-  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DA?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de controlo<span class="beta">Beta</span></button>`):'';
+  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DA?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de comando<span class="beta">Beta</span></button>`):'';
 }
 function matches(l,q){
   if(!q)return true;q=q.toUpperCase();
@@ -968,7 +968,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;
   // (Daniel, 12 dez) ~1 em cada 6 motoristas tem pé pesado: ganha tempo mesmo com algum trânsito e pode chegar a ir 6 min adiantado
   const pp=rnd()<.17,eT=pp||rnd()<.35;CA.pp=pp;per[R[0]]=dl;
-  // (Daniel) causas do atraso, para o centro de controlo
+  // (Daniel) causas do atraso, para o centro de comando
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const dens=SG[q][0],rr=SG[q][1];
@@ -983,7 +983,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   return per};
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
   else per=run(simRng(day+'|'+ln+'|'+h.d+'|'+c.t[R[0]]));
-  // (centro de controlo) 'segurar': a partir do ponto indicado o autocarro não passa antes da hora
+  // (centro de comando) 'segurar': a partir do ponto indicado o autocarro não passa antes da hora
   if(CC&&CC.hold){const hi=ccLoad().hold[tripId(ln,h,c)];if(hi!=null){const ca=per.ca,EE=h.e||[];let off=0;
     // (Daniel) o motorista só aguarda nos pontos principais da grelha; nas paragens intermédias segue normalmente
     per=per.map((v,i)=>{if(v==null||i<hi)return v;if(!EE[i]&&v+off<0)off=-v;return v+off});per.ca=ca}}
@@ -1030,7 +1030,7 @@ function simChain(dirs){/* (Daniel, 13 dez) cache por CO: a madrugada (CO=0) e o
 function simCarry(ln,h,c,t,lv){const p=simChain(simDirs(ln,h)).get(c);if(!p)return null;
   const d=new Date(),n=K(d.getHours()*60+d.getMinutes());if(p.arr<n-120)return null;const pf=p.c.t.findIndex(v=>v!=null);
   const pp=simDelays(ln,p.h,p.c,t,n<K(p.c.t[pf]),lv==null?2:lv);
-  // (centro de controlo) se a viagem anterior foi encurtada, o autocarro chega mais cedo ao ponto onde esta começa
+  // (centro de comando) se a viagem anterior foi encurtada, o autocarro chega mais cedo ao ponto onde esta começa
   const C=ccLoad(),pe=C.short[tripId(ln,p.h,p.c)],cs=C.start[tripId(ln,h,c)];const pl=pe!=null?pe:p.l,parr=pe!=null?K(p.c.t[pe]):p.arr;const pd=pp&&pp[pl]!=null?pp[pl]:0;
   const st0=cs!=null?cs:c.t.findIndex(v=>v!=null);const S=K(c.t[st0]),ra=parr+pd;let v=Math.max(0,ra+1-S),brk=0;
   // (Daniel, 12 dez) pausa obrigatória: 5 min a cada 2 h de condução. Se, ao fazer esta viagem, o motorista passa as 2 h sem uma paragem de 5 min, faz a pausa aqui.
@@ -1120,15 +1120,21 @@ function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
     m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',gClear);m.on('zoomend moveend',()=>declutter(m,GMK.values()));gTick();GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc'))return;B.remove('mapa');B.remove('cc');$('mapv').hidden=true;$('ccv').hidden=true;renderLots()}
-// ===== (Daniel, 12 dez) CENTRO DE CONTROLO (Beta): atrasos em direto, encurtar viagens; depois Chapas e Frota =====
+// ===== (Daniel, 12 dez) CENTRO DE COMANDO (Beta): atrasos em direto, encurtar viagens; depois Chapas e Frota =====
 let CC={day:'',short:{},start:{},log:[],hold:{}};
 function ccLoad(){const d=simDay();if(CC.day===d)return CC;try{const o=JSON.parse(localStorage.getItem('cc-'+d)||'null');CC=o&&o.day===d?Object.assign({short:{},start:{},log:[],hold:{}},o):{day:d,short:{},start:{},log:[],hold:{}}}catch(e){CC={day:d,short:{},start:{},log:[],hold:{}}}return CC}
 const ccHas=()=>{const C=ccLoad();return Object.keys(C.short).length>0};
 function ccSave(){try{localStorage.setItem('cc-'+CC.day,JSON.stringify(CC))}catch(e){}SIM.cache=new Map();DRV.clear()}
-// (Daniel, 13 dez) o centro de controlo funciona em todas as operadoras: as viagens das outras levam o prefixo da rede
+// (Daniel, 13 dez) o centro de comando funciona em todas as operadoras: as viagens das outras levam o prefixo da rede
 const DSK=()=>!D||D===DU||D===DA?'':Object.keys(D.lotes)[0].toLowerCase()+':';
 const tripId=(ln,h,c)=>DSK()+ln+'|'+h.d+'|'+c.t[c.t.findIndex(v=>v!=null)];
 function servedR(ln,h,c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(typeof DU==='undefined'||!D||D===DA||!CC)return R;const C=ccLoad();if(!Object.keys(C.short).length)return R;const id=tripId(ln,h,c);const e=C.short[id],s=C.start[id];return e==null&&s==null?R:R.filter(i=>(e==null||i<=e)&&(s==null||i>=s))}
+// (Daniel, 13 dez) um centro de comando por operador: cada rede tem o seu e, na Unir, cada lote (o 4N vai com o 4)
+const ccG=k=>k==='4N'?'4':k;
+function ccFix(){if(D===DU&&(!DU.lotes[CCF.lote]||CCF.lote==='4N'))CCF.lote=DU.lotes[st.lote]?ccG(st.lote):'1'}
+const ccIn=x=>D!==DU||ccG(x.k)===ccG(CCF.lote);
+const ccMine=id=>{const m=/^([a-z]+):/.exec(id);if(D!==DU)return !!m&&id.startsWith(DSK());if(m)return false;const k=LOTOF[id.split('|')[0]];return !!k&&ccG(k)===ccG(CCF.lote)};
+const ccName=()=>D===DU?'Unir · '+LNAME(CCF.lote):(Object.values(D.names||{})[0]||'');
 let CCF={lote:'',min:5},CCOPEN=null,CCIV=null;
 function ccScan(){if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const co0=CO;const out=[];
   try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(x.ds!==D||tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;const P=gStops(x.h);
@@ -1149,14 +1155,14 @@ function ccHot(L){const Q=new Map(),T=new Map(),C=new Map();const add=(M,k,v,lab
     for(const i in ca.tB)if(ca.tB[i]>=.4){const j=r.R[r.R.indexOf(+i)+1];add(T,(kk[i]||x.h.s[i])+'>'+(kk[j]||''),ca.tB[i],nm(+i)+(j!=null?' → '+nm(j):'')).ls.add(x.l.l)}
     if(ca.carry>=2)add(C,kk[r.R[0]]||x.h.s[r.R[0]],ca.carry,nm(r.R[0])).ls.add(x.l.l)}
   const top=(M,n)=>[...M.values()].sort((a,b)=>b.v-a.v).slice(0,n);return {Q:top(Q,5),T:top(T,5),C:top(C,5)}}
-function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();const n=L.length;const on=L.filter(r=>Math.abs(r.dd)<1).length,w5=L.filter(r=>r.dd>=5).length,w10=L.filter(r=>r.dd>=10).length,ea=L.filter(r=>r.dd<=-1).length;
-  const C=ccLoad();const nsh=Object.keys(C.short).length;const H=(x,vv)=>hm((Math.round(vv)+x.co)%1440);const nm=(x,i)=>esc(x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]));
-  let h=`<h2 style="margin:4px 0 2px">🎛️ Centro de controlo <span class="beta" style="display:inline-block;vertical-align:middle;font:700 11px/1 Barlow,sans-serif;background:#0074c8;color:#fff;border-radius:5px;padding:3px 7px">BETA</span></h2><p class="obs2">Tudo simulado a partir dos horários de hoje (não é GPS). Atualiza a cada 20 s.</p>`;
+function renderCC(){const v=$('ccv');if(!v||v.hidden)return;ccFix();const L=ccScan().filter(r=>ccIn(r.x));const n=L.length;const on=L.filter(r=>Math.abs(r.dd)<1).length,w5=L.filter(r=>r.dd>=5).length,w10=L.filter(r=>r.dd>=10).length,ea=L.filter(r=>r.dd<=-1).length;
+  const C=ccLoad();const nsh=Object.keys(C.short).filter(ccMine).length;const H=(x,vv)=>hm((Math.round(vv)+x.co)%1440);const nm=(x,i)=>esc(x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]));
+  let h=`<h2 style="margin:4px 0 2px">🎛️ Centro de comando · ${esc(ccName())} <span class="beta" style="display:inline-block;vertical-align:middle;font:700 11px/1 Barlow,sans-serif;background:#0074c8;color:#fff;border-radius:5px;padding:3px 7px">BETA</span></h2>${D===DU?`<div class="ccf">Operador <select data-ccf="lote">${lotKeys().filter(k=>k!=='4N').map(k=>`<option value="${k}"${CCF.lote===k?' selected':''}>${esc(LNAME(k))}${k==='4'&&DU.lotes['4N']?' (com a madrugada)':''}</option>`).join('')}</select> <small class="obs2">Cada operador da Unir tem o seu centro de comando.</small></div>`:''}<p class="obs2">Tudo simulado a partir dos horários de hoje (não é GPS). Atualiza a cada 20 s.</p>`;
   h+=`<div class="kpis" style="margin-top:12px"><div class="kpi"><b>${n}</b><small>autocarros em circulação</small></div><div class="kpi g"><b>${n?Math.round(on/n*100):0}%</b><small>a horas (±1 min)</small></div><div class="kpi w"><b>${w5}</b><small>atrasados 5 min ou mais</small></div><div class="kpi r"><b>${w10}</b><small>atrasados 10 min ou mais</small></div><div class="kpi"><b>${ea}</b><small>adiantados</small></div><div class="kpi"><b>${nsh}</b><small>viagens encurtadas hoje</small></div></div>`;
   const act=L.filter(r=>r.dd>20&&!r.sh).length;if(act)h+=`<div class="ccact">⚠️ <b>Ação a tomar!</b> ${act} ${act===1?'autocarro tem':'autocarros têm'} mais de 20 min de atraso.</div>`;
   const ks=lotKeys();
-  h+=`<h3>Atrasos em direto</h3><div class="ccf">Lote <select data-ccf="lote"><option value="">Todos</option>${ks.map(k=>`<option value="${k}"${CCF.lote===k?' selected':''}>${esc(LNAME(k))}</option>`).join('')}</select> Atraso mínimo <select data-ccf="min">${[3,5,10,15].map(m=>`<option value="${m}"${CCF.min===m?' selected':''}>${m} min</option>`).join('')}</select></div>`;
-  const F=L.filter(r=>(!CCF.lote||r.x.k===CCF.lote)&&r.dd>=CCF.min).sort((a,b)=>b.dd-a.dd).slice(0,60);
+  h+=`<h3>Atrasos em direto</h3><div class="ccf">Atraso mínimo <select data-ccf="min">${[3,5,10,15].map(m=>`<option value="${m}"${CCF.min===m?' selected':''}>${m} min</option>`).join('')}</select></div>`;
+  const F=L.filter(r=>r.dd>=CCF.min).sort((a,b)=>b.dd-a.dd).slice(0,60);
   if(!F.length)h+=`<div class="soon">Nenhum autocarro com ${CCF.min} min ou mais de atraso neste momento. 👌</div>`;
   else{h+=`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Destino</th><th>Partiu</th><th>Agora</th><th>Atraso</th><th>Causa provável</th><th>Chega ao fim</th><th>Próxima viagem do autocarro</th><th></th></tr></thead><tbody>`;
     for(const r of F){const x=r.x;const f=r.R[0];const nb=ccNext(x);let nt='—';if(nb){const pb=simDelays(x.l.l,nb.h,nb.c,x.t,true);const Rb=servedR(x.l.l,nb.h,nb.c);const fb=Rb[0];const db=pb&&pb[fb]!=null?Math.round(pb[fb]):0;nt=`${hm(nb.c.t[fb]%1440)} → ${esc(TC(nb.h.s[Rb[Rb.length-1]]))}${db>=1?` <span class="dl ${db>=10?'r':'w'}">+${db}</span>`:' <span class="dl g">a horas</span>'}`}
@@ -1166,7 +1172,7 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
         <td><button class="ccbtn" data-ccmap="${esc(r.id)}">Ver no mapa</button>${r.sh?'':opts.length?`<button class="ccbtn" data-ccopen="${esc(r.id)}">Encurtar…</button>`:''}${CCOPEN===r.id&&opts.length?`<div class="ccshort"><select data-ccsel="${esc(r.id)}">${opts.map(i=>`<option value="${i}">Terminar em ${nm(x,i)} (${H(x,K(x.c.t[i])+(r.per[i]||0))})</option>`).join('')}</select><button class="ccbtn p" data-ccdo="${esc(r.id)}">Confirmar</button><button class="ccbtn" data-ccopen="">Cancelar</button></div>`:''}</td></tr>`}
     h+=`</tbody></table></div><p class="obs2">Encurtar: a viagem termina no ponto escolhido e os passageiros seguintes já não são servidos. A viagem seguinte do mesmo autocarro passa a começar aí (se passar nesse ponto), recuperando o atraso.</p>`}
   {// (Daniel) adiantados em direto
-    const E=L.filter(r=>(!CCF.lote||r.x.k===CCF.lote)&&r.dd<=-1).sort((a,b)=>a.dd-b.dd).slice(0,40);
+    const E=L.filter(r=>r.dd<=-1).sort((a,b)=>a.dd-b.dd).slice(0,40);
     h+=`<h3>Adiantados em direto</h3>`;
     if(!E.length)h+=`<div class="soon">Nenhum autocarro adiantado neste momento. 👌</div>`;
     else{h+=`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Destino</th><th>Partiu</th><th>Agora</th><th>Adiantado</th><th>Próximo ponto principal</th><th></th></tr></thead><tbody>`;
@@ -1175,20 +1181,20 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;const L=ccScan();con
           <td>${tp!=null?`${nm(x,tp)}<br><small>passa às ${H2(K(x.c.t[tp])+(r.per[tp]||0))} · horário ${hm(x.c.t[tp]%1440)}</small>`:'—'}</td>
           <td><button class="ccbtn" data-ccmap="${esc(r.id)}">Ver no mapa</button>${held?`<button class="ccbtn" data-ccunhold="${esc(r.id)}">Deixar seguir</button><br><small>A aguardar a hora nos pontos seguintes</small>`:tp!=null?`<button class="ccbtn p" data-cchold="${esc(r.id)}|${tp}">Segurar até à hora</button>`:''}</td></tr>`}
       h+=`</tbody></table></div><p class="obs2">Segurar até à hora (só por ordem manual): o motorista aguarda no próximo ponto principal da grelha e, daí para a frente, nunca sai de um ponto principal antes da hora. Nas paragens intermédias não pára para esperar.</p>`}}
-  {const HS=ccHot(L.filter(r=>!CCF.lote||r.x.k===CCF.lote));const li=(o,u)=>`<li><b>${esc(o.lab)}</b> · ${o.n} ${o.n===1?'autocarro':'autocarros'} (${[...o.ls].slice(0,6).map(esc).join(', ')}${o.ls.size>6?'…':''}) · ${u} ${Math.round(o.v)} min no total</li>`;
+  {const HS=ccHot(L);const li=(o,u)=>`<li><b>${esc(o.lab)}</b> · ${o.n} ${o.n===1?'autocarro':'autocarros'} (${[...o.ls].slice(0,6).map(esc).join(', ')}${o.ls.size>6?'…':''}) · ${u} ${Math.round(o.v)} min no total</li>`;
     h+=`<h3>Pontos críticos agora</h3><div class="hot">`;
     h+=`<div><h4>🚗 Trânsito</h4>${HS.T.length?`<ol>${HS.T.map(o=>li(o,'perderam')).join('')}</ol>`:'<p class="obs2">Sem pontos críticos.</p>'}</div>`;
     h+=`<div><h4>🚌 Filas de autocarros</h4>${HS.Q.length?`<ol>${HS.Q.map(o=>li(o,'à espera')).join('')}</ol>`:'<p class="obs2">Sem filas.</p>'}</div>`;
     h+=`<div><h4>🔁 Terminais com partidas atrasadas</h4>${HS.C.length?`<ol>${HS.C.map(o=>li(o,'herdaram')).join('')}</ol>`:'<p class="obs2">Sem atrasos herdados.</p>'}</div></div>`}
   {// (Daniel) pausas obrigatórias dos motoristas (5 min a cada 2 h), na próxima hora
     const d=new Date(),now=d.getHours()*60+d.getMinutes();const co0=CO;const B=[];
-    try{for(const x of GTRIPS.T){if(x.ds!==D||(CCF.lote&&x.k!==CCF.lote))continue;const tn=((now-x.co)%1440+1440)%1440;if(x.dep<tn-2||x.dep>tn+60)continue;CO=x.co;const cy=simCarry(x.l.l,x.h,x.c,x.t,1);if(cy&&cy.brk>=1)B.push({x,cy})}}finally{CO=co0}
+    try{for(const x of GTRIPS.T){if(x.ds!==D||!ccIn(x))continue;const tn=((now-x.co)%1440+1440)%1440;if(x.dep<tn-2||x.dep>tn+60)continue;CO=x.co;const cy=simCarry(x.l.l,x.h,x.c,x.t,1);if(cy&&cy.brk>=1)B.push({x,cy})}}finally{CO=co0}
     B.sort((a,b)=>a.x.dep-b.x.dep);
     h+=`<h3>☕ Pausas obrigatórias dos motoristas (próxima hora)</h3><p class="obs2">Regra: 5 min de pausa a cada 2 h de condução. Por agora cada autocarro conta como um motorista; com as chapas passa a contar o serviço de cada motorista.</p>`;
     h+=B.length?`<div class="cctw"><table class="cct"><thead><tr><th>Linha</th><th>Terminal</th><th>Chega</th><th>Pausa</th><th>Parte</th><th>Atraso na partida</th></tr></thead><tbody>${B.slice(0,40).map(({x,cy})=>{const H=v=>hm((Math.round(v)+x.co)%1440);const f=servedR(x.l.l,x.h,x.c)[0];
       return `<tr><td><span class="plate" style="--lc:${LC(x.k,x.l)};--lt:${LT(x.k,x.l)}">${esc(x.l.l)}</span></td><td>${esc(TC(x.h.s[f]))}</td><td>${H(cy.ra)}</td><td>${H(cy.ra)}–${H(cy.ra+5)}</td><td>${H(K(x.c.t[f])+cy.v)} <small>(era ${hm(x.c.t[f]%1440)})</small></td><td><span class="dl w">+${Math.round(cy.v)} min</span></td></tr>`}).join('')}</tbody></table></div>`:`<div class="soon">Nenhuma pausa obrigatória a provocar atrasos na próxima hora.</div>`}
   h+=`<h3>Viagens encurtadas hoje</h3>`;
-  const ids=Object.keys(C.short);
+  const ids=Object.keys(C.short).filter(ccMine);
   h+=ids.length?`<table class="cct"><tbody>${ids.map(id=>{const g=(C.log||[]).find(z=>z.id===id)||{};return `<tr><td>${esc(g.txt||id)}</td><td><button class="ccbtn" data-ccundo="${esc(id)}">Desfazer</button></td></tr>`}).join('')}</tbody></table>`:`<div class="soon">Nenhuma viagem encurtada hoje.</div>`;
   h+=`<h3>Chapas dos motoristas</h3><div class="soon">Em breve: serviço de cada motorista (viagens encadeadas, pausas, rendições).</div><h3>Frota</h3><div class="soon">Em breve: autocarros por lote, que viagens faz cada um, reservas e avarias.</div>`;
   const sy=v.querySelector('.cctw')?v.querySelector('.cctw').scrollLeft:0;v.innerHTML=h;const t2=v.querySelector('.cctw');if(t2)t2.scrollLeft=sy}
