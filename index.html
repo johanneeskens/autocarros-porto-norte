@@ -540,7 +540,9 @@ function renderView(){
     return g+'</tbody></table></div>'};
   const hasE=h.e&&h.e.some(x=>x);
   if(st.mode==='grid'){
-    html+=gridTable(hasE);
+    // (Daniel, 13 dez) redes sem pontos principais (STCP, Linhas, TUB...): a grelha com todas as paragens fica escondida atrás de «Ver paragens»
+    if(ISNET()&&!hasE)html+=`<details class="gridd gridp"${GRIDSHOW||TR?' open':''}><summary>Ver paragens (${h.s.length}) e todas as horas</summary>${gridTable(false)}</details>`;
+    else html+=gridTable(hasE);
   }else{
     if(st.stop>=h.s.length)st.stop=0;
     {const ek=h.k&&h.k[st.stop];const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,h.s[st.stop]||'',h.d);html+=`<label style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;font-size:15px">Partidas de <select id="stp">${h.s.map((s,i)=>`<option value="${i}" ${i===st.stop?'selected':''}>${esc(s)}</option>`).join('')}</select>${psI!=null?`<a class="cl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none" title="Abrir num novo separador">🚏 Todas as linhas na paragem ${esc(D.stops[psI].c)}</a>`:''}</label>`;}
@@ -873,7 +875,9 @@ function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LF
 let LMAP=null,LMAPK=null;
 // (Daniel, 12 dez) painel "viagem em tempo real" por cima da grelha, como no Google Maps (simulado)
 let PASTSHOW=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('ppast'))PASTSHOW=e.target.open},true);
-let GRIDSHOW=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gridd'))GRIDSHOW=e.target.open},true);
+let GRIDSHOW=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gridd')){GRIDSHOW=e.target.open;
+  // (Daniel, 13 dez) ao abrir «Ver paragens», a grelha vai logo para a próxima partida
+  if(e.target.open&&e.target.classList.contains('gridp')){const sc=e.target.querySelector('.scroll'),nc=e.target.querySelector('thead .busc')||e.target.querySelector('thead .nowc');if(sc&&nc)sc.scrollLeft=Math.max(0,nc.offsetLeft-sc.querySelector('th.st').offsetWidth-60)}}},true);
 let TRIPSEL=null,TRIPH=null,TRIPLN=null,TRIPT=null,TRIPPAST=false;
 function tripPanel(ln,h,t){
   if(D===DA||!isLive())return '';TRIPH=h;TRIPLN=ln;TRIPT=t;realFor(h);
