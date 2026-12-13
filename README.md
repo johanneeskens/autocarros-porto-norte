@@ -6,6 +6,7 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 - `data.json`: dados da Unir (gerados pelo pipeline em `horarios-site/`).
 - `data_ao.json`: dados das Antigas Operadoras.
 - `data_tuviana.json`: TUViana (Viana do Castelo), passado dos PDF oficiais da Câmara (em vigor desde 2/3/2026).
+- `data_tupr.json` / `data_verdinho.json`: TUPR (Peso da Régua) e Verdinho (Lamego), passados do Moovit (script em `urbanos_douro/build.py` na pasta do projeto).
 - `data_rodoamarante.json`: Rodoamarante (Amarante, 29 linhas), passado do Moovit (partidas por viagem + paragens dos PDF por linha; horas intermédias estimadas).
 - `data_getbus.json`: Aerobus da Getbus (Aeroporto Francisco Sá Carneiro ↔ Braga, Guimarães, Alto Minho e Chaves/Vila Real/Amarante), passado à mão das páginas de getbus.eu (outubro de 2026).
 - `data_ttm.json`: Terras de Trás-os-Montes (Rodonorte), passado dos 9 PDF oficiais da CIM TTM (em vigor desde 1/11/2026); scripts em `ttm/` na pasta do projeto.
