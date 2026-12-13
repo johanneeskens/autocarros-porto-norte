@@ -269,6 +269,7 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .stcp2 .s2l .n{position:absolute;left:0;right:0;top:0;height:calc(557*var(--u));background:var(--lc);color:var(--lt);display:flex;align-items:center;justify-content:center;font:700 calc(var(--lf,470)*var(--u))/1 var(--sf);letter-spacing:-.01em;white-space:nowrap}
 .stcp2 .s2l .d{position:absolute;left:calc(20*var(--u));right:calc(20*var(--u));top:calc(568*var(--u));color:#fff;font:700 calc(var(--df,98)*var(--u))/1.22 var(--sd);text-transform:uppercase;white-space:pre-line;overflow:hidden;max-height:calc(240*var(--u))}
 .stcp2 .s2l[aria-pressed=true]{outline:calc(18*var(--u)) solid #000;outline-offset:calc(14*var(--u));z-index:1}
+.shr{margin:6px 0 20px;max-width:720px}.shr h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.shr-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;color:inherit;text-decoration:none}.shr-r:hover{background:rgba(127,127,127,.08)}.shr-r b{min-width:110px}.shr-r span{display:flex;flex-wrap:wrap;gap:4px}.shr-r i{font-style:normal;font-weight:700;font-size:13px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}.shr-r small{color:var(--mute);margin-left:auto}
 .s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
 .tub2wrap{max-width:560px;margin-bottom:18px}
 .bw2wrap{max-width:420px;margin-bottom:18px}
@@ -761,7 +762,23 @@ function fitTiles(root){(root||document).querySelectorAll('.tiles.pt .dt').forEa
     const [li,wi]=c2[q],w=L[li][wi];L[li][wi]=(w[0]==='('?'('+w[1]:w[0])+'.'+(w.endsWith(')')?')':'');if(put())return}
   let f=fs0;while(lines()>2&&f>fs0*.7){f*=.93;d.style.fontSize=f+'px'}})}
 addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeout(()=>fitTiles(document.getElementById('view')),200)});
-function renderStop(){
+// (Daniel, 13 dez) paragens partilhadas entre redes (pela geolocalização, até 30 m): data_shared.json
+let SHR=null;const SHRCOL=new WeakMap();
+function shrCol(ds){let m=SHRCOL.get(ds);if(m)return m;m={};for(const [k,L] of Object.entries(ds.lotes||{}))for(const l of L){const c=ds.lcol&&ds.lcol[k];m[l.l]=[l.bg||(c?c[0]:LCOL[k])||'#444',l.fg||(c?c[1]:LTX(k))||'#fff']}SHRCOL.set(ds,m);return m}
+async function fillShared(){
+  if(D===DA)return;const s=(D.stops||[])[st.ps];if(!s)return;const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const D0=D,ps0=st.ps;
+  try{if(!SHR){const r=await fetch('data_shared.json');if(!r.ok)return;SHR=await r.json()}}catch(e){return}
+  const L=SHR[me+':'+s.c];if(!L||!L.length)return;
+  const rows=[];for(const [n,c] of L){let ds;try{ds=n==='unir'?DU:await loadNet(n)}catch(e){continue}if(!ds)continue;const o=(ds.stops||[]).find(x=>x.c===c);if(!o)continue;
+    if(!o.l.length)continue;const col=shrCol(ds);const ls=[...new Set(o.l.map(x=>x[0]))].sort((a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true}));
+    const nm=n==='unir'?'Unir':(Object.values(ds.names||{})[0]||n);
+    rows.push(`<a class="shr-r" href="#${HK(c,ds)}"><b>${esc(nm)}</b><span>${ls.map(x=>{const q=col[x]||['#444','#fff'];return `<i style="background:${q[0]};color:${q[1]}">${esc(x)}</i>`}).join('')||'<em>fim de linha</em>'}</span><small>${esc(o.n)}</small></a>`)}
+  if(D!==D0||st.ps!==ps0||!rows.length)return;const v=$('view');if(v.querySelector('.shr'))return;
+  const box=document.createElement('section');box.className='shr';box.innerHTML='<h4>Também nesta paragem</h4>'+rows.join('');
+  const after=[...v.querySelectorAll('.s2wrap,.bw2wrap,.tub2wrap,.pwrap,.cxwrap,.apc')].pop();
+  if(after&&after.parentNode===v)after.after(box);else if(after){let a=after;while(a.parentNode&&a.parentNode!==v)a=a.parentNode;a.after(box)}else v.prepend(box)}
+function renderStop(){renderStop0();fillShared()}
+function renderStop0(){
   const v=$('view');const s=(D.stops||[])[st.ps];
   document.documentElement.style.setProperty('--lc',LCOL['4']);document.documentElement.style.setProperty('--lt',LTX('4'));
   if(!s){v.innerHTML='<div class="none">Escolhe uma paragem na lista.</div>';return}
