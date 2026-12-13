@@ -270,6 +270,7 @@ body.ao .band .plate{background:var(--lc);color:var(--lt);box-shadow:inset 0 0 0
 .stcp2 .s2l .d{position:absolute;left:calc(20*var(--u));right:calc(20*var(--u));top:calc(568*var(--u));color:#fff;font:700 calc(var(--df,98)*var(--u))/1.22 var(--sd);text-transform:uppercase;white-space:pre-line;overflow:hidden;max-height:calc(240*var(--u))}
 .stcp2 .s2l[aria-pressed=true]{outline:calc(18*var(--u)) solid #000;outline-offset:calc(14*var(--u));z-index:1}
 .shr{margin:6px 0 20px;max-width:720px}.shr h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.shr-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;color:inherit;text-decoration:none}.shr-r:hover{background:rgba(127,127,127,.08)}.shr-r b{min-width:110px}.shr-r span{display:flex;flex-wrap:wrap;gap:4px}.shr-r i{font-style:normal;font-weight:700;font-size:13px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}.shr-r small{color:var(--mute);margin-left:auto}
+.pnext .opn{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.15);color:var(--mute);margin-left:6px;white-space:nowrap;align-self:center}
 .s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
 .tub2wrap{max-width:560px;margin-bottom:18px}
 .bw2wrap{max-width:420px;margin-bottom:18px}
@@ -641,15 +642,39 @@ function nextPass(s,max){
   out.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true}));
   const r=out.slice(0,max);r.past=past.sort((a,b)=>b.dl-a.dl).slice(0,8).reverse();return r;
 }
+// (Daniel, 13 dez) próximas passagens agregadas: juntar as linhas das outras operadoras que param no mesmo sítio (data_shared.json)
+let SHRP=null;const SHRPEND=new Set();
+function loadShr(){if(!SHRP)SHRP=fetch('data_shared.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{SHR=j;return j});return SHRP}
+function withDS(ds,fn){if(ds===D)return fn();const D0=D,L0=LOTOF,S0=STOPAT;D=ds;try{if(!ds._lof){indexStops();ds._lof=[LOTOF,STOPAT]}else{LOTOF=ds._lof[0];STOPAT=ds._lof[1]}return fn()}finally{D=D0;LOTOF=L0;STOPAT=S0}}
+function reStop(){if(st.view==='par')renderStop()}
+function nextPassAll(s,max){
+  const L=nextPass(s,max);if(D===DA)return L;
+  if(!SHR){loadShr().then(()=>reStop());return L}
+  const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const sh=SHR[me+':'+s.c];if(!sh||!sh.length)return L;
+  const X=[],XP=[],seen=new Set();
+  for(const [n,c] of sh){
+    const ds=n==='unir'?DU:DN[n];
+    if(!ds){if(NETDATA.has(n)&&!SHRPEND.has(n)){SHRPEND.add(n);loadNet(n).then(()=>reStop()).catch(()=>{})}continue}
+    if(!ds._cidx){ds._cidx=new Map();(ds.stops||[]).forEach(o=>ds._cidx.set(o.c,o))}
+    const o=ds._cidx.get(c);if(!o||!o.l.length)continue;
+    const op=n==='unir'?'Unir':(Object.values(ds.names||{})[0]||n);
+    withDS(ds,()=>{const r=nextPass(o,max);const f=p=>{const q=op+'|'+p.ln+'|'+p.x+'|'+p.show;if(seen.has(q))return null;seen.add(q);return Object.assign(p,{op,bg:LC(p.k,lineObj(p.ln)),fg:LT(p.k,lineObj(p.ln)),xh:'#l'+p.k+'-'+encodeURIComponent(p.ln)})};
+      r.forEach(p=>{if(f(p))X.push(p)});(r.past||[]).forEach(p=>{if(f(p))XP.push(p)})});
+  }
+  if(!X.length&&!XP.length)return L;
+  const myop=D===DU?'Unir':(Object.values(D.names||{})[0]||'');L.forEach(p=>p.op=myop);(L.past||[]).forEach(p=>p.op=myop);
+  const out=[...L,...X].sort((a,b)=>a.dl-b.dl||String(a.ln).localeCompare(String(b.ln),'pt',{numeric:true})).slice(0,max+4);
+  out.past=[...(L.past||[]),...XP].sort((a,b)=>b.dl-a.dl).slice(0,8).reverse();out.ext=true;return out;
+}
 function renderNext(s){
-  const L=nextPass(s,10);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
+  const L=nextPassAll(s,10);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||L.ext||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
   let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
   else if(!L.length)h+=`<div class="none">Sem passagens previstas para o resto do dia nas linhas com horas nesta paragem.</div>`;
   if(has&&L.past&&L.past.length){const P=L.past;h+=`<details class="ppast"${PASTSHOW?' open':''}><summary>Partidas anteriores (${P.length}) · última meia hora</summary><ol>${P.map(p=>{const v=p.lv;const st=v==null?`<span class="sch">Horário · ${hm(p.x%1440)}</span>`:v>=1?`<span class="late">Partiu ${v} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:v<=-1?`<span class="early">Partiu ${-v} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`;
-    return `<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${st}</span></span><span class="tt"><small>há</small><b>${-p.dl}</b><small>min</small></span></button></li>`}).join('')}</ol></details>`}
-  if(!has||!L.length);else h+=`<ol>${L.map(p=>`<li><button data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}" style="--lc:${LC(p.k,lineObj(p.ln))};--lt:${LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span><span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?(p.fv!=null&&p.fv>=1?`<span class="fc late" title="Previsão pelo trânsito">Previsto ${p.fv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.fv!=null&&p.fv<=-1?`<span class="fc early" title="Previsão pelo trânsito">Previsto ${-p.fv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="sch">Horário · ${hm(p.x%1440)}</span>`):p.ph==='dep'?(p.lv>=1?`<span class="late">Partiu ${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early">Partiu ${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`):p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.ph==='dep'?'<b class="pass dep">Partiu</b>':p.ph==='stop'?'<b class="pass">Na paragem</b>':p.ph==='app'||p.dl<=0?'<b class="pass">A passar…</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv!=null?p.lv:p.fv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
-  h+=`<p class="sub2">Horas previstas pelo horário de hoje. Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
+    return `<li><button ${p.xh?`data-xh="${esc(p.xh)}"`:`data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}"`} style="--lc:${p.bg||LC(p.k,lineObj(p.ln))};--lt:${p.fg||LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span>${p.op?`<small class="opn">${esc(p.op)}</small>`:''}<span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${st}</span></span><span class="tt"><small>há</small><b>${-p.dl}</b><small>min</small></span></button></li>`}).join('')}</ol></details>`}
+  if(!has||!L.length);else h+=`<ol>${L.map(p=>`<li><button ${p.xh?`data-xh="${esc(p.xh)}"`:`data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}"`} style="--lc:${p.bg||LC(p.k,lineObj(p.ln))};--lt:${p.fg||LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span>${p.op?`<small class="opn">${esc(p.op)}</small>`:''}<span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?(p.fv!=null&&p.fv>=1?`<span class="fc late" title="Previsão pelo trânsito">Previsto ${p.fv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.fv!=null&&p.fv<=-1?`<span class="fc early" title="Previsão pelo trânsito">Previsto ${-p.fv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="sch">Horário · ${hm(p.x%1440)}</span>`):p.ph==='dep'?(p.lv>=1?`<span class="late">Partiu ${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early">Partiu ${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`):p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.ph==='dep'?'<b class="pass dep">Partiu</b>':p.ph==='stop'?'<b class="pass">Na paragem</b>':p.ph==='app'||p.dl<=0?'<b class="pass">A passar…</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv!=null?p.lv:p.fv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
+  h+=`<p class="sub2">Horas previstas pelo horário de hoje.${L.ext?' Inclui as outras operadoras que param no mesmo sítio.':''} Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
   return h;
 }
 // (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
@@ -767,7 +792,7 @@ let SHR=null;const SHRCOL=new WeakMap();
 function shrCol(ds){let m=SHRCOL.get(ds);if(m)return m;m={};for(const [k,L] of Object.entries(ds.lotes||{}))for(const l of L){const c=ds.lcol&&ds.lcol[k];m[l.l]=[l.bg||(c?c[0]:LCOL[k])||'#444',l.fg||(c?c[1]:LTX(k))||'#fff']}SHRCOL.set(ds,m);return m}
 async function fillShared(){
   if(D===DA)return;const s=(D.stops||[])[st.ps];if(!s)return;const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const D0=D,ps0=st.ps;
-  try{if(!SHR){const r=await fetch('data_shared.json');if(!r.ok)return;SHR=await r.json()}}catch(e){return}
+  await loadShr();if(!SHR)return;
   const L=SHR[me+':'+s.c];if(!L||!L.length)return;
   const rows=[];for(const [n,c] of L){let ds;try{ds=n==='unir'?DU:await loadNet(n)}catch(e){continue}if(!ds)continue;const o=(ds.stops||[]).find(x=>x.c===c);if(!o)continue;
     if(!o.l.length)continue;const col=shrCol(ds);const ls=[...new Set(o.l.map(x=>x[0]))].sort((a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true}));
@@ -1337,6 +1362,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ps!=null){const was=st.view==='par';st.view='par';st.ps=+b.dataset.ps;st.pl=0;setHash();
     if(was&&b.classList.contains('li')){markCur(b);later(()=>{renderTypesStop();renderStop()})}else renderAll();if(b.classList.contains('li')&&innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});else if(!b.classList.contains('li'))scrollTo(0,0);return}
   if(b.dataset.pl!=null){st.pl=+b.dataset.pl;renderStop();const pd=document.querySelector('.pdep');if(pd&&innerWidth<=760)pd.scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.xh){location.hash=b.dataset.xh;scrollTo(0,0);return}
   if(b.dataset.gl){st.view='h';st.lote=b.dataset.gk;st.line=b.dataset.gl;st.dir=b.dataset.gd!=null?+b.dataset.gd:0;st.stop=b.dataset.gs!=null?+b.dataset.gs:0;if(b.dataset.gs!=null)st.mode='hour';st.q='';$('q').value='';setHash();renderAll();scrollTo(0,0);return}
   if(b.dataset.t){st.type=b.dataset.t;st.manual=true;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView();return}
   if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();b.parentElement.querySelectorAll('.lot').forEach(x=>x.setAttribute('aria-selected',x===b));later(renderAll);return}
