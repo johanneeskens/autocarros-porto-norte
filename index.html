@@ -174,6 +174,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .pcard.pu .tile .d{font-size:3.3cqw;border-radius:1.2cqw;padding:.6cqw;min-height:0;flex:1}
 .pcard.pu .tile .wq{font-size:1.6cqw;margin-top:.4cqw;padding:.3cqw}
 .tslot{min-height:1px}
+.caisl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font:600 14px/1.2 Barlow,sans-serif}.caisl span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:8px;padding:4px 10px 4px 4px}.caisl i{font-style:normal;font:700 13px/1 'Barlow Condensed',sans-serif;background:#15171a;color:#fff;border-radius:6px;padding:4px 7px}.caisl .rv{color:var(--mute)}
 .pcard.pu .ulogo.nlg{max-width:60cqw;object-fit:contain;object-position:left center}
 .tv2wrap{max-width:440px;margin-bottom:18px}
 .tv2{container-type:inline-size;font-family:Montserrat,Arial,sans-serif;background:#efe7db;border-radius:3cqw;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.2);border:1px solid #d8cdb9;color:#2b2416}
@@ -708,7 +709,7 @@ function reStop(){if(st.view==='par')renderStop()}
 function nextPassAll(s,max){
   const L=nextPass(s,max);if(D===DA)return L;
   if(!SHR){loadShr().then(()=>reStop());return L}
-  const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const sh=SHR[me+':'+s.c];if(!sh||!sh.length)return L;
+  const me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());const sh=SHR[me+':'+s.c];if(!sh||!sh.length)return L;
   const X=[],XP=[],seen=new Set();let CUT=L.length>=max?L[L.length-1].dl:Infinity;
   for(const [n,c] of sh){
     const ds=n==='unir'?DU:DN[n];
@@ -769,6 +770,9 @@ const MCODE=c=>{const m=/^([a-z]+)[:.](\d+)$/i.exec(c);return m?m[1].toUpperCase
 // (Daniel) linha 1 da SELUVE: todas as variantes numa só fila do postalete
 const MG=s=>{const g=[];s.l.forEach((x,j)=>{const l=lineObj(x[0]);if(l&&l.op==='SELUVE'&&String(l.n)==='1')g.push(j)});return g.length>1?g:null};
 const MLAB=(s,G)=>{const P=G.map(j=>{const [a,b]=ADEST(s.l[j][1]);const pm=/\(([^)]*)\)/.exec(a);return [a.replace(/\s*\([^)]*\)/g,'').trim(),b||(pm?pm[1]:'')]});const M=[...new Set(P.map(p=>p[0]))];const X=[...new Set(P.map(p=>p[1]).filter(Boolean))];return M.length===1?[M[0],X.join(' · ')]:[M.join(' / '),'']};
+// (Daniel, 13 dez) cais das centrais: s.k = [[cais, [[linha,destino]...]]...], s.kv = [[cais, nota]] (cais reservados)
+const KVN=s=>s.kv&&s.kv.length?`<p class="obs">${s.kv.map(([c,t])=>`<b>${esc(c)}</b>: ${esc(t)}`).join('<br>')}</p>`:'';
+const CAISL=s=>s.k?`<div class="caisl">${s.k.map(([c,e])=>`<span><i>${esc(String(c).replace(/^Cais\s*/,''))}</i>${esc([...new Set(e.map(x=>x[0]))].join(' · '))}</span>`).join('')}${(s.kv||[]).map(([c,t])=>`<span class="rv"><i>${esc(String(c).replace(/^Cais\s*/,''))}</i>${esc(t)}</span>`).join('')}</div>`:'';
 function aoCards(s){
   const st_=[],ot=[];s.l.forEach((x,j)=>{const l=lineObj(x[0]);((l&&l.op==='STCP')?st_:ot).push([x,j,l])});
   const G=MG(s);if(G)for(let i=ot.length-1;i>=0;i--)if(G.includes(ot[i][1])&&ot[i][1]!==G[0])ot.splice(i,1);
@@ -792,7 +796,7 @@ function aoCards(s){
   if(ISNET()&&Object.keys(D.lotes)[0]==='BUSWAY'){
     const seen=new Map();ot.forEach(([x,j,l])=>{const n=String(l?l.n:x[0]);if(!seen.has(n))seen.set(n,[j,l])});
     const nums=[...seen.keys()].sort((a,b)=>(parseInt(a)||1e9)-(parseInt(b)||1e9)||a.localeCompare(b));const k0=Object.keys(D.lotes)[0];
-    h+=`<div class="bw2wrap"><div class="bw2"><div class="bh"><div class="blogo"><i></i><b>BusWay</b><small>REGIÃO DE AVEIRO</small></div></div><div class="bn">${esc(s.n)}<small>${esc(SCD(s))}</small></div><div class="bb"><div class="bl">${nums.map(n=>{const [j,l]=seen.get(n);return `<button class="bwn" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k0,l)};--lt:${LT(k0,l)}">${esc(n)}</button>`}).join('')||'<span class="none">Fim de linha</span>'}</div><svg class="bbus" viewBox="0 0 40 60" aria-hidden="true"><rect x="2" y="2" width="36" height="48" rx="8" fill="none" stroke="#fff" stroke-width="4"/><rect x="8" y="9" width="24" height="16" rx="2" fill="#fff"/><circle cx="12" cy="38" r="3" fill="#fff"/><circle cx="28" cy="38" r="3" fill="#fff"/><rect x="8" y="50" width="6" height="8" rx="2" fill="#fff"/><rect x="26" y="50" width="6" height="8" rx="2" fill="#fff"/></svg></div><div class="bf"><span>Região de Aveiro</span><span>www.busway-cira.pt · 800 101 012</span></div></div><p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
+    h+=`<div class="bw2wrap"><div class="bw2"><div class="bh"><div class="blogo"><i></i><b>BusWay</b><small>REGIÃO DE AVEIRO</small></div></div><div class="bn">${esc(s.n)}<small>${esc(SCD(s))}</small></div><div class="bb"><div class="bl">${nums.map(n=>{const [j,l]=seen.get(n);return `<button class="bwn" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k0,l)};--lt:${LT(k0,l)}">${esc(n)}</button>`}).join('')||'<span class="none">Fim de linha</span>'}</div><svg class="bbus" viewBox="0 0 40 60" aria-hidden="true"><rect x="2" y="2" width="36" height="48" rx="8" fill="none" stroke="#fff" stroke-width="4"/><rect x="8" y="9" width="24" height="16" rx="2" fill="#fff"/><circle cx="12" cy="38" r="3" fill="#fff"/><circle cx="28" cy="38" r="3" fill="#fff"/><rect x="8" y="50" width="6" height="8" rx="2" fill="#fff"/><rect x="26" y="50" width="6" height="8" rx="2" fill="#fff"/></svg></div><div class="bf"><span>Região de Aveiro</span><span>www.busway-cira.pt · 800 101 012</span></div></div>${CAISL(s)}<p class="s2meta">${[s.m?esc(s.m):'',s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''].filter(Boolean).join(' · ')}</p></div>`;
     return h;
   }
   // (Daniel, 13 dez) postalete da Getbus, à imagem do cartaz «Aeroporto ↔ Vila Real»: ícone, nome da paragem e só os destinos, em Montserrat
@@ -841,12 +845,14 @@ function aoCards(s){
   // (Daniel, 13 dez) redes sem postalete próprio: placa com as medidas da Unir (6 destinos = 1188×967, 9 destinos = mais uma fila), 3 colunas; logo trocado pelo nome da rede na cor dela
   if(ISNET()&&(ot.length||!st_.length)){
     const NK=Object.keys(D.lotes)[0],NN=NETS[OP]||[D.names&&D.names[NK]||NK,LC(NK)],nc=NN[1],nt=LT(NK),wh=/^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(nc);
-    const L=ot.map(([x,j,l])=>[x,j,l]);const n=Math.max(1,Math.ceil(L.length/9));
+    // (Daniel, 13 dez) centrais com cais: uma placa (ou mais) por cais, como na Unir
+    const GR=[];if(s.k){const used=new Set();for(const [cais,ls] of s.k){const P=ot.filter(([x])=>ls.some(y=>y[0]===x[0]&&y[1]===x[1]));P.forEach(([x,j])=>used.add(j));if(P.length)GR.push([cais,P])}const rest=ot.filter(([x,j])=>!used.has(j));if(rest.length)GR.push(['Outras linhas',rest])}else GR.push([null,ot]);
+    const PL=[];for(const [cais,L] of GR){const n=Math.max(1,Math.ceil(L.length/9));for(let q=0;q<n;q++)PL.push([cais,L.slice(q*9,(q+1)*9),q,n])}
     const head=`<div class="ptop">${NLOGO.has(OP)?`<img class="ulogo nlg" src="logos/net/${OP}.png" alt="${esc(NN[0])}">`:`<span class="nlogo" style="--nc:${nc};--nt:${nt}"${wh?' data-w="1"':''}>${esc(NN[0])}</span>`}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(SCD(s))}</span></div>`;
     h+=`<div class="pwrap"><p class="pmeta"><span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`;
-    for(let q=0;q<n;q++){const P=L.slice(q*9,(q+1)*9),cap=P.length<=6?6:9;
-      h+=`${n>1?`<h4 class="plab"><small>placa ${q+1} de ${n}</small></h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${P.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="tile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span></button>`}).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div>${!P.length?'<p class="none" style="margin:0">Fim de linha.</p>':''}</div></div>`}
-    return h+'</div>';
+    for(const [cais,P,q,n] of PL){const cap=P.length<=6?6:9;
+      h+=`${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${P.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="tile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span></button>`}).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div>${!P.length?'<p class="none" style="margin:0">Fim de linha.</p>':''}</div></div>`}
+    return h+KVN(s)+'</div>';
   }
   if(ot.length||!st_.length){
     const NK=ISNET()?Object.keys(D.lotes)[0]:null;const T=NK?['',LC(NK),LT(NK),'cl']:CTH[s.m]||['','#4a4f55','#fff','cl'];const lay=T[3];
@@ -890,7 +896,7 @@ addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeou
 let SHR=null;const SHRCOL=new WeakMap();
 function shrCol(ds){let m=SHRCOL.get(ds);if(m)return m;m={};for(const [k,L] of Object.entries(ds.lotes||{}))for(const l of L){const c=ds.lcol&&ds.lcol[k];m[l.l]=[l.bg||(c?c[0]:LCOL[k])||'#444',l.fg||(c?c[1]:LTX(k))||'#fff',k]}SHRCOL.set(ds,m);return m}
 async function fillShared(){
-  if(D===DA)return;const s=(D.stops||[])[st.ps];if(!s)return;const me=D===DU?'unir':Object.keys(D.lotes)[0].toLowerCase();const D0=D,ps0=st.ps;
+  if(D===DA)return;const s=(D.stops||[])[st.ps];if(!s)return;const me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());const D0=D,ps0=st.ps;
   await loadShr();if(!SHR)return;
   const L=SHR[me+':'+s.c];if(!L||!L.length)return;
   const rows=[];for(const [n,c] of L){let ds;try{ds=n==='unir'?DU:await loadNet(n)}catch(e){continue}if(!ds)continue;const o=(ds.stops||[]).find(x=>x.c===c);if(!o)continue;
@@ -920,7 +926,7 @@ function renderStop0(){
   else groups.push([null,s.l.map((x,i)=>[x,i])]);
   const plates=[];for(const [cais,L] of groups){const n=Math.max(1,Math.ceil(L.length/9));for(let q=0;q<n;q++)plates.push([cais,L.slice(q*9,(q+1)*9),q,n])}
   h=`<div class="pwrap"><p class="pmeta">${s.a?`<span>${esc(s.a)}</span>`:''}<span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Ver no mapa</a>`:s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</p>`+plates.map(([cais,L,q,n])=>{const cap=L.length<=6?6:9;
-    return `${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${L.map(([x,i])=>tile(x,i)).join('')}${'<span class="tslot"></span>'.repeat(cap-L.length)}</div></div></div>`}).join('');
+    return `${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${L.map(([x,i])=>tile(x,i)).join('')}${'<span class="tslot"></span>'.repeat(cap-L.length)}</div></div></div>`}).join('');h+=KVN(s);
   const tc=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
   }
   h+='</div>';
@@ -1492,7 +1498,7 @@ const PURL=GH?location.origin+location.pathname:'https://claude.ai/artifact/XnVY
 const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
 function markCur(b){const p=b.parentElement&&b.closest('#side');if(p)p.querySelectorAll('.li[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true')}
 function setHash(){save();let h=st.view==='par'?HK(((D.stops||[])[st.ps]||{}).c):'l'+st.lote+'-'+encodeURIComponent(st.line||'');h=AP()+h;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
-function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#a-/,'#');const pm=/^#(p[A-Z]*-)(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>HK(s.c)===pm[1]+pm[2]||(pm[1]==='p-'&&s.c===pm[2]));if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([0-9A-Z]+)-([^@]+)(?:@(.*))?/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];
+function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#a-/,'#');const pm=/^#(p[^-]*-)(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>HK(s.c)===pm[1]+pm[2]||(pm[1]==='p-'&&s.c===pm[2]));if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([^-@]+)-([^@]+)(?:@(.*))?/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];
     if(m[3]){const [t,d,ci,ri]=m[3].split('|');st.view='h';st.dir=Math.max(0,+d||0);st.mode='grid';if(effType(curLine()).t!==t){st.type=t;st.manual=true}st.trip={k:m[1]+'|'+m[2]+'|'+st.dir+'|'+t,i:+ci,ri:ri===''||ri==null?null:+ri,sc:1};window._vk=null}
     return true}return false}
 function pickFirst(){const l=lotes().find(l=>Object.keys(l.h).length)||lotes()[0];st.line=l?l.l:null;st.dir=0}
@@ -1526,7 +1532,9 @@ $('dt').addEventListener('change',e=>{if(!e.target.value)return;st.date=e.target
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
 // (Daniel, 13 dez) rede GTFS pedida no endereço: linha #lTUB-2 ou paragem #p-tub-1410
-function NETH(){const h=decodeURIComponent(location.hash);const m=/^#l([A-Z]+)-/.exec(h)||/^#p([A-Z]+)-/.exec(h);const n=m&&m[1].toLowerCase();return n&&NETDATA.has(n)?n:null}
+// (Daniel, 13 dez) chaves de lote com minúsculas (TUViana, Rodoamarante, Verdinho) e os lotes da TTM (Intermunicipais, Mirandela...) também abrem a rede certa
+const LK2NET={"intermunicipais": "ttm", "alfândega da fé": "ttm", "macedo de cavaleiros": "ttm", "miranda do douro": "ttm", "mirandela": "ttm", "mogadouro": "ttm", "vila flor": "ttm", "vimioso": "ttm", "vinhais": "ttm"};
+function NETH(){const h=decodeURIComponent(location.hash);const m=/^#[lp]([^-#]+)-/.exec(h);if(!m)return null;const n=m[1].toLowerCase();return NETDATA.has(n)?n:(LK2NET[n]||null)}
 addEventListener('hashchange',()=>{closeMapa();const r=/^#r-([a-z]+)/.exec(location.hash);if(r){setOp(r[1],true);return}const nn=NETH();if(nn){if(OP!==nn)setOp(nn,true);else if(fromHash())renderAll();return}const a=/^#a-/.test(location.hash);if(a!==(OP==='antigas'))setOp(a?'antigas':'unir',true);else if(fromHash())renderAll()});
 st.date=localISO(new Date());$('dt').value=st.date;
 let lastDay=localISO(new Date());
