@@ -644,7 +644,7 @@ function nextPass(s,max){
 }
 // (Daniel, 13 dez) próximas passagens agregadas: juntar as linhas das outras operadoras que param no mesmo sítio (data_shared.json)
 let SHRP=null;const SHRPEND=new Set();
-function loadShr(){if(!SHRP)SHRP=fetch('data_shared.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{SHR=j;return j});return SHRP}
+function loadShr(){if(!SHRP)SHRP=fetch('data_shared.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{SHR=j;return j});return SHRP}
 function withDS(ds,fn){if(ds===D)return fn();const D0=D,L0=LOTOF,S0=STOPAT;D=ds;try{if(!ds._lof){indexStops();ds._lof=[LOTOF,STOPAT]}else{LOTOF=ds._lof[0];STOPAT=ds._lof[1]}return fn()}finally{D=D0;LOTOF=L0;STOPAT=S0}}
 function reStop(){if(st.view==='par')renderStop()}
 function nextPassAll(s,max){
@@ -1079,7 +1079,7 @@ function gBuild(){const out=[];const D0=D;try{for(const ds of gSets()){D=ds;for(
   GTRIPS={day:simDay(),T:out,n:gSets().length};return out}
 // (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
 const gSets=()=>[DU,...[...NETDATA].map(o=>DN[o]).filter(Boolean)];
-async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json');if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];DN[op]=d;return d}
+async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];DN[op]=d;return d}
 function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSets().length)gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO,D0=D;let n=0;const GBB=GMAP.getZoom()>=12?GMAP.getBounds().pad(.2):null;GQ=GQ.filter(()=>false);
   try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;D=x.ds;
@@ -1392,7 +1392,7 @@ function tick(){
 setTimeout(tick,60500-Date.now()%60000);
 // (Daniel, 12 dez) as próximas passagens da paragem atualizam-se a cada 15 s (A passar… → Na paragem → Partiu)
 setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;const s=(D.stops||[])[st.ps];const el=document.querySelector('#view .pnext');if(!s||!el)return;el.outerHTML=renderNext(s)},15000);
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
   D=j;DU=j;indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash);
@@ -1424,7 +1424,7 @@ async function setOp(op,fromH){
   document.body.classList.toggle('ao',op!=='unir');
   if(!D){OP=op;return}
   if(!DU)DU=D;
-  if(op==='antigas'&&!DA){try{const r=await fetch('data_ao.json');if(!r.ok)throw 0;DA=await r.json();DA.stops=DA.stops||[];const n=Object.values(DA.lotes).reduce((a,x)=>a+x.length,0);const sm=document.querySelector('#ops .op[data-op=antigas] small');if(sm)sm.textContent=n+' linhas'}catch(e){document.getElementById('opv').innerHTML='<h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p>';document.getElementById('opv').hidden=false;document.body.classList.add('op-off');return}}
+  if(op==='antigas'&&!DA){try{const r=await fetch('data_ao.json',{cache:'no-cache'});if(!r.ok)throw 0;DA=await r.json();DA.stops=DA.stops||[];const n=Object.values(DA.lotes).reduce((a,x)=>a+x.length,0);const sm=document.querySelector('#ops .op[data-op=antigas] small');if(sm)sm.textContent=n+' linhas'}catch(e){document.getElementById('opv').innerHTML='<h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p>';document.getElementById('opv').hidden=false;document.body.classList.add('op-off');return}}
   if(NETDATA.has(op)&&!DN[op]){const v=document.getElementById('opv');v.innerHTML='<h2>'+esc(NETS[op][0])+'</h2><p>A carregar horários…</p>';v.hidden=false;document.body.classList.add('op-off');
     try{await loadNet(op)}catch(e){v.innerHTML='<h2>'+esc(NETS[op][0])+'</h2><p>Não foi possível carregar os horários.</p>';return}}
   const ND=op==='antigas'?DA:op==='unir'?DU:DN[op];
