@@ -1122,20 +1122,31 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   cc=cc||{};cc[mk]={v:per,ts:Date.now()};SIM.cache.set(c,cc);return per}
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
-function segIdx(){const day=simDay();const SEGI=D._segi;if(SEGI&&SEGI.day===day)return SEGI;const seg=new Map(),byC=new Map();
-  for(const k of Object.keys(D.lotes)){const co=MAD(k)?0:180,KK=v=>((v-co)%1440+1440)%1440;
+// (Daniel, 13 dez) a fila vale entre redes: um autocarro da STCP não passa um da Unir (nem o contrário) no mesmo troço e no mesmo sentido.
+// As paragens de todas as redes a menos de 35 m umas das outras contam como o mesmo ponto; o troço é «ponto A > ponto B».
+const GCLG=new Map();let GCLN=0;
+function clOf(ds,code){const M=ds._cl||(ds._cl=new Map());let v=M.get(code);if(v!==undefined)return v;
+  const SK=ds._sk||(ds._sk=Object.fromEntries((ds.stops||[]).map((x,i)=>[x.c,i])));const st=SK[code]!=null?ds.stops[SK[code]]:null;
+  if(!st||!st.g){v='c:'+code;M.set(code,v);return v}
+  const [la,lo]=st.g,cy=Math.floor(la/4e-4),cx=Math.floor(lo/5e-4);
+  for(let i=-1;i<=1&&v===undefined;i++)for(let j=-1;j<=1&&v===undefined;j++){const L=GCLG.get((cy+i)+','+(cx+j));if(L)for(const o of L){const dy=(o[0]-la)*111000,dx=(o[1]-lo)*84000;if(dy*dy+dx*dx<35*35){v=o[2];break}}}
+  if(v===undefined){v='g'+(GCLN++);const kc=cy+','+cx;if(!GCLG.has(kc))GCLG.set(kc,[]);GCLG.get(kc).push([la,lo,v])}
+  M.set(code,v);return v}
+let GSEG=null;
+function segIdx(){const day=simDay(),sk=day+'|'+gSetsKey();if(GSEG&&GSEG.sk===sk)return GSEG;const seg=new Map(),byC=new Map();const D0=D;
+  try{for(const ds of gSets()){D=ds;for(const k of Object.keys(D.lotes)){const co=MAD(k)?0:180,KK=v=>((v-co)%1440+1440)%1440;
     for(const l of D.lotes[k]){const t=gType(k,l),dirs=l.h[t];if(!dirs)continue;
-      for(const h of dirs){const kk=h.k||[];for(const c of h.c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)continue;const e={k,l,h,c,t,co};byC.set(c,e);
-        for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const ta=KK(c.t[a]),tb=KK(c.t[b]);if(tb<ta||tb-ta>30)continue;const key=ca+'>'+cb;let A=seg.get(key);if(!A)seg.set(key,A=[]);A.push([KK(c.t[a]),e,a,b])}}}}}
-  for(const A of seg.values())A.sort((x,y)=>x[0]-y[0]);D._segi={day,seg,byC};return D._segi}
+      for(const h of dirs){const kk=h.k||[];for(const c of h.c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)continue;const e={ds,k,l,h,c,t,co};byC.set(c,e);
+        for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const ta=KK(c.t[a]),tb=KK(c.t[b]);if(tb<ta||tb-ta>30)continue;const key=clOf(ds,ca)+'>'+clOf(ds,cb);let A=seg.get(key);if(!A)seg.set(key,A=[]);A.push([KK(c.t[a]),e,a,b])}}}}}}}finally{D=D0}
+  for(const A of seg.values())A.sort((x,y)=>x[0]-y[0]);GSEG={sk,seg,byC};return GSEG}
 // para cada paragem desta viagem: a hora (real/prevista) a que o autocarro da frente no mesmo troço lá passa
 function simLeadTimes(c,lv){if(D===DA)return null;const I=segIdx(),e=I.byC.get(c);if(!e||e.co!==CO)return null;const kk=e.h.k||[];
   const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});const d=new Date(),nn=K(d.getHours()*60+d.getMinutes());const out=new Array(c.t.length).fill(null);let any=false;
-  for(let q=0;q<R.length;q++){const a=q?R[q-1]:R[0],b=q?R[q]:R[1],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const A=I.seg.get(ca+'>'+cb);if(!A)continue;
+  for(let q=0;q<R.length;q++){const a=q?R[q-1]:R[0],b=q?R[q]:R[1],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const A=I.seg.get(clOf(e.ds,ca)+'>'+clOf(e.ds,cb));if(!A)continue;
     const sa=K(c.t[a]);let lo=0,hi=A.length;while(lo<hi){const mi=(lo+hi)>>1;if(A[mi][0]<sa)lo=mi+1;else hi=mi}
     // os autocarros que, pelo horário, passaram neste troço até 20 min antes (máx. 5): este fica atrás de todos
     for(let z=lo-1;z>=0&&z>=lo-3;z--){const x=A[z];if(sa-x[0]>20)break;if(x[1].c===c||x[1].co!==e.co||x[0]<nn-120||K(x[1].c.t[x[3]])>K(c.t[b]))continue;
-      const le=x[1],li=q?x[3]:x[2];const lf=le.c.t.findIndex(v=>v!=null);const pp=simDelays(le.l.l,le.h,le.c,le.t,nn<K(le.c.t[lf]),lv);
+      const le=x[1],li=q?x[3]:x[2];const lf=le.c.t.findIndex(v=>v!=null);const D1=D;D=le.ds;let pp;try{pp=simDelays(le.l.l,le.h,le.c,le.t,nn<K(le.c.t[lf]),lv)}finally{D=D1}
       if(!pp||pp[li]==null)continue;const lt=K(le.c.t[li])+pp[li];if(out[R[q]]==null||lt>out[R[q]])out[R[q]]=lt;any=true}}
   return any?out:null}
 // (Daniel, 12 dez) paragens críticas onde a fila de autocarros pode chegar a 3-4 min de espera
