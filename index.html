@@ -889,7 +889,7 @@ function simPrev(h,c){let m=HPREV.get(h);if(!m||m.co!==CO){m=new Map();m.co=CO;H
 // (Daniel, 12 dez) encadeamento das viagens: cada partida é feita pelo autocarro que chegou primeiro a esse terminal (até 90 min antes)
 const CHAIN=new WeakMap();
 function simDirs(ln,h){for(const k in D.lotes)for(const l of D.lotes[k]){if(l.l!==ln)continue;for(const a of Object.values(l.h))if(a.includes(h))return a}return [h]}
-function simChain(dirs){let m=CHAIN.get(dirs);if(m)return m;m=new Map();CHAIN.set(dirs,m);
+function simChain(dirs){/* (Daniel, 13 dez) cache por CO: a madrugada (CO=0) e o dia (CO=180) não podem partilhar as horas K */let mm=CHAIN.get(dirs);if(!mm){mm={};CHAIN.set(dirs,mm)}let m=mm[CO];if(m)return m;m=new Map();mm[CO]=m;
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const nm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
   const geo=k=>{const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
