@@ -402,7 +402,7 @@ function renderTypesStop(){
 function renderLots(){
   const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc');const par=st.view==='par'&&!gm;
   $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
-  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DU?`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de controlo<span class="beta">Beta</span></button>`:''):'';
+  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D!==DA?`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button>`+(D===DU?`<button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de controlo<span class="beta">Beta</span></button>`:''):''):'';
 }
 function matches(l,q){
   if(!q)return true;q=q.toUpperCase();
@@ -808,8 +808,8 @@ function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.no
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const P=[];h.k.forEach((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;if(s&&s.g)P.push(s.g)});
   const N=24,pick=P.length<=N?P:Array.from({length:N},(_,i)=>P[Math.round(i*(P.length-1)/(N-1))]);realFetch(pick)}
-function simGrid(){if(SIM.grid)return;const g=new Map(),C=0.005;(D.stops||[]).forEach(s=>{if(!s.g)return;const k=Math.floor(s.g[0]/C)+'|'+Math.floor(s.g[1]/C);g.set(k,(g.get(k)||0)+1)});SIM.grid=g;
-  const v=[];(D.stops||[]).forEach(s=>{if(s.g)v.push(simCount(s.g[0],s.g[1]))});v.sort((a,b)=>a-b);SIM.norm=v[Math.floor(v.length*.9)]||1}
+function simGrid(){if(D._sg){SIM.grid=D._sg;SIM.norm=D._sn;return}const g=new Map(),C=0.005;(D.stops||[]).forEach(s=>{if(!s.g)return;const k=Math.floor(s.g[0]/C)+'|'+Math.floor(s.g[1]/C);g.set(k,(g.get(k)||0)+1)});SIM.grid=g;
+  const v=[];(D.stops||[]).forEach(s=>{if(s.g)v.push(simCount(s.g[0],s.g[1]))});v.sort((a,b)=>a-b);SIM.norm=v[Math.floor(v.length*.9)]||1;D._sg=g;D._sn=SIM.norm}
 function simCount(la,lo){const C=0.005,a=Math.floor(la/C),b=Math.floor(lo/C);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=SIM.grid.get((a+i)+'|'+(b+j))||0;return n}
 function simDens(la,lo){simGrid();return Math.min(1,simCount(la,lo)/SIM.norm)}
 function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
@@ -817,7 +817,7 @@ function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h
 function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 // fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
 function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
-  if(D!==DU)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
+  if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
   // (Daniel, 12 dez) o autocarro vem da viagem anterior: se esta chega atrasada ao terminal, a partida atrasa também
   // memória curta (15 s): cada viagem é calculada uma vez por atualização, mesmo sendo pedida por várias outras
@@ -863,14 +863,14 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   cc=cc||{};cc[mk]={v:per,ts:Date.now()};SIM.cache.set(c,cc);return per}
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
-function segIdx(){const day=simDay();if(SEGI&&SEGI.day===day)return SEGI;const seg=new Map(),byC=new Map();
-  for(const k of Object.keys(DU.lotes)){const co=MAD(k)?0:180,KK=v=>((v-co)%1440+1440)%1440;
-    for(const l of DU.lotes[k]){const t=gType(k,l),dirs=l.h[t];if(!dirs)continue;
+function segIdx(){const day=simDay();const SEGI=D._segi;if(SEGI&&SEGI.day===day)return SEGI;const seg=new Map(),byC=new Map();
+  for(const k of Object.keys(D.lotes)){const co=MAD(k)?0:180,KK=v=>((v-co)%1440+1440)%1440;
+    for(const l of D.lotes[k]){const t=gType(k,l),dirs=l.h[t];if(!dirs)continue;
       for(const h of dirs){const kk=h.k||[];for(const c of h.c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)continue;const e={k,l,h,c,t,co};byC.set(c,e);
         for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const ta=KK(c.t[a]),tb=KK(c.t[b]);if(tb<ta||tb-ta>30)continue;const key=ca+'>'+cb;let A=seg.get(key);if(!A)seg.set(key,A=[]);A.push([KK(c.t[a]),e,a,b])}}}}}
-  for(const A of seg.values())A.sort((x,y)=>x[0]-y[0]);SEGI={day,seg,byC};return SEGI}
+  for(const A of seg.values())A.sort((x,y)=>x[0]-y[0]);D._segi={day,seg,byC};return D._segi}
 // para cada paragem desta viagem: a hora (real/prevista) a que o autocarro da frente no mesmo troço lá passa
-function simLeadTimes(c,lv){if(D!==DU)return null;const I=segIdx(),e=I.byC.get(c);if(!e||e.co!==CO)return null;const kk=e.h.k||[];
+function simLeadTimes(c,lv){if(D===DA)return null;const I=segIdx(),e=I.byC.get(c);if(!e||e.co!==CO)return null;const kk=e.h.k||[];
   const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});const d=new Date(),nn=K(d.getHours()*60+d.getMinutes());const out=new Array(c.t.length).fill(null);let any=false;
   for(let q=0;q<R.length;q++){const a=q?R[q-1]:R[0],b=q?R[q]:R[1],ca=kk[a],cb=kk[b];if(!ca||!cb)continue;const A=I.seg.get(ca+'>'+cb);if(!A)continue;
     const sa=K(c.t[a]);let lo=0,hi=A.length;while(lo<hi){const mi=(lo+hi)>>1;if(A[mi][0]<sa)lo=mi+1;else hi=mi}
@@ -919,7 +919,7 @@ function simDrv(ln,h,c,t,lv){const k=lv,m=DRV.get(c);if(m&&m[k]&&Math.floor(Date
 // atraso (min, arredondado) da viagem c na linha ri, ou null se a viagem ainda não partiu / não há simulação
 function simLive(ln,h,c,ri,t){const per=simDelays(ln,h,c,t);if(!per||per[ri]==null)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());if(n<K(c.t[f]))return null;return per[ri]}
 // previsão (min) para uma viagem que parte nas próximas 3 h, ou null
-function simFc(ln,h,c,ri,t){if(D!==DU)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());const w=K(c.t[f])-n;if(w<0||w>180)return null;const per=simDelays(ln,h,c,t,true);return per&&per[ri]!=null?per[ri]:null}
+function simFc(ln,h,c,ri,t){if(D===DA)return null;const f=c.t.findIndex(v=>v!=null);const d=new Date();const n=K(d.getHours()*60+d.getMinutes());const w=K(c.t[f])-n;if(w<0||w>180)return null;const per=simDelays(ln,h,c,t,true);return per&&per[ri]!=null?per[ri]:null}
 // (Daniel, 12 dez) autocarros simulados: uma viagem em curso = um ícone que anda pelo traçado segundo as horas do horário (não é GPS).
 // (Daniel, 12 dez) o autocarro para nas paragens: chega antes da hora de partida e fica parado a entrar/sair gente.
 // Pontos principais ~35 s; paragens intermédias ~15 s, e em ~35% delas não para (ninguém para entrar/sair).
@@ -949,12 +949,15 @@ const GP=new WeakMap();
 function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
 function gType(k,l){const d=new Date();if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
-function gBuild(){const out=[];for(const k of Object.keys(DU.lotes))for(const l of DU.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
-  dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}
-  GTRIPS={day:simDay(),T:out};return out}
-function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D!==DU)return;if(!GTRIPS||GTRIPS.day!==simDay())gBuild();
-  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO;let n=0;const GBB=GMAP.getZoom()>=12?GMAP.getBounds().pad(.2):null;GQ=GQ.filter(()=>false);
-  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;
+function gBuild(){const out=[];const D0=D;try{for(const ds of gSets()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
+  dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({ds,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
+  GTRIPS={day:simDay(),T:out,n:gSets().length};return out}
+// (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
+const gSets=()=>[DU,...[...NETDATA].map(o=>DN[o]).filter(Boolean)];
+async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json');if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];DN[op]=d;return d}
+function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSets().length)gBuild();
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const on=new Set();const co0=CO,D0=D;let n=0;const GBB=GMAP.getZoom()>=12?GMAP.getBounds().pad(.2):null;GQ=GQ.filter(()=>false);
+  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;D=x.ds;
     const P=gStops(x.h);if(P.length<2)continue;const per=simDelays(x.l.l,x.h,x.c,x.t);const sv=new Set(servedR(x.l.l,x.h,x.c));const T=[];P.forEach((p,j)=>{const v=x.c.t[p.ri];if(v!=null&&sv.has(p.ri))T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
     let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));if(G)pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*f);const dd=per?Math.round(per[P[j1].ri]||0):0;
@@ -962,7 +965,7 @@ function gTick(){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D
     const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null};on.add(x.c);n++;
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m)}else m.setLatLng(pos);
     m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}`;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'});
-    if(GSEL===x.c)gPopup(m)}}finally{CO=co0}
+    if(GSEL===x.c)gPopup(m)}}finally{CO=co0;D=D0}
   for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);if(GSEL===c)gClear()}
   declutter(GMAP,GMK.values());
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
@@ -971,23 +974,23 @@ function gTripAttr(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(
 // (Daniel, 12 dez) abre num novo separador: #l<lote>-<linha>@<tipo>|<sentido>|<viagem>|<paragem>
 function gTripURL(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc(PURL+'#l'+x.k+'-'+encodeURIComponent(x.l.l)+'@'+[x.t,d,ci,ri==null?'':ri].join('|'))}
 function gClear(){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup()}
-function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
+function gPopup(m){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
   const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
-  if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}
-function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=LC(x.k,x.l);
+  if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(!m.isPopupOpen())m.openPopup()}finally{D=D0}}
+function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear();GSEL=c;const {x,P}=m._info;const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   gPopup(m);GMAP.fitBounds(ll,{padding:[30,30],maxZoom:15})}
-function openMapa(){if(D!==DU)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
+function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();gTick();return}
   v.innerHTML=`<div class="gbar"><b id="gcnt">A calcular…</b><small>Autocarros simulados a partir dos horários de hoje (não é GPS). Toca num autocarro para ver o percurso da linha.</small></div><div id="gmap"></div>`;
-  loadLeaflet().then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
+  Promise.all([...NETDATA].map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
-    m.setView([41.18,-8.6],11);m.on('click',gClear);m.on('zoomend moveend',()=>declutter(m,GMK.values()));gTick();GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+    m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',gClear);m.on('zoomend moveend',()=>declutter(m,GMK.values()));gTick();GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc'))return;B.remove('mapa');B.remove('cc');$('mapv').hidden=true;$('ccv').hidden=true;renderLots()}
 // ===== (Daniel, 12 dez) CENTRO DE CONTROLO (Beta): atrasos em direto, encurtar viagens; depois Chapas e Frota =====
 let CC={day:'',short:{},start:{},log:[],hold:{}};
@@ -998,7 +1001,7 @@ const tripId=(ln,h,c)=>ln+'|'+h.d+'|'+c.t[c.t.findIndex(v=>v!=null)];
 function servedR(ln,h,c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(typeof DU==='undefined'||D!==DU||!CC)return R;const C=ccLoad();if(!Object.keys(C.short).length)return R;const id=tripId(ln,h,c);const e=C.short[id],s=C.start[id];return e==null&&s==null?R:R.filter(i=>(e==null||i<=e)&&(s==null||i>=s))}
 let CCF={lote:'',min:5},CCOPEN=null,CCIV=null;
 function ccScan(){if(!GTRIPS||GTRIPS.day!==simDay())gBuild();const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const co0=CO;const out=[];
-  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;const P=gStops(x.h);
+  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(x.ds!==DU||tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;const P=gStops(x.h);
     const per=simDelays(x.l.l,x.h,x.c,x.t);if(!per)continue;const R=servedR(x.l.l,x.h,x.c);const last=R[R.length-1];if(tn<K(x.c.t[R[0]])+(per[R[0]]||0)||tn>K(x.c.t[last])+(per[last]||0))continue;
     let nx=R.find(i=>K(x.c.t[i])+(per[i]||0)>=tn);if(nx==null)nx=last;const dd=per[nx]||0;
     out.push({x,per,R,nx,dd,end:last,endT:K(x.c.t[last])+(per[last]||0),id:tripId(x.l.l,x.h,x.c),sh:ccLoad().short[tripId(x.l.l,x.h,x.c)]!=null})}}finally{CO=co0}
@@ -1294,7 +1297,7 @@ async function setOp(op,fromH){
   if(!DU)DU=D;
   if(op==='antigas'&&!DA){try{const r=await fetch('data_ao.json');if(!r.ok)throw 0;DA=await r.json();DA.stops=DA.stops||[];const n=Object.values(DA.lotes).reduce((a,x)=>a+x.length,0);const sm=document.querySelector('#ops .op[data-op=antigas] small');if(sm)sm.textContent=n+' linhas'}catch(e){document.getElementById('opv').innerHTML='<h2>Antigas Operadoras</h2><p>Em construção. Aqui vão ficar os horários das operadoras que existiam antes da Unir.</p>';document.getElementById('opv').hidden=false;document.body.classList.add('op-off');return}}
   if(NETDATA.has(op)&&!DN[op]){const v=document.getElementById('opv');v.innerHTML='<h2>'+esc(NETS[op][0])+'</h2><p>A carregar horários…</p>';v.hidden=false;document.body.classList.add('op-off');
-    try{const r=await fetch('data_'+op+'.json');if(!r.ok)throw 0;DN[op]=await r.json();DN[op].stops=DN[op].stops||[]}catch(e){v.innerHTML='<h2>'+esc(NETS[op][0])+'</h2><p>Não foi possível carregar os horários.</p>';return}}
+    try{await loadNet(op)}catch(e){v.innerHTML='<h2>'+esc(NETS[op][0])+'</h2><p>Não foi possível carregar os horários.</p>';return}}
   const ND=op==='antigas'?DA:op==='unir'?DU:DN[op];
   OP=op;const same=ND===D;D=ND;
   document.getElementById('opv').hidden=true;document.body.classList.remove('op-off');
@@ -1305,7 +1308,7 @@ async function setOp(op,fromH){
   const ks=lotKeys();if(!D.lotes[st.lote])st.lote=ks[0];
   if(!(fromH&&fromHash()))pickFirst();setHash();renderAll();
 }
-document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();if(b.dataset.gmo){setOp('unir').then(()=>openMapa());return}setOp(b.dataset.op)});
+document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();if(b.dataset.gmo){(D&&D!==DA?Promise.resolve():setOp('unir')).then(()=>openMapa());return}setOp(b.dataset.op)});
 document.getElementById('opv').addEventListener('click',e=>{const b=e.target.closest('[data-net]');if(!b)return;e.stopPropagation();setOp(b.dataset.net)});
 document.getElementById('home').addEventListener('click',()=>{closeMapa();setOp('inicio')});
 }
