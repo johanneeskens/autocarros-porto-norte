@@ -414,7 +414,8 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .fc{font-style:italic}.gridd{margin:10px 0}.gridd>summary{cursor:pointer;font:600 16px "Barlow",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;list-style:none;display:inline-block}.gridd>summary::-webkit-details-marker{display:none}.gridd>summary:before{content:'▸ '}.gridd[open]>summary:before{content:'▾ '}.gridd[open]>summary{margin-bottom:10px}.pass{font-size:18px!important;color:light-dark(#2b8a3e,#69db7c);animation:blink 1.6s infinite}
 .pass.dep{animation:none;opacity:.75}.ppast{margin:0 0 6px}.ppast summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;padding:6px 0}.ppast li{opacity:.62}.ppast .tt small:first-child{margin-right:2px}
 .cut{color:#e2261c;font-size:12px;font-weight:600;white-space:nowrap}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
-</style>
+
+.locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}</style>
 </head>
 <body>
 <header class="top">
@@ -999,6 +1000,22 @@ function renderAll(){
 const MAPT=new Set(['9207']);
 // (Daniel, 12 dez) no GitHub: mapa real OpenStreetMap com Leaflet (vendor/leaflet). No artefacto fica o esboço SVG.
 let LFP=null;
+// (Daniel, 13 dez) botão «A minha localização» nos mapas Leaflet: centra o mapa na posição do telemóvel/computador (geolocalização do browser) e mostra-a com um ponto azul
+function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null,ac=null,wid=null,first=true;
+  const stop=()=>{if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}};m.on('unload',stop);
+  C.onAdd=()=>{const d=L.DomUtil.create('div','leaflet-bar locb');const a=L.DomUtil.create('a','',d);a.href='#';a.role='button';a.title='Ir para a minha localização';a.setAttribute('aria-label','Ir para a minha localização');a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    L.DomEvent.disableClickPropagation(d);
+    L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);
+      if(!('geolocation' in navigator)){alert('Este browser não dá acesso à localização.');return}
+      if(before)before();if(mk){m.setView(mk.getLatLng(),Math.max(m.getZoom(),16))}
+      first=true;a.classList.add('busy');stop();
+      wid=navigator.geolocation.watchPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy||0;
+        if(!mk){ac=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(m);mk=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,pane:'markerPane'}).bindTooltip('Estou aqui').addTo(m)}else{mk.setLatLng(ll);ac.setLatLng(ll).setRadius(r)}
+        if(first){first=false;m.setView(ll,Math.max(m.getZoom(),16))}},
+        er=>{a.classList.remove('busy');stop();if(!mk)a.classList.remove('on');alert(er.code===1?'Sem autorização para usar a localização. Permite o acesso à localização nas definições do browser para este site.':'Não foi possível obter a localização ('+(er.message||'erro')+').')},
+        {enableHighAccuracy:true,maximumAge:10000,timeout:20000})});
+    return d};
+  C.addTo(m);return C}
 function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LFP=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return LFP}
 let LMAP=null,LMAPK=null;
 // (Daniel, 12 dez) painel "viagem em tempo real" por cima da grelha, como no Google Maps (simulado)
@@ -1293,7 +1310,7 @@ function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv
   Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
-    m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+    addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc'))return;B.remove('mapa');B.remove('cc');$('mapv').hidden=true;$('ccv').hidden=true;renderLots()}
 // ===== (Daniel, 12 dez) CENTRO DE COMANDO (Beta): atrasos em direto, encurtar viagens; depois Chapas e Frota =====
 let CC={day:'',short:{},start:{},log:[],hold:{}};
@@ -1520,7 +1537,7 @@ function incLayer(m,P,grp,mks){const la=P.map(p=>p.la),lo=P.map(p=>p.lo);const b
       L.marker(c,{icon:L.divIcon({className:'inci',html:`<span style="display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#fff;border:2px solid ${pr.iconCategory===8?'#e2261c':'#f5a623'};box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px;line-height:1">${T[0]}</span>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:500}).bindPopup(html).addTo(grp)});
     if(INC_ST.size)tripRefresh()}).catch(()=>{})}
 function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)return;loadLeaflet().then(()=>{if(!el.isConnected)return;if(LMAP){try{LMAP.remove()}catch(e){}}
-  const m=L.map(el,{scrollWheelZoom:true});LMAP=m;LMAPK=h;m.createPane('stopsPane').style.zIndex=450;let INCG=null;const MKS=new Map();
+  const m=L.map(el,{scrollWheelZoom:true});LMAP=m;LMAPK=h;addLocate(m);m.createPane('stopsPane').style.zIndex=450;let INCG=null;const MKS=new Map();
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
   if(GH&&TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});tr.addTo(m);INCG=L.layerGroup().addTo(m);L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr,'Cortes, obras e acidentes':INCG},{collapsed:false}).addTo(m);const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','tlg');d.innerHTML='<b>Trânsito</b><span><i style="background:transparent;border:1px solid #999"></i>Normal (sem cor)</span><span><i style="background:#f5a623"></i>Mais lento</span><span><i style="background:#e2261c"></i>Fila</span><span><i style="background:#7a1010"></i>Parado</span><span>⛔ Estrada cortada · 🚧 Obras · 💥 Acidente</span>';return d};lg.addTo(m)}
   const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.6,dashArray:'6 8'}).addTo(m);
