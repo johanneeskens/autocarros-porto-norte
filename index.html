@@ -585,11 +585,14 @@ const SJS={'9015':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9202':['JdM',[[14
 const SJCOORD={'9058':'9082 (alternada)','9082':'9088 (juntas de 15 em 15 minutos)','9088':'9082 (juntas de 15 em 15 minutos)','9026':'9029 (juntas de 15 em 15 minutos)','9029':'9026 (juntas de 15 em 15 minutos)','9050':'9051 (juntas de 15 em 15 minutos)','9051':'9050 (juntas de 15 em 15 minutos)','9015':'9202 depois da meia-noite','9202':'9015','9055':'9201 depois da meia-noite','9201':'9055','9025':'9206 depois da meia-noite','9206':'9025'};
 // linha especial de madrugada S. Félix / Serzedo / Gulpilhares: [nome, paragem ida, paragem volta, minutos desde Jardim do Morro]
 const SJLINE=[['JARDIM DO MORRO','vng:546','vng:1011',0],['João de Deus','vng:986','vng:1571',3],['Barrosa','vng:420','vng:1109',5],['Rasa','vng:2245','vng:2240',10],['Chavinha','vng:2155','vng:2154',13],['Vilar do Paraíso','vng:166','vng:1147',16],['Igreja Gulpilhares','vng:1922','vng:1360',22],['Pedrinhas Brancas','vng:1828','vng:638',25],['Serzedo','vng:1555','vng:517',30],['Corvadelo','vng:1381','vng:1132',33],['SÃO FÉLIX','vng:669','vng:13',38]];
+// (Daniel, 14 dez) paragem especial da 9209 no Jardim do Morro, 60 m a norte da paragem da 9058 (sentido EspinhoShopping); daí vira para a Rua Cabo Borges e segue o percurso normal
+const SJSTOP={'9209':{c:'vng:SJ9209',n:'Jardim do Morro (São João)',a:'Paragem especial da noite de São João · Rua Cabo Borges',z:'VNG1',g:[41.135997,-8.608104],f:'Santa Marinha',m:'Vila Nova de Gaia',l:[['9209','Avintes (P. Vermelho)']],t:{}}};
 const sjHH=m=>{m=((m%1440)+1440)%1440;return m===0?'a meia-noite':'as '+hm(m)};
 function sjNoteOf(ln){const s=SJS[ln];if(!s)return '';const hb=SJHUB[s[0]][0];
   const w=s[1].map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
   return `Noite de São João (23 para 24 de junho de 2027): ${ln==='SJ'?'linha especial de madrugada Jardim do Morro, João de Deus, Barrosa, Rasa, Chavinha, Vilar do Paraíso, Igreja Gulpilhares, Pedrinhas Brancas, Serzedo, Corvadelo e São Félix, ':''}partidas de ${TC(hb)} ${w}${SJCOORD[ln]?', coordenada com a '+SJCOORD[ln]:''}. No outro sentido, as partidas são do fim da linha às mesmas horas.`}
 function sjBuild(j){
+  for(const x of Object.values(SJSTOP))if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x);
   const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math.PI/180;
   const dist=(c,la,lo)=>{const s=SK.get(c);if(!s||!s.g)return Infinity;return Math.hypot((s.g[1]-lo)*Math.cos(la*R),s.g[0]-la)};
   // linha especial
@@ -628,9 +631,9 @@ function sjBuild(j){
       const e=h.e?h.e.slice(a,b+1):null;if(e){e[0]=0;e[e.length-1]=0}
       let S2=h.s.slice(a,b+1),K2=h.k?h.k.slice(a,b+1):undefined,E2=e||undefined;
       // (Daniel, 14 dez) linha que não passa no ponto de partida (9202: a Ponte Luiz I está cortada; 9209: recolhe a gente da festa junto à Vodafone): começa/acaba mesmo lá, com o tempo de ir até à paragem mais perto
-      if(!named&&hko){const mx=Math.max(2,Math.round(bd*111*3));
-        if(outb){S2=[hn,...S2];if(K2)K2=[hko,...K2];if(E2)E2=[0,...E2];C.forEach(c=>{c.t=[c._a%1440,...c.t.map(v=>v==null?null:(v+mx)%1440)]})}
-        else{S2=[...S2,hn];if(K2)K2=[...K2,hki];if(E2)E2=[...E2,0];C.forEach(c=>{const l=c.t.filter(v=>v!=null).pop();c.t=[...c.t,(l+mx)%1440]})}}
+      if(!named&&hko){const mx=Math.max(2,Math.round(bd*111*3)),SP=SJSTOP[l.l],hko2=SP?SP.c:hko,hki2=SP?SP.c:hki;
+        if(outb){S2=[hn,...S2];if(K2)K2=[hko2,...K2];if(E2)E2=[0,...E2];C.forEach(c=>{c.t=[c._a%1440,...c.t.map(v=>v==null?null:(v+mx)%1440)]})}
+        else{S2=[...S2,hn];if(K2)K2=[...K2,hki2];if(E2)E2=[...E2,0];C.forEach(c=>{const l=c.t.filter(v=>v!=null).pop();c.t=[...c.t,(l+mx)%1440]})}}
       out.push(Object.assign({},h,{d,co:SJCO,s:S2,k:K2,e:E2,c:C}))}
     if(out.length)l.h.sjoao=out;
     if(l._sjonly)delete l.h.balnear}
