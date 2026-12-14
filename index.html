@@ -40,6 +40,7 @@ input[type=search]{width:min(260px,70vw)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
 .opv{padding:24px max(4vw,16px) 48px}.opv h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}.opv p{color:var(--mute);margin:0}
 body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load,body.cc .top:has(#types),body.cc #vsw,body.cc #main,body.cc #ligv,body.cc #opv,body.cc #load,body.av .top:has(#types),body.av #vsw,body.av #main,body.av #ligv,body.av #opv,body.av #load,body.qx .top:has(#types),body.qx #vsw,body.qx #main,body.qx #ligv,body.qx #opv,body.qx #load{display:none!important}
+.rfm{display:inline-block;font:700 11px/1 Barlow,sans-serif;background:#e8710a;color:#fff;border-radius:4px;padding:2px 4px}
 .qxn{font-style:normal;display:inline-block;margin-left:6px;min-width:18px;padding:1px 5px;border-radius:9px;background:#d93025;color:#fff;font-size:12px;font-weight:700;text-align:center}
 .qxl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.qxc{border:1px solid var(--line);border-radius:12px;overflow:hidden}.qxc.on{border-color:#0074c8}
 .qxh{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}.qxh .plate{flex:none}.qxm{flex:1;min-width:0}.qxm b{display:block;font-size:15px}.qxm small{color:var(--mute);font-size:12.5px}
@@ -791,6 +792,7 @@ function renderView(){
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(D!==DA)html+=qxLineBan(line.l);
+  if(line.rf&&line.rf.length)html+=`<p class="obs avb">🚌 <b>Reforços extra nas pontas</b> (dias úteis escolares): ${line.rf.map(r=>`${esc(TC(r.d))}: ${r.deps.join(', ')}`).join(' · ')}. As viagens de reforço estão marcadas com <b class="rfm">R</b>. <small>${esc(line.rf[0].why)}</small></p>`;
   if(D!==DA)html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
   html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
@@ -815,7 +817,7 @@ function renderView(){
   const PBTN=(psI)=>psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(D.stops[psI].c)} (novo separador)" aria-label="Ver todas as linhas na paragem">🚏</a>`:'';
   const gridTable=(onlyPts)=>{
     const n=nowMin(),today=isLive();
-    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${mark(c)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>`;
+    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${c.rf?'<b class="rfm" title="Reforço de hora de ponta">R</b>':''}${mark(c)||(c.rf?'':'&nbsp;')}</th>`).join('')}</tr></thead><tbody>`;
     const ends=h.c.map(c=>{let f=-1,l=-1;c.t.forEach((v,k)=>{if(v!=null){if(f<0)f=k;l=k}});return [f,l]});
     const SV=ccHas()&&isToday()?h.c.map(c=>new Set(servedR(line.l,h,c))):null; // (Daniel, 14 dez) horas suprimidas/encurtadas no centro de comando ficam riscadas
     h.s.forEach((s,ri)=>{
@@ -1560,7 +1562,10 @@ function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D
 const gSetsOp=()=>[['unir',DU],...[...NETDATA].filter(o=>DN[o]).map(o=>[o,DN[o]])];
 const gSets=()=>gSetsOp().map(x=>x[1]);
 const gSetsKey=()=>String(gSets().length);
-async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}DN[op]=d;return d}
+// (Daniel, 14 dez) REFORÇOS EXTRA NAS PONTAS: viagens extra prometidas nos Compromissos das queixas (data_reforcos.json), juntadas aos horários com a marca R
+const RFP=fetch('data_reforcos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function rfApply(op,d,R){if(!R||!R.reforcos)return;for(const x of R.reforcos){if(x.op!==op)continue;for(const k in d.lotes)for(const l of d.lotes[k]){if(l.l!==x.ln||!l.h[x.t])continue;const h=l.h[x.t].find(h=>h.d===x.d);if(!h||h._rf)continue;h._rf=1;l.rf=(l.rf||[]).concat([{d:x.d,why:x.why,deps:x.c.map(c=>hm(c.t.find(v=>v!=null)%1440))}]);const f=c=>c.t.find(v=>v!=null);h.c=h.c.concat(x.c.map(c=>Object.assign({},c))).sort((a,b)=>f(a)-f(b))}}}
+async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];try{rfApply(op,d,await RFP)}catch(e){console.warn('reforços',e)}tripDays(d);try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}DN[op]=d;return d}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);if(mn!==GPMIN){GPMIN=mn;GPLAN=new Map()}
   const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;
