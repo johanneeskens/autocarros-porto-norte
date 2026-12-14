@@ -1594,6 +1594,11 @@ function avApplyH(h,rules,SK,ln){
     const hit=c=>{if(g.tp&&!g.tp.some(x=>avHM(x)===avDep(c)))return false;if(g.o){const fi=c.t.findIndex(v=>v!=null);if(fi<0||!avN(s[fi]).includes(avN(g.o)))return false}return true};
     if(g.sup){const n0=C.length;C=C.filter(c=>!(hit(c)&&avInWin(g,avDep(c))));if(C.length!==n0)any=true;continue}
     if(g.mv){C.forEach(c=>{if(hit(c)&&avInWin(g,avDep(c))){c.t=c.t.map(v=>v==null?v:v+g.mv);any=true}});continue}
+    /* (Daniel, 14 dez) paragens provisórias entre duas paragens que continuam servidas (sem tirar nenhuma) */
+    if(g.entre){const a=k.indexOf(g.entre[0]);const b=a<0?-1:k.indexOf(g.entre[1],a+1);if(a<0||b<0)continue;
+      const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.includes(cd));if(!via.length)continue;
+      const aff=C.filter(c=>hit(c)&&c.t[a]!=null&&c.t[b]!=null&&avInWin(g,c.t[a]));if(!aff.length)continue;any=true;
+      ins(b,via);if(g.hi)via.forEach((_,j)=>{lab[b+j]=[g.hi,g.hf]});for(const c of aff)fill(c,b,b+via.length,a,b+via.length);continue}
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
