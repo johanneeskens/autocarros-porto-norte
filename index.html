@@ -514,8 +514,8 @@ function effType(line){
   let note='';
   if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note=(FERNET()?'Esta rede ainda não tem horário de férias escolares;':'Este lote ainda não tem horário de época balnear;')+' a mostrar dias úteis escolares.'}
   const xm=line&&line._xm&&line._xm();if(xm)note=(note?note+' ':'')+XMASNOTE[xm];
-  if(t==='sjoao'&&line&&SJS[line.l])note=(note?note+' ':'')+sjNoteOf(line.l);else{const sj=line&&line._sj&&line._sj();if(sj)note=(note?note+' ':'')+SJNOTE[sj]}
-  if(line&&line._cam&&line._cam()&&t!=='sjoao')note=(note?note+' ':'')+SJCAMNOTE;
+  if(t==='sjoao'&&line&&SJS[line.l]){note=(note?note+' ':'')+sjNoteOf(line.l);const sj=sjd&&line._sj&&line._sj();if(sj)note+=' '+SJNOTE[sj]}else{const sj=line&&line._sj&&line._sj();if(sj)note=(note?note+' ':'')+SJNOTE[sj]}
+  if(line&&line._cam&&line._cam()&&(t!=='sjoao'||sjd))note=(note?note+' ':'')+SJCAMNOTE;
   if(line&&line._off&&line._off())note=(note?note+' ':'')+'Noite de São João: o GATO não circula (trânsito cortado).';
   return {t,a:sjd?{t:'sjoao',why:'Noite de São João'}:a,note,sjd};
 }
@@ -655,7 +655,10 @@ function sjRemap(S,T){if(!S||!S.length)return T.map(()=>[]);
 function sjWrap(j){for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){if(!SJS[l.l]||l._sjw)continue;l._sjw=1;const H0=l.h,cache=new Map(),only=!!l._sjonly;
   const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440;
   l._sj=()=>{const m=sjMode(k);return m&&!only?m:null};
-  const val=(o,t)=>{if(typeof t!=='string'||t==='sjoao')return o[t];const m=sjMode(k);const live=!!(LIVEX||PASSX);
+  const val=(o,t)=>{if(t==='sjoao'&&!only&&k==='4'&&!LIVEX&&!PASSX&&sjDay()){/* (Daniel, 14 dez) nos dias 23 e 24 o separador junta o horário normal (antes das 21:00 / depois das 06:00) e o serviço especial */
+      let nt=autoType(parseDate(st.date),k).t,base=val(o,nt);if(!base&&nt==='balnear')base=val(o,'escolar');const ck='sjc|'+st.date;const hit=cache.get(ck);if(hit&&hit[0]===base)return hit[1];
+      const nrm=(base||[]).map(h=>Object.assign({},h,{_sjn:1})),spc=(o.sjoao||[]).map(h=>Object.assign({},h,{d:h.d+' · SÃO JOÃO'}));const r=parseDate(st.date).getDate()===23?nrm.concat(spc):spc.concat(nrm);cache.set(ck,[base,r]);return r}
+    if(typeof t!=='string'||t==='sjoao')return o[t];const m=sjMode(k);const live=!!(LIVEX||PASSX);
     if(only){if(m!=='n24'||!live||!['balnear','escolar','sabado','domingo'].includes(t))return undefined}
     else if(!m)return o[t];
     const v=only?(o.sjoao||[]).map(h=>Object.assign({},h,{c:[]})):o[t];if(!Array.isArray(v))return v;
@@ -687,7 +690,7 @@ function camWrap(j){const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math
         if(out){const la=c.t[N-1];if(la==null||kk(la)<kk(SJCAM))return c;let q=add?p-1:ci;while(q>=0&&c.t[q]==null)q--;if(q<0)return c;const b=c.t[q];did=1;return Object.assign({},c,{t:c.t.map((v,i)=>i<=q?v:(add&&i===p)?(b+add)%1440:null),_cam:1})}
         const f=c.t[0];if(f==null||kk(f)<kk(SJCAM))return c;let q=add?p+1:ci;while(q<N&&c.t[q]==null)q++;if(q>=N)return c;const b=c.t[q];did=1;return Object.assign({},c,{t:c.t.map((v,i)=>i>=q?v:(add&&i===p)?(b-add+1440)%1440:null),_cam:1})});
       return did?Object.assign({},H,{c:c2}):h};
-    const val=(o,t)=>{const v=o[t];if(typeof t!=='string'||t==='sjoao'||!Array.isArray(v)||!camMode(k))return v;const key=t+'|'+!!(LIVEX||PASSX)+'|'+xDate(k).toDateString();if(cache.has(key)&&cache.get(key)[0]===v)return cache.get(key)[1];const r=v.map(fix);cache.set(key,[v,r]);return r};
+    const val=(o,t)=>{const v=o[t];if(typeof t!=='string'||!Array.isArray(v)||!camMode(k))return v;const key=t+'|'+!!(LIVEX||PASSX)+'|'+xDate(k).toDateString();if(cache.has(key)&&cache.get(key)[0]===v)return cache.get(key)[1];const r=t==='sjoao'?v.map(h=>h._sjn?fix(h):h):v.map(fix);cache.set(key,[v,r]);return r};
     l._cam=()=>camMode(k);
     l.h=new Proxy(H0,{get:(o,t)=>val(o,t)})}}
 const SJCAMNOTE='Dia 23 de junho: a partir das 19:00 as viagens de e para o Parque das Camélias terminam e começam em D. João II, no Jardim do Morro ou na Serra do Pilar (trânsito cortado).';
@@ -755,13 +758,13 @@ function renderView(){
   if(st.dir>=hs.length)st.dir=0;
   const ttl=TTL(t);
   const dd=parseDate(st.date);
-  const dlab=t==='sjoao'?'noite de 23 para 24 de junho de 2027 (21:00 às 06:00)':dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+  const dlab=t==='sjoao'&&!sjDay()?'noite de 23 para 24 de junho de 2027 (21:00 às 06:00)':dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
   let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
   html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
-  const h=hs[st.dir];CO=t==='sjoao'?SJCO:MAD(st.lote,st.line)?0:180;
+  const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;
   const nx=nextIdx(h.c);const TR=st.trip&&st.trip.k===st.lote+'|'+st.line+'|'+st.dir+'|'+t?st.trip:null;const bc=i=>TR&&i===TR.i?' busc':'';
   let nxt='';
   if(isLive()){
@@ -1168,7 +1171,7 @@ function renderStop0(){
   if(!r){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Esta paragem não é um dos pontos com hora no horário da linha ${esc(ln)}. Abre o horário completo para veres as horas nas paragens próximas.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
   else if(!r.dirs.length||r.dirs.every(d=>!d.times.length)){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Sem partidas de ${esc(ttl.toLowerCase())} nesta paragem.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
   else{
-    CO=t==='sjoao'?SJCO:MAD(k,ln)?0:180;const live=stopLive(ln);const n=nowMin();
+    CO=t==='sjoao'?(k==='4'&&sjDay()&&parseDate(st.date).getDate()===23?360:SJCO):MAD(k,ln)?0:180;const live=stopLive(ln);const n=nowMin();
     for(const d of r.dirs){
       if(!d.times.length)continue;const LN=d.ln||ln,DS=d.dst||dst;
       const tm=[...d.times].sort((a,b)=>K(a)-K(b));const nx=live?tm.find(x=>K(x)>=K(n)):undefined;
