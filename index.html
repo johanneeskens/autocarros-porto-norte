@@ -586,7 +586,8 @@ const SJCOORD={'9058':'9082 (alternada)','9082':'9088 (juntas de 15 em 15 minuto
 // linha especial de madrugada S. Félix / Serzedo / Gulpilhares: [nome, paragem ida, paragem volta, minutos desde Jardim do Morro]
 const SJLINE=[['JARDIM DO MORRO','vng:546','vng:1011',0],['João de Deus','vng:986','vng:1571',3],['Barrosa','vng:420','vng:1109',5],['Rasa','vng:2245','vng:2240',10],['Chavinha','vng:2155','vng:2154',13],['Vilar do Paraíso','vng:166','vng:1147',16],['Igreja Gulpilhares','vng:1922','vng:1360',22],['Pedrinhas Brancas','vng:1828','vng:638',25],['Serzedo','vng:1555','vng:517',30],['Corvadelo','vng:1381','vng:1132',33],['SÃO FÉLIX','vng:669','vng:13',38]];
 // (Daniel, 14 dez) paragem especial da 9209 no Jardim do Morro, 60 m a norte da paragem da 9058 (sentido EspinhoShopping); daí vira para a Rua Cabo Borges e segue o percurso normal
-const SJSTOP={'9209':{c:'vng:SJ9209',n:'Jardim do Morro (São João)',a:'Paragem especial da noite de São João · Rua Cabo Borges',z:'VNG1',g:[41.135997,-8.608104],f:'Santa Marinha',m:'Vila Nova de Gaia',l:[['9209','Avintes (P. Vermelho)']],t:{}}};
+/* paragem vng:2510 na Lista de Paragens (não está na espinha); fica aqui também caso o data.json ainda não a traga */
+const SJSTOP={'9209':{c:'vng:2510',n:'Jardim do Morro (São João)',a:'Rua Cabo Borges',z:'VNG1',g:[41.135997,-8.608104],f:'Santa Marinha',m:'Vila Nova de Gaia',l:[['9209','Avintes (P. Vermelho)']]}};
 const sjHH=m=>{m=((m%1440)+1440)%1440;return m===0?'a meia-noite':'as '+hm(m)};
 function sjNoteOf(ln){const s=SJS[ln];if(!s)return '';const hb=SJHUB[s[0]][0];
   const w=s[1].map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
