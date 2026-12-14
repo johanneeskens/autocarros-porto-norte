@@ -491,6 +491,8 @@ function autoType(d,k=(st.view==='par'?null:st.lote)){
   if(w===0||h)return {t:'domingo',why:h||'Domingo'};
   if(w===6)return {t:'sabado',why:'Sábado'};
   const m=d.getMonth()+1;
+  // (Daniel, 14 dez) Busway: férias escolares de 16 dez a 3 jan com o horário de férias (aviso da Busway)
+  if(k==='BUSWAY'){const md=m*100+d.getDate();if(md>=1216||md<=103)return {t:'balnear',why:'Férias escolares'}}
   return (m>=6&&m<=9)?{t:'balnear',why:'Época balnear'}:{t:'escolar',why:'Época escolar'};
 }
 const isToday=()=>st.date===localISO(new Date());

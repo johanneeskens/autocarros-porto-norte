@@ -15,3 +15,4 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 - `vendor/leaflet`: Leaflet 1.9.4 (licença BSD-2, ver `vendor/leaflet/LICENSE`).
 
 Mapas © contribuidores do OpenStreetMap.
+- `data_move.json`: Move (Alto Tâmega e Barroso), horários dos dias úteis corrigidos pelos PDF oficiais da CIMAT (14/12/2026); a Move não tem serviço ao fim de semana.
