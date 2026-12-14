@@ -1709,7 +1709,7 @@ let CC={day:'',short:{},start:{},log:[],hold:{},sup:{}};
 function ccLoad(){const d=simDay();if(CC.day===d)return CC;try{const o=JSON.parse(localStorage.getItem('cc-'+d)||'null');CC=o&&o.day===d?Object.assign({short:{},start:{},log:[],hold:{},sup:{}},o):{day:d,short:{},start:{},log:[],hold:{},sup:{}}}catch(e){CC={day:d,short:{},start:{},log:[],hold:{},sup:{}}}return CC}
 // (Daniel, 14 dez) também as viagens suprimidas e as que começam mais à frente do terminal
 const ccHas=()=>{const C=ccLoad();return Object.keys(C.short).length>0||Object.keys(C.start).length>0||Object.keys(C.sup||{}).length>0};
-function ccSave(){try{localStorage.setItem('cc-'+CC.day,JSON.stringify(CC))}catch(e){}SIM.cache=new Map();GPLAN=new Map();DRV.clear()}
+function ccSave(){try{localStorage.setItem('cc-'+CC.day,JSON.stringify(CC))}catch(e){}SIM.cache=new Map();if(typeof CCAC!=='undefined')CCAC=null;GPLAN=new Map();DRV.clear()}
 // (Daniel, 13 dez) o centro de comando funciona em todas as operadoras: as viagens das outras levam o prefixo da rede
 const DSK=()=>!D||D===DU||D===DA?'':Object.keys(D.lotes)[0].toLowerCase()+':';
 const tripId=(ln,h,c)=>DSK()+ln+'|'+h.d+'|'+c.t[c.t.findIndex(v=>v!=null)];
@@ -1736,7 +1736,12 @@ async function openCCAll(){if(!DU)return;CCALL=true;if(D===DA)await setOp('unir'
   // (Daniel, 14 dez) no telemóvel a página vai logo para o centro de comando e mostra o progresso enquanto carrega as redes
   if(v&&![...NETDATA].every(o=>DN[o])){const pr=()=>{const k=[...NETDATA].filter(o=>DN[o]).length;v.innerHTML=`<h2 style="margin:4px 0 2px">🎛️ Centro de comando geral · atrasos de mais de 20 min</h2><p class="obs2">A carregar os horários de todas as operadoras… ${k} de ${NETDATA.size}</p>`};pr();iv=setInterval(pr,500);setTimeout(()=>v.scrollIntoView({block:'start'}),50)}
   try{await atrLoad()}finally{if(iv)clearInterval(iv)}if(n===CCALLN&&CCALL){renderCC();setTimeout(()=>$('ccv').scrollIntoView({block:'start'}),50)}}
-function renderCCAll(){const v=$('ccv');let L=[];try{L=atrScan()}catch(e){console.warn(e)}L.sort((a,b)=>b.dd-a.dd);
+// (Daniel, 14 dez) as atualizações de 20 s fazem a conta aos bocadinhos e mostram a última lista enquanto calculam (a página não congela)
+let CCAC=null,CCABUSY=false;
+function renderCCAll(){const v=$('ccv');let L=[];const now=Date.now();
+  if(CCAC&&now-CCAC.ts<60000)L=CCAC.L;else if(!CCAC){try{L=atrScan()}catch(e){console.warn(e)}CCAC={ts:now,L}}
+  else{L=CCAC.L;if(!CCABUSY){CCABUSY=true;atrScanSlow().then(R=>{CCAC={ts:Date.now(),L:R};if(CCALL)renderCC()}).catch(e=>console.warn(e)).finally(()=>{CCABUSY=false})}}
+  L=L.slice();L.sort((a,b)=>b.dd-a.dd);
   const ops=new Map();for(const r of L)ops.set(r.op,(ops.get(r.op)||0)+1);
   let h=`<h2 style="margin:4px 0 2px">🎛️ Centro de comando geral · atrasos de mais de 20 min</h2><p class="obs2">Todas as operadoras. Tudo simulado a partir dos horários de hoje (não é GPS). Atualiza a cada 20 s. <button class="ccbtn" data-ccall="0">Ver o centro de comando de um operador</button></p>`;
   h+=`<div class="kpis" style="margin-top:12px"><div class="kpi r"><b>${L.length}</b><small>autocarros com mais de 20 min</small></div>${[...ops].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([o,n])=>`<div class="kpi"><b>${n}</b><small>${esc(o)}</small></div>`).join('')}</div>`;
@@ -2149,7 +2154,8 @@ document.getElementById('home').addEventListener('click',()=>{closeMapa();setOp(
 // ===== (Daniel, 14 dez) AVISOS DE ATRASO: notifica sempre que um autocarro de qualquer operadora passa os 20 min de atraso =====
 // Tudo corre no browser (tempo real simulado): só avisa enquanto o site estiver aberto, mesmo noutro separador ou minimizado.
 const ATR_MIN=20;let ATRIV=null,ATRLOAD=null;
-const atrOn=()=>{try{return localStorage.getItem('avisos-atraso')==='1'}catch(e){return false}};
+// (Daniel, 14 dez) os avisos (atrasos e queixas) passam a vir só pela app ntfy (robô do GitHub): o site deixa de vigiar em segundo plano e de mostrar balões, porque o tornava lento
+const atrOn=()=>false;
 const atrSeen=()=>{const k='avisos-atraso-'+simDay();let o;try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){o={}}return {o,save(){try{localStorage.setItem(k,JSON.stringify(o));for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith('avisos-atraso-')&&n!==k)localStorage.removeItem(n)}}catch(e){}}}};
 const atrCan=()=>'Notification' in window&&Notification.permission==='granted';
 function atrBtn(){const b=$('atrb');if(!b)return;const on=atrOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔔 Avisos de atraso ligados':'🔕 Avisar atrasos +20 min';
@@ -2197,8 +2203,7 @@ async function atrToggle(){if(atrOn()){try{localStorage.setItem('avisos-atraso',
   // na 1.ª vez não avisa dos que já estão atrasados há muito: só dos que passarem os 20 min a partir de agora
   atrBtn();await atrLoad();try{const S=atrSeen();for(const r of atrScan())S.o[r.id]=r.dd;S.save()}catch(e){}atrStart()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const b=document.createElement('button');b.type='button';b.id='atrb';b.className='atrb';b.addEventListener('click',atrToggle);const c=document.querySelector('header.top .ctl');if(c)c.prepend(b);atrBtn()}
-{const w=setInterval(()=>{if(!DU)return;clearInterval(w);if(atrOn())atrStart()},1000)}
+
 // ===== (Daniel, 14 dez) QUEIXAS: queixas FICTÍCIAS de passageiros inventados (nomes e textos inventados, ao estilo do Portal da Queixa) =====
 // Nascem da simulação (atrasos de 15 min ou mais, viagens que suprimiste no centro de comando) e ao acaso (autocarro cheio, motorista, conforto, paragem, passou antes da hora).
 // Cada pessoa tem uma personalidade que se nota pela maneira como escreve. Tu respondes à tua maneira; o site dá dicas (o que aconteceu no nosso mundo, personalidade, frases)
@@ -2415,7 +2420,7 @@ function renderQX(){const v=$('qxv');if(!v||v.hidden)return;const ta=$('qxta');c
   h+=L.length?`<ul class="qxl">${L.map(qxCard).join('')}</ul>`:`<p class="obs" style="margin-top:12px">${QXF.st==='abertas'?'Não há queixas por resolver. 🎉':'Ainda não há queixas aqui.'}</p>`;
   h+=qxCmHtml();
   v.innerHTML=h;const t2=$('qxta');if(t2&&keep!=null)t2.value=keep}
-async function qxTick(){if(!DU)return;try{const nw=(await qxGen({since:qxDayStart()})).filter(q=>q.t>Date.now()-6*60e3);if(nw.length&&atrOn()){if(nw.length>3)atrNotify(`💬 ${nw.length} queixas novas`,nw.slice(-6).map(q=>`${q.ln} (${q.opn||'—'}): ${q.tit}`).join(' · '),'#qx','qx-lote');else for(const q of nw)atrNotify(`💬 Queixa: ${q.tit}`,`${q.who.n}${q.opn?' · '+q.opn:''}`,qxLink(q),'qx-'+q.id)}}catch(e){console.warn('queixas',e)}qxBadge();renderQX();if(document.body.classList.contains('qx')||!document.body.classList.contains('mapa'))try{if(D&&D!==DA)renderLots()}catch(e){}}
+async function qxTick(){if(!DU)return;/* (Daniel, 14 dez) só atualiza com o separador Queixas aberto */if(!document.body.classList.contains('qx')){clearInterval(QXIV);QXIV=null;return}try{const nw=(await qxGen({since:qxDayStart()})).filter(q=>q.t>Date.now()-6*60e3);if(nw.length&&atrOn()){if(nw.length>3)atrNotify(`💬 ${nw.length} queixas novas`,nw.slice(-6).map(q=>`${q.ln} (${q.opn||'—'}): ${q.tit}`).join(' · '),'#qx','qx-lote');else for(const q of nw)atrNotify(`💬 Queixa: ${q.tit}`,`${q.who.n}${q.opn?' · '+q.opn:''}`,qxLink(q),'qx-'+q.id)}}catch(e){console.warn('queixas',e)}qxBadge();renderQX();if(document.body.classList.contains('qx')||!document.body.classList.contains('mapa'))try{if(D&&D!==DA)renderLots()}catch(e){}}
 function qxStart(){if(QXIV)return;qxTick();QXIV=setInterval(qxTick,60000)}
 function qxHide(){document.body.classList.remove('qx');const v=$('qxv');if(v)v.hidden=true}
 async function openQX(id){if(!DU)return;if(D===DA)await setOp('unir');const B=document.body.classList;B.remove('mapa');B.remove('cc');B.remove('av');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;B.add('qx');renderLots();$('qxv').hidden=false;try{localStorage.setItem('qx-on','1')}catch(e){}
@@ -2444,7 +2449,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.qxsug){if(ta){ta.value=qxSuggest(q);ta.focus()}return}
   if(b.dataset.qxsend){const x=ta?ta.value.trim():'';if(!x){if(ta)ta.focus();return}q.conv.push({f:'d',x,t:Date.now()});qxReply(q,x);qxCommit(q,x);qxSave();if(ta)ta.value='';renderQX();return}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.qxf){QXF[t.dataset.qxf]=t.value;renderQX()}});
-{const w=setInterval(()=>{if(!DU)return;clearInterval(w);qxBadge();let on=false;try{on=localStorage.getItem('qx-on')==='1'}catch(e){}if(on||atrOn())qxStart();if(/^#qx/.test(location.hash))qxFromHash()},1000)}
+{const w=setInterval(()=>{if(!DU)return;clearInterval(w);qxBadge();let on=false;try{on=localStorage.getItem('qx-on')==='1'}catch(e){}if(/^#qx/.test(location.hash))qxFromHash()},1000)}
 }
 </script>
 </body>
