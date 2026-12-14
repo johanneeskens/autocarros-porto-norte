@@ -481,7 +481,10 @@ function holiday(d){
   return {'-2':'Sexta-feira Santa','0':'Páscoa','60':'Corpo de Deus'}[diff]||null;
 }
 function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-function autoType(d){
+// (Daniel, 14 dez) Natal na Unir: dia 24 lote 1 com horário de domingo, lotes 2, 3 e 5 com horário de sábado
+function autoType(d,k=(st.view==='par'?null:st.lote)){
+  const xd=xmasDay(d);
+  if(xd===24&&k!=null){if(k==='1')return {t:'domingo',why:'Véspera de Natal'};if(k==='2'||k==='3'||k==='5')return {t:'sabado',why:'Véspera de Natal'}}
   const w=d.getDay(),h=holiday(d);
   if(w===0||h)return {t:'domingo',why:h||'Domingo'};
   if(w===6)return {t:'sabado',why:'Sábado'};
@@ -499,10 +502,50 @@ function effType(line){
   let t=st.manual?st.type:a.t;
   let note='';
   if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note='Este lote ainda não tem horário de época balnear; a mostrar dias úteis escolares.'}
+  const xm=line&&line._xm&&line._xm();if(xm)note=(note?note+' ':'')+XMASNOTE[xm];
   return {t,a,note};
 }
-// (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo]}
-function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||st.manual||!st.date)return false;try{return !W[t].includes(svcDate().getDay())}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
+// (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo, 'F'=feriado]}
+// (Daniel, 14 dez) o dia de serviço conta-se pelo lote da própria linha (madrugada: o dia começa às 00:00), não pelo lote aberto
+// (Daniel, 14 dez) próximas passagens e mapa seguem sempre a data real (LIVEX>0); o resto segue o dia escolhido no filtro
+let LIVEX=0,PASSX=0;
+function xDate(k){let d;if(PASSX&&st.date){d=parseDate(st.date);if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return d}if(LIVEX||!st.date){d=new Date();d.setHours(12,0,0,0);if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return d}d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return d}
+const liveX=f=>function(...a){LIVEX++;try{return f.apply(this,a)}finally{LIVEX--}};
+// (Daniel, 14 dez) próximas passagens: o dia escolhido no filtro, à hora atual (no próprio dia é o tempo real)
+const passX=f=>function(...a){PASSX++;try{return f.apply(this,a)}finally{PASSX--}};
+function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||(!LIVEX&&(st.manual||!st.date)))return false;try{const d=xDate(k);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
+// (Daniel, 14 dez) Natal na Unir (todos os anos):
+//  dia 24: todos os autocarros recolhem até às 20:00 (viagens que acabam depois saem), exceto 9011, 9016, 9022, 9025, 9039, 9055, 9076, 9088 e 9092 (lote 4),
+//          que depois das 20:00 fazem o horário normal mas só com um autocarro por linha (a 9092 só entre Gaia e a Aguda)
+//  noite de 24 para 25 (lote 4 de madrugada): um autocarro por linha
+//  dia 25: lote 1 com metade dos horários de domingo; lotes 3 e 5 não circulam; lotes 2 e 4 com horário de domingo (feriado)
+const XMAS_EXC=new Set(['9011','9016','9022','9025','9039','9055','9076','9088','9092']);
+const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noite de Natal: circula só um autocarro nesta linha.',half:'Dia de Natal: metade dos horários de domingo.',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
+function xmasDay(d){return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)?d.getDate():0}
+function xmasT(k,ln,hs,m){
+  const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440,T20=kk(1200);
+  const fi=c=>c.t.findIndex(v=>v!=null),li=c=>{let l=-1;c.t.forEach((v,i)=>{if(v!=null)l=i});return l};
+  const S=c=>kk(c.t[fi(c)]),E=c=>kk(c.t[li(c)]);
+  if(m==='cut')return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>E(c)<=T20)}));
+  if(m==='half')return hs.map(h=>{const o=h.c.map((c,i)=>[S(c),i]).sort((a,b)=>a[0]-b[0]);const keep=new Set(o.filter((x,r)=>r%2===0).map(x=>x[1]));return Object.assign({},h,{c:h.c.filter((c,i)=>keep.has(i))})});
+  // um autocarro só: encadeia as viagens (sentidos alternados quando há dois), cada uma a partir depois de a anterior acabar
+  let it=[];hs.forEach((h,di)=>h.c.forEach(c=>{if(m==='exc'&&S(c)<T20)return;let cc=c;
+    if(ln==='9092'){const ai=h.s.indexOf('Aguda'),gi=h.s.findIndex(x=>/C[ÂA]MARA GAIA/i.test(x));if(ai>=0&&gi>=0){const a=Math.min(ai,gi),b=Math.max(ai,gi);cc=Object.assign({},c,{t:c.t.map((v,i)=>i>=a&&i<=b?v:null)});if(c.t[ai]==null||c.t[gi]==null)return}}
+    it.push({di,c,cc,s:S(cc),e:E(cc),a:TK(h.s[fi(cc)]),b:TK(h.s[li(cc)])})}));
+  it.sort((a,b)=>a.s-b.s);const pick=new Map();let cur=it[0];
+  // preferência: parte de onde o autocarro ficou e no outro sentido; depois só de onde ficou; depois o outro sentido; depois qualquer uma
+  while(cur){pick.set(cur.c,cur.cc);const nx=it.filter(x=>x.s>=cur.e&&x.s>cur.s),at=x=>ovl(x.a,cur.b)>0,ot=x=>hs.length<2||x.di!==cur.di;cur=nx.find(x=>at(x)&&ot(x))||nx.find(at)||nx.find(ot)||nx[0]||null}
+  return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>(m==='exc'&&S(c)<T20)||pick.has(c)).map(c=>pick.get(c)||c)}));
+}
+function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
+  const mode=()=>{if(!st.date&&!LIVEX)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=xDate(k);const x=xmasDay(d);if(!x)return null;
+    if(k==='4N')return x===25?'one':null;if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
+  l._xm=mode;
+  // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
+  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
+  const hid=t=>typeof t==='string'&&t in H0&&Array.isArray(H0[t])&&mode()!=null&&val(H0,t)===undefined;
+  l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t),
+    has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 function lotHasBal(k){return (D.lotes[k]||[]).some(l=>l.h.balnear)}
 function listType(){return st.manual?st.type:autoType(svcDate()).t}
 function hasType(k,l,t){if(l.h[t])return true;return t==='balnear'&&!!l.h.escolar&&!lotHasBal(k)}
@@ -645,8 +688,8 @@ function indexStops(){
 }
 const lineObj=ln=>{const k=LOTOF[ln];return k?D.lotes[k].find(l=>l.l===ln):null};
 function stopFor(ln,tn,dirName){const c=STOPAT[ln+'|'+tn];if(!c)return null;if(c.length===1)return c[0];const dt=TK(String(dirName||'').split(' - ').pop());let b=c[0],bs=-1;for(const i of c){const sc=Math.max(...D.stops[i].l.filter(x=>x[0]===ln).map(x=>ovl(TK(x[1]),dt)),0);if(sc>bs){bs=sc;b=i}}return b}
-function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=listType();if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
-function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate()).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
+function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=st.manual?st.type:autoType(svcDate(),k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate(),k).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
 function stopDeps(s,ln,dest,tt){
   const line=lineObj(ln),tn=(s.t||{})[ln];if(!line)return null;
   const t=tt||stopType(ln);const hs=line.h[t]||[];
@@ -659,7 +702,7 @@ function stopDeps(s,ln,dest,tt){
   const mx=Math.max(0,...sc);if(mx>0)cand=cand.filter((x,j)=>sc[j]===mx);
   return {t,tn,dirs:cand.map(x=>({d:x.h.d,i:x.i,ri:x.ri,times:x.h.c.filter(c=>{const v=c.t[x.ri];if(v==null)return false;let l=-1,f=-1;c.t.forEach((y,k)=>{if(y!=null){if(f<0)f=k;l=k}});return !(l===x.ri&&f!==x.ri)}).map(c=>{let l=-1;c.t.forEach((y,k)=>{if(y!=null)l=k});return [c.t[x.ri],{n:x.h.s[l],full:l===x.h.s.length-1},c]}),h:x.h})).map(d=>({d:d.d,i:d.i,ri:d.ri,h:d.h,times:d.times.map(z=>z[0]),ends:d.times.map(z=>z[1]),cols:d.times.map(z=>z[2])}))};
 }
-function liveTypeOf(ln){const k=LOTOF[ln],l=lineObj(ln);const d=new Date();d.setHours(12,0,0,0);if(!MAD(k,ln)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+function liveTypeOf(ln){const k=LOTOF[ln],l=lineObj(ln);const d=st.date?parseDate(st.date):new Date();d.setHours(12,0,0,0);if(!MAD(k,ln)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d,k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
 // (Daniel) destino real de cada viagem: última paragem com hora dessa partida
 const TC=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
 function tripDest(ln,dir,e,dst){
@@ -677,7 +720,8 @@ function tripDest(ln,dir,e,dst){
 }
 // (Daniel, 13 dez) placares de passagem: destino exato da viagem. Se vai até ao fim, usa o destino completo (3.º campo de s.l, ex.: STCP 'Hospital S. João (Urgência)'); o postalete fica com o curto
 const FDEST=(sh,dst,fd)=>fd&&sh===dst?fd:sh;
-function nextPass(s,max){
+const nextPass=passX(nextPass0);
+function nextPass0(s,max){
   const n=nowMin(),out=[],seen=new Set(),past=[];
   s.l.forEach(([ln,dst,fd],j)=>{
     const k=LOTOF[ln];if(!k)return;const r=stopDeps(s,ln,dst,liveTypeOf(ln));if(!r)return;
@@ -685,7 +729,7 @@ function nextPass(s,max){
     const nf=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60})();
     for(const d of r.dirs)d.times.forEach((x,q)=>{
       if(d.cols&&ccHas()&&!servedR(ln,d.h,d.cols[q]).includes(d.ri))return;
-      const lv=d.cols?simLive(ln,d.h,d.cols[q],d.ri,r.t):null;const fv=lv==null&&d.cols?simFc(ln,d.h,d.cols[q],d.ri,r.t):null;
+      const lv=d.cols&&isToday()?simLive(ln,d.h,d.cols[q],d.ri,r.t):null;const fv=lv==null&&d.cols&&isToday()?simFc(ln,d.h,d.cols[q],d.ri,r.t):null;
       const dl0=kk(x)-kk(n);if(dl0<-60)return;
       const dl=lv==null?dl0:Math.round(kk(x)+lv-(kk(Math.floor(nf))+nf%1));
       const key=ln+'|'+d.d+'|'+x;if(seen.has(key))return;
@@ -697,7 +741,9 @@ function nextPass(s,max){
       // (Daniel, 12 dez) partidas anteriores: as da última meia hora (máx. 8)
       if(dx!=null?dx<-1:dl<0){if(dl>=-30){seen.add(key);past.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dst),dst,fd),j,x,dl,lv:lv==null?null:Math.round(lv),gd:d.i,gs:d.ri})}return}
       seen.add(key);
-      out.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dst),dst,fd),j,x,dl:lv==null&&fv!=null?Math.max(0,dl+Math.round(fv)):dl,lv:lv==null?null:Math.round(lv),fv:fv==null?null:Math.round(fv),gd:d.i,gs:d.ri,ph});
+      // (Daniel, 13 dez) terminal da viagem nesta paragem: inicial -> "A partir…", final -> "A chegar…" (em vez de "A passar…")
+      const tc=d.cols[q].t;let tm=null;if(tc.findIndex(v=>v!=null)===d.ri)tm='ini';else{let lz=-1;tc.forEach((v,z)=>{if(v!=null)lz=z});if(lz===d.ri)tm='fim'}
+      out.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dst),dst,fd),j,x,tm,dl:lv==null&&fv!=null?Math.max(0,dl+Math.round(fv)):dl,lv:lv==null?null:Math.round(lv),fv:fv==null?null:Math.round(fv),gd:d.i,gs:d.ri,ph});
     });
   });
   out.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true}));
@@ -727,15 +773,16 @@ function nextPassAll(s,max){
   const out=[...L,...X].filter(p=>p.dl<=CUT).sort((a,b)=>a.dl-b.dl||String(a.ln).localeCompare(String(b.ln),'pt',{numeric:true})).slice(0,max+4);
   out.past=[...(L.past||[]),...XP].sort((a,b)=>b.dl-a.dl).slice(0,8).reverse();out.ext=true;return out;
 }
-function renderNext(s){
+const renderNext=passX(renderNext0);
+function renderNext0(s){
   const L=nextPassAll(s,14);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||L.ext||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
-  let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
+  let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${isToday()?'':parseDate(st.date).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})+' · '}${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
   else if(!L.length)h+=`<div class="none">Sem passagens previstas para o resto do dia nas linhas com horas nesta paragem.</div>`;
   if(has&&L.past&&L.past.length){const P=L.past;h+=`<details class="ppast"${PASTSHOW?' open':''}><summary>Partidas anteriores (${P.length}) · última meia hora</summary><ol>${P.map(p=>{const v=p.lv;const st=v==null?`<span class="sch">Horário · ${hm(p.x%1440)}</span>`:v>=1?`<span class="late">Partiu ${v} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:v<=-1?`<span class="early">Partiu ${-v} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`;
     return `<li><button ${p.xh?`data-xh="${esc(p.xh)}"`:`data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}"`} style="--lc:${p.bg||LC(p.k,lineObj(p.ln))};--lt:${p.fg||LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span>${p.op?`<small class="opn">${esc(p.op)}</small>`:''}<span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${st}</span></span><span class="tt"><small>há</small><b>${-p.dl}</b><small>min</small></span></button></li>`}).join('')}</ol></details>`}
-  if(!has||!L.length);else h+=`<ol>${L.map(p=>`<li><button ${p.xh?`data-xh="${esc(p.xh)}"`:`data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}"`} style="--lc:${p.bg||LC(p.k,lineObj(p.ln))};--lt:${p.fg||LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span>${p.op?`<small class="opn">${esc(p.op)}</small>`:''}<span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?(p.fv!=null&&p.fv>=1?`<span class="fc late" title="Previsão pelo trânsito">Previsto ${p.fv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.fv!=null&&p.fv<=-1?`<span class="fc early" title="Previsão pelo trânsito">Previsto ${-p.fv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="sch">Horário · ${hm(p.x%1440)}</span>`):p.ph==='dep'?(p.lv>=1?`<span class="late">Partiu ${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early">Partiu ${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`):p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.ph==='dep'?'<b class="pass dep">Partiu</b>':p.ph==='stop'?'<b class="pass">Na paragem</b>':p.ph==='app'||p.dl<=0?'<b class="pass">A passar…</b>':p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv!=null?p.lv:p.fv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
-  h+=`<p class="sub2">Horas previstas pelo horário de hoje.${L.ext?' Inclui as outras operadoras que param no mesmo sítio.':''} Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
+  if(!has||!L.length);else h+=`<ol>${L.map(p=>`<li><button ${p.xh?`data-xh="${esc(p.xh)}"`:`data-gl="${esc(p.ln)}" data-gk="${p.k}" data-gd="${p.gd}" data-gs="${p.gs}"`} style="--lc:${p.bg||LC(p.k,lineObj(p.ln))};--lt:${p.fg||LT(p.k,lineObj(p.ln))}" title="Abrir horário da linha ${esc(p.ln)}"><span class="mid"><span class="r1"><span class="plate">${esc(p.ln)}</span>${p.op?`<small class="opn">${esc(p.op)}</small>`:''}<span class="dd">${esc(D===DA?String(p.show).toLocaleUpperCase('pt'):p.show)}</span></span><span class="r2">${p.lv==null?(p.fv!=null&&p.fv>=1?`<span class="fc late" title="Previsão pelo trânsito">Previsto ${p.fv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.fv!=null&&p.fv<=-1?`<span class="fc early" title="Previsão pelo trânsito">Previsto ${-p.fv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="sch">Horário · ${hm(p.x%1440)}</span>`):p.ph==='dep'?(p.lv>=1?`<span class="late">Partiu ${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early">Partiu ${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime">Partiu a horas</span> · ${hm(p.x%1440)}`):p.lv>=1?`<span class="late" title="Tempo real (simulado)">${p.lv} min atrasado</span> · <s>${hm(p.x%1440)}</s>`:p.lv<=-1?`<span class="early" title="Tempo real (simulado)">${-p.lv} min adiantado</span> · <s>${hm(p.x%1440)}</s>`:`<span class="ontime" title="Tempo real (simulado)">A horas</span> · ${hm(p.x%1440)}`}</span></span>${CK.get(p.ln+'|'+p.dst)?`<span class="cais">${esc(CK.get(p.ln+'|'+p.dst))}</span>`:''}<span class="tt${p.lv!=null?' live':''}">${p.ph==='dep'?'<b class="pass dep">Partiu</b>':p.ph==='stop'?'<b class="pass">Na paragem</b>':p.ph==='app'||p.dl<=0?`<b class="pass">${p.tm==='ini'?'A partir…':p.tm==='fim'?'A chegar…':'A passar…'}</b>`:p.dl<60?`<b>${p.dl}</b><small>min</small>`:`<b>${hm((p.x+(p.lv!=null?p.lv:p.fv||0)+1440)%1440)}</b>`}</span></button></li>`).join('')}</ol>`;
+  h+=`<p class="sub2">${isToday()?'Horas previstas pelo horário de hoje.':'Simulação do dia escolhido no filtro, à hora atual (sem tempo real).'}${L.ext?' Inclui as outras operadoras que param no mesmo sítio.':''} Atrasos e adiantamentos: tempo real simulado das viagens já a circular (não é GPS). Destino de cada partida: onde essa viagem acaba. Nas paragens entre pontos com hora, as horas são estimadas.</p></section>`;
   return h;
 }
 // (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
@@ -1046,7 +1093,7 @@ function tripPanel(ln,h,t){
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}">${x.started?'<i class="dot"></i>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}</button>`).join('')}</div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?'<b class="pass">A passar…</b>':hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span></span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
   {const cy=simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;if(cy.brk>=1)o+=`<p class="sub2 carry">☕ O motorista faz a pausa obrigatória de 5 min (2 h a conduzir) antes desta viagem.</p>`;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?'Viagem ainda por partir: previsão pelo trânsito esperado. ':'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}</p></section>`;
   return o}
@@ -1152,7 +1199,8 @@ function clOf(ds,code){const M=ds._cl||(ds._cl=new Map());let v=M.get(code);if(v
   if(v===undefined){v='g'+(GCLN++);const kc=cy+','+cx;if(!GCLG.has(kc))GCLG.set(kc,[]);GCLG.get(kc).push([la,lo,v])}
   M.set(code,v);return v}
 let GSEG=null;
-function segIdx(){const day=simDay(),sk=day+'|'+gSetsKey();if(GSEG&&GSEG.sk===sk)return GSEG;const seg=new Map(),byC=new Map();const D0=D;
+const segIdx=liveX(segIdx0);
+function segIdx0(){const day=simDay(),sk=day+'|'+gSetsKey();if(GSEG&&GSEG.sk===sk)return GSEG;const seg=new Map(),byC=new Map();const D0=D;
   try{for(const ds of gSets()){D=ds;for(const k of Object.keys(D.lotes)){
     for(const l of D.lotes[k]){const co=MAD(k,l.l)?0:180,KK=v=>((v-co)%1440+1440)%1440;const t=gType(k,l),dirs=l.h[t];if(!dirs)continue;
       for(const h of dirs){const kk=h.k||[];for(const c of h.c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)continue;const e={ds,k,l,h,c,t,co};byC.set(c,e);
@@ -1254,8 +1302,9 @@ function gPlan(x,mn){let p=GPLAN.get(x.c);if(p&&p.mn===mn)return p;p={mn,T:null}
 const GP=new WeakMap();
 function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
-function gType(k,l){const d=new Date();if(!MAD(k,l.l)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
-function gBuild(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
+function gType(k,l){const d=new Date();if(!MAD(k,l.l)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d,k).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
+const gBuild=liveX(gBuild0);
+function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
   dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
   GTRIPS={day:simDay(),T:out,n:gSetsKey()};GPLAN=new Map();return out}
 // (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
@@ -1626,7 +1675,7 @@ setTimeout(tick,60500-Date.now()%60000);
 // (Daniel, 12 dez) as próximas passagens da paragem atualizam-se a cada 15 s (A passar… → Na paragem → Partiu)
 setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;const s=(D.stops||[])[st.ps];const el=document.querySelector('#view .pnext');if(!s||!el)return;el.outerHTML=renderNext(s)},15000);
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-  D=j;DU=j;dayOnly(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;dayOnly(j);xmasWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash);
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
