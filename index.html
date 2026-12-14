@@ -2107,6 +2107,8 @@ async function atrTick(){if(!atrOn()||!DU)return;await atrLoad();let L;try{L=atr
   const S=atrSeen();const nw=L.filter(r=>!S.o[r.id]);for(const r of L)S.o[r.id]=Math.max(S.o[r.id]||0,r.dd);S.save();if(!nw.length)return;nw.sort((a,b)=>b.dd-a.dd);
   if(nw.length>3){atrNotify(`⚠️ ${nw.length} autocarros com mais de ${ATR_MIN} min de atraso`,nw.slice(0,6).map(r=>`${r.ln} (${r.op}) +${r.dd}`).join(' · ')+(nw.length>6?' …':''),nw[0].url,'atr-lote');return}
   for(const r of nw)atrNotify(`🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`,`→ ${r.dst} · próxima paragem ${r.nx} · partiu às ${r.dep} de ${r.org}`,r.url,'atr-'+r.id)}
+// (Daniel, 14 dez) usado pela verificação automática no GitHub (.github/workflows/avisos-atraso.yml) que manda push para o telemóvel (app ntfy)
+window.atrScanAll=async()=>{await atrLoad();return atrScan()};
 function atrStart(){if(ATRIV)return;atrTick();ATRIV=setInterval(atrTick,60000)}
 async function atrToggle(){if(atrOn()){try{localStorage.setItem('avisos-atraso','0')}catch(e){}clearInterval(ATRIV);ATRIV=null;atrBtn();return}
   try{localStorage.setItem('avisos-atraso','1')}catch(e){}
