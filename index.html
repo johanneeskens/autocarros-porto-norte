@@ -50,6 +50,7 @@ body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.m
 .cct .plate{display:inline-block}.dl{font-weight:700}.dl.w{color:#e8710a}.dl.r{color:#d93025}.dl.e{color:#d93025}.dl.g{color:#188038}
 .ccbtn{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;font-weight:600;margin:0 4px 4px 0}.ccbtn.p{background:#0074c8;border-color:#0074c8;color:#fff}
 .ccshort{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cctw{overflow-x:auto}
+.atrb{font:600 14px/1 Barlow,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid #c7ccd1;background:transparent;color:inherit;cursor:pointer}.atrb.on{background:#fce8e6;border-color:#d93025;color:#a50e0e}.atrw{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 24px))}.atrt{position:relative;background:#fff;color:#202124;border-left:4px solid #d93025;border-radius:10px;padding:10px 30px 10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:14px;cursor:pointer}.atrt .x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;cursor:pointer;color:#5f6368}
 .ccact{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fce8e6;color:#a50e0e;font-size:15px}.cct tr.act td{background:rgba(217,48,37,.08)}.actb{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:#fff;background:#d93025;border-radius:5px;padding:2px 6px;white-space:nowrap}
 .hot{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.hot>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hot h4{margin:0 0 6px;font-size:15px}.hot ol{margin:0;padding-left:20px;font-size:13px;line-height:1.45}.cct td.cause{font-size:12.5px;line-height:1.35;color:var(--ink);min-width:180px}
 .soon{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute)}
@@ -2033,6 +2034,45 @@ document.getElementById('opv').addEventListener('click',e=>{const t=e.target.clo
     for(let i=0;i<7&&curLine()&&!hasType(st.lote,curLine(),listType());i++){const d=new Date(st.date+'T12:00');d.setDate(d.getDate()+1);st.date=localISO(d);$('dt').value=st.date;st.manual=false}
     setHash();renderAll();scrollTo(0,0)});return}const b=e.target.closest('[data-net]');if(!b)return;e.stopPropagation();setOp(b.dataset.net)});
 document.getElementById('home').addEventListener('click',()=>{closeMapa();setOp('inicio')});
+// ===== (Daniel, 14 dez) AVISOS DE ATRASO: notifica sempre que um autocarro de qualquer operadora passa os 20 min de atraso =====
+// Tudo corre no browser (tempo real simulado): só avisa enquanto o site estiver aberto, mesmo noutro separador ou minimizado.
+const ATR_MIN=20;let ATRIV=null,ATRLOAD=null;
+const atrOn=()=>{try{return localStorage.getItem('avisos-atraso')==='1'}catch(e){return false}};
+const atrSeen=()=>{const k='avisos-atraso-'+simDay();let o;try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){o={}}return {o,save(){try{localStorage.setItem(k,JSON.stringify(o));for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith('avisos-atraso-')&&n!==k)localStorage.removeItem(n)}}catch(e){}}}};
+const atrCan=()=>'Notification' in window&&Notification.permission==='granted';
+function atrBtn(){const b=$('atrb');if(!b)return;const on=atrOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔔 Avisos de atraso ligados':'🔕 Avisar atrasos +20 min';
+  b.title=on?(atrCan()?'Recebes uma notificação sempre que um autocarro (qualquer operadora) passa os 20 min de atraso. Carrega para desligar.':'Ligado, mas o browser não deixa notificações: os avisos aparecem só aqui na página. Carrega para desligar.'):'Notificar-me sempre que um autocarro de qualquer operadora tiver mais de 20 min de atraso'}
+function atrToast(t,b,url){let w=$('atrw');if(!w){w=document.createElement('div');w.id='atrw';w.className='atrw';document.body.appendChild(w)}
+  const d=document.createElement('div');d.className='atrt';d.innerHTML=`<button type="button" class="x" aria-label="Fechar">×</button><b>${esc(t)}</b><br><small>${esc(b)}</small>`;
+  d.addEventListener('click',e=>{d.remove();if(!e.target.closest('.x')&&url){closeMapa();location.href=url}});w.prepend(d);while(w.children.length>4)w.lastChild.remove();setTimeout(()=>d.remove(),120000)}
+async function atrNotify(t,b,url,tag){atrToast(t,b,url);if(!atrCan())return;const o={body:b,tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url}};
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(t,o);return}}catch(e){}
+  try{const n=new Notification(t,o);n.onclick=()=>{window.focus();closeMapa();location.href=url;n.close()}}catch(e){}}
+// carrega os horários de todas as redes (só da primeira vez; ~20 MB) para vigiar todas as operadoras
+function atrLoad(){if(!ATRLOAD)ATRLOAD=Promise.all([...NETDATA].map(o=>loadNet(o).catch(()=>null)));return ATRLOAD}
+const atrScan=liveX(function(){if(!DU)return [];if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const co0=CO,D0=D;const out=[];
+  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+60)continue;CO=x.co;D=x.ds;
+    const per=simDelays(x.l.l,x.h,x.c,x.t);if(!per)continue;const R=servedR(x.l.l,x.h,x.c);if(R.length<2)continue;const last=R[R.length-1];
+    if(tn<K(x.c.t[R[0]])+(per[R[0]]||0)||tn>K(x.c.t[last])+(per[last]||0))continue;let nx=R.find(i=>K(x.c.t[i])+(per[i]||0)>=tn);if(nx==null)nx=last;
+    const dd=Math.round(per[nx]||0);if(dd<=ATR_MIN)continue;const id=tripId(x.l.l,x.h,x.c);if(ccLoad().short[id]!=null)continue;
+    const nm=i=>x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]);
+    out.push({id,dd,ln:x.l.l,op:x.op==='unir'?'Unir · '+LNAME(x.k):(NETS[x.op]?NETS[x.op][0]:x.op),dst:nm(last),nx:nm(nx),dep:hm(x.c.t[R[0]]%1440),org:nm(R[0]),url:'#'+gTripURL(x,nx).split('#').slice(1).join('#').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"')})}}finally{CO=co0;D=D0}
+  return out});
+async function atrTick(){if(!atrOn()||!DU)return;await atrLoad();let L;try{L=atrScan()}catch(e){console.warn('avisos de atraso',e);return}
+  const S=atrSeen();const nw=L.filter(r=>!S.o[r.id]);for(const r of L)S.o[r.id]=Math.max(S.o[r.id]||0,r.dd);S.save();if(!nw.length)return;nw.sort((a,b)=>b.dd-a.dd);
+  if(nw.length>3){atrNotify(`⚠️ ${nw.length} autocarros com mais de ${ATR_MIN} min de atraso`,nw.slice(0,6).map(r=>`${r.ln} (${r.op}) +${r.dd}`).join(' · ')+(nw.length>6?' …':''),nw[0].url,'atr-lote');return}
+  for(const r of nw)atrNotify(`🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`,`→ ${r.dst} · próxima paragem ${r.nx} · partiu às ${r.dep} de ${r.org}`,r.url,'atr-'+r.id)}
+function atrStart(){if(ATRIV)return;atrTick();ATRIV=setInterval(atrTick,60000)}
+async function atrToggle(){if(atrOn()){try{localStorage.setItem('avisos-atraso','0')}catch(e){}clearInterval(ATRIV);ATRIV=null;atrBtn();return}
+  try{localStorage.setItem('avisos-atraso','1')}catch(e){}
+  if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+  if(!atrCan())atrToast('Avisos de atraso ligados, só nesta página','O browser não deixa notificações aqui (ou recusaste-as). Os avisos aparecem neste canto enquanto o site estiver aberto.');
+  else atrToast('Avisos de atraso ligados','Recebes uma notificação sempre que um autocarro de qualquer operadora passa os 20 min de atraso (com o site aberto, mesmo minimizado).');
+  // na 1.ª vez não avisa dos que já estão atrasados há muito: só dos que passarem os 20 min a partir de agora
+  atrBtn();await atrLoad();try{const S=atrSeen();for(const r of atrScan())S.o[r.id]=r.dd;S.save()}catch(e){}atrStart()}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const b=document.createElement('button');b.type='button';b.id='atrb';b.className='atrb';b.addEventListener('click',atrToggle);const c=document.querySelector('header.top .ctl');if(c)c.prepend(b);atrBtn()}
+{const w=setInterval(()=>{if(!DU)return;clearInterval(w);if(atrOn())atrStart()},1000)}
 }
 </script>
 </body>

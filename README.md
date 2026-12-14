@@ -16,3 +16,4 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 
 Mapas © contribuidores do OpenStreetMap.
 - `data_move.json`: Move (Alto Tâmega e Barroso), horários dos dias úteis corrigidos pelos PDF oficiais da CIMAT (14/12/2026); a Move não tem serviço ao fim de semana.
+- `sw.js`: service worker só para as notificações de atraso (botão «Avisar atrasos +20 min», qualquer operadora; corre no browser, só avisa com o site aberto). Não guarda nada em cache.
