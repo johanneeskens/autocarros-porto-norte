@@ -1370,6 +1370,13 @@ function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+
 // fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
 // (Daniel, 14 dez) linhas de elétrico da STCP (número + E)
 const ELET=ln=>/^\d+E$/.test(String(ln||''))&&typeof D!=='undefined'&&D&&D.lotes&&!!D.lotes.STCP;
+// (Daniel, 14 dez) OBRAS com semáforo provisório (só uma via): atrasam todos os autocarros que passam no troço, sejam de que linha forem.
+// f = minutos a mais por minuto de horário no troço; ponta da tarde (16h–20h) muito pior, com o trânsito da A44 desviado para lá.
+const OBRAS=[
+  {n:'Obras na R. do Jardim (Vilar do Paraíso), semáforo provisório',de:'2026-12-14',ate:'2026-12-18',
+   bb:[41.0975,-8.6205,41.1142,-8.6140],f:m=>{const h=(m%1440)/60;return h<6.5?.08:h<7.5?.4:h<9.5?.9:h<16?.45:h<20?1.4:h<21.5?.6:.15}}];
+function obraSeg(ga,gb,m,t){if(!ga||!gb||m==null)return 0;const d=new Date(Date.now()-180*60000),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  for(const o of OBRAS){if(ds<o.de||ds>o.ate)continue;const [s0,w0,n0,e0]=o.bb,In=g=>g[0]>=s0&&g[0]<=n0&&g[1]>=w0&&g[1]<=e0;if(In(ga)&&In(gb))return o.f(m)*(t==='domingo'?.5:t==='sabado'?.7:1)}return 0}
 function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
@@ -1394,7 +1401,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
-  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,tB:{},qB:{},iB:{},wB:{}};per.ca=CA;
+  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,tB:{},qB:{},iB:{},wB:{},oB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
   const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;
@@ -1410,6 +1417,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl;dl=rr!=null?Math.max(0,dl+add):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+    {const ob=obraSeg(G(a),G(b),c.t[a],t);if(ob){const x=dt*ob*(.7+.6*rnd());dl+=x;CA.obra+=x;CA.oB[a]=(CA.oB[a]||0)+x}}
     // (Daniel, 14 dez) chuva: mais tempo na paragem (3–7 s com chuva forte) e, sem TomTom, andar 3–9 % mais devagar no troço; máx. 1 min por troço e 6 min por viagem
     const w=SG[q][2]||0;if(w>0){let x=(q<R.length-1?w*(.04+.08*u):0)+(rr==null?dt*w*(.03+.06*u):0);x=Math.min(x,1,6-CA.rain);if(x>0){dl+=x;CA.rain+=x;CA.wB[b]=x}}
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
@@ -1868,7 +1876,7 @@ function ccCause(r){const ca=r.per.ca;if(!ca)return '';const x=r.x,nm=i=>esc(x.h
   if(ca.traffic>=1){const a=mx(ca.tB);L.push([ca.traffic,`🚗 Trânsito${a!=null?' perto de '+nm(a):''} (+${Math.round(ca.traffic)})`])}
   if(ca.rain>=1){const b=mx(ca.wB);L.push([ca.rain,`🌧️ Chuva: paragens mais demoradas${b!=null?' (até '+nm(b)+')':''} (+${Math.round(ca.rain)})`])}
   if(ca.queue>=1){const b=mx(ca.qB);L.push([ca.queue,`🚌 Fila atrás de outros autocarros${b!=null?' em '+nm(b):''} (+${Math.round(ca.queue)})`])}
-  if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
+  if(ca.obra>=1){L.push([ca.obra,`🚧 Obras na R. do Jardim (semáforo provisório) (+${Math.round(ca.obra)})`])}if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
   return L.sort((a,b)=>b[0]-a[0]).slice(0,2).map(z=>z[1]).join('<br>')}
 function ccHot(L){const Q=new Map(),T=new Map(),C=new Map();const add=(M,k,v,lab)=>{const o=M.get(k)||{v:0,n:0,lab,ls:new Set()};o.v+=v;o.n++;M.set(k,o);return o};
   for(const r of L){const ca=r.per.ca;if(!ca)continue;const x=r.x,kk=x.h.k||[],nm=i=>x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]);

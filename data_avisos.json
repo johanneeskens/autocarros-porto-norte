@@ -3,6 +3,13 @@
  "redes": {
   "stcp": [
    {
+    "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
+    "linhas": [
+     "900"
+    ],
+    "quando": "desde 14 de dezembro"
+   },
+   {
     "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
     "linhas": [
      "500"
@@ -2840,6 +2847,17 @@
    }
   ],
   "unir": [
+   {
+    "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
+    "linhas": [
+     "9045",
+     "9058",
+     "9082",
+     "9086",
+     "9089"
+    ],
+    "quando": "desde 14 de dezembro"
+   },
    {
     "tit": "Alteração temporária de percurso (corte parcial na R. do Chantre, Maia)",
     "linhas": [
