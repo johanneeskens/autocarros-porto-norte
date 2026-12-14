@@ -597,10 +597,22 @@ function sjBuild(j){
     const mk=(rev)=>{const L=rev?[...SJLINE].reverse():SJLINE,T=L[L.length-1][3];return {d:rev?'SÃO FÉLIX - JARDIM DO MORRO':'JARDIM DO MORRO - SÃO FÉLIX',s:L.map(x=>x[0]),k:L.map(x=>rev?x[2]:x[1]),e:L.map(()=>0),co:0,c:[{t:L.map(x=>rev?T-x[3]:x[3])}]}};
     (j.lotes['4N']=j.lotes['4N']||[]).push({l:'SJ',g:'MADRUGADA',old:'',obs:{},new:1,ds:['JARDIM DO MORRO - SÃO FÉLIX','SÃO FÉLIX - JARDIM DO MORRO'],h:{balnear:[mk(0),mk(1)]},_sjonly:1});
     SJLINE.forEach(x=>{const a=SK.get(x[1]),b=SK.get(x[2]);if(a&&x[0]!=='SÃO FÉLIX')a.l.push(['SJ','São Félix']);if(b&&x[0]!=='JARDIM DO MORRO')b.l.push(['SJ','Jardim do Morro'])})}
+  // (Daniel, 14 dez) a 9051 estende-se a D. João II nessa noite (ligação ao metro), pelo percurso da 9050 a partir dos Carvalhos
+  const SJEXT={'9051':'9050'};const LB=new Map();for(const k of ['4','4N'])for(const l of (j.lotes[k]||[]))LB.set(l.l,l);
+  const sjExt=(h,g)=>{if(!h.k||!g||!g.k)return h;const tp=c=>c.t.filter(v=>v!=null).length;
+    const iN=x=>g.s.findIndex(y=>NZ(y)===NZ(x));/* só no mesmo sentido: o outro extremo da linha tem de vir antes (ou depois) na 9050 */
+    const lk=h.k[h.k.length-1],jl=g.k.indexOf(lk);
+    if(jl>=0&&jl<g.k.length-1&&iN(h.s[0])>=0&&iN(h.s[0])<jl){const gc=g.c.find(c=>c.t[jl]!=null&&c.t[g.k.length-1]!=null);if(!gc)return h;const R=g.k.length;
+      return Object.assign({},h,{s:[...h.s,...g.s.slice(jl+1)],k:[...h.k,...g.k.slice(jl+1)],e:h.e&&g.e?[...h.e,...g.e.slice(jl+1)]:h.e,c:h.c.map(c=>{const l=c.t[c.t.length-1];return {t:[...c.t,...gc.t.slice(jl+1,R).map(v=>l==null||v==null?null:(l+((v-gc.t[jl])%1440+1440)%1440)%1440)]}})})}
+    const fk=h.k[0],jf=g.k.indexOf(fk);
+    if(jf>0&&iN(h.s[h.s.length-1])>jf){const gc=g.c.find(c=>c.t[jf]!=null&&c.t[0]!=null);if(!gc)return h;
+      return Object.assign({},h,{s:[...g.s.slice(0,jf),...h.s],k:[...g.k.slice(0,jf),...h.k],e:h.e&&g.e?[...g.e.slice(0,jf),...h.e]:h.e,c:h.c.map(c=>{const f=c.t[0];return {t:[...gc.t.slice(0,jf).map(v=>f==null||v==null?null:(f-((gc.t[jf]-v)%1440+1440)%1440+1440)%1440),...c.t]}})})}
+    return h};
   for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){const sp=SJS[l.l];if(!sp||l.h.sjoao)continue;
     const bt=['balnear','escolar','sabado','domingo'].find(t=>Array.isArray(l.h[t])&&l.h[t].length);if(!bt)continue;
+    const src=SJEXT[l.l]&&LB.get(SJEXT[l.l]),gs=src&&(src.h[bt]||[]);const HS=gs?l.h[bt].map(h=>{for(const g of gs){const r=sjExt(h,g);if(r!==h)return r}return h}):l.h[bt];
     const [hk,W]=sp,[hn,hla,hlo,hre,hko,hki]=SJHUB[hk];const out=[];
-    for(const h of l.h[bt]){const n=h.s.length;
+    for(const h of HS){const n=h.s.length;
       // ponto de partida: a paragem com o nome do terminal mais perto dele (senão a mais perto de todas)
       let cand=h.s.map((s,i)=>i).filter(i=>hre.test(NZ(h.s[i])));const named=cand.length>0;if(!named)cand=h.s.map((s,i)=>i);
       let i=cand[0],bd=Infinity;for(const q of cand){const dd=dist(h.k&&h.k[q],hla,hlo);if(dd<bd){bd=dd;i=q}}
