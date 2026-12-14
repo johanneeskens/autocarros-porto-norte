@@ -522,13 +522,14 @@ function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||
 //  noite de 24 para 25 (lote 4 de madrugada): um autocarro por linha
 //  dia 25: lote 1 com metade dos horários de domingo; lotes 3 e 5 não circulam; lotes 2 e 4 com horário de domingo (feriado)
 const XMAS_EXC=new Set(['9011','9016','9022','9025','9039','9055','9076','9088','9092']);
-const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noite de Natal: circula só um autocarro nesta linha.',half:'Dia de Natal: metade dos horários de domingo.',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
+const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00. As viagens que ainda vão a caminho a essa hora terminam no último ponto principal a que chegam até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noite de Natal: circula só um autocarro nesta linha.',half:'Dia de Natal: metade dos horários de domingo.',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
 function xmasDay(d){return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)?d.getDate():0}
 function xmasT(k,ln,hs,m){
   const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440,T20=kk(1200);
   const fi=c=>c.t.findIndex(v=>v!=null),li=c=>{let l=-1;c.t.forEach((v,i)=>{if(v!=null)l=i});return l};
   const S=c=>kk(c.t[fi(c)]),E=c=>kk(c.t[li(c)]);
-  if(m==='cut')return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>E(c)<=T20)}));
+  // (Daniel, 14 dez) viagem que já vai a caminho e só acabaria depois das 20:00: encurta no último ponto principal (com hora no horário) a que chega até às 20:00
+  if(m==='cut')return hs.map(h=>Object.assign({},h,{c:h.c.map(c=>{if(E(c)<=T20)return c;const f=fi(c);if(kk(c.t[f])>=T20)return null;let z=-1;c.t.forEach((v,i)=>{if(v!=null&&i>f&&kk(v)<=T20&&!(h.e&&h.e[i]))z=i});return z<0?null:Object.assign({},c,{t:c.t.map((v,i)=>i<=z?v:null)})}).filter(Boolean)}));
   if(m==='half')return hs.map(h=>{const o=h.c.map((c,i)=>[S(c),i]).sort((a,b)=>a[0]-b[0]);const keep=new Set(o.filter((x,r)=>r%2===0).map(x=>x[1]));return Object.assign({},h,{c:h.c.filter((c,i)=>keep.has(i))})});
   // um autocarro só: encadeia as viagens (sentidos alternados quando há dois), cada uma a partir depois de a anterior acabar
   let it=[];hs.forEach((h,di)=>h.c.forEach(c=>{if(m==='exc'&&S(c)<T20)return;let cc=c;
