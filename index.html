@@ -453,6 +453,9 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 <footer class="foot">Dados lidos das folhas de cálculo da pasta do Google Drive (só leitura). Os horários estão incompletos e vão sendo introduzidos.</footer>
 <script>
 {
+// (Daniel, 14 dez) fora da Unir e da STCP, o horário de verão chama-se «férias escolares»
+const FERNET=()=>typeof ISNET==='function'&&ISNET()&&OP!=='stcp';
+const TYPESX=()=>FERNET()?TYPES.map(x=>x[0]==='balnear'?['balnear','Dias úteis · férias escolares']:x):TYPES;
 const TYPES=[['balnear','Dias úteis · época balnear'],['escolar','Dias úteis · época escolar'],['sabado','Sábados'],['domingo','Domingos e feriados']];
 const LCOL={'1':'#06d6a0','2':'#fcaf35','3':'#879bcc','4':'#98c355','4N':'#98c355','5':'#ea4335'};
 const ORDER=['1','2','3','4','4N','5'];
@@ -493,7 +496,7 @@ function autoType(d,k=(st.view==='par'?null:st.lote)){
   const m=d.getMonth()+1;
   // (Daniel, 14 dez) Busway: férias escolares de 16 dez a 3 jan com o horário de férias (aviso da Busway)
   if(k==='BUSWAY'){const md=m*100+d.getDate();if(md>=1216||md<=103)return {t:'balnear',why:'Férias escolares'}}
-  return (m>=6&&m<=9)?{t:'balnear',why:'Época balnear'}:{t:'escolar',why:'Época escolar'};
+  return (m>=6&&m<=9)?{t:'balnear',why:(k&&k!=='STCP'&&!/^\d/.test(k))?'Férias escolares':'Época balnear'}:{t:'escolar',why:'Época escolar'};
 }
 const isToday=()=>st.date===localISO(new Date());
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -505,7 +508,7 @@ function effType(line){
   const a=autoType(svcDate());
   let t=st.manual?st.type:a.t;
   let note='';
-  if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note='Este lote ainda não tem horário de época balnear; a mostrar dias úteis escolares.'}
+  if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note=(FERNET()?'Esta rede ainda não tem horário de férias escolares;':'Este lote ainda não tem horário de época balnear;')+' a mostrar dias úteis escolares.'}
   const xm=line&&line._xm&&line._xm();if(xm)note=(note?note+' ':'')+XMASNOTE[xm];
   return {t,a,note};
 }
@@ -560,13 +563,13 @@ function hasType(k,l,t){if(l.h[t])return true;return t==='balnear'&&!!l.h.escola
 function fixLine(){const t=listType();const l=curLine();if(l&&hasType(st.lote,l,t))return;const f=lotes().find(x=>hasType(st.lote,x,t));if(f){st.line=f.l;st.dir=0;st.stop=0;setHash()}}
 function renderTypes(){
   const line=curLine(),{t,a}=effType(line);
-  $('types').innerHTML=TYPES.map(([k,lab])=>{
+  $('types').innerHTML=TYPESX().map(([k,lab])=>{
     const has=true;
     return `<button class="chip" data-t="${k}" aria-pressed="${k===t}" ${has?'':'disabled title="Sem horário"'}>${lab}${k===a.t?`<span class="auto">${esc(isToday()?'hoje':'neste dia')}</span>`:''}</button>`}).join('');
 }
 function renderTypesStop(){
   const a=autoType(svcDate());const t=listType();
-  $('types').innerHTML=TYPES.map(([k,lab])=>`<button class="chip" data-t="${k}" aria-pressed="${k===t}">${lab}${k===a.t?`<span class="auto">${esc(isToday()?'hoje':'neste dia')}</span>`:''}</button>`).join('');
+  $('types').innerHTML=TYPESX().map(([k,lab])=>`<button class="chip" data-t="${k}" aria-pressed="${k===t}">${lab}${k===a.t?`<span class="auto">${esc(isToday()?'hoje':'neste dia')}</span>`:''}</button>`).join('');
 }
 function renderLots(){
   const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc')||document.body.classList.contains('av');const par=st.view==='par'&&!gm;
@@ -609,7 +612,7 @@ function renderView(){
   const {t,a,note}=effType(line);
   const hs=line.h[t]||[];
   if(st.dir>=hs.length)st.dir=0;
-  const ttl=TYPES.find(x=>x[0]===t)[1];
+  const ttl=TYPESX().find(x=>x[0]===t)[1];
   const dd=parseDate(st.date);
   const dlab=dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
   let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
@@ -1019,7 +1022,7 @@ function renderStop0(){
   h+=renderNext(s);
   const [ln,dst]=s.l[st.pl];const k=LOTOF[ln];const GM=G&&st.pl===G[0];let r=stopDeps(s,ln,dst);
   if(GM){const rs=G.map(j=>{const x=stopDeps(s,s.l[j][0],s.l[j][1]);if(x)x.dirs.forEach(d=>{d.ln=s.l[j][0];d.dst=s.l[j][1]});return x}).filter(Boolean);if(rs.length){const seen=new Set();r={t:rs[0].t,tn:rs[0].tn,dirs:rs.flatMap(x=>x.dirs).filter(d=>{const q=d.ln+'|'+d.i+'|'+d.ri;if(seen.has(q))return false;seen.add(q);return true})}}}
-  const t=stopType(ln);const ttl=TYPES.find(x=>x[0]===t)[1];
+  const t=stopType(ln);const ttl=TYPESX().find(x=>x[0]===t)[1];
   h+=`<section class="pdep" style="--lc:${LC(k,lineObj(ln))};--lt:${LT(k,lineObj(ln))}"><h3><span class="plate">${esc(ln)}</span>${esc(GM?MLAB(s,G).filter(Boolean).join(' · '):dst)}</h3>`;
   if(!r){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Esta paragem não é um dos pontos com hora no horário da linha ${esc(ln)}. Abre o horário completo para veres as horas nas paragens próximas.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
   else if(!r.dirs.length||r.dirs.every(d=>!d.times.length)){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Sem partidas de ${esc(ttl.toLowerCase())} nesta paragem.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
