@@ -32,7 +32,7 @@ const send = async m => {
   if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + await r.text());
 };
 if (nw.length > 3) {
-  await send({ title: `⚠️ ${nw.length} autocarros com mais de 20 min de atraso`, message: nw.slice(0, 8).map(r => `${r.ln} (${r.op}) +${r.dd} min → ${r.dst}`).join('\n') + (nw.length > 8 ? '\n…' : ''), click: SITE + nw[0].url, actions: [{ action: 'view', label: '🎛️ Centro de comando', url: ccUrl(nw[0]), clear: true }] });
+  await send({ title: `⚠️ ${nw.length} autocarros com mais de 20 min de atraso`, message: nw.slice(0, 8).map(r => `${r.ln} (${r.op}) +${r.dd} min → ${r.dst}`).join('\n') + (nw.length > 8 ? '\n…' : ''), click: SITE + '#cc-all', actions: [{ action: 'view', label: '🎛️ Centro de comando geral', url: SITE + '#cc-all', clear: true }] }); // (Daniel, 14 dez) o aviso agrupado abre o centro de comando geral
 } else {
   for (const r of nw) await send({ title: `🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`, message: `→ ${r.dst}\nPróxima paragem: ${r.nx}\nPartiu às ${r.dep} de ${r.org}`, click: SITE + r.url, actions: acts(r) });
 }
