@@ -2157,7 +2157,7 @@ const atrScan=liveX(function(){if(!DU)return [];if(!GTRIPS||GTRIPS.day!==simDay(
   return out});
 async function atrTick(){if(!atrOn()||!DU)return;await atrLoad();let L;try{L=atrScan()}catch(e){console.warn('avisos de atraso',e);return}
   const S=atrSeen();const nw=L.filter(r=>!S.o[r.id]);for(const r of L)S.o[r.id]=Math.max(S.o[r.id]||0,r.dd);S.save();if(!nw.length)return;nw.sort((a,b)=>b.dd-a.dd);
-  if(nw.length>3){atrNotify(`⚠️ ${nw.length} autocarros com mais de ${ATR_MIN} min de atraso`,nw.slice(0,6).map(r=>`${r.ln} (${r.op}) +${r.dd}`).join(' · ')+(nw.length>6?' …':''),nw[0].url,'atr-lote');return}
+  if(nw.length>3){atrNotify(`⚠️ ${nw.length} autocarros com mais de ${ATR_MIN} min de atraso`,nw.slice(0,6).map(r=>`${r.ln} (${r.op}) +${r.dd}`).join(' · ')+(nw.length>6?' …':''),'#cc-all','atr-lote');return} // (Daniel, 14 dez) o aviso agrupado abre o centro de comando geral dos atrasos
   for(const r of nw)atrNotify(`🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`,`→ ${r.dst} · próxima paragem ${r.nx} · partiu às ${r.dep} de ${r.org}`,r.url,'atr-'+r.id)}
 // (Daniel, 14 dez) usado pela verificação automática no GitHub (.github/workflows/avisos-atraso.yml) que manda push para o telemóvel (app ntfy)
 window.atrScanAll=async()=>{await atrLoad();return atrScan()};
