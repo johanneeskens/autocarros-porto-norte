@@ -532,7 +532,7 @@ function xmasT(k,ln,hs,m){
   return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>(m==='exc'&&S(c)<T20)||pick.has(c)).map(c=>pick.get(c)||c)}));
 }
 function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
-  const mode=()=>{if(st.manual||!st.date)return null;const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const x=xmasDay(d);if(!x)return null;
+  const mode=()=>{if(!st.date)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const x=xmasDay(d);if(!x)return null;
     if(k==='4N')return x===25?'one':null;if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
   l._xm=mode;
   const hid=t=>typeof t==='string'&&mode()==='none'&&t in H0;
