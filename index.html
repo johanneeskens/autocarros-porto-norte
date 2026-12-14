@@ -535,8 +535,10 @@ function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j
   const mode=()=>{if(!st.date)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const x=xmasDay(d);if(!x)return null;
     if(k==='4N')return x===25?'one':null;if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
   l._xm=mode;
-  const hid=t=>typeof t==='string'&&mode()==='none'&&t in H0;
-  l.h=new Proxy(H0,{get:(o,t)=>{if(typeof t!=='string')return o[t];const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key))cache.set(key,xmasT(k,l.l,v,mm));return cache.get(key)},
+  // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
+  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
+  const hid=t=>typeof t==='string'&&t in H0&&Array.isArray(H0[t])&&mode()!=null&&val(H0,t)===undefined;
+  l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t),
     has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 function lotHasBal(k){return (D.lotes[k]||[]).some(l=>l.h.balnear)}
 function listType(){return st.manual?st.type:autoType(svcDate()).t}
