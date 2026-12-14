@@ -2281,22 +2281,27 @@ async function qxBackground(since){const out=[];const d0=qxDayStart(),now=Date.n
     if(q)out.push(qxMake(q))}
   return out}
 // queixas dos atrasos (15 min ou mais): nem toda a gente se queixa; quanto maior o atraso, mais provável
-const qxScan=liveX(function(){if(!DU)return [];if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const co0=CO,D0=D;const out=[];
-  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+60)continue;CO=x.co;D=x.ds;
-    const per=simDelays(x.l.l,x.h,x.c,x.t);if(!per)continue;const R=servedR(x.l.l,x.h,x.c);if(R.length<2)continue;const last=R[R.length-1];
-    if(tn<K(x.c.t[R[0]])+(per[R[0]]||0)||tn>K(x.c.t[last])+(per[last]||0))continue;let nx=R.find(i=>K(x.c.t[i])+(per[i]||0)>=tn);if(nx==null)nx=last;
-    const dd=Math.round(per[nx]||0);if(dd<QX_MIN)continue;const tid=tripId(x.l.l,x.h,x.c);const id='at|'+simDay()+'|'+tid;
-    if(qxRng(id)()>Math.min(.45,.06+(dd-QX_MIN)*.025))continue;
+// (Daniel, 14 dez) mais leve, como os avisos de atraso: conta rápida sem filas primeiro; e a do minuto corre aos bocadinhos para não congelar a página
+function qxOne(x,now,out){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+60)return;CO=x.co;D=x.ds;
+    {const R0=servedR(x.l.l,x.h,x.c);if(R0.length<2)return;const p0=simDelays(x.l.l,x.h,x.c,x.t,false,0);if(!p0)return;const l0=R0[R0.length-1];if(tn<K(x.c.t[R0[0]])+(p0[R0[0]]||0)-6||tn>K(x.c.t[l0])+(p0[l0]||0)+6)return;let n0=R0.find(i=>K(x.c.t[i])+(p0[i]||0)>=tn);if(n0==null)n0=l0;if((p0[n0]||0)<QX_MIN-8)return}
+    const per=simDelays(x.l.l,x.h,x.c,x.t);if(!per)return;const R=servedR(x.l.l,x.h,x.c);if(R.length<2)return;const last=R[R.length-1];
+    if(tn<K(x.c.t[R[0]])+(per[R[0]]||0)||tn>K(x.c.t[last])+(per[last]||0))return;let nx=R.find(i=>K(x.c.t[i])+(per[i]||0)>=tn);if(nx==null)nx=last;
+    const dd=Math.round(per[nx]||0);if(dd<QX_MIN)return;const tid=tripId(x.l.l,x.h,x.c);const id='at|'+simDay()+'|'+tid;
+    if(qxRng(id)()>Math.min(.45,.06+(dd-QX_MIN)*.025))return;
     const nm=i=>x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]);
-    out.push({id,tid,t:Date.now(),k:'atraso',op:x.op,opn:x.op==='unir'?'Unir':(NETS[x.op]?NETS[x.op][0]:x.op),ln:x.l.l,bg:LC(x.k,x.l),fg:LT(x.k,x.l),dd,stop:nm(nx),dst:nm(last),h:hm(x.c.t[nx]%1440),why:qxCauses(x,per),url:'#'+gTripURL(x,nx).split('#').slice(1).join('#').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),src:'simulação'})}}finally{CO=co0;D=D0}
-  return out});
+    out.push({id,tid,t:Date.now(),k:'atraso',op:x.op,opn:x.op==='unir'?'Unir':(NETS[x.op]?NETS[x.op][0]:x.op),ln:x.l.l,bg:LC(x.k,x.l),fg:LT(x.k,x.l),dd,stop:nm(nx),dst:nm(last),h:hm(x.c.t[nx]%1440),why:qxCauses(x,per),url:'#'+gTripURL(x,nx).split('#').slice(1).join('#').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),src:'simulação'})}
+const qxScan=liveX(function(){if(!atrPrep())return [];const now=atrNow(),co0=CO,D0=D;const out=[];try{for(const x of GTRIPS.T)qxOne(x,now,out)}finally{CO=co0;D=D0}return out});
+async function qxScanSlow(){if(!liveX(atrPrep)())return [];const T=GTRIPS.T,now=atrNow(),out=[];let i=0;
+  while(i<T.length){await new Promise(r=>setTimeout(r,0));const t0=performance.now();LIVEX++;const co0=CO,D0=D;
+    try{while(i<T.length&&performance.now()-t0<12)qxOne(T[i++],now,out)}finally{CO=co0;D=D0;LIVEX--}}
+  return out}
 // viagens que suprimiste no centro de comando (só no teu browser)
 function qxSup(){const out=[];let C;try{C=ccLoad()}catch(e){return out}for(const tid in (C.sup||{})){const id='su|'+simDay()+'|'+tid;if(qxRng(id)()>.7)continue;const txt=String(C.sup[tid]).replace(/ suprimida$/,'');const ln=txt.split(' ')[0];const hh=(/das (\d\d:\d\d)/.exec(txt)||[])[1]||'';
   out.push({id,tid,t:Date.now(),k:'suprimida',op:'',opn:'',ln,desc:txt,h:hh,stop:'',dst:'',dd:0,why:['Suprimiste esta viagem no centro de comando ('+txt+').'],url:'',src:'centro de comando'})}return out}
 // gera as novas, junta-as às guardadas e devolve as novas
 async function qxGen(o){o=o||{};if(!DU)return [];await atrLoad();const S=qxLoad();const nw=[];const since=o.since!=null?o.since:0;
   for(const q of await qxBackground(since))if(!S.q[q.id])nw.push(q);
-  let A=[];try{A=qxScan()}catch(e){console.warn('queixas',e)}for(const q of A)if(!S.q[q.id])nw.push(qxMake(q));
+  let A=[];try{A=o.robot?qxScan():await qxScanSlow()}catch(e){console.warn('queixas',e)}for(const q of A)if(!S.q[q.id])nw.push(qxMake(q));
   if(!o.robot)for(const q of qxSup())if(!S.q[q.id])nw.push(qxMake(q));
   if(!o.robot){for(const q of nw)S.q[q.id]=q;if(nw.length)qxSave()}
   return nw.sort((a,b)=>a.t-b.t)}
