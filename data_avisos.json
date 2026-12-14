@@ -7,7 +7,13 @@
     "linhas": [
      "900"
     ],
-    "quando": "14 a 20 de dezembro"
+    "quando": "14 a 20 de dezembro",
+    "zona": [
+     41.0975,
+     -8.6205,
+     41.1142,
+     -8.614
+    ]
    },
    {
     "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
@@ -2856,7 +2862,13 @@
      "9086",
      "9089"
     ],
-    "quando": "14 a 20 de dezembro"
+    "quando": "14 a 20 de dezembro",
+    "zona": [
+     41.0975,
+     -8.6205,
+     41.1142,
+     -8.614
+    ]
    },
    {
     "tit": "Alteração temporária de percurso (corte parcial na R. do Chantre, Maia)",
