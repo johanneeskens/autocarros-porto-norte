@@ -669,24 +669,28 @@ function sjWrap(j){for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){if
   const hid=t=>typeof t==='string'&&t!=='sjoao'&&(only?true:(t in H0&&Array.isArray(H0[t])&&sjMode(k)!=null&&val(H0,t)===undefined))&&val(H0,t)===undefined;
   l.h=new Proxy(H0,{get:(o,t)=>val(o,t),has:(o,t)=>hid(t)?false:(t in o||(only&&val(o,t)!==undefined)),ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 // (Daniel, 14 dez) dia 23/06/2027: a partir das 19:00 as viagens em direção ao Parque das Camélias ficam encurtadas a D. João II ou Jardim do Morro (trânsito impossível)
-const SJCAM=1140,SJCAMRE=/CAM[EÉ]LIAS/,SJCUTRE=/MORRO|JO[AÃ]O II/;
+const SJCUTX={'9002':/^SERRA DO PILAR$/,'9007':/^SERRA DO PILAR$/,'9090':/^SERRA DO PILAR$/};const SJCAM=1140,SJCAMRE=/CAM[EÉ]LIAS/,SJCUTRE=/MORRO|JO[AÃ]O II/;
 function camMode(k){if(!st.date&&!LIVEX)return false;const d=xDate(k);return d.getFullYear()===SJY&&d.getMonth()===5&&d.getDate()===23}
 function camWrap(j){const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math.PI/180,[,hla,hlo]=SJHUB.JdM;
   const dist=c=>{const s=SK.get(c);if(!s||!s.g||!/^vng:/.test(c))return Infinity;return Math.hypot((s.g[1]-hlo)*Math.cos(hla*R),s.g[0]-hla)};
   for(const k of ['4','5'])for(const l of (j.lotes[k]||[])){if(l._camw||l._sjonly)continue;
-    const H0=l.h;if(!Object.keys(H0).some(t=>t!=='sjoao'&&Array.isArray(H0[t])&&H0[t].some(h=>SJCAMRE.test(NZ(h.s[h.s.length-1])))))continue;l._camw=1;
+    const H0=l.h;if(!Object.keys(H0).some(t=>t!=='sjoao'&&Array.isArray(H0[t])&&H0[t].some(h=>SJCAMRE.test(NZ(h.s[h.s.length-1]))||SJCAMRE.test(NZ(h.s[0])))))continue;l._camw=1;
     const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440,cache=new Map();
-    const fix=h=>{const n=h.s.length;if(!SJCAMRE.test(NZ(h.s[n-1])))return h;
-      let ci=-1;h.s.forEach((x,i)=>{if(i<n-1&&SJCUTRE.test(NZ(x)))ci=i});let H=h,add=0;
-      if(ci<0){/* não passa em nenhum dos dois: acaba no Jardim do Morro, a partir da paragem de Gaia mais perto */let bd=Infinity;(h.k||[]).forEach((c,i)=>{const dd=dist(c);if(i<n-1&&dd<bd){bd=dd;ci=i}});if(ci<0)return h;add=Math.max(2,Math.round(bd*111*3));
-        const ins=(a,v)=>a?[...a.slice(0,ci+1),v,...a.slice(ci+1)]:a;H=Object.assign({},h,{s:ins(h.s,'JARDIM DO MORRO'),k:ins(h.k,'vng:1011'),e:ins(h.e,0),c:h.c.map(c=>Object.assign({},c,{t:ins(c.t,null)}))});ci++}
-      const N=H.s.length,ix=ci;let did=0;
-      const c2=H.c.map(c=>{const la=c.t[N-1];if(la==null||kk(la)<kk(SJCAM)||c._sj)return c;let q=add?ix-1:ix;while(q>=0&&c.t[q]==null)q--;if(q<0)return c;const b=c.t[q];did=1;const t=c.t.map((v,i)=>i<=q?v:(add&&i===ix)?(b+add)%1440:null);return Object.assign({},c,{t,_cam:1})});
+    const cre=SJCUTX[l.l]||SJCUTRE;
+    /* (Daniel, 14 dez) também as partidas das Camélias: a partir das 19:00 saem de D. João II ou do Jardim do Morro (9002, 9007 e 9090: Serra do Pilar) */
+    const fix=h=>{const n=h.s.length,out=SJCAMRE.test(NZ(h.s[n-1])),inb=!out&&SJCAMRE.test(NZ(h.s[0]));if(!out&&!inb)return h;
+      let ci=-1;h.s.forEach((x,i)=>{if(i>0&&i<n-1&&cre.test(NZ(x))&&(out||ci<0))ci=i});let H=h,add=0,p=-1;
+      if(ci<0){/* não passa em nenhum dos dois: acaba (ou começa) no Jardim do Morro, junto à paragem de Gaia mais perto */let bd=Infinity;(h.k||[]).forEach((c,i)=>{const dd=dist(c);if(i>0&&i<n-1&&dd<bd){bd=dd;ci=i}});if(ci<0)return h;add=Math.max(2,Math.round(bd*111*3));p=out?ci+1:ci;
+        const ins=(a,v)=>a?[...a.slice(0,p),v,...a.slice(p)]:a;H=Object.assign({},h,{s:ins(h.s,'JARDIM DO MORRO'),k:ins(h.k,out?'vng:1011':'vng:546'),e:ins(h.e,0),c:h.c.map(c=>Object.assign({},c,{t:ins(c.t,null)}))})}
+      const N=H.s.length;let did=0;
+      const c2=H.c.map(c=>{if(c._sj)return c;
+        if(out){const la=c.t[N-1];if(la==null||kk(la)<kk(SJCAM))return c;let q=add?p-1:ci;while(q>=0&&c.t[q]==null)q--;if(q<0)return c;const b=c.t[q];did=1;return Object.assign({},c,{t:c.t.map((v,i)=>i<=q?v:(add&&i===p)?(b+add)%1440:null),_cam:1})}
+        const f=c.t[0];if(f==null||kk(f)<kk(SJCAM))return c;let q=add?p+1:ci;while(q<N&&c.t[q]==null)q++;if(q>=N)return c;const b=c.t[q];did=1;return Object.assign({},c,{t:c.t.map((v,i)=>i>=q?v:(add&&i===p)?(b-add+1440)%1440:null),_cam:1})});
       return did?Object.assign({},H,{c:c2}):h};
     const val=(o,t)=>{const v=o[t];if(typeof t!=='string'||t==='sjoao'||!Array.isArray(v)||!camMode(k))return v;const key=t+'|'+!!(LIVEX||PASSX)+'|'+xDate(k).toDateString();if(cache.has(key)&&cache.get(key)[0]===v)return cache.get(key)[1];const r=v.map(fix);cache.set(key,[v,r]);return r};
     l._cam=()=>camMode(k);
     l.h=new Proxy(H0,{get:(o,t)=>val(o,t)})}}
-const SJCAMNOTE='Dia 23 de junho: a partir das 19:00 as viagens para o Parque das Camélias terminam em D. João II ou no Jardim do Morro (trânsito cortado).';
+const SJCAMNOTE='Dia 23 de junho: a partir das 19:00 as viagens de e para o Parque das Camélias terminam e começam em D. João II, no Jardim do Morro ou na Serra do Pilar (trânsito cortado).';
 // (Daniel, 14 dez) o GATO não circula na noite de São João (trânsito impossível)
 const SJOFF=new Set(['GATO']);
 function sjDay(){if(typeof DU==='undefined'||D!==DU||!st.date)return false;const d=parseDate(st.date);return d.getFullYear()===SJY&&d.getMonth()===5&&(d.getDate()===23||d.getDate()===24)}
