@@ -17,3 +17,4 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 Mapas © contribuidores do OpenStreetMap.
 - `data_move.json`: Move (Alto Tâmega e Barroso), horários dos dias úteis corrigidos pelos PDF oficiais da CIMAT (14/12/2026); a Move não tem serviço ao fim de semana.
 - `sw.js`: service worker só para as notificações de atraso (botão «Avisar atrasos +20 min», qualquer operadora; corre no browser, só avisa com o site aberto). Não guarda nada em cache.
+- `scripts/avisos-atraso.mjs` + `.github/workflows/avisos-atraso.yml`: de 5 em 5 min o GitHub Actions abre o site, corre a simulação e manda push para a app ntfy (tópico no segredo `NTFY_TOPIC`, ou o tópico por defeito do workflow) quando um autocarro de qualquer operadora passa os 20 min de atraso. Não vê as ações do centro de comando (ficam só no teu browser).

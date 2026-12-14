@@ -1,0 +1,39 @@
+# (Daniel, 14 dez) Push no telemóvel (app ntfy) quando um autocarro passa os 20 min de atraso, de qualquer operadora.
+name: Avisos de atraso (push)
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: avisos-atraso
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1
+      - name: Avisos já enviados hoje
+        uses: actions/cache/restore@v4
+        with:
+          path: .atr-state
+          key: atr-${{ github.run_id }}
+          restore-keys: atr-
+      - name: Verificar atrasos e avisar
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'atrasos-c61b9fed602d' }}
+          PW_CHANNEL: chrome
+        run: node scripts/avisos-atraso.mjs
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .atr-state
+          key: atr-${{ github.run_id }}

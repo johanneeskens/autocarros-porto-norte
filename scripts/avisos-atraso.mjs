@@ -1,0 +1,38 @@
+// (Daniel, 14 dez) Push para o telemóvel quando um autocarro (qualquer operadora) passa os 20 min de atraso.
+// Abre o site no GitHub Pages num browser sem janela, corre a mesma simulação do site e manda as novas para o ntfy.
+// Corre de 5 em 5 min pelo GitHub Actions (.github/workflows/avisos-atraso.yml). Tópico do ntfy no segredo NTFY_TOPIC.
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const SITE = process.env.SITE || 'https://johanneeskens.github.io/autocarros-porto-norte/';
+const TOPIC = process.env.NTFY_TOPIC;
+const STATE = process.env.ATR_STATE || '.atr-state/seen.json';
+if (!TOPIC) { console.error('Falta o segredo NTFY_TOPIC'); process.exit(1); }
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, executablePath: process.env.PW_CHROME || undefined });
+let L;
+try {
+  const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT' });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => console.warn('erro na página:', e.message));
+  await page.goto(SITE + '?t=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof window.atrScanAll === 'function' && !document.getElementById('load'), null, { timeout: 120000 });
+  L = await page.evaluate(() => window.atrScanAll());
+} finally { await browser.close(); }
+// o dia do serviço vai das 03:00 às 03:00 (como no site)
+const day = new Date(Date.now() - 180 * 60000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
+let st = { day, seen: {} };
+try { const o = JSON.parse(fs.readFileSync(STATE, 'utf8')); if (o.day === day) st = o; } catch (e) {}
+const nw = L.filter(r => !st.seen[r.id]).sort((a, b) => b.dd - a.dd);
+console.log(`${L.length} autocarros com mais de 20 min de atraso; ${nw.length} novos`);
+const send = async m => {
+  if (process.env.DRY) { console.log('[teste]', JSON.stringify(m)); return; }
+  const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: TOPIC, priority: 4, tags: ['bus'], ...m }) });
+  if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + await r.text());
+};
+if (nw.length > 3) {
+  await send({ title: `⚠️ ${nw.length} autocarros com mais de 20 min de atraso`, message: nw.slice(0, 8).map(r => `${r.ln} (${r.op}) +${r.dd} min → ${r.dst}`).join('\n') + (nw.length > 8 ? '\n…' : ''), click: SITE + nw[0].url });
+} else {
+  for (const r of nw) await send({ title: `🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`, message: `→ ${r.dst}\nPróxima paragem: ${r.nx}\nPartiu às ${r.dep} de ${r.org}`, click: SITE + r.url });
+}
+for (const r of L) st.seen[r.id] = Math.max(st.seen[r.id] || 0, r.dd);
+fs.mkdirSync(STATE.replace(/\/[^/]*$/, ''), { recursive: true });
+fs.writeFileSync(STATE, JSON.stringify(st));
