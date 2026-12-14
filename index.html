@@ -436,7 +436,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .pass.dep{animation:none;opacity:.75}.ppast{margin:0 0 6px}.ppast summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;padding:6px 0}.ppast li{opacity:.62}.ppast .tt small:first-child{margin-right:2px}
 .cut{color:#e2261c;font-size:12px;font-weight:600;white-space:nowrap}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 
-.locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}</style>
+.locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}.locdot i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4)}</style>
 </head>
 <body>
 <header class="top">
@@ -1263,6 +1263,7 @@ function renderAll(){
 const MAPT=new Set(['9207']);
 // (Daniel, 12 dez) no GitHub: mapa real OpenStreetMap com Leaflet (vendor/leaflet). No artefacto fica o esboço SVG.
 let LFP=null;
+// (Daniel, 14 dez) o ponto azul é um marcador normal (divIcon): como circleMarker no markerPane criava um canvas do tamanho do mapa por cima dos autocarros, que deixavam de responder ao toque
 // (Daniel, 13 dez) botão «A minha localização» nos mapas Leaflet: centra o mapa na posição do telemóvel/computador (geolocalização do browser) e mostra-a com um ponto azul
 function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null,ac=null,wid=null,first=true;
   const stop=()=>{if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}};m.on('unload',stop);
@@ -1273,7 +1274,7 @@ function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null
       if(before)before();if(mk){m.setView(mk.getLatLng(),Math.max(m.getZoom(),16))}
       first=true;a.classList.add('busy');stop();
       wid=navigator.geolocation.watchPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy||0;
-        if(!mk){ac=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(m);mk=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,pane:'markerPane'}).bindTooltip('Estou aqui').addTo(m)}else{mk.setLatLng(ll);ac.setLatLng(ll).setRadius(r)}
+        if(!mk){ac=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(m);mk=L.marker(ll,{icon:L.divIcon({className:'locdot',html:'<i></i>',iconSize:[22,22],iconAnchor:[11,11]}),keyboard:false,zIndexOffset:-1000}).bindTooltip('Estou aqui').addTo(m)}else{mk.setLatLng(ll);ac.setLatLng(ll).setRadius(r)}
         if(first){first=false;m.setView(ll,Math.max(m.getZoom(),16))}},
         er=>{a.classList.remove('busy');stop();if(!mk)a.classList.remove('on');alert(er.code===1?'Sem autorização para usar a localização. Permite o acesso à localização nas definições do browser para este site.':'Não foi possível obter a localização ('+(er.message||'erro')+').')},
         {enableHighAccuracy:true,maximumAge:10000,timeout:20000})});
