@@ -39,7 +39,8 @@ input[type=search]{width:min(260px,70vw)}
 .op[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
 .opv{padding:24px max(4vw,16px) 48px}.opv h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}.opv p{color:var(--mute);margin:0}
-body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load,body.cc .top:has(#types),body.cc #vsw,body.cc #main,body.cc #ligv,body.cc #opv,body.cc #load{display:none!important}
+body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load,body.cc .top:has(#types),body.cc #vsw,body.cc #main,body.cc #ligv,body.cc #opv,body.cc #load,body.av .top:has(#types),body.av #vsw,body.av #main,body.av #ligv,body.av #opv,body.av #load{display:none!important}
+.avl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;max-width:820px}.avl li{border:1px solid var(--line);border-left:4px solid #f5a300;border-radius:10px;padding:10px 12px;background:var(--bg)}.avl b{display:block}.avl .avq{color:var(--mute);font-size:13px;margin-top:2px}.avl .avln{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.avl .avln span{font:700 12px/1 Barlow,sans-serif;border:1px solid var(--line);border-radius:5px;padding:3px 6px}.avl a{font-size:13px}
 .lot .beta{display:block;width:max-content;margin:3px 0 0;font:700 10px/1 "Barlow",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#0074c8;color:#fff;border-radius:5px;padding:3px 6px}
 .ccv{padding:12px max(4vw,16px) 0}.ccv[hidden]{display:none}.ccv h3{margin:22px 0 8px;font-size:18px}.ccv .obs2{color:var(--mute);font-size:13px;margin:4px 0 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi b{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}.kpi small{color:var(--mute);font-size:13px}
@@ -444,6 +445,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 <section class="ligv" id="ligv" hidden></section>
 <section class="mapv" id="mapv" hidden></section>
 <section class="ccv" id="ccv" hidden></section>
+<section class="ccv" id="avv" hidden></section>
 <div class="main" id="main" hidden>
   <aside class="side" id="side" aria-label="Linhas"></aside>
   <section class="view" id="view" aria-live="polite"></section>
@@ -518,9 +520,9 @@ function renderTypesStop(){
   $('types').innerHTML=TYPES.map(([k,lab])=>`<button class="chip" data-t="${k}" aria-pressed="${k===t}">${lab}${k===a.t?`<span class="auto">${esc(isToday()?'hoje':'neste dia')}</span>`:''}</button>`).join('');
 }
 function renderLots(){
-  const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc');const par=st.view==='par'&&!gm;
+  const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc')||document.body.classList.contains('av');const par=st.view==='par'&&!gm;
   $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
-  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DA?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de comando<span class="beta">Beta</span></button>`):'';
+  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(D===DA?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv" role="tab" data-avv="1" aria-selected="${document.body.classList.contains('av')}">⚠️ Alterações de serviço<small>${avCount()}</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de comando<span class="beta">Beta</span></button>`):'';
 }
 function matches(l,q){
   if(!q)return true;q=q.toUpperCase();
@@ -1302,7 +1304,7 @@ function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!G
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c,x.ds)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   m._sk=undefined;gPopup(m,true);gFollow(m.getLatLng())}
-function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.add('mapa');renderLots();
+function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();gTick();return}
@@ -1313,7 +1315,15 @@ function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
     addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
-function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc'))return;B.remove('mapa');B.remove('cc');$('mapv').hidden=true;$('ccv').hidden=true;renderLots()}
+function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc')&&!B.contains('av'))return;B.remove('mapa');B.remove('cc');B.remove('av');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;renderLots()}
+// (Daniel, 14 dez) Alterações de serviço: avisos reais dos operadores (desvios, horários, supressões), por rede
+let AVD=null;fetch('data_avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{AVD=d;if(d&&typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}).catch(()=>{});
+const avList=()=>(AVD&&AVD.redes&&AVD.redes[OP])||[];
+const avCount=()=>{const n=avList().length;return n?n+(n===1?' aviso':' avisos'):'sem avisos'};
+function renderAV(){const v=$('avv');if(!v||v.hidden)return;const L=avList();const nm=(typeof NETS!=='undefined'&&NETS[OP])?NETS[OP][0]:OP;
+  v.innerHTML=`<h2 style="margin:4px 0 2px">⚠️ Alterações de serviço · ${esc(nm)}</h2><p class="obs2">Avisos publicados pelo operador (desvios, alterações de horário e supressões).${AVD&&AVD.atualizado?' Atualizado a '+esc(AVD.atualizado.split('-').reverse().join('/'))+'.':''}</p>`+
+  (L.length?`<ul class="avl">${L.map(a=>`<li><b>${esc(a.tit)}</b>${a.quando?`<div class="avq">${esc(a.quando)}</div>`:''}${(a.linhas||[]).length?`<div class="avln">${a.linhas.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${a.url?`<div style="margin-top:6px"><a href="${esc(a.url)}" target="_blank" rel="noopener">Ver o aviso do operador ›</a></div>`:''}</li>`).join('')}</ul>`:`<p class="obs" style="margin-top:12px">Não há alterações de serviço conhecidas para esta rede.</p>`)}
+function openAV(){if(D===DA)return;const B=document.body.classList;B.remove('mapa');B.remove('cc');$('mapv').hidden=true;$('ccv').hidden=true;B.add('av');renderLots();const v=$('avv');v.hidden=false;renderAV()}
 // ===== (Daniel, 12 dez) CENTRO DE COMANDO (Beta): atrasos em direto, encurtar viagens; depois Chapas e Frota =====
 let CC={day:'',short:{},start:{},log:[],hold:{}};
 function ccLoad(){const d=simDay();if(CC.day===d)return CC;try{const o=JSON.parse(localStorage.getItem('cc-'+d)||'null');CC=o&&o.day===d?Object.assign({short:{},start:{},log:[],hold:{}},o):{day:d,short:{},start:{},log:[],hold:{}}}catch(e){CC={day:d,short:{},start:{},log:[],hold:{}}}return CC}
@@ -1402,7 +1412,7 @@ function ccShort(id,i){const x=ccFind(id);if(!x)return;const C=ccLoad();C.short[
   C.log=(C.log||[]).filter(z=>z.id!==id);C.log.push({id,txt,start:Object.keys(C.start).find(k=>C.start[k]!=null&&!(C.log||[]).some(z=>z.startId===k))});C.log[C.log.length-1].startId=nb?tripId(x.l.l,nb.h,nb.c):null;
   CCOPEN=null;ccSave();renderCC()}
 function ccUndo(id){const C=ccLoad();delete C.short[id];const g=(C.log||[]).find(z=>z.id===id);if(g&&g.startId)delete C.start[g.startId];C.log=(C.log||[]).filter(z=>z.id!==id);ccSave();renderCC()}
-function openCC(){if(D===DA)return;const B=document.body.classList;B.remove('mapa');$('mapv').hidden=true;B.add('cc');renderLots();const v=$('ccv');v.hidden=false;renderCC();if(!CCIV)CCIV=setInterval(()=>{if(document.body.classList.contains('cc'))renderCC()},20000)}
+function openCC(){if(D===DA)return;const B=document.body.classList;B.remove('mapa');$('mapv').hidden=true;B.remove('av');$('avv').hidden=true;B.add('cc');renderLots();const v=$('ccv');v.hidden=false;renderCC();if(!CCIV)CCIV=setInterval(()=>{if(document.body.classList.contains('cc'))renderCC()},20000)}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ccf){CCF[t.dataset.ccf]=t.dataset.ccf==='min'?+t.value:t.value;renderCC()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ccopen],[data-ccdo],[data-ccundo],[data-ccmap],[data-cchold],[data-ccunhold]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.ccopen!=null){CCOPEN=b.dataset.ccopen||null;renderCC();return}
@@ -1586,6 +1596,7 @@ document.addEventListener('click',e=>{
     if(effType(curLine()).t!==t){st.type=t;st.manual=true}st.trip={k:k+'|'+l+'|'+st.dir+'|'+t,i:+ci,ri:ri===''?null:+ri};window._vk=null;setHash();renderAll();scrollTo(0,0);
     later(()=>{const r=document.querySelector('#view tr.busr');if(r)r.scrollIntoView({block:'center'})});return}
   if(b.dataset.ccv){openCC();return}
+  if(b.dataset.avv){openAV();return}
   if(b.closest('#lots,#pvn'))closeMapa();
   if(b.dataset.v){st.view=b.dataset.v;renderAll();return}
   if(b.dataset.pmore){st.plim=(st.plim||300)+300;renderStopSide();return}
