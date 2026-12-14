@@ -3,66 +3,149 @@
  "redes": {
   "stcp": [
    {
-    "tit": "Alteração de percurso (obras na Av. do Conde, São Mamede de Infesta)",
-    "linhas": [
-     "506"
-    ],
-    "quando": "a partir de 18 de novembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
-   },
-   {
-    "tit": "Alteração de percurso (obras na Alameda da República, Francelos)",
-    "linhas": [
-     "ZF"
-    ],
-    "quando": "a partir de 14 de novembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
-   },
-   {
-    "tit": "Horário de inverno",
+    "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
     "linhas": [
      "500"
     ],
-    "quando": "a partir de 27 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "15 e 16 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-do-ouro-porto"
    },
    {
-    "tit": "Horário de inverno",
+    "tit": "Alteração de percurso (obras na R. do Bom Sucesso, Porto)",
     "linhas": [
-     "1",
-     "18"
+     "503",
+     "902",
+     "903"
     ],
-    "quando": "a partir de 27 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "14 a 19 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-bom-sucesso-porto"
    },
    {
-    "tit": "Alteração provisória de percurso (obras em Águas Santas, Maia)",
+    "tit": "Alteração de percurso (obras na R. Arq. Marques da Silva, Porto)",
+    "linhas": [
+     "902",
+     "903"
+    ],
+    "quando": "14 a 19 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-arq-marques-silva-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Senhora de Campanhã, Porto)",
+    "linhas": [
+     "402"
+    ],
+    "quando": "a partir de 10 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-de-campanha-porto"
+   },
+   {
+    "tit": "Alteração de paragem (Largo do Priorado, Porto)",
+    "linhas": [
+     "202",
+     "301",
+     "502",
+     "602",
+     "2M",
+     "3M"
+    ],
+    "quando": "a partir de 7 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-paragem-largo-priorado-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Luís de Camões, V. N. Gaia)",
+    "linhas": [
+     "900",
+     "11M"
+    ],
+    "quando": "a partir de 4 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-luis-camoes-v-n-gaia"
+   },
+   {
+    "tit": "Concertos de Natal nos Aliados: desvios e términos encurtados das 17:00 às 20:00",
+    "linhas": [
+     "200",
+     "201",
+     "202",
+     "208",
+     "304",
+     "400",
+     "501",
+     "600",
+     "703",
+     "901",
+     "904",
+     "905",
+     "906"
+    ],
+    "quando": "19 de dezembro (último dia; antes 1, 5, 6, 8, 12 e 13)",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/varias-linhas-alteracao-de-percurso-concertos-de-natal---porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. da Restauração, Porto)",
+    "linhas": [
+     "900"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-da-restauracao-porto-1"
+   },
+   {
+    "tit": "Serviço suprimido (obras na R. da Restauração, Porto)",
+    "linhas": [
+     "18",
+     "22"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/servico-suprimido-obras-r-da-restauracao-porto"
+   },
+   {
+    "tit": "Paragem do Marquês desativada provisoriamente",
+    "linhas": [
+     "701",
+     "702"
+    ],
+    "quando": "a partir de 27 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/desativacao-provisoria-de-paragem-marques-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. da Alegria, Porto)",
     "linhas": [
      "701",
      "702",
      "703",
-     "704",
+     "806",
      "5M"
     ],
-    "quando": "a partir de 28 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 20 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-alegria-porto"
    },
    {
-    "tit": "Alteração de paragem (obras na Pr. Mouzinho de Albuquerque, Porto)",
+    "tit": "Alteração de percurso (Av. dos Aliados, Porto)",
     "linhas": [
-     "201",
-     "2M"
+     "202",
+     "304",
+     "600",
+     "2M",
+     "3M",
+     "4M",
+     "11M"
     ],
-    "quando": "a partir de 23 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 18 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-av-aliados-porto-1"
    },
    {
-    "tit": "Alteração de percurso (obras na R. de São Vicente, Alfena)",
+    "tit": "Alteração de paragem (Terminal da Casa da Música)",
     "linhas": [
-     "701"
+     "803"
     ],
-    "quando": "a partir de 23 de setembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 17 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-paragem-terminal-da-casa-da-musica-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Padre Luís Campos, Maia)",
+    "linhas": [
+     "605"
+    ],
+    "quando": "a partir de 12 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-padre-luis-campos-maia-1"
    },
    {
     "tit": "Alteração de percurso (obras na R. Barão do Corvo, V. N. Gaia)",
@@ -114,6 +197,110 @@
     ],
     "quando": "a partir de 6 de outubro",
     "url": "https://avemobilidade.pt/home"
+   }
+  ],
+  "cavado": [
+   {
+    "tit": "Natal e Ano Novo: sem serviço a 25/12 e 1/1; a 24 e 31/12 suprimidas várias viagens entre as 16:00 e as 21:00",
+    "linhas": [
+     "100",
+     "101",
+     "105",
+     "108",
+     "109",
+     "111",
+     "112",
+     "115",
+     "120",
+     "121",
+     "200",
+     "201",
+     "202",
+     "204",
+     "206",
+     "208",
+     "209",
+     "210",
+     "211",
+     "212",
+     "213",
+     "215",
+     "216",
+     "220",
+     "221",
+     "300",
+     "402",
+     "403",
+     "404",
+     "405",
+     "413",
+     "501",
+     "600",
+     "601",
+     "602",
+     "603",
+     "604",
+     "605",
+     "606",
+     "608"
+    ],
+    "quando": "24, 25 e 31 de dezembro e 1 de janeiro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/Aviso-Cavado-Mobilidade-Natal-2026.pdf"
+   },
+   {
+    "tit": "Desvio por obras na EN201 em Frossos (paragens Frossos Igreja, Frossos Lameira e Merelim S. Pedro Cortinhas suspensas)",
+    "linhas": [
+     "105",
+     "206",
+     "207",
+     "213"
+    ],
+    "quando": "16 a 23 de dezembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Obras-EN201-Frossos-Braga.pdf"
+   },
+   {
+    "tit": "Horário das 17:40 (Arcos de Valdevez → Braga) passa a partir às 17:30",
+    "linhas": [
+     "100"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Alteracao-Horario-L100-Arcos-de-Valdevez-Braga-por-Escola-Secundaria-Ponte-da-Barca_vf.pdf"
+   },
+   {
+    "tit": "Percurso provisório por obras na N309 (Cruz de Pelo)",
+    "linhas": [
+     "109"
+    ],
+    "quando": "a partir de 20 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-109-Obras-Cruz-de-Pelo_v3.pdf"
+   },
+   {
+    "tit": "Obras em Rio Mau (Vila Verde): paragens suprimidas e desvios",
+    "linhas": [
+     "604",
+     "605",
+     "617"
+    ],
+    "quando": "13 de novembro a 13 de março",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-604-605-617-Obras-Rio-Mau-Vila-Verde-1.pdf"
+   },
+   {
+    "tit": "Obras no Gerês (Zanganho–Batocas): desvios nos serviços das 06:10 e 07:30",
+    "linhas": [
+     "201",
+     "503"
+    ],
+    "quando": "9 de novembro a 31 de dezembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-Obras-Construcao-de-Rede-Pedonal-entre-Zanganho-e-Batocas-Geres.pdf"
+   },
+   {
+    "tit": "Partidas antecipadas 5 min: L201 07:05 → 07:00, L302 07:35 → 07:30",
+    "linhas": [
+     "201",
+     "302"
+    ],
+    "quando": "a partir de 2 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/10/AVISO-Alteracao-Horario-L201-e-L302.pdf"
    }
   ],
   "tug": [
