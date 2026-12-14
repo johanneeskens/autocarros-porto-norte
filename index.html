@@ -455,7 +455,7 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 {
 // (Daniel, 14 dez) fora da Unir e da STCP, o horário de verão chama-se «férias escolares»
 const FERNET=()=>typeof ISNET==='function'&&ISNET()&&OP!=='stcp';
-const TYPESX=()=>{const b=FERNET()?TYPES.map(x=>x[0]==='balnear'?['balnear','Dias úteis · férias escolares']:x):TYPES;/* (Daniel, 14 dez) São João: separador próprio, só na Unir */if(typeof DU!=='undefined'&&D===DU&&typeof sjDay==='function'&&sjDay())return [SJTYPE];/* (Daniel, 14 dez) nos dias 23 e 24 de junho só fica o separador do São João */return typeof DU!=='undefined'&&D===DU?b.concat([SJTYPE]):b};
+const TYPESX=()=>{const b=FERNET()?TYPES.map(x=>x[0]==='balnear'?['balnear','Dias úteis · férias escolares']:x):TYPES;/* (Daniel, 14 dez) São João: separador próprio, só na Unir */if(typeof DU!=='undefined'&&D===DU&&typeof sjDay==='function'&&sjDay())return [SJTYPE];/* (Daniel, 14 dez) nos dias 23 e 24 de junho só fica o separador do São João */return b};
 const SJTYPE=['sjoao','Serviço especial São João'];const TTL=t=>(TYPESX().find(x=>x[0]===t)||(t==='sjoao'?SJTYPE:TYPES.find(x=>x[0]===t)||[t,t]))[1];
 const TYPES=[['balnear','Dias úteis · época balnear'],['escolar','Dias úteis · época escolar'],['sabado','Sábados'],['domingo','Domingos e feriados']];
 const LCOL={'1':'#06d6a0','2':'#fcaf35','3':'#879bcc','4':'#98c355','4N':'#98c355','5':'#ea4335'};
@@ -510,7 +510,7 @@ function effType(line){
   let t=st.manual?st.type:a.t;
   if(t==='sjoao'&&D!==DU)t=a.t;
   /* (Daniel, 14 dez) dias 23 e 24 de junho: só o separador do São João; as linhas sem serviço especial mostram o horário do dia */
-  const sjd=sjDay();if(sjd)t=line&&line.h.sjoao?'sjoao':a.t;
+  const sjd=sjDay();if(sjd)t=line&&line.h.sjoao?'sjoao':a.t;else if(t==='sjoao')t=a.t;
   let note='';
   if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note=(FERNET()?'Esta rede ainda não tem horário de férias escolares;':'Este lote ainda não tem horário de época balnear;')+' a mostrar dias úteis escolares.'}
   const xm=line&&line._xm&&line._xm();if(xm)note=(note?note+' ':'')+XMASNOTE[xm];
@@ -699,7 +699,7 @@ function sjOffWrap(j){for(const l of (j.lotes['4N']||[])){if(!SJOFF.has(l.l)||l.
   l._off=()=>sjDay()||sjMode('4N')==='n24';
   l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 function lotHasBal(k){return (D.lotes[k]||[]).some(l=>l.h.balnear)}
-function listType(){if(sjDay())return 'sjoao';return st.manual?st.type:autoType(svcDate()).t}
+function listType(){if(sjDay())return 'sjoao';return st.manual&&st.type!=='sjoao'?st.type:autoType(svcDate()).t}
 function hasType(k,l,t){if(l.h[t])return true;if(t==='sjoao'&&sjDay())return l.l==='GATO'||hasType(k,l,autoType(svcDate(),k).t);return t==='balnear'&&!!l.h.escolar&&!lotHasBal(k)}
 function fixLine(){const t=listType();const l=curLine();if(l&&hasType(st.lote,l,t))return;const f=lotes().find(x=>hasType(st.lote,x,t));if(f){st.line=f.l;st.dir=0;st.stop=0;setHash()}}
 function renderTypes(){
@@ -841,7 +841,7 @@ function indexStops(){
 }
 const lineObj=ln=>{const k=LOTOF[ln];return k?D.lotes[k].find(l=>l.l===ln):null};
 function stopFor(ln,tn,dirName){const c=STOPAT[ln+'|'+tn];if(!c)return null;if(c.length===1)return c[0];const dt=TK(String(dirName||'').split(' - ').pop());let b=c[0],bs=-1;for(const i of c){const sc=Math.max(...D.stops[i].l.filter(x=>x[0]===ln).map(x=>ovl(TK(x[1]),dt)),0);if(sc>bs){bs=sc;b=i}}return b}
-function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=st.manual?st.type:autoType(svcDate(),k).t;if(t==='sjoao'&&D!==DU)t=autoType(svcDate(),k).t;if(sjDay())t=l&&l.h.sjoao?'sjoao':autoType(svcDate(),k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=st.manual?st.type:autoType(svcDate(),k).t;if(t==='sjoao'&&D!==DU)t=autoType(svcDate(),k).t;if(sjDay())t=l&&l.h.sjoao?'sjoao':autoType(svcDate(),k).t;else if(t==='sjoao')t=autoType(svcDate(),k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
 function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate(),k).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
 function stopDeps(s,ln,dest,tt){
   const line=lineObj(ln),tn=(s.t||{})[ln];if(!line)return null;
