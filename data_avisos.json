@@ -1,0 +1,131 @@
+{
+ "atualizado": "2026-12-14",
+ "redes": {
+  "stcp": [
+   {
+    "tit": "Alteração de percurso (obras na Av. do Conde, São Mamede de Infesta)",
+    "linhas": [
+     "506"
+    ],
+    "quando": "a partir de 18 de novembro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Alteração de percurso (obras na Alameda da República, Francelos)",
+    "linhas": [
+     "ZF"
+    ],
+    "quando": "a partir de 14 de novembro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Horário de inverno",
+    "linhas": [
+     "500"
+    ],
+    "quando": "a partir de 27 de outubro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Horário de inverno",
+    "linhas": [
+     "1",
+     "18"
+    ],
+    "quando": "a partir de 27 de outubro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Alteração provisória de percurso (obras em Águas Santas, Maia)",
+    "linhas": [
+     "701",
+     "702",
+     "703",
+     "704",
+     "5M"
+    ],
+    "quando": "a partir de 28 de outubro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Alteração de paragem (obras na Pr. Mouzinho de Albuquerque, Porto)",
+    "linhas": [
+     "201",
+     "2M"
+    ],
+    "quando": "a partir de 23 de outubro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. de São Vicente, Alfena)",
+    "linhas": [
+     "701"
+    ],
+    "quando": "a partir de 23 de setembro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Barão do Corvo, V. N. Gaia)",
+    "linhas": [
+     "904",
+     "11M"
+    ],
+    "quando": "a partir de 9 de setembro",
+    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+   }
+  ],
+  "busway": [
+   {
+    "tit": "Férias escolares: horários de férias",
+    "linhas": [],
+    "quando": "16 de dezembro a 3 de janeiro",
+    "url": "https://busway-cira.pt/avisos/"
+   },
+   {
+    "tit": "Atualização de horário",
+    "linhas": [
+     "17"
+    ],
+    "quando": "",
+    "url": "https://busway-cira.pt/avisos/"
+   }
+  ],
+  "ave": [
+   {
+    "tit": "Ajustes de horário em Fafe (várias partidas passam 5 a 40 min mais tarde)",
+    "linhas": [
+     "2204",
+     "2206",
+     "2213",
+     "2214",
+     "2215",
+     "2224",
+     "2225",
+     "2226",
+     "2227"
+    ],
+    "quando": "a partir de 6 de outubro",
+    "url": "https://avemobilidade.pt/home"
+   },
+   {
+    "tit": "Alteração de percurso do horário das 17:35 (passa a terminar às 18:00 em Póvoa de Lanhoso)",
+    "linhas": [
+     "5505"
+    ],
+    "quando": "a partir de 6 de outubro",
+    "url": "https://avemobilidade.pt/home"
+   }
+  ],
+  "tug": [
+   {
+    "tit": "Aviso para as linhas 61 e 62",
+    "linhas": [
+     "61",
+     "62"
+    ],
+    "quando": "desde 29 de julho",
+    "url": "https://guimabus.pt/category/avisos/"
+   }
+  ]
+ }
+}
