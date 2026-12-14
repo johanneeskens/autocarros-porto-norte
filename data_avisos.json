@@ -2935,6 +2935,32 @@
     ],
     "quando": "desde 14 de setembro, durante cerca de 6 meses",
     "url": "https://vianorbus.eu/2026/08/28/alteracao-temporaria-de-percurso-5004-5009-5012-5013-5101-e-5102/"
+   },
+   {
+    "tit": "Desvio de percurso (obras na EN513-1, Vilarinho, Santo Tirso)",
+    "linhas": [
+     "6612"
+    ],
+    "quando": "23 de outubro a 31 de dezembro",
+    "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
+   }
+  ],
+  "mobiave": [
+   {
+    "tit": "Desvio de percurso (obras na EN513-1, Vilarinho, Santo Tirso)",
+    "linhas": [
+     "137"
+    ],
+    "quando": "23 de outubro a 31 de dezembro",
+    "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
+   },
+   {
+    "tit": "Desvio de percurso (obras na R. Manuel Silva Reis, Sequeirô, Santo Tirso)",
+    "linhas": [
+     "102"
+    ],
+    "quando": "desde 20 de outubro, durante cerca de 120 dias",
+    "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
    }
   ]
  }
