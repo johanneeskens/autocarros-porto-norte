@@ -501,8 +501,9 @@ function effType(line){
   if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note='Este lote ainda não tem horário de época balnear; a mostrar dias úteis escolares.'}
   return {t,a,note};
 }
-// (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo]}
-function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||st.manual||!st.date)return false;try{return !W[t].includes(svcDate().getDay())}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
+// (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo, 'F'=feriado]}
+// (Daniel, 14 dez) o dia de serviço conta-se pelo lote da própria linha (madrugada: o dia começa às 00:00), não pelo lote aberto
+function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||st.manual||!st.date)return false;try{const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 function lotHasBal(k){return (D.lotes[k]||[]).some(l=>l.h.balnear)}
 function listType(){return st.manual?st.type:autoType(svcDate()).t}
 function hasType(k,l,t){if(l.h[t])return true;return t==='balnear'&&!!l.h.escolar&&!lotHasBal(k)}
