@@ -1835,10 +1835,20 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W.map(V));else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 function roadKey(ll){const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd11:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd11:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|10):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd12:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd12:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[01]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
+/* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
+   (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
+function deLoop(out,pts){const D=(a,b)=>avDist(a,b);let i=0,cuts=0;
+  while(i<out.length-2){let acc=0,best=-1;
+    for(let j=i+1;j<out.length&&acc<=2500;j++){acc+=D(out[j-1],out[j]);if(acc>120&&D(out[i],out[j])<20)best=j}
+    if(best>0){const seg=out.slice(i+1,best),keep=[out[i],out[best]];
+      const stopIn=pts.some(p=>!p.via&&seg.some(q=>D(q,p)<15)&&D(p,out[i])>60&&D(p,out[best])>60);
+      if(!stopIn){out.splice(i+1,best-i-1);cuts++;continue}}
+    i++}
+  return cuts}
 async function roadPath(ll){
   const rk=roadKey(ll);if(!rk)return null;const pts=rk.pts,ck=rk.ck;
   try{const c=localStorage.getItem(ck);if(c)return JSON.parse(c)}catch(e){}
@@ -1850,6 +1860,7 @@ async function roadPath(ll){
     if(run.length>1){if(!await osrmRun(run,out))return null}else if(!out.length)out.push(run[0]);
     if(cp&&cp.post){out.push(...cp.mid,cp.post);run=[cp.post,pts[i]];continue}
     if(i<pts.length){if(cp)out.push(...cp.mid,[pts[i][0],pts[i][1]]);else{const w=st>0?DECK:[DECK[1],DECK[0]];out.push(w[0],w[1],[pts[i][0],pts[i][1]])}run=[pts[i]]}}
+  deLoop(out,pts);
   try{localStorage.setItem(ck,JSON.stringify(out.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])))}catch(e){}
   return out}
 // (Daniel, 12 dez) cortes de estrada, obras e acidentes em direto (TomTom Traffic Incidents), cache 5 min
