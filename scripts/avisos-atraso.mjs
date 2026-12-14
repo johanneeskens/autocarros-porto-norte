@@ -21,6 +21,9 @@ try {
 const day = new Date(Date.now() - 180 * 60000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
 let st = { day, seen: {} };
 try { const o = JSON.parse(fs.readFileSync(STATE, 'utf8')); if (o.day === day) st = o; } catch (e) {}
+// (Daniel, 14 dez) botão «Centro de comando» na notificação: abre o centro de comando já nessa viagem (Encurtar, Suprimir, Começar mais à frente)
+const ccUrl = r => SITE + '#cc-' + r.oc + '~' + encodeURIComponent(r.id);
+const acts = r => [{ action: 'view', label: '🎛️ Centro de comando', url: ccUrl(r), clear: true }, { action: 'view', label: '🚌 Ver a viagem', url: SITE + r.url, clear: true }];
 const nw = L.filter(r => !st.seen[r.id]).sort((a, b) => b.dd - a.dd);
 console.log(`${L.length} autocarros com mais de 20 min de atraso; ${nw.length} novos`);
 const send = async m => {
@@ -29,9 +32,9 @@ const send = async m => {
   if (!r.ok) throw new Error('ntfy ' + r.status + ' ' + await r.text());
 };
 if (nw.length > 3) {
-  await send({ title: `⚠️ ${nw.length} autocarros com mais de 20 min de atraso`, message: nw.slice(0, 8).map(r => `${r.ln} (${r.op}) +${r.dd} min → ${r.dst}`).join('\n') + (nw.length > 8 ? '\n…' : ''), click: SITE + nw[0].url });
+  await send({ title: `⚠️ ${nw.length} autocarros com mais de 20 min de atraso`, message: nw.slice(0, 8).map(r => `${r.ln} (${r.op}) +${r.dd} min → ${r.dst}`).join('\n') + (nw.length > 8 ? '\n…' : ''), click: SITE + nw[0].url, actions: [{ action: 'view', label: '🎛️ Centro de comando', url: ccUrl(nw[0]), clear: true }] });
 } else {
-  for (const r of nw) await send({ title: `🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`, message: `→ ${r.dst}\nPróxima paragem: ${r.nx}\nPartiu às ${r.dep} de ${r.org}`, click: SITE + r.url });
+  for (const r of nw) await send({ title: `🚌 ${r.ln} (${r.op}): ${r.dd} min de atraso`, message: `→ ${r.dst}\nPróxima paragem: ${r.nx}\nPartiu às ${r.dep} de ${r.org}`, click: SITE + r.url, actions: acts(r) });
 }
 for (const r of L) st.seen[r.id] = Math.max(st.seen[r.id] || 0, r.dd);
 fs.mkdirSync(STATE.replace(/\/[^/]*$/, ''), { recursive: true });
