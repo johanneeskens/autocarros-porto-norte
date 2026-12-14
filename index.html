@@ -790,6 +790,8 @@ function renderView(){
     else nxt='<span class="next">Sem mais partidas hoje neste sentido.</span>';
   }
   html+=`<div class="bar">${nxt||'<span></span>'}<span class="seg" role="group" aria-label="Vista"><button data-m="grid" aria-pressed="${st.mode==='grid'}">${D===DA?'Grelha':'Tempo real'}</button><button data-m="hour" aria-pressed="${st.mode==='hour'}">Por hora</button></span></div>`;
+  // (Daniel, 14 dez) link de uma viagem (notificação da ntfy, mapa): o painel do tempo real abre nessa viagem e vai até ao quadro «Ação a tomar!»
+  if(TR&&!TR.sel&&st.mode==='grid'){TRIPSEL=TR.i;TR.sel=1;setTimeout(()=>{const a=document.querySelector('#trip .tact')||document.getElementById('trip');if(a)a.scrollIntoView({block:'center'})},400)}
   const TPH=st.mode==='grid'?tripPanel(line.l,h,t):'';html+=TPH;
   // variants legend
   const vars=[];const vk=c=>c.d||'';
