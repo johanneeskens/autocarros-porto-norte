@@ -643,7 +643,7 @@ function sjBuild(j){
 // dia de serviço: lote 4 dia 23 (até às 03:00 do dia 24) e dia 24 (das 03:00 às 06:00); madrugada (4N) dia 24
 function sjMode(k){if(!st.date&&!LIVEX)return null;const d=xDate(k);if(d.getFullYear()!==SJY||d.getMonth()!==5)return null;const x=d.getDate();if(k==='4N')return x===24?'n24':null;return x===23?'d23':x===24?'d24':null}
 const SJWIN={d23:[1260,1620],d24:[1620,1800],n24:[1440,1800]};
-const SJNOTE={d23:'Noite de São João: a partir das 21:00 esta linha faz o serviço especial (separador «Serviço especial São João»).',d24:'Noite de São João: até às 06:00 esta linha faz o serviço especial (separador «Serviço especial São João»).',n24:'Noite de São João: esta noite a linha faz o serviço especial (separador «Serviço especial São João»).'};
+const SJNOTE={d23:'Noite de São João: a partir das 21:00 esta linha faz só o serviço especial (separador «Serviço especial São João»); as viagens normais terminam às 21:00.',d24:'Noite de São João: até às 06:00 esta linha faz só o serviço especial (separador «Serviço especial São João»).',n24:'Noite de São João: esta noite a linha faz só o serviço especial, sem os horários normais da rede madrugada (separador «Serviço especial São João»).'};
 function sjRemap(S,T){if(!S||!S.length)return T.map(()=>[]);
   return T.map(h=>{let best=null,bs=0;for(const s of S){if(s.s===h.s||(s.s.length===h.s.length&&s.d===h.d)){best=s;bs=1e9;break}const ks=new Set(s.k||[]);let m=0;for(const c of (h.k||[]))if(ks.has(c))m++;if(m>bs){bs=m;best=s}}
     if(!best)return [];if(bs===1e9)return best.c.map(c=>c);const ix=new Map();(best.k||[]).forEach((c,q)=>{if(!ix.has(c))ix.set(c,q)});
@@ -658,7 +658,9 @@ function sjWrap(j){for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){if
     const key=m+'|'+t+'|'+live;if(cache.has(key))return cache.get(key);
     const [w0,w1]=SJWIN[m],add=live?sjRemap((o.sjoao||[]).map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a>=w0&&c._a<w1)})),v):v.map(()=>[]);
     const S=c=>kk(c.t[c.t.findIndex(x=>x!=null)]);
-    const r=v.map((h,i)=>Object.assign({},h,{c:(m==='n24'?[]:h.c.filter(c=>m==='d23'?S(c)<kk(1260):S(c)>=kk(360))).concat(add[i]||[]).sort((p,q)=>S(p)-S(q))}));
+    /* (Daniel) a partir das 21:00 as linhas do serviço especial deixam de ser complementadas pelos horários normais: as viagens em curso terminam às 21:00 */
+    const cut=(h,c)=>{const t=c.t.map((x,i)=>x!=null&&kk(x)<kk(1260)?x:null);let z=-1;t.forEach((x,i)=>{if(x!=null&&!(h.e&&h.e[i]))z=i});const u=t.map((x,i)=>i<=z?x:null);return u.filter(x=>x!=null).length>1?Object.assign({},c,{t:u}):null};
+    const r=v.map((h,i)=>Object.assign({},h,{c:(m==='n24'?[]:m==='d23'?h.c.filter(c=>S(c)<kk(1260)).map(c=>cut(h,c)).filter(Boolean):h.c.filter(c=>S(c)>=kk(360))).concat(add[i]||[]).sort((p,q)=>S(p)-S(q))}));
     const res=r.some(h=>h.c.length)?r:undefined;cache.set(key,res);return res};
   const hid=t=>typeof t==='string'&&t!=='sjoao'&&(only?true:(t in H0&&Array.isArray(H0[t])&&sjMode(k)!=null&&val(H0,t)===undefined))&&val(H0,t)===undefined;
   l.h=new Proxy(H0,{get:(o,t)=>val(o,t),has:(o,t)=>hid(t)?false:(t in o||(only&&val(o,t)!==undefined)),ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
