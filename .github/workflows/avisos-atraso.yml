@@ -1,18 +1,21 @@
-# (Daniel, 14 dez) Push no telemóvel (app ntfy) quando um autocarro passa os 20 min de atraso, de qualquer operadora.
+# (Daniel, 14 dez) Push no telemóvel (app ntfy) quando um autocarro passa os 20 min de atraso, de qualquer operadora, e quando há queixas novas.
+# O agendamento do GitHub (cron) é pouco fiável: em 14 dez não correu nenhuma vez em mais de uma hora. Por isso cada execução fica
+# ~5 h 40 min a verificar de 3 em 3 min e, no fim, lança a seguinte (workflow_dispatch). O cron fica só como rede de segurança para recomeçar.
 name: Avisos de atraso (push)
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '7 */2 * * *'
   workflow_dispatch:
 concurrency:
   group: avisos-atraso
   cancel-in-progress: false
 permissions:
   contents: read
+  actions: write
 jobs:
   verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,13 +30,25 @@ jobs:
           path: .atr-state
           key: atr-${{ github.run_id }}
           restore-keys: atr-
-      - name: Verificar atrasos e avisar
+      - name: Verificar atrasos e queixas de 3 em 3 min (≈ 5 h 40 min)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'atrasos-c61b9fed602d' }}
           PW_CHANNEL: chrome
-        run: node scripts/avisos-atraso.mjs
+        run: |
+          fim=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$fim" ]; do
+            inicio=$(date +%s)
+            timeout 240 node scripts/avisos-atraso.mjs || echo "::warning::verificação falhou às $(TZ=Europe/Lisbon date +%H:%M)"
+            espera=$(( 180 - ($(date +%s) - inicio) ))
+            [ "$espera" -gt 0 ] && sleep "$espera"
+          done
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: .atr-state
           key: atr-${{ github.run_id }}
+      - name: Lançar a execução seguinte
+        if: success() || failure()  # se cancelares à mão, a cadeia para
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run avisos-atraso.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
