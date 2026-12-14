@@ -553,7 +553,8 @@ function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j
     if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';/* (Daniel, 14 dez) dia 25: um autocarro por linha em toda a Unir, exceto os lotes 3 e 5, que não circulam */if(k==='3'||k==='5')return 'none';return 'day1'};
   l._xm=mode;
   // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
-  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none'||m==='off')return undefined;const mm=m==='exc92'?'exc':m==='day1'?'one':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
+  /* (Daniel, 14 dez) nesses dias só existe o tipo de horário do próprio dia, mesmo que se escolha outro à mão */const fT=()=>{let t=autoType(xDate(k),k).t;if(t==='balnear'&&!H0.balnear&&H0.escolar)t='escolar';return t};
+  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(t!==fT())return undefined;if(m==='none'||m==='off')return undefined;const mm=m==='exc92'?'exc':m==='day1'?'one':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
   const hid=t=>typeof t==='string'&&t in H0&&Array.isArray(H0[t])&&mode()!=null&&val(H0,t)===undefined;
   l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t),
     has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
