@@ -3,66 +3,687 @@
  "redes": {
   "stcp": [
    {
-    "tit": "Alteração de percurso (obras na Av. do Conde, São Mamede de Infesta)",
-    "linhas": [
-     "506"
-    ],
-    "quando": "a partir de 18 de novembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
-   },
-   {
-    "tit": "Alteração de percurso (obras na Alameda da República, Francelos)",
-    "linhas": [
-     "ZF"
-    ],
-    "quando": "a partir de 14 de novembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
-   },
-   {
-    "tit": "Horário de inverno",
+    "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
     "linhas": [
      "500"
     ],
-    "quando": "a partir de 27 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "15 e 16 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-do-ouro-porto",
+    "geo": [
+     {
+      "l": [
+       "500"
+      ],
+      "de": "2026-12-15",
+      "ate": "2026-12-16",
+      "hi": "00:00",
+      "hf": "06:00",
+      "sai": [
+       "BIC1",
+       "FLU2"
+      ],
+      "via": [
+       "DPV3",
+       "PLNT1",
+       "FCUP1",
+       "FLUN1",
+       "PG1",
+       "INSA1"
+      ],
+      "ps": [
+       "BIC1",
+       "CRVH2",
+       "ENCO1",
+       "FLU2",
+       "OURO1",
+       "PARR2"
+      ]
+     },
+     {
+      "l": [
+       "500"
+      ],
+      "de": "2026-12-15",
+      "ate": "2026-12-16",
+      "hi": "00:00",
+      "hf": "06:00",
+      "sai": [
+       "FLU3",
+       "BIC2"
+      ],
+      "via": [
+       "ALX2",
+       "FLUN2",
+       "FCUP2",
+       "PLNT2",
+       "DPV4"
+      ],
+      "ps": [
+       "BIC2",
+       "CRVH1",
+       "ENCO2",
+       "FLU3",
+       "OURO2",
+       "PARR1"
+      ]
+     }
+    ]
    },
    {
-    "tit": "Horário de inverno",
+    "tit": "Alteração de percurso (obras na R. do Bom Sucesso, Porto)",
     "linhas": [
-     "1",
-     "18"
+     "503",
+     "902",
+     "903"
     ],
-    "quando": "a partir de 27 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "14 a 19 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-bom-sucesso-porto",
+    "geo": [
+     {
+      "l": [
+       "503"
+      ],
+      "de": "2026-12-14",
+      "ate": "2026-12-19",
+      "hi": "22:00",
+      "hf": "06:00",
+      "sai": [
+       "CALE",
+       "CALE"
+      ],
+      "via": [
+       "GONS2"
+      ],
+      "ps": [
+       "CALE"
+      ]
+     },
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "de": "2026-12-14",
+      "ate": "2026-12-19",
+      "hi": "22:00",
+      "hf": "06:00",
+      "sai": [
+       "1BS3",
+       "1BS3"
+      ],
+      "via": [
+       "BS8"
+      ],
+      "ps": [
+       "1BS3"
+      ]
+     }
+    ]
    },
    {
-    "tit": "Alteração provisória de percurso (obras em Águas Santas, Maia)",
+    "tit": "Alteração de percurso (obras na R. Arq. Marques da Silva, Porto)",
+    "linhas": [
+     "902",
+     "903"
+    ],
+    "quando": "14 a 19 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-arq-marques-silva-porto",
+    "geo": [
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "de": "2026-12-14",
+      "ate": "2026-12-19",
+      "hi": "22:00",
+      "hf": "06:00",
+      "sai": [
+       "RBVM1",
+       "RBVM1"
+      ],
+      "via": [
+       "GONS1"
+      ],
+      "ps": [
+       "RBVM1"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Senhora de Campanhã, Porto)",
+    "linhas": [
+     "402"
+    ],
+    "quando": "a partir de 10 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-de-campanha-porto",
+    "geo": [
+     {
+      "l": [
+       "402"
+      ],
+      "de": "2026-12-10",
+      "sai": [
+       "BMAF1",
+       "NVT"
+      ],
+      "via": [
+       "MEA",
+       "FBC1"
+      ],
+      "ps": [
+       "BMAF1",
+       "NVT",
+       "SRC1"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de paragem (Largo do Priorado, Porto)",
+    "linhas": [
+     "202",
+     "301",
+     "502",
+     "602",
+     "2M",
+     "3M"
+    ],
+    "quando": "a partir de 7 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-paragem-largo-priorado-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Luís de Camões, V. N. Gaia)",
+    "linhas": [
+     "900",
+     "11M"
+    ],
+    "quando": "a partir de 4 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-luis-camoes-v-n-gaia",
+    "geo": [
+     {
+      "l": [
+       "900"
+      ],
+      "de": "2026-12-04",
+      "sai": [
+       "HG3",
+       "CMG3"
+      ],
+      "via": [
+       "TRBG1",
+       "DSRR1"
+      ],
+      "ps": [
+       "CMG3",
+       "HG3"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Concertos de Natal nos Aliados: desvios e términos encurtados das 17:00 às 20:00",
+    "linhas": [
+     "200",
+     "201",
+     "202",
+     "208",
+     "304",
+     "400",
+     "501",
+     "600",
+     "703",
+     "901",
+     "904",
+     "905",
+     "906"
+    ],
+    "quando": "19 de dezembro (último dia; antes 1, 5, 6, 8, 12 e 13)",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/varias-linhas-alteracao-de-percurso-concertos-de-natal---porto",
+    "geo": [
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "200"
+      ],
+      "d": "BOLH[AÃ]O$",
+      "sai": [
+       "AL1",
+       "JN4"
+      ],
+      "via": [
+       "SDB5"
+      ],
+      "ps": [
+       "AL1",
+       "JN4",
+       "TRD1"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "ALIADOS$",
+      "fim": "CORD7"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "^AV",
+      "ini": "CMO"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "202"
+      ],
+      "d": "^AV",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "304",
+       "600"
+      ],
+      "d": "^AV",
+      "ini": "TRD1"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "202",
+       "304",
+       "600"
+      ],
+      "d": "ALIADOS$",
+      "fim": "TRD5"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "400"
+      ],
+      "d": "TRINDADE$",
+      "fim": "ALXH3"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "703"
+      ],
+      "d": "^CORDOARIA",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "703"
+      ],
+      "d": "CORDOARIA$",
+      "fim": "TRD5"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "^TRINDADE",
+      "ini": "SBNT"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "TRINDADE$",
+      "fim": "SBNT3"
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "^TRINDADE",
+      "sai": [
+       "AL3",
+       "AL3"
+      ],
+      "ps": [
+       "AL3"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-01",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-08",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-19"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "TRINDADE$",
+      "sai": [
+       "AAL5",
+       "AAL5"
+      ],
+      "ps": [
+       "AAL5"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. da Restauração, Porto)",
+    "linhas": [
+     "900"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-da-restauracao-porto-1"
+   },
+   {
+    "tit": "Serviço suprimido (obras na R. da Restauração, Porto)",
+    "linhas": [
+     "18",
+     "22"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/servico-suprimido-obras-r-da-restauracao-porto"
+   },
+   {
+    "tit": "Paragem do Marquês desativada provisoriamente",
+    "linhas": [
+     "701",
+     "702"
+    ],
+    "quando": "a partir de 27 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/desativacao-provisoria-de-paragem-marques-porto",
+    "geo": [
+     {
+      "l": [
+       "701",
+       "702"
+      ],
+      "de": "2026-11-27",
+      "sai": [
+       "MPL7",
+       "MPL7"
+      ],
+      "ps": [
+       "MPL7"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. da Alegria, Porto)",
     "linhas": [
      "701",
      "702",
      "703",
-     "704",
+     "806",
      "5M"
     ],
-    "quando": "a partir de 28 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 20 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-alegria-porto"
    },
    {
-    "tit": "Alteração de paragem (obras na Pr. Mouzinho de Albuquerque, Porto)",
+    "tit": "Alteração de percurso (Av. dos Aliados, Porto)",
     "linhas": [
-     "201",
-     "2M"
+     "202",
+     "304",
+     "600",
+     "2M",
+     "3M",
+     "4M",
+     "11M"
     ],
-    "quando": "a partir de 23 de outubro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 18 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-av-aliados-porto-1",
+    "geo": [
+     {
+      "l": [
+       "202",
+       "304",
+       "600",
+       "4M"
+      ],
+      "de": "2026-11-18",
+      "d": "^AV",
+      "ini": "TRD6",
+      "nova": true
+     },
+     {
+      "l": [
+       "202",
+       "304",
+       "600",
+       "4M"
+      ],
+      "de": "2026-11-18",
+      "d": "ALIADOS$",
+      "fim": "TRD6",
+      "nova": true
+     },
+     {
+      "l": [
+       "11M"
+      ],
+      "de": "2026-11-18",
+      "sai": [
+       "AAL2",
+       "AAL2"
+      ],
+      "via": [
+       "TRD6"
+      ],
+      "ps": [
+       "AAL2"
+      ]
+     }
+    ]
    },
    {
-    "tit": "Alteração de percurso (obras na R. de São Vicente, Alfena)",
+    "tit": "Alteração de paragem (Terminal da Casa da Música)",
     "linhas": [
-     "701"
+     "803"
     ],
-    "quando": "a partir de 23 de setembro",
-    "url": "https://www.stcp.pt/pt/alteracoes-de-servico/"
+    "quando": "a partir de 17 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-paragem-terminal-da-casa-da-musica-porto",
+    "geo": [
+     {
+      "l": [
+       "803"
+      ],
+      "de": "2026-11-17",
+      "sai": [
+       "CMS5",
+       "CMS5"
+      ],
+      "via": [
+       "CMS4"
+      ],
+      "ps": [
+       "CMS5"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Padre Luís Campos, Maia)",
+    "linhas": [
+     "605"
+    ],
+    "quando": "a partir de 12 de novembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-padre-luis-campos-maia-1",
+    "geo": [
+     {
+      "l": [
+       "605"
+      ],
+      "de": "2026-11-12",
+      "sai": [
+       "AMRQ3",
+       "AMRQ3"
+      ],
+      "ps": [
+       "AMRQ3"
+      ]
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "de": "2026-11-12",
+      "sai": [
+       "ALT2",
+       "AMRQ2"
+      ],
+      "ps": [
+       "ALT2",
+       "AMRQ2"
+      ]
+     }
+    ]
    },
    {
     "tit": "Alteração de percurso (obras na R. Barão do Corvo, V. N. Gaia)",
@@ -114,6 +735,2103 @@
     ],
     "quando": "a partir de 6 de outubro",
     "url": "https://avemobilidade.pt/home"
+   }
+  ],
+  "cavado": [
+   {
+    "tit": "Natal e Ano Novo: sem serviço a 25/12 e 1/1; a 24 e 31/12 suprimidas várias viagens entre as 16:00 e as 21:00",
+    "linhas": [
+     "100",
+     "101",
+     "105",
+     "108",
+     "109",
+     "111",
+     "112",
+     "115",
+     "120",
+     "121",
+     "200",
+     "201",
+     "202",
+     "204",
+     "206",
+     "208",
+     "209",
+     "210",
+     "211",
+     "212",
+     "213",
+     "215",
+     "216",
+     "220",
+     "221",
+     "300",
+     "402",
+     "403",
+     "404",
+     "405",
+     "413",
+     "501",
+     "600",
+     "601",
+     "602",
+     "603",
+     "604",
+     "605",
+     "606",
+     "608"
+    ],
+    "quando": "24, 25 e 31 de dezembro e 1 de janeiro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/Aviso-Cavado-Mobilidade-Natal-2026.pdf",
+    "geo": [
+     {
+      "l": "*",
+      "dias": [
+       "2026-12-25",
+       "2027-01-01"
+      ],
+      "sup": true
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "14:10"
+      ],
+      "sup": true,
+      "o": "Arcos"
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "20:15"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "20:45"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "100"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "21:15"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "101"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:00"
+      ],
+      "sup": true,
+      "o": "Guimarães"
+     },
+     {
+      "l": [
+       "101"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:00"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "101"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:00"
+      ],
+      "sup": true,
+      "o": "Guimarães"
+     },
+     {
+      "l": [
+       "101"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "101"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Guimarães"
+     },
+     {
+      "l": [
+       "105"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:30"
+      ],
+      "sup": true,
+      "o": "Ponte de Lima"
+     },
+     {
+      "l": [
+       "105"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Ponte de Lima"
+     },
+     {
+      "l": [
+       "105"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:45"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "105"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "108"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:05"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "108"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Pevidém"
+     },
+     {
+      "l": [
+       "108"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "109"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:30"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "109"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "109"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Famalicão"
+     },
+     {
+      "l": [
+       "109"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Famalicão"
+     },
+     {
+      "l": [
+       "111"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:15"
+      ],
+      "sup": true,
+      "o": "Póvoa"
+     },
+     {
+      "l": [
+       "111"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "111"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:15"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "111"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Póvoa"
+     },
+     {
+      "l": [
+       "112"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:30"
+      ],
+      "sup": true,
+      "o": "Ponte de Lima"
+     },
+     {
+      "l": [
+       "112"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:00"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "112"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Ponte de Lima"
+     },
+     {
+      "l": [
+       "112"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:40"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Famalicão"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Famalicão"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "115"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Famalicão"
+     },
+     {
+      "l": [
+       "120"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Viana"
+     },
+     {
+      "l": [
+       "120"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Póvoa"
+     },
+     {
+      "l": [
+       "121"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:00"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "121"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:25"
+      ],
+      "sup": true,
+      "o": "Porto"
+     },
+     {
+      "l": [
+       "121"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:55"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "121"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "20:05"
+      ],
+      "sup": true,
+      "o": "Porto"
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Terras"
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:05"
+      ],
+      "sup": true,
+      "o": "Terras"
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:05"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:40"
+      ],
+      "sup": true,
+      "o": "Souto"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "16:30"
+      ],
+      "sup": true,
+      "o": "Ermida"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "16:30"
+      ],
+      "sup": true,
+      "o": "Bouro"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:50"
+      ],
+      "sup": true,
+      "o": "Bouro"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:05"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:05"
+      ],
+      "sup": true,
+      "o": "Abadia"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:10"
+      ],
+      "sup": true,
+      "o": "Amares"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:15"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:25"
+      ],
+      "sup": true,
+      "o": "Amares"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:55"
+      ],
+      "sup": true,
+      "o": "Lago"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:45"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Ferreiros"
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:10"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "206"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:05"
+      ],
+      "sup": true,
+      "o": "Prado"
+     },
+     {
+      "l": [
+       "206"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "206"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "206"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:35"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "208"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:15"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "208"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "209"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:55"
+      ],
+      "sup": true,
+      "o": "Martim"
+     },
+     {
+      "l": [
+       "209"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "210"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:05"
+      ],
+      "sup": true,
+      "o": "Pousa"
+     },
+     {
+      "l": [
+       "211"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "211"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "212"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:20"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "212"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:15"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "212"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "212"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:20"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "213"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:05"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "213"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:10"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "213"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:10"
+      ],
+      "sup": true,
+      "o": "Braga"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:30"
+      ],
+      "sup": true,
+      "o": "Apúlia"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Apúlia"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:15"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:45"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "215"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:45"
+      ],
+      "sup": true,
+      "o": "Apúlia"
+     },
+     {
+      "l": [
+       "216"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:55"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "216"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:00"
+      ],
+      "sup": true,
+      "o": "Barcelos"
+     },
+     {
+      "l": [
+       "220"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "16:20"
+      ],
+      "sup": true,
+      "o": "Terras"
+     },
+     {
+      "l": [
+       "220"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "14:40"
+      ],
+      "sup": true,
+      "o": "Terras"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "16:00"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "16:35"
+      ],
+      "sup": true,
+      "o": "Valdreu"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:05"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:45"
+      ],
+      "sup": true,
+      "o": "Bouças"
+     },
+     {
+      "l": [
+       "221"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "300"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Amares"
+     },
+     {
+      "l": [
+       "300"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:55"
+      ],
+      "sup": true,
+      "o": "Seramil"
+     },
+     {
+      "l": [
+       "402"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:15"
+      ],
+      "sup": true,
+      "o": "Vila Chã"
+     },
+     {
+      "l": [
+       "402"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "403"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "15:00"
+      ],
+      "sup": true,
+      "o": "Gemeses"
+     },
+     {
+      "l": [
+       "403"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "404"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:50"
+      ],
+      "sup": true,
+      "o": "Forjães"
+     },
+     {
+      "l": [
+       "404"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "405"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:00"
+      ],
+      "sup": true,
+      "o": "Apúlia"
+     },
+     {
+      "l": [
+       "405"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "413"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:15"
+      ],
+      "sup": true,
+      "o": "Vila Cova"
+     },
+     {
+      "l": [
+       "413"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:35"
+      ],
+      "sup": true,
+      "o": "Esposende"
+     },
+     {
+      "l": [
+       "501"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:40"
+      ],
+      "sup": true
+     },
+     {
+      "l": [
+       "600"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "13:15"
+      ],
+      "sup": true,
+      "o": "Valões"
+     },
+     {
+      "l": [
+       "600"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "601"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "14:10"
+      ],
+      "sup": true,
+      "o": "Bouça"
+     },
+     {
+      "l": [
+       "601"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "602"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "13:15"
+      ],
+      "sup": true,
+      "o": "Estrumil"
+     },
+     {
+      "l": [
+       "602"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "603"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "14:05"
+      ],
+      "sup": true,
+      "o": "Marrancos"
+     },
+     {
+      "l": [
+       "603"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "604"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:00"
+      ],
+      "sup": true,
+      "o": "Godinhaços"
+     },
+     {
+      "l": [
+       "604"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:25"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:05"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "17:55"
+      ],
+      "sup": true,
+      "o": "Gontinho"
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "606"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     },
+     {
+      "l": [
+       "606"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Prado"
+     },
+     {
+      "l": [
+       "606"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:50"
+      ],
+      "sup": true,
+      "o": "Escariz"
+     },
+     {
+      "l": [
+       "606"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:30"
+      ],
+      "sup": true,
+      "o": "Prado"
+     },
+     {
+      "l": [
+       "606"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "19:55"
+      ],
+      "sup": true,
+      "o": "Escariz"
+     },
+     {
+      "l": [
+       "608"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "13:15"
+      ],
+      "sup": true,
+      "o": "Casais"
+     },
+     {
+      "l": [
+       "608"
+      ],
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sup": true,
+      "o": "Vila Verde"
+     }
+    ]
+   },
+   {
+    "tit": "Desvio por obras na EN201 em Frossos (paragens Frossos Igreja, Frossos Lameira e Merelim S. Pedro Cortinhas suspensas)",
+    "linhas": [
+     "105",
+     "206",
+     "207",
+     "213"
+    ],
+    "quando": "16 a 23 de dezembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Obras-EN201-Frossos-Braga.pdf",
+    "geo": [
+     {
+      "l": [
+       "105",
+       "206",
+       "207",
+       "213"
+      ],
+      "de": "2026-12-16",
+      "ate": "2026-12-23",
+      "sai": [
+       "brg_191-1",
+       "brg_189-1"
+      ],
+      "ps": [
+       "brg_189-1",
+       "brg_190-1",
+       "brg_191-1"
+      ]
+     },
+     {
+      "l": [
+       "105",
+       "206",
+       "207",
+       "213"
+      ],
+      "de": "2026-12-16",
+      "ate": "2026-12-23",
+      "sai": [
+       "brg_189",
+       "brg_1084"
+      ],
+      "ps": [
+       "brg_1083",
+       "brg_1084",
+       "brg_189"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Horário das 17:40 (Arcos de Valdevez → Braga) passa a partir às 17:30",
+    "linhas": [
+     "100"
+    ],
+    "quando": "a partir de 30 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Alteracao-Horario-L100-Arcos-de-Valdevez-Braga-por-Escola-Secundaria-Ponte-da-Barca_vf.pdf",
+    "geo": [
+     {
+      "l": [
+       "100"
+      ],
+      "de": "2026-11-30",
+      "tp": [
+       "17:40"
+      ],
+      "o": "Arcos",
+      "mv": -10
+     }
+    ]
+   },
+   {
+    "tit": "Percurso provisório por obras na N309 (Cruz de Pelo)",
+    "linhas": [
+     "109"
+    ],
+    "quando": "a partir de 20 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-109-Obras-Cruz-de-Pelo_v3.pdf"
+   },
+   {
+    "tit": "Obras em Rio Mau (Vila Verde): paragens suprimidas e desvios",
+    "linhas": [
+     "604",
+     "605",
+     "617"
+    ],
+    "quando": "13 de novembro a 13 de março",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-604-605-617-Obras-Rio-Mau-Vila-Verde-1.pdf",
+    "geo": [
+     {
+      "l": [
+       "605"
+      ],
+      "de": "2026-11-13",
+      "ate": "2027-03-13",
+      "wd": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "tp": [
+       "18:30"
+      ],
+      "sai": [
+       "vv_282",
+       "vv_1017-1"
+      ],
+      "ps": [
+       "vv_1017-1",
+       "vv_281-1",
+       "vv_282",
+       "vv_284-1",
+       "vv_285",
+       "vv_287"
+      ]
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "de": "2026-11-13",
+      "ate": "2027-03-13",
+      "wd": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "tp": [
+       "07:05"
+      ],
+      "sai": [
+       "vv_1017",
+       "vv_282-1"
+      ],
+      "ps": [
+       "vv_1017",
+       "vv_281",
+       "vv_282-1",
+       "vv_284",
+       "vv_285-1",
+       "vv_287-1"
+      ]
+     },
+     {
+      "l": [
+       "605"
+      ],
+      "de": "2026-11-13",
+      "ate": "2027-03-13",
+      "wd": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "tp": [
+       "12:40",
+       "14:20"
+      ],
+      "sai": [
+       "vv_282",
+       "vv_265-1"
+      ],
+      "ps": [
+       "vv_016-1",
+       "vv_027-1",
+       "vv_030-1",
+       "vv_1017-1",
+       "vv_263-1",
+       "vv_265-1",
+       "vv_266-1",
+       "vv_279-1",
+       "vv_280-1",
+       "vv_281-1",
+       "vv_282",
+       "vv_284-1",
+       "vv_285",
+       "vv_287",
+       "vv_290",
+       "vv_291-1"
+      ]
+     },
+     {
+      "l": [
+       "617"
+      ],
+      "de": "2026-11-13",
+      "ate": "2027-03-13",
+      "sai": [
+       "vv_287",
+       "vv_1017-1"
+      ],
+      "ps": [
+       "vv_1017-1",
+       "vv_287"
+      ]
+     },
+     {
+      "l": [
+       "617"
+      ],
+      "de": "2026-11-13",
+      "ate": "2027-03-13",
+      "sai": [
+       "vv_1017",
+       "vv_287-1"
+      ],
+      "ps": [
+       "vv_1017",
+       "vv_287-1"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Obras no Gerês (Zanganho–Batocas): desvios nos serviços das 06:10 e 07:30",
+    "linhas": [
+     "201",
+     "503"
+    ],
+    "quando": "9 de novembro a 31 de dezembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-Obras-Construcao-de-Rede-Pedonal-entre-Zanganho-e-Batocas-Geres.pdf",
+    "geo": [
+     {
+      "l": [
+       "201"
+      ],
+      "de": "2026-11-09",
+      "ate": "2026-12-31",
+      "tp": [
+       "06:10"
+      ],
+      "ini": "tb_096"
+     }
+    ]
+   },
+   {
+    "tit": "Partidas antecipadas 5 min: L201 07:05 → 07:00, L302 07:35 → 07:30",
+    "linhas": [
+     "201",
+     "302"
+    ],
+    "quando": "a partir de 2 de novembro",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/10/AVISO-Alteracao-Horario-L201-e-L302.pdf",
+    "geo": [
+     {
+      "l": [
+       "201"
+      ],
+      "de": "2026-11-02",
+      "tp": [
+       "07:05"
+      ],
+      "o": "Vidoeiro",
+      "mv": -5
+     },
+     {
+      "l": [
+       "302"
+      ],
+      "de": "2026-11-02",
+      "tp": [
+       "07:35"
+      ],
+      "o": "Abadia",
+      "mv": -5
+     }
+    ]
    }
   ],
   "tug": [
