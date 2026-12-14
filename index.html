@@ -567,7 +567,7 @@ function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j
 //  Partidas de Jardim do Morro (JdM), D. João II (DJ), Santo Ovídio (SO) ou João de Deus (JdD); do outro lado partem do fim da linha.
 //  [início, fim, de N em N, desvio] em minutos desde as 00:00 do dia 23 (1440 = meia-noite). Linhas «coordenadas» saem alternadas.
 const SJY=2027,SJCO=1260;
-const SJHUB={JdM:['JARDIM DO MORRO',41.13571,-8.60808,/MORRO/],DJ:['D. JOÃO II (METRO)',41.11961,-8.60637,/JO[AÃ]O II/],SO:['SANTO OVÍDIO',41.11581,-8.60674,/OV[IÍ]DIO/],JdD:['JOÃO DE DEUS',41.12519,-8.60568,/JO[AÃ]O DE DEUS/]};
+const SJHUB={JdM:['JARDIM DO MORRO',41.13571,-8.60808,/MORRO/,'vng:546','vng:1011'],DJ:['D. JOÃO II (METRO)',41.11961,-8.60637,/JO[AÃ]O II/],SO:['SANTO OVÍDIO',41.11581,-8.60674,/OV[IÍ]DIO/],JdD:['JOÃO DE DEUS',41.12519,-8.60568,/JO[AÃ]O DE DEUS/]};
 const SJS={'9015':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9202':['JdM',[[1440,1800,30,15]]],
  '9039':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9209':['JdM',[[1470,1800,30,0]]],
  '9026':['DJ',[[1260,1440,30,0]]],'9029':['DJ',[[1260,1440,30,15]]],'9204':['DJ',[[1440,1800,30,0]]],
@@ -599,10 +599,10 @@ function sjBuild(j){
     SJLINE.forEach(x=>{const a=SK.get(x[1]),b=SK.get(x[2]);if(a&&x[0]!=='SÃO FÉLIX')a.l.push(['SJ','São Félix']);if(b&&x[0]!=='JARDIM DO MORRO')b.l.push(['SJ','Jardim do Morro'])})}
   for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){const sp=SJS[l.l];if(!sp||l.h.sjoao)continue;
     const bt=['balnear','escolar','sabado','domingo'].find(t=>Array.isArray(l.h[t])&&l.h[t].length);if(!bt)continue;
-    const [hk,W]=sp,[hn,hla,hlo,hre]=SJHUB[hk];const out=[];
+    const [hk,W]=sp,[hn,hla,hlo,hre,hko,hki]=SJHUB[hk];const out=[];
     for(const h of l.h[bt]){const n=h.s.length;
       // ponto de partida: a paragem com o nome do terminal mais perto dele (senão a mais perto de todas)
-      let cand=h.s.map((s,i)=>i).filter(i=>hre.test(NZ(h.s[i])));if(!cand.length)cand=h.s.map((s,i)=>i);
+      let cand=h.s.map((s,i)=>i).filter(i=>hre.test(NZ(h.s[i])));const named=cand.length>0;if(!named)cand=h.s.map((s,i)=>i);
       let i=cand[0],bd=Infinity;for(const q of cand){const dd=dist(h.k&&h.k[q],hla,hlo);if(dd<bd){bd=dd;i=q}}
       const outb=i<=(n-1)/2,a=outb?i:0,b=outb?n-1:i;
       const KK=v=>((v-(h.co||0))%1440+1440)%1440;
@@ -612,9 +612,14 @@ function sjBuild(j){
       let f=-1;for(let q=a;q<=b;q++)if(tp.t[q]!=null){f=q;break}if(f<0)continue;const b0=tp.t[f];
       const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of;x<s1;x+=fr)C.push({t:tp.t.slice(a,b+1).map(v=>v==null?null:(x+((v-b0)%1440+1440)%1440)%1440),_a:x,_sj:1});
       C.sort((p,q)=>p._a-q._a);
-      let d=h.d;if(i>0&&i<n-1){const m=/^(.*?) - (.*?)( VIA .*)?$/.exec(h.d),nm=hre.test(NZ(h.s[i]))?hn:String(h.s[i]).toLocaleUpperCase('pt'),via=m&&m[3]&&!hre.test(NZ(m[3]))?m[3]:'';if(m)d=outb?nm+' - '+m[2]+via:m[1]+' - '+nm+via}
+      let d=h.d;if(i>0&&i<n-1){const m=/^(.*?) - (.*?)( VIA .*)?$/.exec(h.d),nm=(!named&&hko)||hre.test(NZ(h.s[i]))?hn:String(h.s[i]).toLocaleUpperCase('pt'),via=m&&m[3]&&!hre.test(NZ(m[3]))?m[3]:'';if(m)d=outb?nm+' - '+m[2]+via:m[1]+' - '+nm+via}
       const e=h.e?h.e.slice(a,b+1):null;if(e){e[0]=0;e[e.length-1]=0}
-      out.push(Object.assign({},h,{d,co:SJCO,s:h.s.slice(a,b+1),k:h.k?h.k.slice(a,b+1):undefined,e:e||undefined,c:C}))}
+      let S2=h.s.slice(a,b+1),K2=h.k?h.k.slice(a,b+1):undefined,E2=e||undefined;
+      // (Daniel, 14 dez) linha que não passa no ponto de partida (9202: a Ponte Luiz I está cortada; 9209: recolhe a gente da festa junto à Vodafone): começa/acaba mesmo lá, com o tempo de ir até à paragem mais perto
+      if(!named&&hko){const mx=Math.max(2,Math.round(bd*111*3));
+        if(outb){S2=[hn,...S2];if(K2)K2=[hko,...K2];if(E2)E2=[0,...E2];C.forEach(c=>{c.t=[c._a%1440,...c.t.map(v=>v==null?null:(v+mx)%1440)]})}
+        else{S2=[...S2,hn];if(K2)K2=[...K2,hki];if(E2)E2=[...E2,0];C.forEach(c=>{const l=c.t.filter(v=>v!=null).pop();c.t=[...c.t,(l+mx)%1440]})}}
+      out.push(Object.assign({},h,{d,co:SJCO,s:S2,k:K2,e:E2,c:C}))}
     if(out.length)l.h.sjoao=out;
     if(l._sjonly)delete l.h.balnear}
 }
