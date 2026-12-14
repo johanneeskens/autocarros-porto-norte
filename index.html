@@ -1598,16 +1598,16 @@ function avApplyH(h,rules,SK,ln){
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
       for(let i=a;i<=b;i++){sus.add(i);if(g.hi)lab[i]=lab[i]||[g.hi,g.hf]}
-      if(via.length)ins(b+1,via);
+      if(via.length){ins(b+1,via);if(g.hi)via.forEach((_,j)=>{lab[b+1+j]=[g.hi,g.hf]})}
       for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
       continue}
     if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i=k.indexOf(cd);return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
       let i=k.indexOf(cd);
       if(i<0&&(!g.nova||/^\d+E$/.test(ln)))continue; /* os elétricos não podem ir a paragens fora do carril */
       if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:n>=0?c.t[n]-1:null})}
-        aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q)}});any=true}
+        aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}
       else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=n>=0?c.t[n]:p>=0?c.t[p]+1:null})}
-        aff.forEach(c=>{for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q)}});any=true}}
+        aff.forEach(c=>{for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}}
   }
   if(!any)return h;
   // viagens que ficaram com menos de 2 paragens deixam de existir
@@ -1618,7 +1618,10 @@ function avApplyH(h,rules,SK,ln){
     k=k.filter(f);s=s.filter(f);if(e)e=e.filter(f);const l2=lab.filter(f);lab.length=0;lab.push(...l2);C.forEach(c=>{c.t=c.t.filter(f)});
     const P=[...pv].map(i=>map[i]).filter(i=>i>=0),S=[...sus].map(i=>map[i]).filter(i=>i>=0);pv.clear();P.forEach(i=>pv.add(i));sus.clear();S.forEach(i=>sus.add(i))}
   lab.forEach((w,i)=>{if(w&&sus.has(i)&&!pv.has(i))s[i]=s[i]+' (não para das '+w[0]+' às '+w[1]+')'});
-  const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_av:true});if(e)o.e=e;return o}
+  const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_win:lab,_av:true});if(e)o.e=e;return o}
+/* (Daniel, 14 dez) mapa da linha nos dias de desvio: sem as paragens que o desvio deixa de servir; hoje, fora das horas do desvio, mostra o percurso normal */
+function avMapHide(h,i){if(!h._av)return false;const w=h._win&&h._win[i],sus=(h._sus||[]).includes(i),pv=(h._pv||[]).includes(i);if(!sus&&!pv)return false;
+  const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return sus&&!pv?!fora:pv&&!sus?fora:false}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
     // as paragens por onde a linha passa provisoriamente passam a mostrar a linha
@@ -1882,7 +1885,7 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function routeMap(h){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
-  const P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);
+  const P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g&&!avMapHide(h,i)?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);
   if(P.length<2)return '';
   if(GH){const col=getComputedStyle(document.documentElement).getPropertyValue('--lc').trim()||'#e53935';if(LMAP&&LMAPK===h&&LMAP._container){const old=LMAP._container;setTimeout(()=>{const ph=document.getElementById('lmap');if(ph&&ph!==old){ph.replaceWith(old);LMAP.invalidateSize()}},0)}else setTimeout(()=>mountLeaflet(P,col,h),0);return `<section class="rmap"><h3 style="margin:18px 0 6px;font-size:16px">Percurso no mapa</h3><div id="lmap" style="height:480px;border-radius:12px;z-index:0"></div><p class="obs">Traçado pela estrada calculado pelo OSRM (pode diferir do percurso real do autocarro); a tracejado enquanto carrega. 🚌 = autocarros simulados a partir do horário, com atrasos simulados (trânsito pela hora e pela zona, incidentes nas paragens), só no dia de hoje. Não é a posição real.</p></section>`}
   const W=900,H=520,M=40,kx=Math.cos(P[0].la*Math.PI/180);
