@@ -481,7 +481,10 @@ function holiday(d){
   return {'-2':'Sexta-feira Santa','0':'Páscoa','60':'Corpo de Deus'}[diff]||null;
 }
 function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-function autoType(d){
+// (Daniel, 14 dez) Natal na Unir: dia 24 lote 1 com horário de domingo, lotes 2, 3 e 5 com horário de sábado
+function autoType(d,k=(st.view==='par'?null:st.lote)){
+  const xd=xmasDay(d);
+  if(xd===24&&k!=null){if(k==='1')return {t:'domingo',why:'Véspera de Natal'};if(k==='2'||k==='3'||k==='5')return {t:'sabado',why:'Véspera de Natal'}}
   const w=d.getDay(),h=holiday(d);
   if(w===0||h)return {t:'domingo',why:h||'Domingo'};
   if(w===6)return {t:'sabado',why:'Sábado'};
@@ -499,11 +502,42 @@ function effType(line){
   let t=st.manual?st.type:a.t;
   let note='';
   if(line&&!line.h[t]&&t==='balnear'&&line.h.escolar&&!lotHasBal(st.lote)){t='escolar';note='Este lote ainda não tem horário de época balnear; a mostrar dias úteis escolares.'}
+  const xm=line&&line._xm&&line._xm();if(xm)note=(note?note+' ':'')+XMASNOTE[xm];
   return {t,a,note};
 }
 // (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo, 'F'=feriado]}
 // (Daniel, 14 dez) o dia de serviço conta-se pelo lote da própria linha (madrugada: o dia começa às 00:00), não pelo lote aberto
 function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||st.manual||!st.date)return false;try{const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
+// (Daniel, 14 dez) Natal na Unir (todos os anos):
+//  dia 24: todos os autocarros recolhem até às 20:00 (viagens que acabam depois saem), exceto 9011, 9016, 9022, 9025, 9039, 9055, 9076, 9088 e 9092 (lote 4),
+//          que depois das 20:00 fazem o horário normal mas só com um autocarro por linha (a 9092 só entre Gaia e a Aguda)
+//  noite de 24 para 25 (lote 4 de madrugada): um autocarro por linha
+//  dia 25: lote 1 com metade dos horários de domingo; lotes 3 e 5 não circulam; lotes 2 e 4 com horário de domingo (feriado)
+const XMAS_EXC=new Set(['9011','9016','9022','9025','9039','9055','9076','9088','9092']);
+const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noite de Natal: circula só um autocarro nesta linha.',half:'Dia de Natal: metade dos horários de domingo.',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
+function xmasDay(d){return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)?d.getDate():0}
+function xmasT(k,ln,hs,m){
+  const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440,T20=kk(1200);
+  const fi=c=>c.t.findIndex(v=>v!=null),li=c=>{let l=-1;c.t.forEach((v,i)=>{if(v!=null)l=i});return l};
+  const S=c=>kk(c.t[fi(c)]),E=c=>kk(c.t[li(c)]);
+  if(m==='cut')return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>E(c)<=T20)}));
+  if(m==='half')return hs.map(h=>{const o=h.c.map((c,i)=>[S(c),i]).sort((a,b)=>a[0]-b[0]);const keep=new Set(o.filter((x,r)=>r%2===0).map(x=>x[1]));return Object.assign({},h,{c:h.c.filter((c,i)=>keep.has(i))})});
+  // um autocarro só: encadeia as viagens (sentidos alternados quando há dois), cada uma a partir depois de a anterior acabar
+  let it=[];hs.forEach((h,di)=>h.c.forEach(c=>{if(m==='exc'&&S(c)<T20)return;let cc=c;
+    if(ln==='9092'){const ai=h.s.indexOf('Aguda'),gi=h.s.findIndex(x=>/C[ÂA]MARA GAIA/i.test(x));if(ai>=0&&gi>=0){const a=Math.min(ai,gi),b=Math.max(ai,gi);cc=Object.assign({},c,{t:c.t.map((v,i)=>i>=a&&i<=b?v:null)});if(c.t[ai]==null||c.t[gi]==null)return}}
+    it.push({di,c,cc,s:S(cc),e:E(cc),a:TK(h.s[fi(cc)]),b:TK(h.s[li(cc)])})}));
+  it.sort((a,b)=>a.s-b.s);const pick=new Map();let cur=it[0];
+  // preferência: parte de onde o autocarro ficou e no outro sentido; depois só de onde ficou; depois o outro sentido; depois qualquer uma
+  while(cur){pick.set(cur.c,cur.cc);const nx=it.filter(x=>x.s>=cur.e&&x.s>cur.s),at=x=>ovl(x.a,cur.b)>0,ot=x=>hs.length<2||x.di!==cur.di;cur=nx.find(x=>at(x)&&ot(x))||nx.find(at)||nx.find(ot)||nx[0]||null}
+  return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>(m==='exc'&&S(c)<T20)||pick.has(c)).map(c=>pick.get(c)||c)}));
+}
+function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
+  const mode=()=>{if(st.manual||!st.date)return null;const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const x=xmasDay(d);if(!x)return null;
+    if(k==='4N')return x===25?'one':null;if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
+  l._xm=mode;
+  const hid=t=>typeof t==='string'&&mode()==='none'&&t in H0;
+  l.h=new Proxy(H0,{get:(o,t)=>{if(typeof t!=='string')return o[t];const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key))cache.set(key,xmasT(k,l.l,v,mm));return cache.get(key)},
+    has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 function lotHasBal(k){return (D.lotes[k]||[]).some(l=>l.h.balnear)}
 function listType(){return st.manual?st.type:autoType(svcDate()).t}
 function hasType(k,l,t){if(l.h[t])return true;return t==='balnear'&&!!l.h.escolar&&!lotHasBal(k)}
@@ -646,8 +680,8 @@ function indexStops(){
 }
 const lineObj=ln=>{const k=LOTOF[ln];return k?D.lotes[k].find(l=>l.l===ln):null};
 function stopFor(ln,tn,dirName){const c=STOPAT[ln+'|'+tn];if(!c)return null;if(c.length===1)return c[0];const dt=TK(String(dirName||'').split(' - ').pop());let b=c[0],bs=-1;for(const i of c){const sc=Math.max(...D.stops[i].l.filter(x=>x[0]===ln).map(x=>ovl(TK(x[1]),dt)),0);if(sc>bs){bs=sc;b=i}}return b}
-function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=listType();if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
-function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate()).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
+function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=st.manual?st.type:autoType(svcDate(),k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate(),k).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
 function stopDeps(s,ln,dest,tt){
   const line=lineObj(ln),tn=(s.t||{})[ln];if(!line)return null;
   const t=tt||stopType(ln);const hs=line.h[t]||[];
@@ -660,7 +694,7 @@ function stopDeps(s,ln,dest,tt){
   const mx=Math.max(0,...sc);if(mx>0)cand=cand.filter((x,j)=>sc[j]===mx);
   return {t,tn,dirs:cand.map(x=>({d:x.h.d,i:x.i,ri:x.ri,times:x.h.c.filter(c=>{const v=c.t[x.ri];if(v==null)return false;let l=-1,f=-1;c.t.forEach((y,k)=>{if(y!=null){if(f<0)f=k;l=k}});return !(l===x.ri&&f!==x.ri)}).map(c=>{let l=-1;c.t.forEach((y,k)=>{if(y!=null)l=k});return [c.t[x.ri],{n:x.h.s[l],full:l===x.h.s.length-1},c]}),h:x.h})).map(d=>({d:d.d,i:d.i,ri:d.ri,h:d.h,times:d.times.map(z=>z[0]),ends:d.times.map(z=>z[1]),cols:d.times.map(z=>z[2])}))};
 }
-function liveTypeOf(ln){const k=LOTOF[ln],l=lineObj(ln);const d=new Date();d.setHours(12,0,0,0);if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+function liveTypeOf(ln){const k=LOTOF[ln],l=lineObj(ln);const d=new Date();d.setHours(12,0,0,0);if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d,k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
 // (Daniel) destino real de cada viagem: última paragem com hora dessa partida
 const TC=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
 function tripDest(ln,dir,e,dst){
@@ -1255,7 +1289,7 @@ function gPlan(x,mn){let p=GPLAN.get(x.c);if(p&&p.mn===mn)return p;p={mn,T:null}
 const GP=new WeakMap();
 function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
-function gType(k,l){const d=new Date();if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
+function gType(k,l){const d=new Date();if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d,k).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
 function gBuild(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
   dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
   GTRIPS={day:simDay(),T:out,n:gSetsKey()};GPLAN=new Map();return out}
@@ -1627,7 +1661,7 @@ setTimeout(tick,60500-Date.now()%60000);
 // (Daniel, 12 dez) as próximas passagens da paragem atualizam-se a cada 15 s (A passar… → Na paragem → Partiu)
 setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;const s=(D.stops||[])[st.ps];const el=document.querySelector('#view .pnext');if(!s||!el)return;el.outerHTML=renderNext(s)},15000);
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-  D=j;DU=j;dayOnly(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;dayOnly(j);xmasWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash);
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
