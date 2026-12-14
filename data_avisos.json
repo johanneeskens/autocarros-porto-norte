@@ -521,13 +521,23 @@
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-da-restauracao-porto-1"
    },
    {
-    "tit": "Serviço suprimido (obras na R. da Restauração, Porto)",
+    "tit": "Serviço suprimido (obras na R. da Restauração, Porto): elétricos 18E e 22E",
     "linhas": [
-     "18",
-     "22"
+     "18E",
+     "22E"
     ],
     "quando": "a partir de 30 de novembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/servico-suprimido-obras-r-da-restauracao-porto"
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/servico-suprimido-obras-r-da-restauracao-porto",
+    "geo": [
+     {
+      "l": [
+       "18E",
+       "22E"
+      ],
+      "de": "2026-11-30",
+      "sup": true
+     }
+    ]
    },
    {
     "tit": "Paragem do Marquês desativada provisoriamente",
