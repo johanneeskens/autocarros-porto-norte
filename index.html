@@ -1700,6 +1700,8 @@ function avOnDay(g,d){const y=avYmd(d);if(g.dias&&!g.dias.includes(y))return fal
 const avN=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
 const avDep=c=>{const v=c.t.find(x=>x!=null);return v==null?null:((v%1440)+1440)%1440};
 const avInWin=(g,v)=>{if(g.hi==null||v==null)return true;const a=avHM(g.hi),b=avHM(g.hf),x=((v%1440)+1440)%1440;return a<=b?x>=a&&x<b:x>=a||x<b};
+/* (Daniel, 14 dez) desvio mais comprido: "mais" (min) atrasa o resto da viagem a partir da paragem i (a saída do terminal fica igual) */
+function avMais(c,i,m){if(!m)return;for(let q=i;q<c.t.length;q++)if(c.t[q]!=null)c.t[q]+=m}
 function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
@@ -1722,13 +1724,13 @@ function avApplyH(h,rules,SK,ln){
     if(g.entre){const a=k.indexOf(g.entre[0]);const b=a<0?-1:k.indexOf(g.entre[1],a+1);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.includes(cd));if(!via.length)continue;
       const aff=C.filter(c=>hit(c)&&c.t[a]!=null&&c.t[b]!=null&&avInWin(g,c.t[a]));if(!aff.length)continue;any=true;
-      ins(b,via);if(g.hi)via.forEach((_,j)=>{lab[b+j]=[g.hi,g.hf]});for(const c of aff)fill(c,b,b+via.length,a,b+via.length);continue}
+      ins(b,via);if(g.hi)via.forEach((_,j)=>{lab[b+j]=[g.hi,g.hf]});for(const c of aff){avMais(c,b+via.length,g.mais);fill(c,b,b+via.length,a,b+via.length)}continue}
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
       for(let i=a;i<=b;i++){sus.add(i);if(g.hi)lab[i]=lab[i]||[g.hi,g.hf]}
       if(via.length){ins(b+1,via);if(g.hi)via.forEach((_,j)=>{lab[b+1+j]=[g.hi,g.hf]})}
-      for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
+      for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;avMais(c,b+1+via.length,g.mais);if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
       continue}
     if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i=k.indexOf(cd);return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
       let i=k.indexOf(cd);
