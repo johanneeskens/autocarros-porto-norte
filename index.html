@@ -1334,9 +1334,13 @@ function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 // fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
+// (Daniel, 14 dez) linhas de elétrico da STCP (número + E)
+const ELET=ln=>/^\d+E$/.test(String(ln||''))&&typeof D!=='undefined'&&D&&D.lotes&&!!D.lotes.STCP;
 function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
+  /* (Daniel, 14 dez) elétricos (1E, 18E, 22E): andam no carril próprio, sem trânsito nem filas atrás de autocarros; cumprem o horário */
+  if(ELET(ln)){const per=new Array(c.t.length).fill(null);R.forEach(i=>per[i]=0);per.ca={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};return per}
   // (Daniel, 12 dez) o autocarro vem da viagem anterior: se esta chega atrasada ao terminal, a partida atrasa também
   // memória curta (15 s): cada viagem é calculada uma vez por atualização, mesmo sendo pedida por várias outras
   const mk=(fc?'F':'R')+lv;let cc=SIM.cache.get(c);if(cc&&cc[mk]&&Math.floor(Date.now()/60000)===Math.floor(cc[mk].ts/60000))return cc[mk].v; // (desempenho) válido durante o minuto: os resultados só mudam de minuto a minuto
@@ -1591,7 +1595,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.sup){const n0=C.length;C=C.filter(c=>!(hit(c)&&avInWin(g,avDep(c))));if(C.length!==n0)any=true;continue}
     if(g.mv){C.forEach(c=>{if(hit(c)&&avInWin(g,avDep(c))){c.t=c.t.map(v=>v==null?v:v+g.mv);any=true}});continue}
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
-      const via=(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
+      const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
       for(let i=a;i<=b;i++)sus.add(i);
       if(via.length)ins(b+1,via);
@@ -1599,7 +1603,7 @@ function avApplyH(h,rules,SK,ln){
       continue}
     if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i=k.indexOf(cd);return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
       let i=k.indexOf(cd);
-      if(i<0&&!g.nova)continue;
+      if(i<0&&(!g.nova||/^\d+E$/.test(ln)))continue; /* os elétricos não podem ir a paragens fora do carril */
       if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:n>=0?c.t[n]-1:null})}
         aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q)}});any=true}
       else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=n>=0?c.t[n]:p>=0?c.t[p]+1:null})}
