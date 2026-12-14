@@ -2854,6 +2854,134 @@
   ],
   "unir": [
    {
+    "tit": "Alteração temporária de percurso entre Dispensário e Arco do Prado (pelo percurso da 904: Mouzinho de Albuquerque, José Fontana e Dr. Costa Matos)",
+    "linhas": [
+     "9013",
+     "9014",
+     "9015",
+     "9016",
+     "9016J",
+     "9017",
+     "9089",
+     "9205",
+     "9208"
+    ],
+    "quando": "a partir de 15 de dezembro",
+    "geo": [
+     {
+      "l": [
+       "9013",
+       "9015",
+       "9016",
+       "9016J",
+       "9017",
+       "9205"
+      ],
+      "de": "2026-12-15",
+      "sai": [
+       "vng:1806",
+       "vng:1806"
+      ],
+      "via": [
+       "vng:2504",
+       "vng:2507",
+       "vng:2506"
+      ],
+      "mais": 2,
+      "ps": [
+       "vng:1806"
+      ]
+     },
+     {
+      "l": [
+       "9014"
+      ],
+      "de": "2026-12-15",
+      "sai": [
+       "vng:1715",
+       "vng:1806"
+      ],
+      "via": [
+       "vng:2507",
+       "vng:2506"
+      ],
+      "mais": 1,
+      "ps": [
+       "vng:1715",
+       "vng:1806"
+      ]
+     },
+     {
+      "l": [
+       "9208"
+      ],
+      "de": "2026-12-15",
+      "entre": [
+       "vng:1445",
+       "vng:985"
+      ],
+      "via": [
+       "vng:1207",
+       "vng:2504",
+       "vng:2507",
+       "vng:2506"
+      ],
+      "mais": 3
+     },
+     {
+      "l": [
+       "9089"
+      ],
+      "de": "2026-12-15",
+      "sai": [
+       "vng:591",
+       "vng:591"
+      ],
+      "via": [
+       "vng:2504",
+       "vng:2507"
+      ],
+      "mais": 1,
+      "ps": [
+       "vng:591"
+      ]
+     },
+     {
+      "l": [
+       "9013",
+       "9015",
+       "9016",
+       "9017",
+       "9208"
+      ],
+      "de": "2026-12-15",
+      "entre": [
+       "vng:1431",
+       "vng:1207"
+      ],
+      "via": [
+       "vng:591",
+       "vng:382"
+      ],
+      "mais": 1
+     },
+     {
+      "l": [
+       "9205"
+      ],
+      "de": "2026-12-15",
+      "entre": [
+       "vng:1431",
+       "vng:382"
+      ],
+      "via": [
+       "vng:591"
+      ],
+      "mais": 1
+     }
+    ]
+   },
+   {
     "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
     "linhas": [
      "9045",
