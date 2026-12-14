@@ -1720,7 +1720,10 @@ let CCSOPEN=null,CCDF={min:0},CCFOCUS=null,CCFSCR=false;
 // (Daniel, 14 dez) link #cc-<operadora>~<viagem> (botão da notificação da ntfy): abre o centro de comando já nessa viagem
 // (Daniel, 14 dez) centro de comando GERAL: todos os autocarros de todas as operadoras com mais de 20 min de atraso (#cc-all, aviso agrupado da ntfy)
 let CCALL=false,CCALLN=0;
-async function openCCAll(){if(!DU)return;CCALL=true;if(D===DA)await setOp('unir');openCC();CCALLN++;const n=CCALLN;const v=$('ccv');if(v&&!(DN&&[...NETDATA].every(o=>DN[o])))v.innerHTML='<h2 style="margin:4px 0 2px">🎛️ Centro de comando geral</h2><p class="obs2">A carregar os horários de todas as operadoras…</p>';await atrLoad();if(n===CCALLN&&CCALL){renderCC();setTimeout(()=>$('ccv').scrollIntoView({block:'start'}),50)}}
+async function openCCAll(){if(!DU)return;CCALL=true;if(D===DA)await setOp('unir');openCC();CCALLN++;const n=CCALLN;const v=$('ccv');let iv=null;
+  // (Daniel, 14 dez) no telemóvel a página vai logo para o centro de comando e mostra o progresso enquanto carrega as redes
+  if(v&&![...NETDATA].every(o=>DN[o])){const pr=()=>{const k=[...NETDATA].filter(o=>DN[o]).length;v.innerHTML=`<h2 style="margin:4px 0 2px">🎛️ Centro de comando geral · atrasos de mais de 20 min</h2><p class="obs2">A carregar os horários de todas as operadoras… ${k} de ${NETDATA.size}</p>`};pr();iv=setInterval(pr,500);setTimeout(()=>v.scrollIntoView({block:'start'}),50)}
+  try{await atrLoad()}finally{if(iv)clearInterval(iv)}if(n===CCALLN&&CCALL){renderCC();setTimeout(()=>$('ccv').scrollIntoView({block:'start'}),50)}}
 function renderCCAll(){const v=$('ccv');let L=[];try{L=atrScan()}catch(e){console.warn(e)}L.sort((a,b)=>b.dd-a.dd);
   const ops=new Map();for(const r of L)ops.set(r.op,(ops.get(r.op)||0)+1);
   let h=`<h2 style="margin:4px 0 2px">🎛️ Centro de comando geral · atrasos de mais de 20 min</h2><p class="obs2">Todas as operadoras. Tudo simulado a partir dos horários de hoje (não é GPS). Atualiza a cada 20 s. <button class="ccbtn" data-ccall="0">Ver o centro de comando de um operador</button></p>`;
