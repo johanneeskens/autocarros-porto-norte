@@ -1358,7 +1358,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // níveis: 2 = com os autocarros da frente (calculados a nível 1), 1 = com os da frente a nível 0, 0 = sozinho. Assim o cálculo não se espalha pela rede toda.
   if(SIMBUSY.has(c))return cc&&cc[mk]?cc[mk].v:null;
   SIMBUSY.add(c);let cr=0,LD=null,cy=null;
-  try{cy=simCarry(ln,h,c,t,lv);cr=cy?cy.v:0;
+  try{cy=simCarry(ln,h,c,t,lv);cr=cy?cy.v:0;/* (Daniel, 14 dez, a partir de 15 dez) o atraso herdado da viagem anterior fica em 12 min no máximo: a operadora troca de autocarro ou de motorista */if(cr>12&&Date.now()>=TRN_FROM)cr=12;
     // (Daniel, 12 dez) nenhum autocarro passa outro no mesmo troço (seja de que linha for): fica atrás dele, pelo menos 30 s
     LD=lv>0?simLeadTimes(c,lv-1):null}finally{SIMBUSY.delete(c)}
   let per;
@@ -1367,7 +1367,10 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   // (desempenho) densidade e trânsito de cada troço calculados uma vez (e não em cada uma das 8 simulações)
   if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null]})}
-  const SG=c._dn.map(x=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1])):null]);
+  // (Daniel, 14 dez) trânsito real só a 300 m do troço (antes 1,5 km: um ponto lento na VCI pintava meia Gaia)
+  // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
+  const TRN=Date.now()>=TRN_FROM;
+  const SG=c._dn.map(x=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
@@ -1379,7 +1382,10 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
     const dens=SG[q][0],rr=SG[q][1];
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
-    const d0=dl;dl=rr!=null?Math.max(0,dl+dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0)):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
+    // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
+    // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
+    let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
+    const d0=dl;dl=rr!=null?Math.max(0,dl+add):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
     if(q<R.length-1&&!CA.inc&&rnd()<.35/R.length){const x=Math.min(4,1+rnd()*3);dl+=x;CA.inc+=x;CA.iB[b]=x}
@@ -1394,6 +1400,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     // (Daniel) o motorista só aguarda nos pontos principais da grelha; nas paragens intermédias segue normalmente
     per=per.map((v,i)=>{if(v==null||i<hi)return v;if(!EE[i]&&v+off<0)off=-v;return v+off});per.ca=ca}}
   cc=cc||{};cc[mk]={v:per,ts:Date.now()};SIM.cache.set(c,cc);return per}
+const TRN_FROM=new Date(2026,11,15,3,0).getTime();
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
 // (Daniel, 13 dez) a fila vale entre redes: um autocarro da STCP não passa um da Unir (nem o contrário) no mesmo troço e no mesmo sentido.
