@@ -528,9 +528,9 @@ function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||
 //  dia 24: todos os autocarros recolhem até às 20:00 (viagens que acabam depois saem), exceto 9011, 9016, 9022, 9025, 9039, 9055, 9076, 9088 e 9092 (lote 4),
 //          que depois das 20:00 fazem o horário normal mas só com um autocarro por linha (a 9092 só entre Gaia e a Aguda)
 //  noites de 24 para 25 e de 25 para 26 (lote 4 de madrugada): um autocarro por linha, a fazer os dois sentidos
-//  dia 25: lote 1 com metade dos horários de domingo; lotes 3 e 5 não circulam; lotes 2 e 4 com horário de domingo (feriado)
+//  dia 25: um autocarro por linha (horário de domingo) nos lotes 1, 2 e 4; lotes 3 e 5 não circulam
 const XMAS_EXC=new Set(['9011','9016','9022','9025','9039','9055','9076','9088','9092']);
-const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00. As viagens que ainda vão a caminho a essa hora terminam no último ponto principal a que chegam até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noites de 24 para 25 e de 25 para 26 de dezembro: circula só um autocarro nesta linha (faz os dois sentidos).',half:'Dia de Natal: metade dos horários de domingo.',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
+const XMASNOTE={cut:'Véspera de Natal: todos os autocarros recolhem até às 20:00. As viagens que ainda vão a caminho a essa hora terminam no último ponto principal a que chegam até às 20:00.',exc:'Véspera de Natal: depois das 20:00 circula só um autocarro nesta linha.',exc92:'Véspera de Natal: depois das 20:00 circula só um autocarro, apenas entre Gaia e a Aguda.',one:'Noites de 24 para 25 e de 25 para 26 de dezembro: circula só um autocarro nesta linha (faz os dois sentidos).',half:'Dia de Natal: metade dos horários de domingo.',day1:'Dia de Natal: circula só um autocarro nesta linha (faz os dois sentidos, com o horário de domingo).',none:'Dia de Natal: os lotes 3 e 5 não circulam.'};
 function xmasDay(d){return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)?d.getDate():0}
 function xmasT(k,ln,hs,m){
   const co=MAD(k)?0:180,kk=v=>((v-co)%1440+1440)%1440,T20=kk(1200);
@@ -541,7 +541,7 @@ function xmasT(k,ln,hs,m){
   if(m==='half')return hs.map(h=>{const o=h.c.map((c,i)=>[S(c),i]).sort((a,b)=>a[0]-b[0]);const keep=new Set(o.filter((x,r)=>r%2===0).map(x=>x[1]));return Object.assign({},h,{c:h.c.filter((c,i)=>keep.has(i))})});
   // um autocarro só: encadeia as viagens (sentidos alternados quando há dois), cada uma a partir depois de a anterior acabar
   let it=[];hs.forEach((h,di)=>h.c.forEach(c=>{if(m==='exc'&&S(c)<T20)return;let cc=c;
-    if(ln==='9092'){const ai=h.s.indexOf('Aguda'),gi=h.s.findIndex(x=>/C[ÂA]MARA GAIA/i.test(x));if(ai>=0&&gi>=0){const a=Math.min(ai,gi),b=Math.max(ai,gi);cc=Object.assign({},c,{t:c.t.map((v,i)=>i>=a&&i<=b?v:null)});if(c.t[ai]==null||c.t[gi]==null)return}}
+    if(ln==='9092'&&m==='exc'){const ai=h.s.indexOf('Aguda'),gi=h.s.findIndex(x=>/C[ÂA]MARA GAIA/i.test(x));if(ai>=0&&gi>=0){const a=Math.min(ai,gi),b=Math.max(ai,gi);cc=Object.assign({},c,{t:c.t.map((v,i)=>i>=a&&i<=b?v:null)});if(c.t[ai]==null||c.t[gi]==null)return}}
     it.push({di,c,cc,s:S(cc),e:E(cc),a:TK(h.s[fi(cc)]),b:TK(h.s[li(cc)])})}));
   it.sort((a,b)=>a.s-b.s);const pick=new Map();let cur=it[0];
   // preferência: parte de onde o autocarro ficou e no outro sentido; depois só de onde ficou; depois o outro sentido; depois qualquer uma
@@ -550,10 +550,10 @@ function xmasT(k,ln,hs,m){
 }
 function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
   const mode=()=>{if(!st.date&&!LIVEX)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=xDate(k);/* (Daniel, 14 dez) madrugada: noites de 24 para 25 e de 25 para 26 (dias de serviço 25 e 26) */if(k==='4N')return d.getMonth()===11&&(d.getDate()===25||d.getDate()===26)?'one':null;const x=xmasDay(d);if(!x)return null;
-    if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
+    if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';/* (Daniel, 14 dez) dia 25: um autocarro por linha em toda a Unir, exceto os lotes 3 e 5, que não circulam */if(k==='3'||k==='5')return 'none';return 'day1'};
   l._xm=mode;
   // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
-  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
+  const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(m==='none')return undefined;const mm=m==='exc92'?'exc':m==='day1'?'one':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
   const hid=t=>typeof t==='string'&&t in H0&&Array.isArray(H0[t])&&mode()!=null&&val(H0,t)===undefined;
   l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t),
     has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
