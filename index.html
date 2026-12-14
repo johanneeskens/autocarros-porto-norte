@@ -2110,7 +2110,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.xh){location.hash=b.dataset.xh;scrollTo(0,0);return}
   if(b.dataset.gl){st.view='h';st.lote=b.dataset.gk;st.line=b.dataset.gl;st.dir=b.dataset.gd!=null?+b.dataset.gd:0;st.stop=b.dataset.gs!=null?+b.dataset.gs:0;if(b.dataset.gs!=null)st.mode='hour';st.q='';$('q').value='';setHash();renderAll();scrollTo(0,0);return}
   if(b.dataset.t){st.type=b.dataset.t;st.manual=true;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView();return}
-  if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();b.parentElement.querySelectorAll('.lot').forEach(x=>x.setAttribute('aria-selected',x===b));later(renderAll);return}
+  if(b.classList.contains('lot')){st.view='h';st.lote=b.dataset.l;st.q='';$('q').value='';pickFirst();save();setHash();/* (Daniel, 14 dez) o closeMapa já redesenhou os separadores (o botão b saiu da página): marcar pelos novos */$('lots').querySelectorAll('.lot').forEach(x=>x.setAttribute('aria-selected',x.dataset.l===st.lote));later(renderAll);return}
   if(b.classList.contains('li')){st.trip=null;st.lote=b.dataset.k;st.line=b.dataset.l;st.dir=0;st.stop=0;save();setHash();markCur(b);later(renderAll);if(innerWidth<=760)$('view').scrollIntoView({behavior:'smooth'});return}
   if(b.dataset.d!=null){st.trip=null;st.dir=+b.dataset.d;st.stop=0;renderView();return}
   if(b.dataset.m){st.mode=b.dataset.m;save();renderView();return}
