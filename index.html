@@ -618,14 +618,16 @@ function sjNoteOf(ln){const s=SJS[ln];if(!s)return '';const hb=SJHUB[s[0]][0];
   const w=s[1].map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
   return `Noite de São João (23 para 24 de junho de 2027): ${ln==='SJ'?'linha especial de madrugada Jardim do Morro, João de Deus, Barrosa, Rasa, Chavinha, Vilar do Paraíso, Igreja Gulpilhares, Pedrinhas Brancas, Serzedo, Corvadelo e São Félix, ':''}partidas de ${TC(hb)} ${w}${SJCOORD[ln]?', coordenada com a '+SJCOORD[ln]:''}. No outro sentido, as partidas são do fim da linha às mesmas horas.`}
 function sjBuild(j){
-  for(const x of Object.values(SJSTOP))if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x);
+  /* (Daniel, 14 dez) o serviço especial só aparece nos postaletes a partir da semana de São João (segunda, 21 de junho de 2027) */
+  const SJPOST=new Date()>=new Date(SJY,5,21);
+  if(SJPOST){for(const x of Object.values(SJSTOP))if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x)}else if(j.stops){const SC=new Set(Object.values(SJSTOP).map(x=>x.c));j.stops=j.stops.filter(s=>!SC.has(s.c))}
   const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math.PI/180;
   const dist=(c,la,lo)=>{const s=SK.get(c);if(!s||!s.g)return Infinity;return Math.hypot((s.g[1]-lo)*Math.cos(la*R),s.g[0]-la)};
   // linha especial
   if(!(j.lotes['4N']||[]).some(l=>l.l==='SJ')){
     const mk=(rev)=>{const L=rev?[...SJLINE].reverse():SJLINE,T=L[L.length-1][3];return {d:rev?'SÃO FÉLIX - JARDIM DO MORRO':'JARDIM DO MORRO - SÃO FÉLIX',s:L.map(x=>x[0]),k:L.map(x=>rev?x[2]:x[1]),e:L.map(x=>x[4]||0),co:0,c:[{t:L.map(x=>Math.round(rev?T-x[3]:x[3]))}]}};
     (j.lotes['4N']=j.lotes['4N']||[]).push({l:'SJ',g:'MADRUGADA',old:'',obs:{},new:1,ds:['JARDIM DO MORRO - SÃO FÉLIX','SÃO FÉLIX - JARDIM DO MORRO'],h:{balnear:[mk(0),mk(1)]},_sjonly:1});
-    const sl=(o,d)=>{if(o&&!o.l.some(x=>x[0]==='SJ'&&x[1]===d))o.l.push(['SJ',d])};SJLINE.forEach(x=>{if(x[0]!=='SÃO FÉLIX')sl(SK.get(x[1]),'São Félix');if(x[0]!=='JARDIM DO MORRO')sl(SK.get(x[2]),'Jardim do Morro')})}
+    const sl=(o,d)=>{if(SJPOST&&o&&!o.l.some(x=>x[0]==='SJ'&&x[1]===d))o.l.push(['SJ',d])};SJLINE.forEach(x=>{if(x[0]!=='SÃO FÉLIX')sl(SK.get(x[1]),'São Félix');if(x[0]!=='JARDIM DO MORRO')sl(SK.get(x[2]),'Jardim do Morro')})}
   // (Daniel, 14 dez) a 9051 estende-se a D. João II nessa noite (ligação ao metro), pelo percurso da 9050 a partir dos Carvalhos
   const SJEXT={'9051':'9050'};const LB=new Map();for(const k of ['4','4N'])for(const l of (j.lotes[k]||[]))LB.set(l.l,l);
   const sjExt=(h,g)=>{if(!h.k||!g||!g.k)return h;const tp=c=>c.t.filter(v=>v!=null).length;
