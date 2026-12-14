@@ -1519,7 +1519,43 @@ function dwellPos(T,tn,P,key){const n=T.length;const dw=k=>{if(k===0||k===n-1)re
     if(p.e&&!v&&hsh(key+'|'+k)<.35)return 0;const base=(p.e?.25:.6)+[0,.15,.6,1.2][v];const seg=T[k][1]-T[k-1][1];return Math.max(0,Math.min(base,seg*.5))};
   if(tn<=T[0][1])return {a:0,f:0,stop:true};
   let a=0;while(a<n-2&&T[a+1][1]<tn)a++;const dep=T[a][1],arr=T[a+1][1]-dw(a+1);
-  if(tn>=arr)return {a,f:1,stop:a+1<n-1};const f=arr>dep?(tn-dep)/(arr-dep):1;return {a,f:Math.min(1,Math.max(0,f)),stop:false}}
+  if(tn>=arr)return {a,f:1,stop:a+1<n-1};const f=arr>dep?(tn-dep)/(arr-dep):1;return {a,f:Math.min(1,Math.max(0,f)),stop:false,mt:arr-dep}}
+// (Daniel, 14 dez) SEMÁFOROS: os do OpenStreetMap (highway=traffic_signals) de todo o Norte. O autocarro para uns segundos em alguns
+//  (vermelho, decidido ao acaso mas sempre igual para a mesma viagem) e anda um pouco mais depressa no resto do troço,
+//  para chegar à paragem seguinte à mesma hora. Carregados do data_semaforos.json se existir; senão pedidos ao Overpass uma vez
+//  e guardados no browser (Cache Storage) durante 30 dias.
+const SGC=2e-3,SGBOX=[40.5,-9.1,42.2,-6.1],SGOVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+let SIG=null,SIGP=null,SGT0=0; // SGT0: início do gTick (no máximo ~25 ms por volta a procurar semáforos em percursos novos)
+function sigIdx(j){if(!j||!Array.isArray(j.p))return false;const G=new Map(),p=j.p;let la=0,lo=0;
+  for(let i=0;i+1<p.length;i+=2){la+=p[i];lo+=p[i+1];const a=la/1e5,b=lo/1e5,k=Math.floor(a/SGC)*1e5+Math.floor(b/SGC);let L=G.get(k);if(!L)G.set(k,L=[]);L.push(a,b)}
+  SIG=G;return true}
+function sigPack(els){const q=[...new Set(els.filter(e=>e.type==='node').map(e=>Math.round(e.lat*1e5)+','+Math.round(e.lon*1e5)))].map(x=>x.split(',').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const p=[];let la=0,lo=0;for(const [a,b] of q){p.push(a-la,b-lo);la=a;lo=b}return {data:new Date().toISOString().slice(0,10),n:q.length,p}}
+function sigLoad(){if(SIGP)return SIGP;SIGP=(async()=>{
+  try{const r=await fetch('data_semaforos.json',{cache:'no-cache'});if(r.ok&&sigIdx(await r.json()))return}catch(e){}
+  const CK='semaforos-osm-v1',U='https://semaforos.local/norte.json';let C=null;try{C=await caches.open(CK)}catch(e){}
+  if(C)try{const r=await C.match(U);if(r){const j=await r.json();if(Date.now()-Date.parse(j.data)<30*864e5&&sigIdx(j))return}}catch(e){}
+  const q=`[out:json][timeout:180];node["highway"="traffic_signals"](${SGBOX.join(',')});out skel;`;
+  for(const u of SGOVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)continue;const j=await r.json();
+    if(!j||!Array.isArray(j.elements)||j.elements.length<200)continue;const pk=sigPack(j.elements);sigIdx(pk);
+    if(C)try{await C.put(U,new Response(JSON.stringify(pk),{headers:{'Content-Type':'application/json'}}))}catch(e){}return}catch(e){}}
+  SIGP=null})();return SIGP}
+// distâncias ao longo do traçado (m) dos semáforos a menos de 15 m da estrada; os da mesma esquina (a menos de 40 m) contam como um
+function sigAlong(pp,cum){if(!SIG||!pp||pp.length<2)return [];const R=Math.PI/180,out=[];
+  for(let i=1;i<pp.length;i++){const a=pp[i-1],b=pp[i],kx=Math.cos(a[0]*R)*111320,ky=110540,bx=(b[1]-a[1])*kx,by=(b[0]-a[0])*ky,L2=bx*bx+by*by;
+    const ns=Math.max(1,Math.ceil(Math.sqrt(L2)/150)),cl=new Set();
+    for(let t=0;t<=ns;t++){const cy=Math.floor((a[0]+(b[0]-a[0])*t/ns)/SGC),cx=Math.floor((a[1]+(b[1]-a[1])*t/ns)/SGC);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)cl.add((cy+u)*1e5+cx+v)}
+    for(const c of cl){const S=SIG.get(c);if(!S)continue;for(let j=0;j<S.length;j+=2){const px=(S[j+1]-a[1])*kx,py=(S[j]-a[0])*ky;let t=L2?(px*bx+py*by)/L2:0;t=t<0?0:t>1?1:t;const dx=px-t*bx,dy=py-t*by;
+      if(dx*dx+dy*dy<225)out.push(cum[i-1]+t*(cum[i]-cum[i-1]))}}}
+  out.sort((x,y)=>x-y);const m=[];for(const d of out){if(m.length&&d-m[m.length-1][1]<40)m[m.length-1][1]=d;else m.push([d,d])}return m.map(x=>(x[0]+x[1])/2)}
+// semáforos entre duas paragens (longe delas), em fração (0..1) do caminho a andar; fr: distância → fração (por defeito, linear)
+function sigSeg(sg,d0,d1,fr){const o=[];if(!sg||!(d1-d0>80))return o;for(const d of sg)if(d>d0+30&&d<d1-30)o.push([fr?fr(d):(d-d0)/(d1-d0),Math.round(d)]);return o}
+// f: fração do tempo a andar entre as paragens (mt min) → u: fração do caminho e se está parado no semáforo.
+//  Vermelho em ~55 % dos semáforos, 10 a 60 s; no máximo 35 % do tempo do troço parado nos semáforos.
+function sigWarp(fs,f,mt,key){if(!fs.length||!(mt>0)||f<=0||f>=1)return {u:f,red:false};
+  const r=fs.map(x=>{const h=hsh(key+'|'+x[1]);return h<.45?0:(10+50*(h-.45)/.55)/60/mt});let S=0;for(const v of r)S+=v;if(S>.35){const k=.35/S;for(let i=0;i<r.length;i++)r[i]*=k;S=.35}
+  const M=1-S;let t=0,prev=0;for(let i=0;i<fs.length;i++){const q=Math.max(prev,fs[i][0]),dr=(q-prev)*M;if(f<t+dr)return {u:prev+(f-t)/M,red:false};t+=dr;if(f<t+r[i])return {u:q,red:r[i]>0};t+=r[i];prev=q}
+  return {u:Math.min(1,prev+(f-t)/M),red:false}}
 // (Daniel, 12 dez) etiquetas sem ficarem umas em cima das outras: as que chocam no ecrã são afastadas na vertical
 function declutter(m,mks){if(!m||!m._loaded)return;const ct=m.getContainer();ct.classList.toggle('gz',m.getZoom()<13);const cell=new Map(),CW=60,CH=26;
   const arr=[...mks].filter(x=>x&&x._icon&&x._icon.firstChild).map(x=>{const sp=x._icon.firstChild;const p=m.latLngToLayerPoint(x.getLatLng());return {x,sp,p,w:sp.offsetWidth||34,hh:sp.offsetHeight||20}}).sort((a,b)=>a.p.y-b.p.y||a.p.x-b.p.x);
@@ -1569,7 +1605,7 @@ function rfApply(op,d,R){if(!R||!R.reforcos)return;for(const x of R.reforcos){if
 async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];try{rfApply(op,d,await RFP)}catch(e){console.warn('reforços',e)}tripDays(d);try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}DN[op]=d;return d}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);if(mn!==GPMIN){GPMIN=mn;GPLAN=new Map()}
-  const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;
+  const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;SGT0=performance.now();
   const VB=GMAP.getBounds().pad(.15),vs=VB.getSouth(),vw=VB.getWest(),vn=VB.getNorth(),ve=VB.getEast();const GBB=GMAP.getZoom()>=12?VB:null;GQ=GQ.filter(()=>false);
   try{for(const x of GTRIPS.T){const kp=x.c===GSEL||x.c===GWANT;if(!kp&&!S.has(x.op))continue;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;D=x.ds;
     let p=GPLAN.get(x.c);if(p&&p.mn!==mn)p=null;
@@ -1577,10 +1613,10 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr)n++;continue}}
     if(!p)p=gPlan(x,mn);const {T,P,per}=p;if(!T)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;n++;const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
-    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));if(G)pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*f);
+    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));let red=false;if(G){let u=f;if(!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}
     if(!kp&&(pos[0]<vs||pos[0]>vn||pos[1]<vw||pos[1]>ve))continue;
     const dd=per?Math.round(per[P[j1].ri]||0):0,dst=p.dst;
-    const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null};on.add(x.c);
+    const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null,sem:red};on.add(x.c);
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m);ch=true}else{const o=m.getLatLng();if(o.lat!==pos[0]||o.lng!==pos[1])m.setLatLng(pos)}
     m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}`;if(m._tt!==tt){m._tt=tt;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'})}
     if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
@@ -1599,14 +1635,14 @@ function gClear(keep){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMA
 // (Daniel, 13 dez) o balão abre ao selecionar e de novo em cada paragem a que o autocarro chega; fecha sozinho ao fim de 6 s
 let GPT=null;
 function gPopup(m,op){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
-  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
+  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> <b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:i.sem?`🚦 Parado no semáforo · próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small><br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(op&&!m.isPopupOpen())m.openPopup();if(op){clearTimeout(GPT);GPT=setTimeout(()=>{if(m.isPopupOpen())m.closePopup()},6000)}}finally{D=D0}}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!GVIEW&&GMAP)GVIEW=[GMAP.getCenter(),GMAP.getZoom()];GSEL=c;const {x,P}=m._info;const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c,x.ds)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   m._sk=undefined;gPopup(m,true);gFollow(m.getLatLng())}
-function openMapa(){if(D===DA)return;qxHide();document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
+function openMapa(){if(D===DA)return;if(GH)sigLoad();qxHide();document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();gTick();return}
@@ -1876,7 +1912,7 @@ function pathGeom(pp,P){const R=Math.PI/180;const dist=(a,b)=>{const x=(b[1]-a[1
   const cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+dist(pp[i-1],pp[i]));
   const sd=[];let k=0;P.forEach(p=>{const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])});
   const at=d=>{let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [pp[lo][0]+(pp[hi][0]-pp[lo][0])*f,pp[lo][1]+(pp[hi][1]-pp[lo][1])*f]};
-  return {sd,at}}
+  return {sd,at,pp,cum}}
 // (Daniel, 12 dez) mapa geral: cada autocarro anda em cima do traçado pela estrada (cache do browser; os que faltam pedem-se ao OSRM um de cada vez, primeiro os que estão à vista)
 const GGEO=new WeakMap();let GQ=[],GQRUN=false;
 function gGeom(h,P,vis){let g=GGEO.get(h);if(g!==undefined)return g;const ll=P.map(p=>[p.la,p.lo]);const rd=roadCached(ll);
@@ -1886,15 +1922,18 @@ async function gQueue(){if(GQRUN)return;GQRUN=true;try{while(GQ.length){const h=
   try{const rd=await roadPath(P.map(p=>[p.la,p.lo]));GGEO.set(h,rd?pathGeom(rd,P):null)}catch(e){GGEO.set(h,null)}
   if(GMAP&&document.body.classList.contains('mapa'))gTick();await new Promise(r=>setTimeout(r,1100))}}finally{GQRUN=false}}
 function busLayer(m,P,h,col,ll){
-  let path,cum,sd;const R=Math.PI/180;
+  let path,cum,sd,sg;const R=Math.PI/180;if(GH)sigLoad();
   const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
-  function setPath(pp){path=pp;cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+dist(pp[i-1],pp[i]));
+  function setPath(pp){path=pp;sg=undefined;cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+dist(pp[i-1],pp[i]));
     sd=[];let k=0;P.forEach(p=>{const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])})}
   function at(d){let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [path[lo][0]+(path[hi][0]-path[lo][0])*f,path[lo][1]+(path[hi][1]-path[lo][1])*f]}
   setPath(ll);
   // (Daniel) dentro de cada troço, o tempo reparte-se pela lentidão real (TomTom): onde está vermelho o autocarro anda devagar ou quase parado
   function segDist(d0,d1,f){if(!(d1>d0))return d0;const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const x=realF(realGet(p[0],p[1],450))||1;w.push(x);W+=x}
     let acc=0;const tgt=f*W;for(let i=0;i<N;i++){if(acc+w[i]>=tgt)return d0+(d1-d0)*(i+(tgt-acc)/w[i])/N;acc+=w[i]}return d1}
+  // (Daniel, 14 dez) semáforos: posição (m) → fração do tempo a andar, com o mesmo peso do trânsito que o segDist
+  function segFr(d0,d1){const N=10,w=[];let W=0;for(let i=0;i<N;i++){const p=at(d0+(d1-d0)*(i+.5)/N);const x=realF(realGet(p[0],p[1],450))||1;w.push(x);W+=x}
+    return d=>{const z=Math.min(N,Math.max(0,(d-d0)/(d1-d0)*N));let acc=0;for(let i=0;i<N;i++){if(z<i+1)return (acc+w[i]*(z-i))/W;acc+=w[i]}return 1}}
   // (Daniel) em vez do 🚌, etiqueta com o número da linha na cor do lote (4N com letras pretas)
   const icon=busPill(curLine().l,st.lote,curLine());
   const mk={};
@@ -1903,8 +1942,8 @@ function busLayer(m,P,h,col,ll){
     const live=isLive();const d=new Date();const tn=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);const on=new Set();
     if(live)h.c.forEach((c,ci)=>{const per=simDelays(curLine().l,h,c,effType(curLine()).t);const sv=new Set(servedR(curLine().l,h,c));const T=[];P.forEach((p,j)=>{const v=c.t[p.ri];if(v!=null&&sv.has(p.ri))T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)return;
       if(tn<T[0][1]||tn>T[T.length-1][1])return;const w=dwellPos(T,tn,P,curLine().l+'|'+c.t[P[T[0][0]].ri]);const a=w.a;
-      const j0=T[a][0],j1=T[a+1][0];const pos=at(segDist(sd[j0],sd[j1],w.f));on.add(ci);
-      const dd=per?Math.round(per[P[T[a+1][0]].ri]||0):0;const tip=`Partida ${hm(c.t[P[T[0][0]].ri])} · para ${esc(P[T[T.length-1][0]].n)} · ${dd>=1?'+'+dd+' min':'a horas'}${w.stop?' · 🚏 parado na paragem':''}`;if(!mk[ci]){mk[ci]=L.marker(pos,{icon,zIndexOffset:1000}).addTo(m).bindTooltip(tip,{direction:'top'})}else{mk[ci].setLatLng(pos);mk[ci].setTooltipContent(tip)}});
+      const j0=T[a][0],j1=T[a+1][0];let u=w.f,red=false;if(!w.stop&&u>0&&u<1&&SIG){if(sg===undefined)sg=sigAlong(path,cum);const q=sigSeg(sg,sd[j0],sd[j1],segFr(sd[j0],sd[j1]));if(q.length){const r=sigWarp(q,u,w.mt,curLine().l+'|'+c.t[P[T[0][0]].ri]);u=r.u;red=r.red}}const pos=at(segDist(sd[j0],sd[j1],u));on.add(ci);
+      const dd=per?Math.round(per[P[T[a+1][0]].ri]||0):0;const tip=`Partida ${hm(c.t[P[T[0][0]].ri])} · para ${esc(P[T[T.length-1][0]].n)} · ${dd>=1?'+'+dd+' min':'a horas'}${w.stop?' · 🚏 parado na paragem':red?' · 🚦 parado no semáforo':''}`;if(!mk[ci]){mk[ci]=L.marker(pos,{icon,zIndexOffset:1000}).addTo(m).bindTooltip(tip,{direction:'top'})}else{mk[ci].setLatLng(pos);mk[ci].setTooltipContent(tip)}});
     for(const ci in mk)if(!on.has(+ci)){mk[ci].remove();delete mk[ci]}
     declutter(m,Object.values(mk))}
   m.on('zoomend',()=>declutter(m,Object.values(mk)));const iv=setInterval(tick,3000);tick();
