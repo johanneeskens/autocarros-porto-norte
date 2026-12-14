@@ -762,6 +762,7 @@ function renderView(){
   let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
+  if(D!==DU&&D!==DA)html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
   html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;
@@ -1149,7 +1150,7 @@ function renderStop0(){
   const NIGHT=(k,ln)=>k==='4N'||(k==='1'&&/^51\d\d$/.test(ln));
   const tile=([ln,dst],j)=>{const k=LOTOF[ln];const lo=lineObj(ln),bg=LC(k,lo),nt=NIGHT(k,ln);/* (Daniel, 13 dez) linha com cor própria escura (GATO, preto): no fundo preto do noturno o número vai na cor do texto dela */const nc=lo&&lo.bg&&/^#(0|1)[0-9a-f]([0-3][0-9a-f]){2}$/i.test(lo.bg)?(lo.fg||'#fff'):bg;return `<button class="tile${nt?' nt':''}" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${nt?'#15171a':bg};--lt:${nt?nc:'#15171a'}"><span class="n">${esc(ln)}</span><span class="d"><span class="dt">${esc(dst.replace(/\s+VIA\s+/i,'\nvia ').toLowerCase().replace(/(^|[\s(\-\/+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bVia\b/g,'via').replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase()))}</span></span>${WQ.has(ln+'|'+dst)?'<span class="wq">Apenas às quartas-feiras, entre as 07:00 e 19:00</span>':''}${OB.has(ln)?'<span class="wq">Paragem temporariamente desativada devido a obras</span>':''}</button>`};
   let h;
-  if(D!==DU){h=aoCards(s)+'<div>'}else{
+  if(D!==DU){h=avStopBan(s)+aoCards(s)+'<div>'}else{
   // (Daniel, 12 dez) cada postalete da Unir tem 6 ou 9 destinos (3 colunas): placas de 9 cheias e a última de 6 (se tiver até 6) ou de 9
   const head=`<div class="ptop"><img class="ulogo" src="logos/unir.png" alt="Unir · Mobilidade da Área Metropolitana do Porto">${s.z?`<div class="zt"><span>ZONA ANDANTE<b>${esc(s.z)}</b></span></div>`:''}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(s.c)}</span></div>`;
   const groups=[];
@@ -1467,7 +1468,7 @@ function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D
 const gSetsOp=()=>[['unir',DU],...[...NETDATA].filter(o=>DN[o]).map(o=>[o,DN[o]])];
 const gSets=()=>gSetsOp().map(x=>x[1]);
 const gSetsKey=()=>String(gSets().length);
-async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);DN[op]=d;return d}
+async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}DN[op]=d;return d}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);if(mn!==GPMIN){GPMIN=mn;GPLAN=new Map()}
   const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;
@@ -1520,8 +1521,78 @@ function openMapa(){if(D===DA)return;document.body.classList.remove('cc');$('ccv
     addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc')&&!B.contains('av'))return;B.remove('mapa');B.remove('cc');B.remove('av');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;renderLots()}
 // (Daniel, 14 dez) Alterações de serviço: avisos reais dos operadores (desvios, horários, supressões), por rede
-let AVD=null;fetch('data_avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{AVD=d;if(d&&typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}).catch(()=>{});
+let AVD=null;var AVP=fetch('data_avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{AVD=d;if(d&&typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}).catch(()=>{});
 const avList=()=>(AVD&&AVD.redes&&AVD.redes[OP])||[];
+// (Daniel, 14 dez) avisos aplicados aos horários pela geolocalização: em cada aviso, "geo" diz que paragens a linha deixa de servir (sai),
+//  por que paragens já existentes nas ruas do desvio passa provisoriamente (via, achadas pelas coordenadas), onde começa ou acaba
+//  (ini/fim), que viagens não se fazem (sup) ou mudam de hora (mv). Vale nos dias do aviso em todas as vistas (horários, paragens,
+//  próximas passagens, mapa ao vivo e centro de comando), qualquer que seja o separador escolhido.
+//  Campos de cada regra: l (linhas), de/ate ou dias (AAAA-MM-DD), wd (dias da semana, 0=domingo), hi/hf (janela de horas na paragem
+//  afetada), tp (horas de partida das viagens abrangidas), d (expressão do sentido), sai [primeira, última], via [...], ini, fim, sup, mv.
+const avHM=s=>{const [a,b]=String(s).split(':').map(Number);return a*60+b};
+const avYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function avRulesOf(op){const out=[];for(const a of ((AVD&&AVD.redes&&AVD.redes[op])||[]))(a.geo||[]).forEach(g=>out.push(Object.assign({av:a},g)));return out}
+function avOnDay(g,d){const y=avYmd(d);if(g.dias&&!g.dias.includes(y))return false;if(g.de&&y<g.de)return false;if(g.ate&&y>g.ate)return false;if(g.wd&&!g.wd.includes(d.getDay()))return false;return true}
+const avN=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const avDep=c=>{const v=c.t.find(x=>x!=null);return v==null?null:((v%1440)+1440)%1440};
+const avInWin=(g,v)=>{if(g.hi==null||v==null)return true;const a=avHM(g.hi),b=avHM(g.hf),x=((v%1440)+1440)%1440;return a<=b?x>=a&&x<b:x>=a||x<b};
+function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
+// aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
+function avApplyH(h,rules,SK,ln){
+  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice()}));const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;
+  const ins=(at,codes)=>{codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+' (provisória)');if(e)e.splice(at+j,0,0);C.forEach(c=>c.t.splice(at+j,0,null))});
+    const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((_,j)=>pv.add(at+j))};
+  const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
+  // horas das paragens novas: entre a última servida antes e a primeira servida depois, pela distância em linha reta
+  const fill=(c,from,to,a,b)=>{const pts=[];for(let i=from;i<to;i++)pts.push(i);const ga=a!=null?g2(a):null,gb=b!=null?g2(b):null;
+    const ta=a!=null?c.t[a]:null,tb=b!=null?c.t[b]:null;if(ta==null&&tb==null)return;
+    const seq=[ga,...pts.map(g2),gb];let acc=[0];for(let q=1;q<seq.length;q++)acc.push(acc[q-1]+(seq[q]&&seq[q-1]?avDist(seq[q-1],seq[q]):300));const tot=acc[acc.length-1]||1;
+    pts.forEach((i,q)=>{let v;if(ta!=null&&tb!=null)v=ta+(tb-ta)*acc[q+1]/tot;else if(ta!=null)v=ta+acc[q+1]/250;else v=tb-(tot-acc[q+1])/250;c.t[i]=Math.round(v)})};
+  /* primeiro as alterações que duram semanas, depois as de dias marcados (ex.: concertos), que mandam nesses dias */
+  for(const g of rules.slice().sort((x,y)=>(x.dias?1:0)-(y.dias?1:0))){
+    if(g.d&&!new RegExp(g.d,'i').test(h.d))continue;
+    const hit=c=>{if(g.tp&&!g.tp.some(x=>avHM(x)===avDep(c)))return false;if(g.o){const fi=c.t.findIndex(v=>v!=null);if(fi<0||!avN(s[fi]).includes(avN(g.o)))return false}return true};
+    if(g.sup){const n0=C.length;C=C.filter(c=>!(hit(c)&&avInWin(g,avDep(c))));if(C.length!==n0)any=true;continue}
+    if(g.mv){C.forEach(c=>{if(hit(c)&&avInWin(g,avDep(c))){c.t=c.t.map(v=>v==null?v:v+g.mv);any=true}});continue}
+    if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
+      const via=(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
+      const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
+      for(let i=a;i<=b;i++)sus.add(i);
+      if(via.length)ins(b+1,via);
+      for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
+      continue}
+    if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i=k.indexOf(cd);return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
+      let i=k.indexOf(cd);
+      if(i<0&&!g.nova)continue;
+      if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:n>=0?c.t[n]-1:null})}
+        aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q)}});any=true}
+      else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd]);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=n>=0?c.t[n]:p>=0?c.t[p]+1:null})}
+        aff.forEach(c=>{for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q)}});any=true}}
+  }
+  if(!any)return h;
+  // viagens que ficaram com menos de 2 paragens deixam de existir
+  C=C.filter(c=>c.t.filter(v=>v!=null).length>=2);
+  const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_av:true});if(e)o.e=e;return o}
+function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
+  for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
+    // as paragens por onde a linha passa provisoriamente passam a mostrar a linha
+    for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(st&&!st.l.some(x=>x[0]===l.l)){const dst=(l.ds&&l.ds[0]||'').split(' - ').pop();st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
+    const H0=l.h,cache=new Map();
+    const val=(o,t)=>{const v=o[t];if(!Array.isArray(v)||(!st.date&&!LIVEX))return v;const d=xDate(k);const act=LR.filter(g=>avOnDay(g,d));if(!act.length)return v;
+      const key=avYmd(d)+'|'+t+'|'+(st.manual?1:0)+(LIVEX?1:0)+(PASSX?1:0);if(cache.size>40)cache.clear();
+      if(!cache.has(key)){const r=v.map(h=>avApplyH(h,act,SK,l.l));cache.set(key,r.some((h,i)=>h!==v[i])?r:v)}return cache.get(key)};
+    l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t)});l._avr=LR}}
+// avisos em vigor que tocam numa linha ou numa paragem, para as faixas de aviso
+function avLineNotes(op,ln,d){return ((AVD&&AVD.redes&&AVD.redes[op])||[]).filter(a=>(a.linhas||[]).includes(ln)||(a.geo||[]).some(g=>g.l==='*')).map(a=>{const G=(a.geo||[]).filter(g=>g.l==='*'||(g.l||a.linhas).includes(ln));return {a,on:G.some(g=>avOnDay(g,d)),geo:G.length>0}})}
+function avStopNotes(op,s,d){const out=[];for(const a of ((AVD&&AVD.redes&&AVD.redes[op])||[]))for(const g of (a.geo||[])){if(!avOnDay(g,d))continue;const L=g.l||a.linhas||[];
+  const sus=(g.ps||g.sai||[]).includes(s.c),pv=(g.via||[]).includes(s.c)||g.ini===s.c||g.fim===s.c;
+  if(sus||pv)out.push({a,g,L,pv})}return out}
+function avBanner(L){if(!L.length)return '';const seen=new Set();return L.filter(x=>{if(seen.has(x.a.tit))return false;seen.add(x.a.tit);return true}).map(x=>`<p class="obs avb">⚠️ <b>${esc(x.a.tit)}</b>${x.a.quando?' · '+esc(x.a.quando):''}${x.txt?'<br>'+x.txt:''}${x.a.url?` · <a href="${esc(x.a.url)}" target="_blank" rel="noopener">aviso do operador</a>`:''}</p>`).join('')}
+function avStopBan(s){if(D===DU||D===DA)return '';const d=xDate(Object.keys(D.lotes)[0]);const N=avStopNotes(OP,s,d);if(!N.length)return '';
+  const by=new Map();for(const x of N){const L=(x.L==='*'?[]:x.L).filter(ln=>s.l.some(y=>y[0]===ln));const o=by.get(x.a.tit)||{a:x.a,pv:new Set(),su:new Set(),h:''};L.forEach(ln=>(x.pv?o.pv:o.su).add(ln));if(!x.pv&&x.g.hi)o.h=' das '+x.g.hi+' às '+x.g.hf;by.set(x.a.tit,o)}
+  const fr=(S,a,b)=>{const L=[...S];if(!L.length)return '';const pl=L.length>1;return `Linha${pl?'s':''} ${esc(L.join(', '))} ${pl?b:a}`};
+  return avBanner([...by.values()].map(o=>({a:o.a,txt:[fr(o.pv,'passa aqui provisoriamente.','passam aqui provisoriamente.'),fr(o.su,'não passa nesta paragem'+esc(o.h)+'.','não passam nesta paragem'+esc(o.h)+'.')].filter(Boolean).join(' ')})))}
+
 const avCount=()=>{const n=avList().length;return n?n+(n===1?' aviso':' avisos'):'sem avisos'};
 function renderAV(){const v=$('avv');if(!v||v.hidden)return;const L=avList();const nm=(typeof NETS!=='undefined'&&NETS[OP])?NETS[OP][0]:OP;
   v.innerHTML=`<h2 style="margin:4px 0 2px">⚠️ Alterações de serviço · ${esc(nm)}</h2><p class="obs2">Avisos publicados pelo operador (desvios, alterações de horário e supressões).${AVD&&AVD.atualizado?' Atualizado a '+esc(AVD.atualizado.split('-').reverse().join('/'))+'.':''}</p>`+
