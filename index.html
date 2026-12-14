@@ -774,7 +774,7 @@ function renderView(){
   let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
-  if(D!==DU&&D!==DA)html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
+  if(D!==DA)html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
   html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;

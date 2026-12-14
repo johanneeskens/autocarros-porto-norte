@@ -2865,6 +2865,77 @@
     "quando": "desde 29 de julho",
     "url": "https://guimabus.pt/category/avisos/"
    }
+  ],
+  "unir": [
+   {
+    "tit": "Alteração temporária de percurso (corte parcial na R. do Chantre, Maia)",
+    "linhas": [
+     "6003",
+     "6004"
+    ],
+    "quando": "23 de novembro a 19 de dezembro",
+    "url": "https://vianorbus.eu/2026/11/23/alteracao-temporaria-de-percurso-6003-e-6004/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte da Av. do Lidador, Maia)",
+    "linhas": [
+     "5011",
+     "5104"
+    ],
+    "quando": "11 de novembro de 2026 a 19 de março de 2027",
+    "url": "https://vianorbus.eu/2026/11/09/alteracao-temporaria-de-percurso-5011-e-5104-2/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte na R. Central de Rebordãos, Águas Santas), nos dois sentidos",
+    "linhas": [
+     "6005"
+    ],
+    "quando": "9 de novembro de 2026 a 9 de março de 2027",
+    "url": "https://vianorbus.eu/2026/11/06/alteracao-temporaria-de-percurso-6005/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte na Av. dos Combatentes)",
+    "linhas": [
+     "5001",
+     "5017"
+    ],
+    "quando": "desde 12 de outubro, durante cerca de 90 dias",
+    "url": "https://vianorbus.eu/2026/10/06/alteracao-temporaria-de-percurso-5001-e-5017/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte na Av. D. Afonso Henriques: circulação pela faixa poente), nos dois sentidos",
+    "linhas": [
+     "5008",
+     "5010",
+     "5012",
+     "5015",
+     "5017",
+     "5103"
+    ],
+    "quando": "desde 8 de outubro, durante cerca de 4 meses",
+    "url": "https://vianorbus.eu/2026/09/28/alteracao-temporaria-de-percurso-5008-5010-5012-5015-5017-e-5103/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte na R. Dr. António dos Santos)",
+    "linhas": [
+     "6012"
+    ],
+    "quando": "desde 17 de setembro",
+    "url": "https://vianorbus.eu/2026/09/16/alteracao-temporaria-de-percurso-6012-2/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (corte na Av. Mário Brito)",
+    "linhas": [
+     "5004",
+     "5009",
+     "5012",
+     "5013",
+     "5101",
+     "5102"
+    ],
+    "quando": "desde 14 de setembro, durante cerca de 6 meses",
+    "url": "https://vianorbus.eu/2026/08/28/alteracao-temporaria-de-percurso-5004-5009-5012-5013-5101-e-5102/"
+   }
   ]
  }
 }
