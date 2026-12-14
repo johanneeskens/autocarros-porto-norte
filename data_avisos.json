@@ -140,13 +140,14 @@
       "hf": "06:00",
       "sai": [
        "RBVM1",
-       "RBVM1"
+       "JM1"
       ],
       "via": [
        "GONS1"
       ],
       "ps": [
-       "RBVM1"
+       "RBVM1",
+       "JM1"
       ]
      }
     ]

@@ -1579,8 +1579,8 @@ const avInWin=(g,v)=>{if(g.hi==null||v==null)return true;const a=avHM(g.hi),b=av
 function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
-  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice()}));const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;
-  const ins=(at,codes)=>{codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+' (provisória)');if(e)e.splice(at+j,0,0);C.forEach(c=>c.t.splice(at+j,0,null))});
+  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice()}));const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;const lab=k.map(()=>null);
+  const ins=(at,codes)=>{codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+' (provisória)');if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
     const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((_,j)=>pv.add(at+j))};
   const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
   // horas das paragens novas: entre a última servida antes e a primeira servida depois, pela distância em linha reta
@@ -1597,7 +1597,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
-      for(let i=a;i<=b;i++)sus.add(i);
+      for(let i=a;i<=b;i++){sus.add(i);if(g.hi)lab[i]=lab[i]||[g.hi,g.hf]}
       if(via.length)ins(b+1,via);
       for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
       continue}
@@ -1612,6 +1612,12 @@ function avApplyH(h,rules,SK,ln){
   if(!any)return h;
   // viagens que ficaram com menos de 2 paragens deixam de existir
   C=C.filter(c=>c.t.filter(v=>v!=null).length>=2);
+  /* (Daniel, 14 dez) paragens sem serviço por causa do aviso: saem da lista; se só ficam sem serviço a certas horas, o nome diz quando */
+  const keep=k.map((_,i)=>!sus.has(i)||C.some(c=>c.t[i]!=null));
+  if(keep.some(x=>!x)){const map=[];let n=0;keep.forEach((x,i)=>{map.push(x?n++:-1)});const f=(_,i)=>keep[i];
+    k=k.filter(f);s=s.filter(f);if(e)e=e.filter(f);const l2=lab.filter(f);lab.length=0;lab.push(...l2);C.forEach(c=>{c.t=c.t.filter(f)});
+    const P=[...pv].map(i=>map[i]).filter(i=>i>=0),S=[...sus].map(i=>map[i]).filter(i=>i>=0);pv.clear();P.forEach(i=>pv.add(i));sus.clear();S.forEach(i=>sus.add(i))}
+  lab.forEach((w,i)=>{if(w&&sus.has(i)&&!pv.has(i))s[i]=s[i]+' (não para das '+w[0]+' às '+w[1]+')'});
   const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_av:true});if(e)o.e=e;return o}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
