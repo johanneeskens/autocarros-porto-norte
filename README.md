@@ -11,6 +11,7 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 - `data_getbus.json`: Aerobus da Getbus (Aeroporto Francisco Sá Carneiro ↔ Braga, Guimarães, Alto Minho e Chaves/Vila Real/Amarante), passado à mão das páginas de getbus.eu (outubro de 2026).
 - `data_ttm.json`: Terras de Trás-os-Montes (Rodonorte), passado dos 9 PDF oficiais da CIM TTM (em vigor desde 1/11/2026); scripts em `ttm/` na pasta do projeto.
 - `data_circula.json`: CIRCULA (CIM Alto Minho, 100 linhas intermunicipais e municipais), passado das fichas oficiais em PDF de cim-altominho.pt (dezembro de 2026; 12 fichas em imagem lidas por OCR e revistas); scripts em `circula/` na pasta do projeto. Os códigos das linhas (I1, PL3…) não são oficiais.
+- Viagens só em certos dias da semana (Terras, Rodoamarante, Verdinho) levam `w` (dias, 0=domingo), marcado por `tripdays/tripdays.py` na pasta do projeto: correr de novo depois de regenerar esses ficheiros.
 - `vendor/leaflet`: Leaflet 1.9.4 (licença BSD-2, ver `vendor/leaflet/LICENSE`).
 
 Mapas © contribuidores do OpenStreetMap.
