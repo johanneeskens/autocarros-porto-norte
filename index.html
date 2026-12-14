@@ -507,7 +507,11 @@ function effType(line){
 }
 // (Daniel, 13 dez) linhas que só circulam em certos dias da semana (ex.: GATO): wd = {tipo: [dias, 0=domingo, 'F'=feriado]}
 // (Daniel, 14 dez) o dia de serviço conta-se pelo lote da própria linha (madrugada: o dia começa às 00:00), não pelo lote aberto
-function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||st.manual||!st.date)return false;try{const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
+// (Daniel, 14 dez) próximas passagens e mapa seguem sempre a data real (LIVEX>0); o resto segue o dia escolhido no filtro
+let LIVEX=0;
+function xDate(k){let d;if(LIVEX||!st.date){d=new Date();d.setHours(12,0,0,0);if(!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return d}d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);return d}
+const liveX=f=>function(...a){LIVEX++;try{return f.apply(this,a)}finally{LIVEX--}};
+function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||(!LIVEX&&(st.manual||!st.date)))return false;try{const d=xDate(k);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 // (Daniel, 14 dez) Natal na Unir (todos os anos):
 //  dia 24: todos os autocarros recolhem até às 20:00 (viagens que acabam depois saem), exceto 9011, 9016, 9022, 9025, 9039, 9055, 9076, 9088 e 9092 (lote 4),
 //          que depois das 20:00 fazem o horário normal mas só com um autocarro por linha (a 9092 só entre Gaia e a Aguda)
@@ -532,7 +536,7 @@ function xmasT(k,ln,hs,m){
   return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>(m==='exc'&&S(c)<T20)||pick.has(c)).map(c=>pick.get(c)||c)}));
 }
 function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
-  const mode=()=>{if(!st.date)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=parseDate(st.date);if(isToday()&&!MAD(k)&&nowMin()<180)d.setDate(d.getDate()-1);const x=xmasDay(d);if(!x)return null;
+  const mode=()=>{if(!st.date&&!LIVEX)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=xDate(k);const x=xmasDay(d);if(!x)return null;
     if(k==='4N')return x===25?'one':null;if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';if(k==='1')return 'half';if(k==='3'||k==='5')return 'none';return null};
   l._xm=mode;
   // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
@@ -714,7 +718,8 @@ function tripDest(ln,dir,e,dst){
 }
 // (Daniel, 13 dez) placares de passagem: destino exato da viagem. Se vai até ao fim, usa o destino completo (3.º campo de s.l, ex.: STCP 'Hospital S. João (Urgência)'); o postalete fica com o curto
 const FDEST=(sh,dst,fd)=>fd&&sh===dst?fd:sh;
-function nextPass(s,max){
+const nextPass=liveX(nextPass0);
+function nextPass0(s,max){
   const n=nowMin(),out=[],seen=new Set(),past=[];
   s.l.forEach(([ln,dst,fd],j)=>{
     const k=LOTOF[ln];if(!k)return;const r=stopDeps(s,ln,dst,liveTypeOf(ln));if(!r)return;
@@ -766,7 +771,8 @@ function nextPassAll(s,max){
   const out=[...L,...X].filter(p=>p.dl<=CUT).sort((a,b)=>a.dl-b.dl||String(a.ln).localeCompare(String(b.ln),'pt',{numeric:true})).slice(0,max+4);
   out.past=[...(L.past||[]),...XP].sort((a,b)=>b.dl-a.dl).slice(0,8).reverse();out.ext=true;return out;
 }
-function renderNext(s){
+const renderNext=liveX(renderNext0);
+function renderNext0(s){
   const L=nextPassAll(s,14);const CK=new Map();(s.k||[]).forEach(([c,ls])=>ls.forEach(x=>CK.set(x[0]+'|'+x[1],c)));const has=L.length>0||L.ext||s.l.some(([ln,dst])=>lineObj(ln)&&stopDeps(s,ln,dst,liveTypeOf(ln)));
   let h=`<section class="pnext"><h3>Próximas passagens <span class="ago">${hm(nowMin())}</span></h3>`;
   if(!has)h+=`<div class="none">Esta paragem ainda não é um ponto com hora em nenhuma das suas linhas. As próximas passagens aparecem quando houver as paragens completas de cada linha.</div>`;
@@ -1191,7 +1197,8 @@ function clOf(ds,code){const M=ds._cl||(ds._cl=new Map());let v=M.get(code);if(v
   if(v===undefined){v='g'+(GCLN++);const kc=cy+','+cx;if(!GCLG.has(kc))GCLG.set(kc,[]);GCLG.get(kc).push([la,lo,v])}
   M.set(code,v);return v}
 let GSEG=null;
-function segIdx(){const day=simDay(),sk=day+'|'+gSetsKey();if(GSEG&&GSEG.sk===sk)return GSEG;const seg=new Map(),byC=new Map();const D0=D;
+const segIdx=liveX(segIdx0);
+function segIdx0(){const day=simDay(),sk=day+'|'+gSetsKey();if(GSEG&&GSEG.sk===sk)return GSEG;const seg=new Map(),byC=new Map();const D0=D;
   try{for(const ds of gSets()){D=ds;for(const k of Object.keys(D.lotes)){
     for(const l of D.lotes[k]){const co=MAD(k,l.l)?0:180,KK=v=>((v-co)%1440+1440)%1440;const t=gType(k,l),dirs=l.h[t];if(!dirs)continue;
       for(const h of dirs){const kk=h.k||[];for(const c of h.c){const R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)continue;const e={ds,k,l,h,c,t,co};byC.set(c,e);
@@ -1294,7 +1301,8 @@ const GP=new WeakMap();
 function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
 function gType(k,l){const d=new Date();if(!MAD(k,l.l)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d,k).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
-function gBuild(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
+const gBuild=liveX(gBuild0);
+function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
   dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
   GTRIPS={day:simDay(),T:out,n:gSetsKey()};GPLAN=new Map();return out}
 // (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
