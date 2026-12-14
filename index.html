@@ -1053,7 +1053,9 @@ function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null
         {enableHighAccuracy:true,maximumAge:10000,timeout:20000})});
     return d};
   C.addTo(m);return C}
-function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LFP=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return LFP}
+// (Daniel, 14 dez) no iPhone, um toque que abre uma legenda (tooltip) ao passar por cima conta só como «passar por cima» e o clique não chega: tocar num autocarro não fazia nada. Em ecrãs táteis as legendas só abrem com o toque (clique), não com o mouseover.
+function lfTouch(){if(!window.L||!matchMedia('(hover: none)').matches)return;const o=L.Layer.prototype._initTooltipInteractions;L.Layer.prototype._initTooltipInteractions=function(r){o.call(this,r);if(!r&&this._tooltip&&!this._tooltip.options.permanent)this.off('mouseover',this._openTooltip,this)}}
+function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;LFP=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=()=>{lfTouch();ok()};j.onerror=ko;document.head.appendChild(j)});return LFP}
 let LMAP=null,LMAPK=null;
 // (Daniel, 12 dez) painel "viagem em tempo real" por cima da grelha, como no Google Maps (simulado)
 let PASTSHOW=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('ppast'))PASTSHOW=e.target.open},true);
