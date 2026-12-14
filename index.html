@@ -659,9 +659,10 @@ function renderView(){
     if(!hours.length)html+='<div class="none">Nenhuma viagem passa nesta paragem.</div>';
     else html+=`<div class="hrs">${hours.map(hh=>`<div class="h">${String(hh%24).padStart(2,'0')}</div><div class="m">${by[hh].sort((p,q)=>K(p[0])-K(q[0])).map(([x,m])=>{const cls=x===nxStop?'n':(today&&nxStop!=null&&K(x)<K(nxStop))?'p':'';return `<span class="${cls}">${String(x%60).padStart(2,'0')}${m?`<sup>${m}</sup>`:''}</span>`}).join('')}</div>`).join('')}</div>`;
   }
+  // (Daniel, 14 dez) legenda das letras (a, b...) logo abaixo das partidas, antes da grelha completa e do mapa
+  if(vars.length)html+=`<ul class="leg">${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
   if(hasE)html+=`<details class="gridd"${GRIDSHOW?' open':''}><summary>Todas as paragens (grelha completa)</summary>${gridTable(false)}<p class="obs">As paragens a cinzento vêm da espinha e as horas delas são estimadas pela distância entre os pontos com hora.</p></details>`;
   if(MAPT.has(line.l)||(GH&&h.k))html+=routeMap(h);
-  if(vars.length)html+=`<ul class="leg">${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
   const gn=(st.lote==='4'||st.lote==='4N')?(((D.notes||{})['4']||{})[t]||[]):[];if(gn.length)html+=`<div class="notes">Observações do lote 4<ul>${gn.map(x=>`<li>${esc(x.replace(/^-\s*/,''))}</li>`).join('')}</ul></div>`;
   v.innerHTML=html;
   const nc=v.querySelector('thead .busc')||v.querySelector('thead .nowc');
