@@ -138,6 +138,18 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .psearch{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
 .psearch input{width:100%}
 .psearch p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+/* (Daniel, 14 dez) «Paragens perto de mim» */
+.psearch p{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.nearb{flex:none;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12.5px system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.nearb[aria-pressed=true]{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.nearb.busy{opacity:.7;cursor:progress}
+.nearh{padding:10px 16px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.nearh b{color:var(--ink)}
+.nearh button{margin-top:8px}
+.nearerr{margin:12px 16px;padding:12px 14px;border-radius:10px;background:#fdecea;color:#8a1c12;font-size:13.5px;line-height:1.4}
+.nearerr b{display:block;margin-bottom:4px}
+.li .dist{flex:none;margin-left:auto;font:700 14px/1.2 "Barlow Condensed",sans-serif;color:#1a73e8;text-align:right;white-space:nowrap}
+.li .dist small{display:block;font:400 11.5px system-ui,sans-serif;color:var(--mute)}
 .li .code{flex:none;font:700 14px/1 "Barlow Condensed",sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:5px 9px;min-width:5.2em;text-align:center}
 .pcard{border:2px solid var(--line);border-radius:28px;padding:18px clamp(16px,3vw,30px) 24px;max-width:980px}
 .pcard .zt{display:flex;justify-content:flex-end;text-align:right;font:700 13px/1.1 Barlow,sans-serif;letter-spacing:.02em}
@@ -944,6 +956,16 @@ function renderNext0(s){
 }
 // (Daniel, 13 dez) redes GTFS: código verdadeiro da paragem (STCP: BLM1) e agrupamento por concelho
 const ISNET=()=>D!==DU&&D!==DA;const NETC=c=>{const m=/^([a-z]+):(.*)$/.exec(String(c));const r=m&&NETDATA.has(m[1])?m[2]:String(c);return r.replace(/^VNF[A-Z]{3}:/,'')};/* (Daniel, 13 dez) Mobiave: só os algarismos do código (VNFSTR:908 → 908) */const SCD=s=>NETC(s.c);
+// (Daniel, 14 dez) distância em metros entre dois pontos (haversine)
+const GDIST=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))};
+function nearLocate(){
+  if(!('geolocation' in navigator)||!window.isSecureContext){st.near={s:'err',t:'Este browser não dá acesso à localização.',m:'Abre o site num browser atualizado (Chrome, Safari, Firefox) e com ligação segura (https).'};renderStopSide();return}
+  st.near={s:'wait'};renderStopSide();
+  navigator.geolocation.getCurrentPosition(p=>{if(!st.near)return;st.near={s:'ok',la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy||0,t0:Date.now()};$('side').scrollTop=0;renderStopSide()},
+    er=>{if(!st.near)return;st.near=er.code===1?{s:'err',t:'Sem autorização para usar a localização.',m:'Ativa a localização do telemóvel ou do computador e permite o acesso à localização nas definições do browser para este site. No iPhone: Definições > Privacidade e segurança > Serviços de localização > Safari (ou o browser que usas) > «Durante a utilização».'}
+      :er.code===2?{s:'err',t:'A localização está desligada ou indisponível.',m:'Liga a localização (GPS) do telemóvel ou do computador e tenta outra vez.'}
+      :{s:'err',t:'A localização demorou demasiado.',m:'Não foi possível saber onde estás a tempo. Confirma que a localização está ligada e tenta outra vez, de preferência ao ar livre.'};renderStopSide()},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
 function renderStopSide(){
   const q=NZ(st.pq.trim());
   const ck=c=>{const m=/^([a-z]+)\s*[-:.]?\s*(\d*)/i.exec(c)||[0,c,''];return [m[1].toLowerCase(),m[2]===''?1e9:+m[2]]};
@@ -952,7 +974,21 @@ function renderStopSide(){
     D._pord=D.stops.map((s,i)=>i).sort((a,b)=>{const x=K2[a],y=K2[b];return x[0]<y[0]?-1:x[0]>y[0]?1:NT?x[1].localeCompare(y[1],'pt'):(x[1]-y[1])||D.stops[a].c.localeCompare(D.stops[b].c)})}
   const L=D._pord.filter(i=>!q||D._pq[i].includes(q)).map(i=>[D.stops[i],i]);
   if(!D._pfx){const cnt={};for(const x of D.stops){const p=ck(x.c)[0];if(x.m){cnt[p]=cnt[p]||{};cnt[p][x.m]=(cnt[p][x.m]||0)+1}}D._pfx={};for(const p in cnt)D._pfx[p]=Object.entries(cnt[p]).sort((a,b)=>b[1]-a[1])[0][0]}const PFX=D._pfx;
-  let h=`<div class="psearch"><input type="search" id="pq" placeholder="Procurar paragem, código ou linha" aria-label="Procurar paragem" value="${esc(st.pq)}"><p>${L.length} paragens</p></div>`,g=null;
+  const NR=st.near;
+  let h=`<div class="psearch"><input type="search" id="pq" placeholder="Procurar paragem, código ou linha" aria-label="Procurar paragem" value="${esc(st.pq)}"><p><span>${NR&&NR.s==='ok'?'':L.length+' paragens'}</span><button class="nearb${NR&&NR.s==='wait'?' busy':''}" data-near="1" aria-pressed="${!!NR}" title="Mostrar as paragens mais perto da tua localização">${NR&&NR.s==='wait'?'A localizar…':'📍 Perto de mim'}</button></p></div>`,g=null;
+  // (Daniel, 14 dez) «Paragens perto de mim»: geolocalização do browser; paragens desta rede ordenadas pela distância (até 2 km; senão as 10 mais perto)
+  if(NR){
+    if(NR.s==='wait')h+=`<p class="nearh">A obter a tua localização… Se o browser perguntar, permite o acesso à localização.</p>`;
+    else if(NR.s==='err')h+=`<div class="nearerr" role="alert"><b>${esc(NR.t)}</b>${esc(NR.m)}</div><p style="padding:0 16px"><button class="chip" data-near="2">Tentar outra vez</button> <button class="chip" data-near="0">Voltar à lista</button></p>`;
+    else{
+      const R=[];for(const [s,i] of L){if(!s.g)continue;R.push([s,i,GDIST(NR.la,NR.lo,s.g[0],s.g[1])])}R.sort((a,b)=>a[2]-b[2]);
+      let N=R.filter(x=>x[2]<=2000).slice(0,60);const far=!N.length;if(far)N=R.slice(0,10);
+      const age=Math.round((Date.now()-NR.t0)/60000);
+      h+=`<div class="nearh">${far?(R.length?`<b>Não há paragens desta rede a menos de 2 km.</b> Estas são as ${N.length} mais perto.`:'<b>Nenhuma paragem desta rede tem coordenadas'+(q?' com esta pesquisa':'')+'.</b>'):(R.filter(x=>x[2]<=2000).length>N.length?`<b>As ${N.length} paragens mais perto</b>, todas a menos de 2 km.`:`<b>${N.length} paragens a menos de 2 km</b>, da mais perto para a mais longe.`)} Localização com precisão de ±${NR.acc<1000?Math.round(NR.acc)+' m':(NR.acc/1000).toFixed(1).replace('.',',')+' km'}${age>0?', há '+age+' min':''}. Distância em linha reta.<br><button class="chip" data-near="2">Atualizar localização</button> <button class="chip" data-near="0">Ver todas</button></div>`;
+      for(const [s,i,d] of N)h+=`<button class="li" data-ps="${i}" aria-current="${i===st.ps}"><span class="code">${esc(SCD(s))}</span><span class="t">${esc(s.n)}<br><span class="o">${esc([s.f||s.a,s.m].filter(Boolean).join(' · '))}</span><br><span class="o">${esc([...new Set(s.l.map(x=>x[0]))].join(' · '))}</span></span><span class="dist">${d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}<small>${Math.max(1,Math.round(d*1.3/80))} min a pé</small></span></button>`;
+    }
+    const sd=$('side');const keep=sd.scrollTop;sd.innerHTML=h;sd.scrollTop=keep;return;
+  }
   const lim=st.plim||300;
   for(const [s,i] of L.slice(0,lim)){
     const gg=ISNET()?(s.m||'Outros'):PFX[ck(s.c)[0]]||ck(s.c)[0];
@@ -1873,6 +1909,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.avv){openAV();return}
   if(b.closest('#lots,#pvn'))closeMapa();
   if(b.dataset.v){st.view=b.dataset.v;renderAll();return}
+  if(b.dataset.near!=null){const v=b.dataset.near;if(v==='0'||(v==='1'&&st.near&&st.near.s!=='wait')){st.near=null;renderStopSide()}else if(v!=='1'||!st.near)nearLocate();return}
   if(b.dataset.pmore){st.plim=(st.plim||300)+300;renderStopSide();return}
   if(b.dataset.pv){st.view='par';setHash();renderAll();return}
   if(b.dataset.ps!=null){const was=st.view==='par';st.view='par';st.ps=+b.dataset.ps;st.pl=0;setHash();
