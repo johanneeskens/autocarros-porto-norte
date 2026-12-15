@@ -1726,7 +1726,7 @@ function avApplyH(h,rules,SK,ln){
       const sp=c=>{let f=-1,l=-1;c.t.forEach((v,q)=>{if(v!=null){if(f<0)f=q;l=q}});return l-f};const mx=Math.max(...T.map(sp));const F=T.filter(c=>sp(c)===mx);
       for(const x of g.rf){const m=avHM(x);if(C.some(c=>avDep(c)===m))continue;const tp=F.reduce((a,c)=>Math.abs(avDep(c)-m)<Math.abs(avDep(a)-m)?c:a);
         const dl=m-avDep(tp);C.push(Object.assign({},tp,{t:tp.t.map(v=>v==null?v:v+dl),rf:1,n:'Reforço'+(g.rfn?' ('+g.rfn+')':'')}));any=true}
-      C.sort((a,b)=>a.t.find(v=>v!=null)-b.t.find(v=>v!=null));continue}
+      {const co=h.co!=null?h.co:180,KD=c=>((c.t.find(v=>v!=null)-co)%1440+1440)%1440;C.sort((a,b)=>KD(a)-KD(b))}continue} /* o dia do horário começa às 03:00 (co), não à meia-noite */
     const hit=c=>{if(g.tp&&!g.tp.some(x=>avHM(x)===avDep(c)))return false;if(g.o){const fi=c.t.findIndex(v=>v!=null);if(fi<0||!avN(s[fi]).includes(avN(g.o)))return false}return true};
     if(g.sup){const n0=C.length;C=C.filter(c=>!(hit(c)&&avInWin(g,avDep(c))));if(C.length!==n0)any=true;continue}
     if(g.mv){C.forEach(c=>{if(hit(c)&&avInWin(g,avDep(c))){c.t=c.t.map(v=>v==null?v:v+g.mv);any=true}});continue}
