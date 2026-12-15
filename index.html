@@ -1753,6 +1753,15 @@ function avApplyH(h,rules,SK,ln){
 /* (Daniel, 14 dez) mapa da linha nos dias de desvio: sem as paragens que o desvio deixa de servir; hoje, fora das horas do desvio, mostra o percurso normal */
 function avMapHide(h,i){if(!h._av)return false;const w=h._win&&h._win[i],sus=(h._sus||[]).includes(i),pv=(h._pv||[]).includes(i);if(!sus&&!pv)return false;
   const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return sus&&!pv?!fora:pv&&!sus?fora:false}
+/* (Daniel, 15 dez) paragens temporariamente desativadas (campo "ob" da paragem: linhas que não param lá por causa de obras) saem do percurso
+   dessas linhas em todas as vistas; a viagem segue para a paragem ativa seguinte. Corre depois dos desvios (que podem usar essas paragens como referência). */
+function obStrip(h,ob){const k=h.k||[];const drop=k.map(c=>!!(c&&ob.has(c)));if(!drop.some(Boolean))return h;const keep=(_,i)=>!drop[i];
+  const map=[];let n=0;drop.forEach(x=>map.push(x?-1:n++));const re=a=>a?a.map(i=>map[i]).filter(i=>i>=0):a;
+  const o=Object.assign({},h,{k:k.filter(keep),s:h.s.filter(keep),c:h.c.map(c=>Object.assign({},c,{t:c.t.filter(keep)})).filter(c=>c.t.filter(v=>v!=null).length>=2)});
+  if(h.e)o.e=h.e.filter(keep);if(h._win)o._win=h._win.filter(keep);if(h._pv)o._pv=re(h._pv);if(h._sus)o._sus=re(h._sus);return o}
+function obWrap(j){const by=new Map();for(const s of j.stops||[])for(const ln of s.ob||[]){if(!by.has(ln))by.set(ln,new Set());by.get(ln).add(s.c)}if(!by.size)return;
+  for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const ob=by.get(l.l);if(!ob||l._obw)continue;l._obw=1;const H0=l.h,cache=new WeakMap();
+    l.h=new Proxy(H0,{get:(o,t)=>{const v=o[t];if(typeof t!=='string'||!Array.isArray(v))return v;if(!cache.has(v)){const r=v.map(h=>obStrip(h,ob));cache.set(v,r.some((h,i)=>h!==v[i])?r:v)}return cache.get(v)}})}}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
     // as paragens por onde a linha passa provisoriamente passam a mostrar a linha
@@ -2224,7 +2233,7 @@ setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;cons
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
-  D=j;DU=j;sjBuild(j);dayOnly(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;sjBuild(j);dayOnly(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash);
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
