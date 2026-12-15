@@ -16,6 +16,46 @@
     ]
    },
    {
+    "tit": "Alteração de percurso noturna (obras na R. do Campo Alegre e R. Gonçalo Sampaio, Porto): desvio pela Av. da Boavista e R. António Cardoso; a 503 começa e termina no Terminal do Bom Sucesso",
+    "linhas": [
+     "200",
+     "204",
+     "500",
+     "503",
+     "902",
+     "903",
+     "1M",
+     "12M"
+    ],
+    "quando": "15 de dezembro, das 22:00 às 06:00 do dia seguinte",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-campo-alegre-/-r-goncalo-sampaio-porto"
+   },
+   {
+    "tit": "Alteração de percurso no sentido ida (obras na R. de António Aroso, Porto): pela Av. do Parque, R. de Martim Moniz, R. N.ª Sr.ª da Silva, R. Prof. Melo Adrião e R. do Jornal de Notícias",
+    "linhas": [
+     "504"
+    ],
+    "quando": "18 de dezembro, das 08:00 às 14:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-antonio-aroso-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. Senhora da Luz, Porto): pela Esplanada do Castelo, R. Coronel Raúl Peres e Av. do Brasil (202 no sentido volta, 500 no sentido ida)",
+    "linhas": [
+     "202",
+     "500"
+    ],
+    "quando": "18 de dezembro, das 10:00 às 14:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-da-luz-porto-1"
+   },
+   {
+    "tit": "Alteração de percurso noturna (obras na R. de Cedofeita, Porto): Largo do Priorado, R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro",
+    "linhas": [
+     "301"
+    ],
+    "quando": "das 21:00 de 16 de dezembro às 07:00 de 17 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-cedofeita-porto"
+   },
+   {
     "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
     "linhas": [
      "500"
