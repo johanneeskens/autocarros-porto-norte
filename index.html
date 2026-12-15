@@ -1735,8 +1735,8 @@ function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos(
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
   let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice()}));const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;const lab=k.map(()=>null);
-  const ins=(at,codes)=>{codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+' (provisória)');if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
-    const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((_,j)=>pv.add(at+j))};
+  const ins=(at,codes,np)=>{np=np||[];codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+(np.includes(cd)?'':' (provisória)'));if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
+    const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((cd,j)=>{if(!np.includes(cd))pv.add(at+j)})};
   const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
   // horas das paragens novas: entre a última servida antes e a primeira servida depois, pela distância em linha reta
   const fill=(c,from,to,a,b)=>{const pts=[];for(let i=from;i<to;i++)pts.push(i);const ga=a!=null?g2(a):null,gb=b!=null?g2(b):null;
@@ -1760,7 +1760,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.entre){const a=k.indexOf(g.entre[0]);const b=a<0?-1:k.indexOf(g.entre[1],a+1);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.includes(cd));if(!via.length)continue;
       const aff=C.filter(c=>hit(c)&&c.t[a]!=null&&c.t[b]!=null&&avInWin(g,c.t[a]));if(!aff.length)continue;any=true;
-      ins(b,via);if(g.hi)via.forEach((_,j)=>{lab[b+j]=[g.hi,g.hf]});for(const c of aff){avMais(c,b+via.length,g.mais);fill(c,b,b+via.length,a,b+via.length)}continue}
+      ins(b,via,g.nopv);if(g.hi)via.forEach((_,j)=>{lab[b+j]=[g.hi,g.hf]});for(const c of aff){avMais(c,b+via.length,g.mais);fill(c,b,b+via.length,a,b+via.length)}continue}
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
@@ -1810,7 +1810,7 @@ function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map
 // avisos em vigor que tocam numa linha ou numa paragem, para as faixas de aviso
 function avLineNotes(op,ln,d){return ((AVD&&AVD.redes&&AVD.redes[op])||[]).filter(a=>(a.linhas||[]).includes(ln)||(a.geo||[]).some(g=>g.l==='*')).map(a=>{const G=(a.geo||[]).filter(g=>g.l==='*'||(g.l||a.linhas).includes(ln));return {a,on:G.some(g=>avOnDay(g,d)),rf:G.some(g=>avOnDay(g,d)&&g.rf),full:G.some(g=>avOnDay(g,d)&&g.sup&&!g.tp&&!g.hi),geo:G.length>0}})}
 function avStopNotes(op,s,d){const out=[];for(const a of ((AVD&&AVD.redes&&AVD.redes[op])||[]))for(const g of (a.geo||[])){if(!avOnDay(g,d))continue;const L=g.l||a.linhas||[];
-  const sus=(g.ps||g.sai||[]).includes(s.c),pv=(g.via||[]).includes(s.c)||g.ini===s.c||g.fim===s.c;
+  const sus=(g.ps||g.sai||[]).includes(s.c),pv=((g.via||[]).includes(s.c)&&!(g.nopv||[]).includes(s.c))||g.ini===s.c||g.fim===s.c;
   if(sus||pv)out.push({a,g,L,pv})}return out}
 // (Daniel, 15 dez) linhas que passam provisoriamente nesta paragem (desvios dos avisos): faixa amarela «Paragem Provisória» por baixo da linha, como nas placas da STCP
 function PVSET(s,op){const S=new Set();try{op=op||(D===DU?'unir':OP);const d=xDate(Object.keys(D.lotes)[0]);for(const x of avStopNotes(op,s,d))if(x.pv)(x.L==='*'?[]:x.L).forEach(l=>S.add(l))}catch(e){}return S}
