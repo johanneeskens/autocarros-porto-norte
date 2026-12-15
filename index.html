@@ -1036,13 +1036,18 @@ const BUS='<svg class="bus" viewBox="0 0 44 52" aria-hidden="true"><rect x="3" y
 const MCODE=c=>{const m=/^([a-z]+)[:.](\d+)$/i.exec(c);return m?m[1].toUpperCase()+' - '+m[2].padStart(4,'0'):c};
 // (Daniel) linha 1 da SELUVE: todas as variantes numa só fila do postalete
 const MG=s=>{const g=[];s.l.forEach((x,j)=>{const l=lineObj(x[0]);if(l&&l.op==='SELUVE'&&String(l.n)==='1')g.push(j)});return g.length>1?g:null};
-const MLAB=(s,G)=>{const P=G.map(j=>{const [a,b]=ADEST(s.l[j][1]);const pm=/\(([^)]*)\)/.exec(a);return [a.replace(/\s*\([^)]*\)/g,'').trim(),b||(pm?pm[1]:'')]});const M=[...new Set(P.map(p=>p[0]))];const X=[...new Set(P.map(p=>p[1]).filter(Boolean))];return M.length===1?[M[0],X.join(' · ')]:[M.join(' / '),'']};
+// (Daniel, 15 dez) Terras de Trás-os-Montes e CIRCULA: os horários não têm paragens por sentido, por isso cada paragem serve os dois sentidos
+// («A - B» e «B - A») e a linha aparecia duas vezes no postalete. Agora fica uma só fila por linha (A ↔ B), com as partidas dos dois sentidos.
+const DIRNET=()=>ISNET()&&(OP==='ttm'||OP==='circula');
+const MGS=s=>{const o=[];const g=MG(s);if(g)o.push(g);if(DIRNET()){const by=new Map();s.l.forEach((x,j)=>{if(!by.has(x[0]))by.set(x[0],[]);by.get(x[0]).push(j)});for(const v of by.values())if(v.length>1)o.push(v)}return o};
+const MGOF=(s,j)=>MGS(s).find(g=>g.includes(j))||null;
+const MLAB=(s,G)=>{const R=G.map(j=>/^(.+?)\s+-\s+(.+)$/.exec(s.l[j][1]));if(R.every(Boolean)){const r=R[0];if(R.some(q=>q[1]===r[2]&&q[2]===r[1])){const E=[...new Set(R.flatMap(q=>[q[1],q[2]]))];return [E.length===2?E.join(' ↔ '):E.join(' / '),'']}return [[...new Set(R.map(q=>q[2]))].join(' / '),'']}const P=G.map(j=>{const [a,b]=ADEST(s.l[j][1]);const pm=/\(([^)]*)\)/.exec(a);return [a.replace(/\s*\([^)]*\)/g,'').trim(),b||(pm?pm[1]:'')]});const M=[...new Set(P.map(p=>p[0]))];const X=[...new Set(P.map(p=>p[1]).filter(Boolean))];return M.length===1?[M[0],X.join(' · ')]:[M.join(' / '),'']};
 // (Daniel, 13 dez) cais das centrais: s.k = [[cais, [[linha,destino]...]]...], s.kv = [[cais, nota]] (cais reservados)
 const KVN=s=>s.kv&&s.kv.length?`<p class="obs">${s.kv.map(([c,t])=>`<b>${esc(c)}</b>: ${esc(t)}`).join('<br>')}</p>`:'';
 const CAISL=s=>s.k?`<div class="caisl">${s.k.map(([c,e])=>`<span><i>${esc(String(c).replace(/^Cais\s*/,''))}</i>${esc([...new Set(e.map(x=>x[0]))].join(' · '))}</span>`).join('')}${(s.kv||[]).map(([c,t])=>`<span class="rv"><i>${esc(String(c).replace(/^Cais\s*/,''))}</i>${esc(t)}</span>`).join('')}</div>`:'';
 function aoCards(s){
   const st_=[],ot=[];s.l.forEach((x,j)=>{const l=lineObj(x[0]);((l&&l.op==='STCP')?st_:ot).push([x,j,l])});
-  const G=MG(s);if(G)for(let i=ot.length-1;i>=0;i--)if(G.includes(ot[i][1])&&ot[i][1]!==G[0])ot.splice(i,1);
+  const GS=MGS(s),GL=j=>GS.find(g=>g[0]===j),GP=j=>j===st.pl||!!(GL(j)&&GL(j).includes(st.pl));for(const G of GS)for(let i=ot.length-1;i>=0;i--)if(G.includes(ot[i][1])&&ot[i][1]!==G[0])ot.splice(i,1);
   // (Daniel) ordenar por número de linha: do 1 para cima; linhas sem número (ZP, V94, Metrobus...) no fim
   const LNUM=([x,j,l])=>{const n=String(l?l.n:x[0]);const m=/^\d+/.exec(n);return [m?+m[0]:Infinity,n.toUpperCase(),l?l.op||'':'',x[1]]};
   const LSORT=(a,b)=>{const p=LNUM(a),q=LNUM(b);return p[0]-q[0]||(isNaN(p[0]-q[0])?0:0)||p[1].localeCompare(q[1],'pt',{numeric:true})||p[2].localeCompare(q[2])||p[3].localeCompare(q[3],'pt')};
@@ -1118,13 +1123,13 @@ function aoCards(s){
     const head=`<div class="ptop">${NLOGO.has(OP)?`<img class="ulogo nlg" src="logos/net/${OP}.png" alt="${esc(NN[0])}">`:`<span class="nlogo" style="--nc:${nc};--nt:${nt}"${wh?' data-w="1"':''}>${esc(NN[0])}</span>`}</div><div class="phd"><h2>${esc(s.n)}</h2><span class="pcode">${esc(SCD(s))}</span></div>`;
     h+=`<div class="pwrap"><p class="pmeta"><span>${esc([s.f,s.m].filter(Boolean).join(' · '))}</span>${s.g?`<a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa${s.ga?' (localização aproximada)':''}</a>`:''}</p>`;
     for(const [cais,P,q,n] of PL){const cap=P.length<=6?6:9;
-      h+=`${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${P.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=ADEST(dst);return `<button class="tile" data-pl="${j}" aria-pressed="${j===st.pl}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span></button>`}).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div>${!P.length?'<p class="none" style="margin:0">Fim de linha.</p>':''}</div></div>`}
+      h+=`${cais||n>1?`<h4 class="plab">${cais?esc(cais):''}${n>1?`<small>${cais?' · ':''}placa ${q+1} de ${n}</small>`:''}</h4>`:''}<div class="pbox"><div class="pcard pu c${cap}">${head}<div class="tiles pt">${P.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=GL(j)?MLAB(s,GL(j)):ADEST(dst);return `<button class="tile" data-pl="${j}" aria-pressed="${GP(j)}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="n">${esc(l?l.n:ln)}</span><span class="d"><span class="dt">${esc(a+(b?'\n'+b:''))}</span></span></button>`}).join('')}${'<span class="tslot"></span>'.repeat(cap-P.length)}</div>${!P.length?'<p class="none" style="margin:0">Fim de linha.</p>':''}</div></div>`}
     return h+KVN(s)+'</div>';
   }
   if(ot.length||!st_.length){
     const NK=ISNET()?Object.keys(D.lotes)[0]:null;const T=NK?['',LC(NK),LT(NK),'cl']:CTH[s.m]||['','#4a4f55','#fff','cl'];const lay=T[3];
     const OC=s.dsb?[[]]:CH(ot);OC.forEach((part,pi)=>{const pl=PL(pi,OC.length);
-    const rows=s.dsb?'<div class="dsb">Desembarque</div>':`<div class="arows">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=G&&j===G[0]?MLAB(s,G):ADEST(dst);return `<button class="arow" data-pl="${j}" aria-pressed="${j===st.pl||!!(G&&j===G[0]&&G.includes(st.pl))}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="aop">${OPI(l?l.op:'')}</span><span class="ln">${esc(l?l.n:ln)}</span><span class="ds">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></button>`}).join('')||'<p class="none" style="margin:0">Fim de linha.</p>'}</div>`;
+    const rows=s.dsb?'<div class="dsb">Desembarque</div>':`<div class="arows">${part.map(([[ln,dst],j,l])=>{const k=LOTOF[ln];const [a,b]=GL(j)?MLAB(s,GL(j)):ADEST(dst);return `<button class="arow" data-pl="${j}" aria-pressed="${GP(j)}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="aop">${OPI(l?l.op:'')}</span><span class="ln">${esc(l?l.n:ln)}</span><span class="ds">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></button>`}).join('')||'<p class="none" style="margin:0">Fim de linha.</p>'}</div>`;
     const meta=`${s.f?' · '+esc(s.f):''}${s.m?' · '+esc(s.m):''}${s.g?` · <a href="https://www.google.com/maps?q=${s.g[0]},${s.g[1]}" target="_blank" rel="noopener">Ver no mapa${s.ga?' (localização aproximada)':''}</a>`:''}${pl}`.replace(/^ · /,'');
     if(lay==='mai'){
       h+=`<div class="apc mai"><div class="mh"><div class="mlogo">MAIA</div><div class="mn"><h2>${esc(s.n)}</h2><p>${esc(MCODE(s.c))}</p><p class="mm">${meta}</p></div>${BUS}<div class="mz">Zona<b>${esc(s.z||'—')}</b></div></div>${rows}</div>`;
@@ -1205,7 +1210,7 @@ function renderStop0(){
   const v=$('view');const s=(D.stops||[])[st.ps];
   document.documentElement.style.setProperty('--lc',LCOL['4']);document.documentElement.style.setProperty('--lt',LTX('4'));
   if(!s){v.innerHTML='<div class="none">Escolhe uma paragem na lista.</div>';return}
-  if(st.pl>=s.l.length)st.pl=0;const G=D!==DU?MG(s):null;if(G&&G.includes(st.pl))st.pl=G[0];
+  if(st.pl>=s.l.length)st.pl=0;const G=D!==DU?MGOF(s,st.pl):null;if(G)st.pl=G[0];
   const WQ=new Set((s.w||[]).map(x=>x[0]+'|'+x[1]));const OB=new Set(s.ob||[]);
   // (Daniel, 12 dez) postaletes: número da linha sempre a preto; nos noturnos (51XX de Matosinhos e 92XX do lote 4) fundo preto e número na cor do lote
   const NIGHT=(k,ln)=>k==='4N'||(k==='1'&&/^51\d\d$/.test(ln));
@@ -1238,7 +1243,7 @@ function renderStop0(){
       if(!d.times.length)continue;const LN=d.ln||ln,DS=d.dst||dst;
       const tm=[...d.times].sort((a,b)=>K(a)-K(b));const nx=live?tm.find(x=>K(x)>=K(n)):undefined;
       // (Daniel) letras a, b... para as partidas que não vão até ao destino do postalete
-      const dv=[],mk=new Map();d.times.forEach((x,q)=>{const g=tripDest(LN,d.d,d.ends[q],DS);if(g===dst)return;if(!dv.includes(g))dv.push(g);mk.set(x,mk.get(x)||String.fromCharCode(97+dv.indexOf(g)))});
+      const dv=[],mk=new Map();d.times.forEach((x,q)=>{const g=tripDest(LN,d.d,d.ends[q],DS);if(g===(GM&&DIRNET()?DS:dst))return;if(!dv.includes(g))dv.push(g);mk.set(x,mk.get(x)||String.fromCharCode(97+dv.indexOf(g)))});
       const RF=new Set();(d.cols||[]).forEach((c,q)=>{if(c&&c.rf)RF.add(d.times[q])});
       const by={};for(const x of tm){const hh=Math.floor(x/60);(by[hh]=by[hh]||[]).push(x)}
       const hours=Object.keys(by).map(Number).sort((p,q)=>K(p*60+59)-K(q*60+59));
