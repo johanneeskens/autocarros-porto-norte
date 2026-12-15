@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-14",
+ "atualizado": "2026-12-15",
  "redes": {
   "stcp": [
    {
@@ -719,6 +719,40 @@
    }
   ],
   "ave": [
+   {
+    "tit": "Natal e Ano Novo: sem serviço a 25/12 e 1/1; a 24 e 31/12 os últimos serviços são as partidas até às 17:15",
+    "linhas": [],
+    "quando": "24, 25 e 31 de dezembro e 1 de janeiro",
+    "url": "https://avemobilidade.pt/home",
+    "geo": [
+     {
+      "l": "*",
+      "dias": [
+       "2026-12-25",
+       "2027-01-01"
+      ],
+      "sup": true
+     },
+     {
+      "l": "*",
+      "dias": [
+       "2026-12-24",
+       "2026-12-31"
+      ],
+      "hi": "17:16",
+      "hf": "03:00",
+      "sup": true
+     }
+    ]
+   },
+   {
+    "tit": "Desvio de percurso (obras na R. José Narciso Martins da Costa e R. Manuel de Sousa Oliveira, Vila Nova do Campo), paragens próximas sem serviço",
+    "linhas": [
+     "9801"
+    ],
+    "quando": "4 de setembro a 31 de dezembro",
+    "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
+   },
    {
     "tit": "Ajustes de horário em Fafe (várias partidas passam 5 a 40 min mais tarde)",
     "linhas": [
@@ -3182,6 +3216,15 @@
    }
   ],
   "mobiave": [
+   {
+    "tit": "Desvio de percurso (obras na R. José Narciso Martins da Costa e R. Manuel de Sousa Oliveira, Vila Nova do Campo): três paragens de cada linha sem serviço",
+    "linhas": [
+     "137",
+     "411"
+    ],
+    "quando": "4 de setembro a 31 de dezembro",
+    "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
+   },
    {
     "tit": "Desvio de percurso (obras na EN513-1, Vilarinho, Santo Tirso)",
     "linhas": [
