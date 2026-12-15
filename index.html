@@ -66,7 +66,7 @@ button.avgo{cursor:pointer;color:inherit;background:none;font:700 12px/1 Barlow,
 .gnet{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.gnet button{font:600 13px/1 Barlow,sans-serif;padding:6px 10px;border-radius:999px;border:2px solid var(--c);background:transparent;color:inherit;cursor:pointer;opacity:.55}.gnet button.on{background:var(--c);color:#fff;opacity:1}.gnet button.lt{border-color:#9aa0a6}.gnet button.on.lt{color:#15171a}
 .gbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}.gbar small{color:var(--mute)}
 .busp{display:inline-grid;place-items:center;min-width:30px;height:20px;padding:0 5px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);font:700 12px/1 "Barlow",sans-serif;white-space:nowrap;box-sizing:border-box}
-.leaflet-marker-icon.busi{display:grid!important;place-items:center}.gz .busp{font-size:0;min-width:11px;width:11px;height:11px;padding:0;border-radius:50%;border-width:1.5px}.gpop{font:500 13px/1.45 "Barlow",sans-serif}.gpop .busp{box-shadow:none;border:0}
+.leaflet-marker-icon.busi{display:grid!important;place-items:center}.gz .busp{font-size:0;min-width:11px;width:11px;height:11px;padding:0;border-radius:50%;border-width:1.5px}.gsl{display:inline-block;margin:2px 0;padding:0 5px;border-radius:4px;background:#e8eaed;color:#202124;font:600 11px/1.5 system-ui}.gpop{font:500 13px/1.45 "Barlow",sans-serif}.gpop .busp{box-shadow:none;border:0}
 body.op-off .top:has(#types),body.op-off #lots,body.op-off #pvn,body.op-off #vsw,body.op-off #main,body.op-off #ligv,body.op-off #load{display:none!important}
 .lots{display:flex;gap:0;margin-top:16px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
 .lot{flex:none;border:0;background:none;padding:10px 18px 12px;cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;color:var(--mute);border-bottom:5px solid transparent}
@@ -1656,6 +1656,7 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
   for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);ch=true;if(GSEL===c)gClear()}
   if(ch)declutter(GMAP,GMK.values());
+  gStopsDraw();
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora'}
 let GROUTE=null;
 function gTripAttr(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc([x.k,x.l.l,x.t,d,ci,ri==null?'':ri].join('|'))}
@@ -1676,12 +1677,29 @@ function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!G
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${HK(p.c,x.ds)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(x.h)){GGEO.set(x.h,pathGeom(rd,P));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
   m._sk=undefined;gPopup(m,true);gFollow(m.getLatLng())}
+// (Daniel, 15 dez) paragens sempre visíveis no mapa ao vivo, sem escolher uma linha. Para não tornar o mapa lento:
+//  só a partir do zoom 14, só as que estão no ecrã (índice em quadrículas de ~2 km), desenhadas em canvas, e o balão
+//  só é criado ao tocar. Mostra as paragens das redes ligadas (as mesmas dos autocarros).
+const GSZ=14;let GSTL=null,GSKEY='';const GSIDX=new WeakMap();
+function gsIdx(ds){let I=GSIDX.get(ds);if(I)return I;I=new Map();for(const s of ds.stops||[]){if(!s.g||!s.l||!s.l.length)continue;const k=Math.floor(s.g[0]*50)+':'+Math.floor(s.g[1]*50);let a=I.get(k);if(!a)I.set(k,a=[]);a.push(s)}GSIDX.set(ds,I);return I}
+function gsPop(s,ds,op){const D0=D;D=ds;try{const ln=[...new Set(s.l.map(x=>x[0]))];const nm=NETS[op]?NETS[op][0]:op;
+  return `<div class="gpop"><b>${esc(TC(s.n))}</b><br><small>${esc(nm)} · ${esc(NETC(s.c).replace(/^[a-z]+:/,""))}${s.m?' · '+esc(s.m):''}</small><br>${ln.map(l=>`<span class="gsl">${esc(l)}</span>`).join(' ')}<br><a href="${PURL}#${HK(s.c,ds)}">🚏 Abrir paragem (horários e próximas passagens)</a></div>`}finally{D=D0}}
+function gStopsDraw(force){if(!GMAP)return;const z=GMAP.getZoom(),S=gNet(),B=GMAP.getBounds();
+  const key=z<GSZ?'off':[z,B.toBBoxString(),[...S].sort().join(','),gSetsKey()].join('|');if(!force&&key===GSKEY)return;GSKEY=key;
+  if(!GSTL){if(!GMAP.getPane('gstops')){const p=GMAP.createPane('gstops');p.style.zIndex=390}GSTL=L.layerGroup().addTo(GMAP)}
+  GSTL.clearLayers();if(z<GSZ)return;const P=B.pad(.1),s0=Math.floor(P.getSouth()*50),n0=Math.floor(P.getNorth()*50),w0=Math.floor(P.getWest()*50),e0=Math.floor(P.getEast()*50);
+  const r=z>=16?5:z>=15?4:z>=14?3:2.5;let n=0;
+  for(const [op,ds] of gSetsOp()){if(!S.has(op))continue;const I=gsIdx(ds);let col=(NETS[op]||[])[1]||'#4777ff';if(/^#f{3,6}$/i.test(col))col='#5f6368';
+    for(let a=s0;a<=n0;a++)for(let b=w0;b<=e0;b++){const A=I.get(a+':'+b);if(!A)continue;for(const s of A){if(!P.contains(s.g))continue;
+      const m=L.circleMarker(s.g,{pane:'gstops',radius:r,color:'#fff',weight:1.5,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
+      m.on('click',()=>{if(!m.getPopup())m.bindPopup(gsPop(s,ds,op),{autoPan:false});m.openPopup()});
+      if(z>=16)m.bindTooltip(esc(TC(s.n)),{direction:'top'});GSTL.addLayer(m);if(++n>=4000)return}}}}
 function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();gTick();return}
   if(OP!=='unir'&&NETDATA.has(OP))gNet().add(OP); // aberto a partir de uma rede: essa rede aparece (sem mudar a escolha guardada)
-  v.innerHTML=`<div class="gnet" id="gnet"></div><div class="gbar"><b id="gcnt">A calcular…</b><small>Autocarros simulados a partir dos horários de hoje (não é GPS). Toca num autocarro para ver o percurso da linha.</small></div><div id="gmap"></div>`;
+  v.innerHTML=`<div class="gnet" id="gnet"></div><div class="gbar"><b id="gcnt">A calcular…</b><small>Autocarros simulados a partir dos horários de hoje (não é GPS). Toca num autocarro para ver o percurso da linha. Aproxima o mapa para veres as paragens.</small></div><div id="gmap"></div>`;
   gNetBar();$('gnet').onclick=e=>{const b=e.target.closest('[data-gnet]');if(b)gNetToggle(b.dataset.gnet)};
   Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
