@@ -2854,6 +2854,117 @@
   ],
   "unir": [
    {
+    "tit": "Reforço de viagens Espinho ⇄ Porto (9058) e Espinho ⇄ Câmara de Gaia (9092) durante a greve total dos maquinistas da CP",
+    "linhas": [
+     "9058",
+     "9092"
+    ],
+    "quando": "sexta-feira, 18 de dezembro",
+    "geo": [
+     {
+      "l": [
+       "9058"
+      ],
+      "dias": [
+       "2026-12-18"
+      ],
+      "d": "^ESPINHO",
+      "rfv": "ESPINHO-VOUGA - PORTO",
+      "rfn": "greve da CP",
+      "rf": [
+       "06:22",
+       "06:42",
+       "07:08",
+       "07:22",
+       "07:38",
+       "08:02",
+       "08:20",
+       "08:40",
+       "09:08",
+       "12:50",
+       "17:12",
+       "18:08"
+      ]
+     },
+     {
+      "l": [
+       "9058"
+      ],
+      "dias": [
+       "2026-12-18"
+      ],
+      "d": "^PORTO",
+      "rfv": "PORTO \\(CAMÉLIAS\\) - ESPINHO-VOUGA",
+      "rfn": "greve da CP",
+      "rf": [
+       "07:40",
+       "08:30",
+       "13:15",
+       "16:08",
+       "16:35",
+       "16:52",
+       "17:08",
+       "17:22",
+       "17:50",
+       "18:08",
+       "18:22",
+       "18:48",
+       "19:15",
+       "19:48"
+      ]
+     },
+     {
+      "l": [
+       "9092"
+      ],
+      "dias": [
+       "2026-12-18"
+      ],
+      "d": "^ESPINHO",
+      "rfn": "greve da CP",
+      "rf": [
+       "06:20",
+       "06:42",
+       "06:58",
+       "07:12",
+       "07:28",
+       "07:42",
+       "08:00",
+       "08:24",
+       "08:45",
+       "13:10",
+       "17:35"
+      ]
+     },
+     {
+      "l": [
+       "9092"
+      ],
+      "dias": [
+       "2026-12-18"
+      ],
+      "d": "^C[ÂA]MARA",
+      "rfn": "greve da CP",
+      "rf": [
+       "07:30",
+       "08:10",
+       "13:30",
+       "16:30",
+       "16:48",
+       "17:03",
+       "17:18",
+       "17:33",
+       "17:48",
+       "18:03",
+       "18:18",
+       "18:33",
+       "19:03",
+       "19:33"
+      ]
+     }
+    ]
+   },
+   {
     "tit": "Alteração temporária de percurso entre Dispensário e Arco do Prado (pelo percurso da 904: Mouzinho de Albuquerque, José Fontana e Dr. Costa Matos)",
     "linhas": [
      "9013",
