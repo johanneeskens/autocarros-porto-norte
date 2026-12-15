@@ -802,15 +802,15 @@ function renderView(){
   const TPH=st.mode==='grid'?tripPanel(line.l,h,t):'';html+=TPH;
   // variants legend
   const vars=[];const vk=c=>c.d||'';
-  h.c.forEach(c=>{if(c.d&&!vars.includes(c.d))vars.push(c.d)});
+  h.c.forEach(c=>{if(c.d&&!c.rf&&!vars.includes(c.d))vars.push(c.d)}); // (Daniel, 15 dez) viagens de reforço: R em vez da letra
   const L=i=>String.fromCharCode(97+i%26)+(i>=26?Math.floor(i/26):'');
-  const mark=c=>c.d?L(vars.indexOf(c.d)):'';
+  const mark=c=>c.rf?'R':c.d?L(vars.indexOf(c.d)):'';const hasRF=h.c.some(c=>c.rf);
   // (Daniel, 12 dez) grelha principal só com os pontos com hora (como a STCP); a grelha completa (todas as paragens) fica escondida por cima do mapa
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const PBTN=(psI)=>psI!=null?`<a class="pl" href="${PURL}#${AP()}${HK(D.stops[psI].c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(D.stops[psI].c)} (novo separador)" aria-label="Ver todas as linhas na paragem">🚏</a>`:'';
   const gridTable=(onlyPts)=>{
     const n=nowMin(),today=isLive();
-    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${c.rf?'<b class="rfm" title="Viagem de reforço">R</b>':''}${c.sh?`<b class="shm" title="Partida ${c.sh<0?'antecipada':'atrasada'} ${Math.abs(c.sh)} min no centro de comando (era ${hm(c.t0[c.t0.findIndex(v=>v!=null)]%1440)})">${c.sh>0?'+':'−'}${Math.abs(c.sh)}</b>`:''}${mark(c)||(c.rf||c.sh?'':'&nbsp;')}</th>`).join('')}</tr></thead><tbody>`;
+    let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${c.rf?'<b class="rfm" title="Viagem de reforço">R</b>':''}${c.sh?`<b class="shm" title="Partida ${c.sh<0?'antecipada':'atrasada'} ${Math.abs(c.sh)} min no centro de comando (era ${hm(c.t0[c.t0.findIndex(v=>v!=null)]%1440)})">${c.sh>0?'+':'−'}${Math.abs(c.sh)}</b>`:''}${(c.rf?'':mark(c))||(c.rf||c.sh?'':'&nbsp;')}</th>`).join('')}</tr></thead><tbody>`;
     const ends=h.c.map(c=>{let f=-1,l=-1;c.t.forEach((v,k)=>{if(v!=null){if(f<0)f=k;l=k}});return [f,l]});
     const SV=ccHas()&&isToday()?h.c.map(c=>new Set(servedR(line.l,h,c))):null; // (Daniel, 14 dez) horas suprimidas/encurtadas no centro de comando ficam riscadas
     h.s.forEach((s,ri)=>{
@@ -832,10 +832,10 @@ function renderView(){
     h.c.forEach(c=>{const x=c.t[st.stop];if(x==null)return;const hh=Math.floor(x/60);(by[hh]=by[hh]||[]).push([x,mark(c)])});
     const hours=Object.keys(by).map(Number).sort((p,q)=>K(p*60+59)-K(q*60+59));
     if(!hours.length)html+='<div class="none">Nenhuma viagem passa nesta paragem.</div>';
-    else html+=`<div class="hrs">${hours.map(hh=>`<div class="h">${String(hh%24).padStart(2,'0')}</div><div class="m">${by[hh].sort((p,q)=>K(p[0])-K(q[0])).map(([x,m])=>{const cls=x===nxStop?'n':(today&&nxStop!=null&&K(x)<K(nxStop))?'p':'';return `<span class="${cls}">${String(x%60).padStart(2,'0')}${m?`<sup>${m}</sup>`:''}</span>`}).join('')}</div>`).join('')}</div>`;
+    else html+=`<div class="hrs">${hours.map(hh=>`<div class="h">${String(hh%24).padStart(2,'0')}</div><div class="m">${by[hh].sort((p,q)=>K(p[0])-K(q[0])).map(([x,m])=>{const cls=x===nxStop?'n':(today&&nxStop!=null&&K(x)<K(nxStop))?'p':'';return `<span class="${cls}">${String(x%60).padStart(2,'0')}${m?(m==='R'?`<sup class="rfm" title="Viagem de reforço">R</sup>`:`<sup>${m}</sup>`):''}</span>`}).join('')}</div>`).join('')}</div>`;
   }
   // (Daniel, 14 dez) legenda das letras (a, b...) logo abaixo das partidas, antes da grelha completa e do mapa
-  if(vars.length)html+=`<ul class="leg">${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
+  if(vars.length||hasRF)html+=`<ul class="leg">${hasRF?'<li><b class="rfm">R</b>Viagem de reforço</li>':''}${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
   if(hasE)html+=`<details class="gridd"${GRIDSHOW?' open':''}><summary>Todas as paragens (grelha completa)</summary>${gridTable(false)}<p class="obs">As paragens a cinzento vêm da espinha e as horas delas são estimadas pela distância entre os pontos com hora.</p></details>`;
   if(MAPT.has(line.l)||(GH&&h.k))html+=routeMap(h);
   const gn=(st.lote==='4'||st.lote==='4N')?(((D.notes||{})['4']||{})[t]||[]):[];if(gn.length)html+=`<div class="notes">Observações do lote 4<ul>${gn.map(x=>`<li>${esc(x.replace(/^-\s*/,''))}</li>`).join('')}</ul></div>`;
@@ -1238,7 +1238,7 @@ function renderStop0(){
       if(!d.times.length)continue;const LN=d.ln||ln,DS=d.dst||dst;
       const tm=[...d.times].sort((a,b)=>K(a)-K(b));const nx=live?tm.find(x=>K(x)>=K(n)):undefined;
       // (Daniel) letras a, b... para as partidas que não vão até ao destino do postalete
-      const dv=[],mk=new Map();d.times.forEach((x,q)=>{const g=tripDest(LN,d.d,d.ends[q],DS);if(g===dst)return;if(!dv.includes(g))dv.push(g);mk.set(x,mk.get(x)||String.fromCharCode(97+dv.indexOf(g)))});
+      const dv=[],mk=new Map();d.times.forEach((x,q)=>{if(d.cols&&d.cols[q]&&d.cols[q].rf)return;const g=tripDest(LN,d.d,d.ends[q],DS);if(g===dst)return;if(!dv.includes(g))dv.push(g);mk.set(x,mk.get(x)||String.fromCharCode(97+dv.indexOf(g)))});
       const RF=new Set();(d.cols||[]).forEach((c,q)=>{if(c&&c.rf)RF.add(d.times[q])});
       const by={};for(const x of tm){const hh=Math.floor(x/60);(by[hh]=by[hh]||[]).push(x)}
       const hours=Object.keys(by).map(Number).sort((p,q)=>K(p*60+59)-K(q*60+59));
