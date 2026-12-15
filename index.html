@@ -1267,6 +1267,7 @@ function renderAll(){
 const MAPT=new Set(['9207']);
 // (Daniel, 12 dez) no GitHub: mapa real OpenStreetMap com Leaflet (vendor/leaflet). No artefacto fica o esboço SVG.
 let LFP=null;
+// (Daniel, 15 dez) o círculo de precisão à volta do ponto azul ia para o canvas das sobreposições, do tamanho do mapa, por cima das paragens do mapa ao vivo: depois de carregar na Localização as paragens deixavam de responder ao toque. Agora fica num painel próprio, por baixo das paragens e sem receber toques.
 // (Daniel, 14 dez) o ponto azul é um marcador normal (divIcon): como circleMarker no markerPane criava um canvas do tamanho do mapa por cima dos autocarros, que deixavam de responder ao toque
 // (Daniel, 13 dez) botão «A minha localização» nos mapas Leaflet: centra o mapa na posição do telemóvel/computador (geolocalização do browser) e mostra-a com um ponto azul
 function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null,ac=null,wid=null,first=true;
@@ -1278,7 +1279,7 @@ function addLocate(m,before){const C=L.control({position:'topleft'});let mk=null
       if(before)before();if(mk){m.setView(mk.getLatLng(),Math.max(m.getZoom(),16))}
       first=true;a.classList.add('busy');stop();
       wid=navigator.geolocation.watchPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy||0;
-        if(!mk){ac=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.12,interactive:false}).addTo(m);mk=L.marker(ll,{icon:L.divIcon({className:'locdot',html:'<i></i>',iconSize:[22,22],iconAnchor:[11,11]}),keyboard:false,zIndexOffset:-1000}).bindTooltip('Estou aqui').addTo(m)}else{mk.setLatLng(ll);ac.setLatLng(ll).setRadius(r)}
+        if(!mk){if(!m.getPane('locacc')){const pa=m.createPane('locacc');pa.style.zIndex=380;pa.style.pointerEvents='none'}ac=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.12,interactive:false,pane:'locacc',renderer:L.svg({pane:'locacc'})}).addTo(m);mk=L.marker(ll,{icon:L.divIcon({className:'locdot',html:'<i></i>',iconSize:[22,22],iconAnchor:[11,11]}),keyboard:false,zIndexOffset:-1000}).bindTooltip('Estou aqui').addTo(m)}else{mk.setLatLng(ll);ac.setLatLng(ll).setRadius(r)}
         if(first){first=false;m.setView(ll,Math.max(m.getZoom(),16))}},
         er=>{a.classList.remove('busy');stop();if(!mk)a.classList.remove('on');alert(er.code===1?'Sem autorização para usar a localização. Permite o acesso à localização nas definições do browser para este site.':'Não foi possível obter a localização ('+(er.message||'erro')+').')},
         {enableHighAccuracy:true,maximumAge:10000,timeout:20000})});
