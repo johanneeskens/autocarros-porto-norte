@@ -662,6 +662,12 @@
   ],
   "busway": [
    {
+    "tit": "Natal e Ano Novo: a 24 e 31/12 horário de domingo (linha 19 com horário de sábado) e últimas partidas às 18:00; a 25/12 e 1/1 só funcionam as linhas 18 e 36, com horário especial",
+    "linhas": [],
+    "quando": "24, 25 e 31 de dezembro e 1 de janeiro",
+    "url": "https://busway-cira.pt/avisos/horarios/2026/horarios-natal-ano-novo-operacao-especial-2026/"
+   },
+   {
     "tit": "Férias escolares: horários de férias",
     "linhas": [],
     "quando": "16 de dezembro a 3 de janeiro",
@@ -2630,154 +2636,6 @@
     ]
    },
    {
-    "tit": "Percurso provisório por obras na N309 (Cruz de Pelo)",
-    "linhas": [
-     "109"
-    ],
-    "quando": "a partir de 20 de novembro",
-    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-109-Obras-Cruz-de-Pelo_v3.pdf"
-   },
-   {
-    "tit": "Obras em Rio Mau (Vila Verde): paragens suprimidas e desvios",
-    "linhas": [
-     "604",
-     "605",
-     "617"
-    ],
-    "quando": "13 de novembro a 13 de março",
-    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/11/AVISO-LINHA-604-605-617-Obras-Rio-Mau-Vila-Verde-1.pdf",
-    "geo": [
-     {
-      "l": [
-       "605"
-      ],
-      "de": "2026-11-13",
-      "ate": "2027-03-13",
-      "wd": [
-       1,
-       2,
-       3,
-       4,
-       5
-      ],
-      "tp": [
-       "18:30"
-      ],
-      "sai": [
-       "vv_282",
-       "vv_1017-1"
-      ],
-      "ps": [
-       "vv_1017-1",
-       "vv_281-1",
-       "vv_282",
-       "vv_284-1",
-       "vv_285",
-       "vv_287"
-      ]
-     },
-     {
-      "l": [
-       "605"
-      ],
-      "de": "2026-11-13",
-      "ate": "2027-03-13",
-      "wd": [
-       1,
-       2,
-       3,
-       4,
-       5
-      ],
-      "tp": [
-       "07:05"
-      ],
-      "sai": [
-       "vv_1017",
-       "vv_282-1"
-      ],
-      "ps": [
-       "vv_1017",
-       "vv_281",
-       "vv_282-1",
-       "vv_284",
-       "vv_285-1",
-       "vv_287-1"
-      ]
-     },
-     {
-      "l": [
-       "605"
-      ],
-      "de": "2026-11-13",
-      "ate": "2027-03-13",
-      "wd": [
-       1,
-       2,
-       3,
-       4,
-       5
-      ],
-      "tp": [
-       "12:40",
-       "14:20"
-      ],
-      "sai": [
-       "vv_282",
-       "vv_265-1"
-      ],
-      "ps": [
-       "vv_016-1",
-       "vv_027-1",
-       "vv_030-1",
-       "vv_1017-1",
-       "vv_263-1",
-       "vv_265-1",
-       "vv_266-1",
-       "vv_279-1",
-       "vv_280-1",
-       "vv_281-1",
-       "vv_282",
-       "vv_284-1",
-       "vv_285",
-       "vv_287",
-       "vv_290",
-       "vv_291-1"
-      ]
-     },
-     {
-      "l": [
-       "617"
-      ],
-      "de": "2026-11-13",
-      "ate": "2027-03-13",
-      "sai": [
-       "vv_287",
-       "vv_1017-1"
-      ],
-      "ps": [
-       "vv_1017-1",
-       "vv_287"
-      ]
-     },
-     {
-      "l": [
-       "617"
-      ],
-      "de": "2026-11-13",
-      "ate": "2027-03-13",
-      "sai": [
-       "vv_1017",
-       "vv_287-1"
-      ],
-      "ps": [
-       "vv_1017",
-       "vv_287-1"
-      ]
-     }
-    ]
-   },
-   {
     "tit": "Obras no Gerês (Zanganho–Batocas): desvios nos serviços das 06:10 e 07:30",
     "linhas": [
      "201",
@@ -2845,6 +2703,25 @@
    }
   ],
   "unir": [
+   {
+    "tit": "Alteração temporária de percurso (corte parcial na Av. Eng. Duarte Pacheco, Matosinhos): desvio no sentido Poente–Nascente e, na 5018, no sentido Senhora da Hora–Angeiras",
+    "linhas": [
+     "5001",
+     "5002",
+     "5003",
+     "5012",
+     "5013",
+     "5014",
+     "5016",
+     "5017",
+     "5018",
+     "5101",
+     "5102",
+     "5103"
+    ],
+    "quando": "21 a 23 de dezembro",
+    "url": "https://vianorbus.eu/2026/12/16/alteracao-temporaria-de-percurso-5001-5002-5003-5012-5013-5014-5016-5017-5018-5101-5102-e-5103/"
+   },
    {
     "tit": "Reforço de viagens Espinho ⇄ Porto (9058) e Espinho ⇄ Câmara de Gaia (9092) durante a greve total dos maquinistas da CP",
     "linhas": [
@@ -3215,6 +3092,32 @@
     ],
     "quando": "desde 20 de outubro, durante cerca de 120 dias",
     "url": "https://www.cm-stirso.pt/servicos/arquivo-documental/avisos-e-atos-oficiais/informacoes-avisos"
+   }
+  ],
+  "tuviana": [
+   {
+    "tit": "Paragens Avenida dos Combatentes 2 e Tribunal Judicial sem serviço nas partidas das 17:25 e 18:05",
+    "linhas": [
+     "1"
+    ],
+    "quando": "18 de dezembro (tarde)",
+    "url": "https://www.cm-viana-castelo.pt/cmvianadocastelo/uploads/document/file/9242/alteracoes_a_linha_1___18_de_dezembro__tarde_.pdf"
+   },
+   {
+    "tit": "Paragens Avenida dos Combatentes 1 e 2 e Tribunal Judicial sem serviço nas partidas das 17:20 e 18:35",
+    "linhas": [
+     "2"
+    ],
+    "quando": "18 de dezembro (tarde)",
+    "url": "https://www.cm-viana-castelo.pt/cmvianadocastelo/uploads/document/file/9240/alteracoes_a_linha_2___18_de_dezembro__tarde_.pdf"
+   },
+   {
+    "tit": "Paragens Avenida dos Combatentes 1 e 2 e Tribunal Judicial sem serviço durante todo o dia",
+    "linhas": [
+     "2"
+    ],
+    "quando": "20 de dezembro (domingo)",
+    "url": "https://www.cm-viana-castelo.pt/cmvianadocastelo/uploads/document/file/9241/alteracoes_a_linha_2___20_de_dezembro.pdf"
    }
   ]
  }
