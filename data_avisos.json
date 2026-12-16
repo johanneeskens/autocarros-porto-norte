@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-15",
+ "atualizado": "2026-12-16",
  "redes": {
   "stcp": [
    {
@@ -14,21 +14,6 @@
      41.1142,
      -8.614
     ]
-   },
-   {
-    "tit": "Alteração de percurso noturna (obras na R. do Campo Alegre e R. Gonçalo Sampaio, Porto): desvio pela Av. da Boavista e R. António Cardoso; a 503 começa e termina no Terminal do Bom Sucesso",
-    "linhas": [
-     "200",
-     "204",
-     "500",
-     "503",
-     "902",
-     "903",
-     "1M",
-     "12M"
-    ],
-    "quando": "15 de dezembro, das 22:00 às 06:00 do dia seguinte",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-campo-alegre-/-r-goncalo-sampaio-porto"
    },
    {
     "tit": "Alteração de percurso no sentido ida (obras na R. de António Aroso, Porto): pela Av. do Parque, R. de Martim Moniz, R. N.ª Sr.ª da Silva, R. Prof. Melo Adrião e R. do Jornal de Notícias",
@@ -54,73 +39,6 @@
     ],
     "quando": "das 21:00 de 16 de dezembro às 07:00 de 17 de dezembro",
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-cedofeita-porto"
-   },
-   {
-    "tit": "Alteração de percurso (obras na R. do Ouro, Porto)",
-    "linhas": [
-     "500"
-    ],
-    "quando": "15 e 16 de dezembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-do-ouro-porto",
-    "geo": [
-     {
-      "l": [
-       "500"
-      ],
-      "de": "2026-12-15",
-      "ate": "2026-12-16",
-      "hi": "00:00",
-      "hf": "06:00",
-      "sai": [
-       "BIC1",
-       "FLU2"
-      ],
-      "via": [
-       "DPV3",
-       "PLNT1",
-       "FCUP1",
-       "FLUN1",
-       "PG1",
-       "INSA1"
-      ],
-      "ps": [
-       "BIC1",
-       "CRVH2",
-       "ENCO1",
-       "FLU2",
-       "OURO1",
-       "PARR2"
-      ]
-     },
-     {
-      "l": [
-       "500"
-      ],
-      "de": "2026-12-15",
-      "ate": "2026-12-16",
-      "hi": "00:00",
-      "hf": "06:00",
-      "sai": [
-       "FLU3",
-       "BIC2"
-      ],
-      "via": [
-       "ALX2",
-       "FLUN2",
-       "FCUP2",
-       "PLNT2",
-       "DPV4"
-      ],
-      "ps": [
-       "BIC2",
-       "CRVH1",
-       "ENCO2",
-       "FLU3",
-       "OURO2",
-       "PARR1"
-      ]
-     }
-    ]
    },
    {
     "tit": "Alteração de percurso (obras na R. do Bom Sucesso, Porto)",
