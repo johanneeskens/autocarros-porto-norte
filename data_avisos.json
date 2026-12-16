@@ -2704,7 +2704,7 @@
   ],
   "unir": [
    {
-    "tit": "Passeio de Cicloturismo em Lourosa, Fiães, Lamas e Mozelos: corte da Av. Principal (EN1), R. Central, R. João Paulo II, R. do Comércio, R. do Murado, R. de Santa Maria, R. dos Corticeiros, R. do Rio, R. de Prime e outras. Desvios onde há alternativa; nas restantes, as paragens dessas ruas ficam sem serviço",
+    "tit": "Passeio de Cicloturismo em Lourosa, Fiães, Lamas e Mozelos: corte da Av. Principal (EN1), R. Central, R. João Paulo II, R. do Comércio, R. do Murado, R. de Santa Maria, R. dos Corticeiros, R. do Rio, R. de Prime e outras. Desvios por ruas próximas (alguns passam por pequenos troços do percurso da prova) e paragens dessas ruas sem serviço",
     "linhas": [
      "1408",
      "2002",
@@ -2736,9 +2736,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 3,
       "sai": [
        "smf:607",
        "smf:566"
+      ],
+      "via": [
+       "smf:1117"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2748,15 +2752,18 @@
        "1408",
        "2017",
        "2019",
-       "2023",
        "9011"
       ],
       "dias": [
        "2026-12-19"
       ],
+      "mais": 3,
       "sai": [
        "smf:458",
        "smf:1119"
+      ],
+      "via": [
+       "smf:1117"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2768,9 +2775,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 2,
       "sai": [
        "smf:458",
        "smf:852"
+      ],
+      "via": [
+       "smf:451"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2800,9 +2811,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 2,
       "sai": [
        "smf:747",
        "smf:566"
+      ],
+      "via": [
+       "smf:57"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2828,9 +2843,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 6,
       "sai": [
        "smf:832",
        "smf:852"
+      ],
+      "via": [
+       "smf:63"
       ],
       "hi": "14:00",
       "hf": "15:00"
@@ -2842,9 +2861,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 2,
       "sai": [
        "smf:202",
        "smf:202"
+      ],
+      "via": [
+       "smf:526"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2856,9 +2879,32 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 4,
+      "sai": [
+       "smf:458",
+       "smf:1119"
+      ],
+      "via": [
+       "smf:1117"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "mais": 4,
       "sai": [
        "smf:314",
        "smf:373"
+      ],
+      "via": [
+       "smf:254",
+       "smf:436"
       ],
       "hi": "14:00",
       "hf": "15:00"
@@ -2884,9 +2930,14 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 3,
       "sai": [
        "smf:314",
        "smf:566"
+      ],
+      "via": [
+       "smf:1117",
+       "smf:1327"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2916,9 +2967,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 2,
       "sai": [
        "smf:46",
        "smf:852"
+      ],
+      "via": [
+       "smf:924"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -2930,9 +2985,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 3,
       "sai": [
        "smf:747",
        "smf:202"
+      ],
+      "via": [
+       "smf:113"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -3019,6 +3078,9 @@
        "smf:1271",
        "smf:852"
       ],
+      "via": [
+       "smf:1153"
+      ],
       "hi": "14:00",
       "hf": "16:30"
      },
@@ -3057,9 +3119,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 6,
       "sai": [
        "smf:719",
        "smf:46"
+      ],
+      "via": [
+       "smf:1171"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -3071,9 +3137,14 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 5,
       "sai": [
        "smf:202",
        "smf:713"
+      ],
+      "via": [
+       "smf:1327",
+       "smf:1171"
       ],
       "hi": "14:00",
       "hf": "16:30"
@@ -3230,9 +3301,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 1,
       "sai": [
        "smf:839",
        "smf:603"
+      ],
+      "via": [
+       "smf:1342"
       ],
       "hi": "16:30",
       "hf": "20:00"
@@ -3244,9 +3319,13 @@
       "dias": [
        "2026-12-19"
       ],
+      "mais": 6,
       "sai": [
        "smf:591",
        "smf:348"
+      ],
+      "via": [
+       "smf:1208"
       ],
       "hi": "16:30",
       "hf": "20:00"
@@ -3301,7 +3380,7 @@
       ],
       "sai": [
        "smf:509",
-       "smf:406"
+       "smf:597"
       ],
       "hi": "09:00",
       "hf": "13:00"
