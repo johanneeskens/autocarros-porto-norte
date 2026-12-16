@@ -2118,7 +2118,9 @@ const CORR=[
   // Av. Fernão de Magalhães, Campo 24 de Agosto → Monte Aventino → Antas (L. Cidadão)
   [[41.1486,-8.5987],[41.1516,-8.5975],[41.1546,-8.5957],[41.1577,-8.5938],[41.1606,-8.5921],[41.1632,-8.5903],[41.1652,-8.5890]],
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão
-  [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
+  [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]],
+  // (Daniel, 16 dez) Rua 25 de Abril em Serzedo, Tv. Corvo → 25 de Abril → Agrela: no OSM está de sentido único e o OSRM dava a volta (9513 sentido Espinho)
+  [[41.0497733,-8.626145],[41.0500699,-8.6252794],[41.050259,-8.6247773],[41.0509766,-8.6232299],[41.0512142,-8.6225545],[41.0514886,-8.6203547]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
   for(let i=0;i<C.length-1;i++){const a=C[i],b=C[i+1],vx=(b[1]-a[1])*kx,vy=(b[0]-a[0])*ky,L=Math.hypot(vx,vy),wx=(p[1]-a[1])*kx,wy=(p[0]-a[0])*ky;
     const t=Math.max(0,Math.min(1,(wx*vx+wy*vy)/(L*L))),d=Math.hypot(wx-t*vx,wy-t*vy);if(!best||d<best.d)best={d,s:acc+t*L,i,t};acc+=L}if(best)best.T=acc;return best}
@@ -2160,9 +2162,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593]];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd12:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd12:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[01]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd13:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd13:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-2]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
