@@ -2704,6 +2704,625 @@
   ],
   "unir": [
    {
+    "tit": "Passeio de Cicloturismo em Lourosa, Fiães, Lamas e Mozelos: corte da Av. Principal (EN1), R. Central, R. João Paulo II, R. do Comércio, R. do Murado, R. de Santa Maria, R. dos Corticeiros, R. do Rio, R. de Prime e outras. Desvios onde há alternativa; nas restantes, as paragens dessas ruas ficam sem serviço",
+    "linhas": [
+     "1408",
+     "2002",
+     "2004",
+     "2011",
+     "2016",
+     "2017",
+     "2019",
+     "2023",
+     "2027",
+     "2028",
+     "2029",
+     "2032",
+     "2033",
+     "2043",
+     "9011"
+    ],
+    "quando": "sábado, 19 de dezembro, das 14:00 às 16:30",
+    "url": "https://cm-feira.pt/-/condicionamento-de-transito-passeio-de-cicloturismo-lourosa-fiaes-santa-maria-de-lamas-e-mozelos-19-de-dezembro-de-2026-",
+    "geo": [
+     {
+      "l": [
+       "1408",
+       "2011",
+       "2016",
+       "2019",
+       "9011"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:607",
+       "smf:566"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "1408",
+       "2017",
+       "2019",
+       "2023",
+       "9011"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:458",
+       "smf:1119"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2002"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:458",
+       "smf:852"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2002",
+       "2004",
+       "2028",
+       "2029",
+       "2033"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:919",
+       "smf:919"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2002"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:747",
+       "smf:566"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:747",
+       "smf:986"
+      ],
+      "hi": "14:00",
+      "hf": "15:00"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:832",
+       "smf:852"
+      ],
+      "hi": "14:00",
+      "hf": "15:00"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:202",
+       "smf:202"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:314",
+       "smf:373"
+      ],
+      "hi": "14:00",
+      "hf": "15:00"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:364",
+       "smf:1119"
+      ],
+      "hi": "14:00",
+      "hf": "15:00"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:314",
+       "smf:566"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "mais": 6,
+      "sai": [
+       "smf:46",
+       "smf:46"
+      ],
+      "via": [
+       "smf:1071"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2027"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:46",
+       "smf:852"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2027"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:747",
+       "smf:202"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2028"
+      ],
+      "d": "^LAMAS\\ \\(CARRASCAL\\)\\ \\-\\ ESPINHO\\-VOUGA$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "ini": "smf:1104",
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2028"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "mais": 6,
+      "sai": [
+       "smf:738",
+       "smf:8"
+      ],
+      "via": [
+       "smf:677",
+       "smf:487"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2028"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:1271",
+       "smf:583"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2028"
+      ],
+      "d": "^ESPINHO\\-VOUGA\\ \\-\\ LAMAS\\ \\(CARRASCAL\\)$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "fim": "smf:882",
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2029"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:747",
+       "smf:8"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2029"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:1271",
+       "smf:852"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2032"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:1271",
+       "smf:251"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2032"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:738",
+       "smf:8"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2043"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:719",
+       "smf:46"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2043"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:202",
+       "smf:713"
+      ],
+      "hi": "14:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:747",
+       "smf:1110"
+      ],
+      "hi": "15:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:1110",
+       "smf:852"
+      ],
+      "hi": "15:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "d": "^MOZELOS\\ \\-\\ LOUROSA\\ \\(ESC\\.\\)\\ VIA\\ SUIL\\ PARK$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "fim": "smf:657",
+      "hi": "15:00",
+      "hf": "16:30"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "d": "^LOUROSA\\ \\(ESC\\.\\)\\ \\-\\ MOZELOS\\ VIA\\ SUIL\\ PARK$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "ini": "smf:945",
+      "hi": "15:00",
+      "hf": "16:30"
+     }
+    ]
+   },
+   {
+    "tit": "4.ª São Silvestre de Lourosa: corte da R. Central, R. João Paulo II, R. do Comércio, R. das Escolas C+S e outras ruas do centro de Lourosa; paragens dessas ruas sem serviço e términos na Escola Lourosa encurtados",
+    "linhas": [
+     "2002",
+     "2004",
+     "2023",
+     "2043"
+    ],
+    "quando": "sábado, 19 de dezembro, das 15:00 às 20:00",
+    "url": "https://cm-feira.pt/-/condicionamento-de-transito-4-sao-silvestre-de-lourosa-lourosa-19-de-dezembro-de-2026-",
+    "geo": [
+     {
+      "l": [
+       "2002"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:534",
+       "smf:682"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2002"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:538",
+       "smf:1010"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:538",
+       "smf:1110"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2004"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:1110",
+       "smf:682"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "d": "^MOZELOS\\ \\-\\ LOUROSA\\ \\(ESC\\.\\)\\ VIA\\ SUIL\\ PARK$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "fim": "smf:414",
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2023"
+      ],
+      "d": "^LOUROSA\\ \\(ESC\\.\\)\\ \\-\\ MOZELOS\\ VIA\\ SUIL\\ PARK$",
+      "dias": [
+       "2026-12-19"
+      ],
+      "ini": "smf:837",
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2043"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:839",
+       "smf:603"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "2043"
+      ],
+      "dias": [
+       "2026-12-19"
+      ],
+      "sai": [
+       "smf:591",
+       "smf:348"
+      ],
+      "hi": "16:30",
+      "hf": "20:00"
+     }
+    ]
+   },
+   {
+    "tit": "Christmas Trail em Pigeiros, Lobão, Romariz e Guisande: corte da R. N.ª Sr.ª de Fátima (Guisande), R. Padre Castro e outras; paragens Estoze, Leira B e Gândara sem serviço",
+    "linhas": [
+     "2005",
+     "2044"
+    ],
+    "quando": "domingo, 20 de dezembro, a partir das 09:00 (fim estimado às 13:00)",
+    "url": "https://cm-feira.pt/-/condicionamento-de-transito-christmas-trail-pigeiros-lobao-romariz-e-guisande-20-de-dezembro-de-2026-",
+    "geo": [
+     {
+      "l": [
+       "2005",
+       "2044"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "smf:597",
+       "smf:597"
+      ],
+      "hi": "09:00",
+      "hf": "13:00"
+     },
+     {
+      "l": [
+       "2005",
+       "2044"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "smf:739",
+       "smf:739"
+      ],
+      "hi": "09:00",
+      "hf": "13:00"
+     },
+     {
+      "l": [
+       "2044"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "smf:509",
+       "smf:406"
+      ],
+      "hi": "09:00",
+      "hf": "13:00"
+     },
+     {
+      "l": [
+       "2044"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "smf:739",
+       "smf:52"
+      ],
+      "hi": "09:00",
+      "hf": "13:00"
+     }
+    ]
+   },
+   {
     "tit": "Alteração temporária de percurso (corte parcial na Av. Eng. Duarte Pacheco, Matosinhos): desvio no sentido Poente–Nascente e, na 5018, no sentido Senhora da Hora–Angeiras",
     "linhas": [
      "5001",
