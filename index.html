@@ -442,7 +442,8 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .pass.dep{animation:none;opacity:.75}.ppast{margin:0 0 6px}.ppast summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;padding:6px 0}.ppast li{opacity:.62}.ppast .tt small:first-child{margin-right:2px}
 .cut{color:#e2261c;font-size:12px;font-weight:600;white-space:nowrap}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 
-.locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}.locdot i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4)}</style>
+.locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}.locdot i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4)}.cht tr.nowr td{background:#e6f4ea;font-weight:600}#fotov details.ppast summary{cursor:pointer;margin:.4em 0;color:#5f6368}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1740,11 +1741,16 @@ function chapaOpen(ch,t){if(!CHP)return;t=t||'escolar';let rows=[];const pick=tt
   const a=rows[0].x[0],z=rows[rows.length-1].x[1],cond=rows.reduce((s,r)=>s+(r.x[1]-r.x[0]),0);const buses=[...new Set(rows.map(r=>r.bi))];const ls=[...new Set(rows.map(r=>r.x[4]))];
   const rec=frRec(rows[0].bi);
   let h=`<div class="fbox"><button class="fx" aria-label="Fechar">✕</button><b>Chapa ${esc(ch)}</b> <small>· ${esc(xi_?'reforço de '+xi_.split('-').reverse().join('/'):(TNOME[t]||t))}</small><br><small>${H2(a)} – ${H2(z)} · turno ${Math.floor((z-a)/60)}h${String(Math.round(z-a)%60).padStart(2,'0')} · ${Math.floor(cond/60)}h${String(Math.round(cond)%60).padStart(2,'0')} a conduzir · ${rows.length} viagens · linhas ${ls.map(esc).join(', ')}${rec?' · recolha de '+esc(rec.n):''}</small>
-  <table class="cct cht"><thead><tr><th>Partida</th><th>Chegada</th><th>Linha</th><th>Sentido</th><th>Autocarro</th></tr></thead><tbody>`;
-  let prev=null;for(const r of rows){const b=CHP.b[r.bi];const k=lof[r.x[4]];const ln=k?`<a href="${PURL}#l${k}-${encodeURIComponent(r.x[4])}" target="_blank" rel="noopener"><span class="gsl">${esc(r.x[4])}</span></a>`:`<span class="gsl">${esc(r.x[4])}</span>`;
+`;
+  // (Daniel, 17 dez) como nas passagens: hoje, as viagens que já acabaram ficam em «Viagens anteriores» (fechado) e a que está a decorrer fica marcada
+  const _nd=new Date();let _nm=_nd.getHours()*60+_nd.getMinutes();if(_nm<180)_nm+=1440;let _hoje=false;try{const _lo=CHP.b[rows[0].bi][5];_hoje=xi_?xi_===localISO(new Date(_nd.getTime()-180*60000)):String(frPer(new Date(_nd.getTime()-180*60000),_lo)).split('@')[0]===t0_}catch(e){}
+  const _np=_hoje?rows.filter(r=>r.x[1]<=_nm).length:0;
+  const _th=`<table class="cct cht"><thead><tr><th>Partida</th><th>Chegada</th><th>Linha</th><th>Sentido</th><th>Autocarro</th></tr></thead><tbody>`;
+  if(_np)h+=`<details class="ppast"><summary>${_np===rows.length?'Chapa terminada · ':''}Viagens anteriores (${_np})</summary>${_th}`;else h+=_th;
+  let prev=null,_i=0;for(const r of rows){if(_np&&_i===_np){h+=`</tbody></table></details>${_th}`;prev=null}_i++;const b=CHP.b[r.bi];const k=lof[r.x[4]];const ln=k?`<a href="${PURL}#l${k}-${encodeURIComponent(r.x[4])}" target="_blank" rel="noopener"><span class="gsl">${esc(r.x[4])}</span></a>`:`<span class="gsl">${esc(r.x[4])}</span>`;
     if(prev!=null&&r.bi!==prev)h+=`<tr class="chtr"><td colspan="5"><small>🔁 troca de autocarro</small></td></tr>`;prev=r.bi;
-    h+=`<tr><td>${H2(r.x[0])}</td><td>${H2(r.x[1])}</td><td>${ln}</td><td><small>${esc(dirOf(r.x[4],r.x[0]))}</small></td><td><small>Nº ${esc(b[0])}<br>${esc(b[1]||'')}${fotoLn(b[1])}</small></td></tr>`}
-  h+=`</tbody></table>${buses.length>1?`<small>${buses.length} autocarros nesta chapa (troca só com intervalo de 30 min ou mais).</small>`:''}</div>`;d.innerHTML=h}
+    const _ag=_hoje&&r.x[0]<=_nm&&_nm<r.x[1];h+=`<tr${_ag?' class="nowr" title="A decorrer agora"':''}><td>${_ag?'🚌 ':''}${H2(r.x[0])}</td><td>${H2(r.x[1])}</td><td>${ln}</td><td><small>${esc(dirOf(r.x[4],r.x[0]))}</small></td><td><small>Nº ${esc(b[0])}<br>${esc(b[1]||'')}${fotoLn(b[1])}</small></td></tr>`}
+  h+=`</tbody></table>${_np===rows.length?'</details>':''}${buses.length>1?`<small>${buses.length} autocarros nesta chapa (troca só com intervalo de 30 min ou mais).</small>`:''}</div>`;d.innerHTML=h}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.chapaa');if(!a)return;e.preventDefault();e.stopPropagation();chapaOpen(a.dataset.ch,a.dataset.t)},true);
 const fotoURL=m=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(String(m||'').replace(/\s+/g,' ').trim());
 const fotoLn=m=>m?` · <a class="fotoa" data-mod="${esc(m)}" href="${fotoURL(m)}" target="_blank" rel="noopener">📷 fotos</a>`:'';
