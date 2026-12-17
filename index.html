@@ -1680,7 +1680,7 @@ function gTripURL(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x
 // Ao desselecionar volta à vista que estava antes (o mapa da rede).
 let GVIEW=null,GFPAN=false;
 function gFollow(pos){if(!GMAP)return;const c=GMAP.getCenter(),pt=GMAP.latLngToContainerPoint(pos),sz=GMAP.getSize();if(Math.abs(pt.x-sz.x/2)<2&&Math.abs(pt.y-sz.y/2)<2)return;GFPAN=true;GMAP.panTo(pos,{animate:true,duration:.8})}
-function gClear(keep){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup();if(!keep&&GVIEW&&GMAP){const v=GVIEW;GVIEW=null;GMAP.setView(v[0],v[1])}}
+function gClear(keep){if(typeof FRLINE!=='undefined'&&FRLINE){FRLINE.remove();FRLINE=null;FRSEL=null}GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup();if(!keep&&GVIEW&&GMAP){const v=GVIEW;GVIEW=null;GMAP.setView(v[0],v[1])}}
 // (Daniel, 13 dez) o balão abre ao selecionar e de novo em cada paragem a que o autocarro chega; fecha sozinho ao fim de 6 s
 let GPT=null;
 function gPopup(m,op){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
@@ -1756,7 +1756,16 @@ function frPlanC(bi,per){const k=per+'|'+bi;let p=FRPL.get(k);if(!p){p=frPlan(bi
 function frState(bi,d,tn){const lote=CHP.b[bi][5];
   if(tn<300){const y=new Date(d);y.setDate(y.getDate()-1);const py=frPer(y,lote),P=frPlanC(bi,py),t=tn+1440;const last=P[P.length-1];if(P.length>1&&P[P.length-2].b>t){const s=P.find(x=>t>=x.a&&t<x.b);if(s)return {s,t,per:py}}}
   const per=frPer(d,lote),P=frPlanC(bi,per);const s=P.find(x=>tn>=x.a&&tn<x.b)||P[P.length-1];return {s,t:tn,per}}
-function frPos(st){const s=st.s;if(s.k==='fs'&&s.p1){const f=Math.max(0,Math.min(1,(st.t-s.a)/Math.max(1,s.b-s.a)));return [s.p0[0]+(s.p1[0]-s.p0[0])*f,s.p0[1]+(s.p1[1]-s.p0[1])*f]}return s.p0}
+// (Daniel, 17 dez) os FS andam pela estrada: traçado OSRM entre a recolha e o terminal (o mesmo das viagens, com cache no browser), pedido só para os que estão à vista
+const FRRD=new Map();let FRQ=[],FRQRUN=false;
+function frPoly(pp){const cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+FRKM(pp[i-1],pp[i]));return {pp,cum,L:cum[cum.length-1]}}
+function frRoad(a,b,ask){const k=a.join(',')+'|'+b.join(',');let r=FRRD.get(k);if(r!==undefined)return r;let c=null;try{c=roadCached([a,b])}catch(e){}if(c&&c.length>1){r=frPoly(c);FRRD.set(k,r);return r}
+  if(ask&&!FRQ.some(x=>x.k===k)){FRQ.push({k,a,b});frQ()}return null}
+async function frQ(){if(FRQRUN)return;FRQRUN=true;try{while(FRQ.length){const x=FRQ.shift();if(FRRD.has(x.k))continue;try{const rd=await roadPath([x.a,x.b]);FRRD.set(x.k,rd&&rd.length>1?frPoly(rd):null)}catch(e){FRRD.set(x.k,null)}}}finally{FRQRUN=false}}
+function frAt(g,f){const t=g.L*f;let i=1;while(i<g.cum.length-1&&g.cum[i]<t)i++;const a=g.pp[i-1],b=g.pp[i],q=(t-g.cum[i-1])/Math.max(1e-9,g.cum[i]-g.cum[i-1]);return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]}
+function frPos(st,road){const s=st.s;if(s.k==='fs'&&s.p1){const f=Math.max(0,Math.min(1,(st.t-s.a)/Math.max(1,s.b-s.a)));
+  if(road){const g=frRoad(s.p0,s.p1,true);if(g&&g.L>0)return frAt(g,f);if(g===undefined||!FRRD.has(s.p0.join(',')+'|'+s.p1.join(',')))return null/* ainda sem traçado: só aparece quando souber a estrada */}
+  return [s.p0[0]+(s.p1[0]-s.p0[0])*f,s.p0[1]+(s.p1[1]-s.p0[1])*f]}return s.p0}
 const frNome=bi=>{const b=CHP.b[bi];return `Nº ${b[0]!=null?b[0]:'?'}${b[3]?' · '+b[3]:''}`};
 const frSt=(st)=>{const s=st.s;return s.k==='rec'?'🅿️ Parado na recolha':s.k==='fs'?`FS · a caminho ${s.to==='recolha'?'da recolha':'do terminal'}${s.l?' (linha '+esc(s.l)+')':''}`:s.k==='term'?`⏸ À espera no terminal${s.nx?' · próxima: '+esc(s.nx[4])+' às '+hm(s.nx[0]%1440):''}`:`🚌 Em serviço na linha ${esc(s.l)} (chapa ${esc(s.ch)})`};
 // ---------- separador «Frota» ----------
@@ -1786,17 +1795,23 @@ function renderFR(){const v=$('frv');if(!v||v.hidden)return;if(!CHP||!CHP.b||!CH
   const qi=$('frq');if(qi)qi.oninput=()=>{FRF.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const p=qi.selectionStart;renderFR();const n2=$('frq');if(n2){n2.focus();n2.setSelectionRange(p,p)}},250)}}
 setInterval(()=>{if(document.body.classList.contains('fr')&&!(document.activeElement&&document.activeElement.id==='frq'))renderFR()},60000);
 // ---------- mapa ao vivo: autocarros fora das viagens (recolha, FS, à espera no terminal) ----------
-let FRMK=new Map(),FRRM=null;window.FRDBG=()=>({CHP,frState,frPlan,GMAP});
+let FRMK=new Map(),FRRM=null,FRSEL=null,FRLINE=null;
+// (Daniel, 17 dez) tocar num autocarro em FS (ou à espera) desenha o percurso pela estrada entre a recolha e o terminal (ou de volta)
+function frShowRoute(m,upd){const s=m._st;if(!s||!GMAP)return;if(!upd){if(FRLINE){FRLINE.remove();FRLINE=null}FRSEL=m}
+  let pp=null;if(s.k==='fs'&&s.p1){const g=frRoad(s.p0,s.p1,true);pp=g?g.pp:null;if(!pp&&!upd){setTimeout(()=>{if(FRSEL===m)frShowRoute(m,true)},1500)}}
+  if(pp&&!FRLINE)FRLINE=L.polyline(pp,{color:'#3c4043',weight:5,opacity:.75,dashArray:'8 8'}).addTo(GMAP);else if(pp&&FRLINE&&upd)FRLINE.setLatLngs(pp)}
+window.FRDBG=()=>({CHP,frState,frPlan,GMAP});
 function frPill(t,cls){const w=Math.max(30,String(t).length*8+14);return L.divIcon({className:'busi',html:`<span class="busp ${cls}">${esc(t)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
 function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet().has('unir');const d=new Date(),tn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const seen=new Set();let n=0;const parked=new Map();
   if(on)CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const st=frState(bi,d,tn);const s=st.s;
     if(s.k==='trip'){if(drawn.has(String(b[0])))return;/* viagem ainda não começou no mapa (atraso à partida): fica no terminal */st.s={k:'term',p0:s.p0,l:s.l,nx:s.tr}}else if(s.k!=='rec')n++
     if(st.s.k==='rec'){const R=frRec(bi);if(R){const a=parked.get(R.n)||{R,l:[]};a.l.push(bi);parked.set(R.n,a)}return}
-    const pos=frPos(st);if(!pos)return;if(bounds&&!bounds.contains(pos))return;const key='b'+bi;seen.add(key);
+    let pos=frPos(st);if(!pos)return;if(bounds&&!bounds.contains(pos))return;if(st.s.k==='fs'){pos=frPos(st,true);if(!pos)return}const key='b'+bi;seen.add(key);
     const fs=st.s.k==='fs',lab=fs?'FS':st.s.l||'⏸';let m=FRMK.get(key);
     const tip=`<b>${frNome(bi)}</b> · ${esc(b[1]||'')}<br>${frSt(st)}`;
-    if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}});
-  for(const [k,m] of FRMK)if(!seen.has(k)){m.remove();FRMK.delete(k)}
+    if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;m.on('click',e=>{L.DomEvent.stopPropagation(e);frShowRoute(m)});FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}
+    m._st=st.s;if(FRSEL===m)frShowRoute(m,true)});
+  for(const [k,m] of FRMK)if(!seen.has(k)){m.remove();FRMK.delete(k);if(FRSEL===m){FRSEL=null;if(FRLINE){FRLINE.remove();FRLINE=null}}}
   // recolhas: um marcador por recolha, com os autocarros que lá estão parados
   if(!FRRM){FRRM=new Map()}
   for(const r of (CHP.r||[])){const a=parked.get(r[0]);const cnt=a?a.l.length:0;let m=FRRM.get(r[0]);
