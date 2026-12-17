@@ -3859,6 +3859,26 @@
     ]
    },
    {
+    "tit": "Atrasos: Caravana de Motas da Vila Natal de Sobrado (Valongo), com trânsito condicionado à passagem na R. de São João de Sobrado, R. de Santo André, R. Dona Maria II, R. de D. João I, R. de Fijós, R. da Gandra, R. Central da Lomba e outras ruas de Sobrado, e trânsito cortado no Largo do Passal. Sem percurso alternativo: as viagens podem esperar que a caravana passe",
+    "linhas": [
+     "7003",
+     "7004",
+     "7006",
+     "7008",
+     "7014",
+     "7309",
+     "7333"
+    ],
+    "quando": "domingo, 20 de dezembro, das 18:00 às 20:00",
+    "url": "https://www.cm-valongo.pt/diretorio-servicos/comunicacao/alertas-e-avisos/noticia-72/condicionamento-a-circulacao-automovel-vila-natal-sobrado-caravana-de-motas",
+    "zona": [
+     41.195,
+     -8.475,
+     41.228,
+     -8.445
+    ]
+   },
+   {
     "tit": "Alteração temporária de percurso (corte parcial na R. Prof. António Rocha); o desvio só vem no mapa do aviso",
     "linhas": [
      "6009"
