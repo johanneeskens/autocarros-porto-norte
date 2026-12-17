@@ -3859,7 +3859,7 @@
     ]
    },
    {
-    "tit": "Atrasos: Caravana de Motas da Vila Natal de Sobrado (Valongo), com trânsito condicionado à passagem na R. de São João de Sobrado, R. de Santo André, R. Dona Maria II, R. de D. João I, R. de Fijós, R. da Gandra, R. Central da Lomba e outras ruas de Sobrado, e trânsito cortado no Largo do Passal. Sem percurso alternativo: as viagens podem esperar que a caravana passe",
+    "tit": "Caravana de Motas da Vila Natal de Sobrado (Valongo): trânsito condicionado na R. de São João de Sobrado, R. de Santo André, R. Dona Maria II, R. de D. João I, R. Central da Lomba e outras ruas de Sobrado, e cortado no Largo do Passal. As viagens que passariam em Sobrado durante a caravana não entram em Sobrado e dão a volta antes: do lado de Valongo na rotunda de Balselhas (paragem Balselhas (Outeiro do Moinho)); do lado de Lordelo em Lordelo (Barracão); a 7003, do lado da Codiceira, na Escola Profissional de Valongo. A 7008, a 7333, a 7309 (sentido Paços de Ferreira) e a 7003 ficam divididas em duas; a 7004, a 7006, a 7014 e a 7309 (sentido Susão) só fazem a parte de Valongo. Paragens de Sobrado sem serviço",
     "linhas": [
      "7003",
      "7004",
@@ -3876,6 +3876,204 @@
      -8.475,
      41.228,
      -8.445
+    ],
+    "geo": [
+     {
+      "l": [
+       "7003"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:559"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7003"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:558",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7004"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:134",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7004"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:456"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7006"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:178",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7006"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:41"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7008"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:197",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7008"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:345"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7014"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:178",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7014"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:41"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7309"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:178",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7309"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:345"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7333"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:197",
+       "vlg:219"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     },
+     {
+      "l": [
+       "7333"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "sai": [
+       "vlg:220",
+       "vlg:345"
+      ],
+      "hi": "18:00",
+      "hf": "20:00"
+     }
     ]
    },
    {
