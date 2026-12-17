@@ -1657,7 +1657,7 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
   try{for(const x of GTRIPS.T){const kp=x.c===GSEL||x.c===GWANT;if(!kp&&!S.has(x.op))continue;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;D=x.ds;
     let p=GPLAN.get(x.c);if(p&&p.mn!==mn)p=null;
     // fora do ecrã: só conta (pelo plano, se já houver, senão pelo horário) e não mexe em nada
-    if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr)n++;continue}}
+    if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr){n++;/* (Daniel, 17 dez) a viagem já saiu, mas fora do ecrã: o autocarro não pode ficar "à espera" no terminal */if(x.op==='unir'){const bb=busOf(x.l.l,x.t,x.h,x.c,x.ds);if(bb&&bb.nf!=null)GDRAWN.add(String(bb.nf))}}continue}}
     if(!p)p=gPlan(x,mn);const {T,P,per}=p;if(!T)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;n++;const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
     let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));let red=false;if(G){let u=f;if(!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}
@@ -1840,7 +1840,7 @@ let FRMK=new Map(),FRRM=null,FRSEL=null,FRLINE=null;
 function frShowRoute(m,upd){const s=m._st;if(!s||!GMAP)return;if(!upd){if(FRLINE){FRLINE.remove();FRLINE=null}FRSEL=m}
   let pp=null;if(s.k==='fs'&&s.p1){const g=frRoad(s.p0,s.p1,true);pp=g?g.pp:null;if(!pp&&!upd){setTimeout(()=>{if(FRSEL===m)frShowRoute(m,true)},1500)}}
   if(pp&&!FRLINE)FRLINE=L.polyline(pp,{color:'#3c4043',weight:5,opacity:.75,dashArray:'8 8'}).addTo(GMAP);else if(pp&&FRLINE&&upd)FRLINE.setLatLngs(pp)}
-window.FRDBG=()=>({CHP,frState,frPlan,GMAP});
+window.FRDBG=()=>({CHP,frState,frPlan,GMAP,DU,busOf});
 function frPill(t,cls){const w=Math.max(30,String(t).length*8+14);return L.divIcon({className:'busi',html:`<span class="busp ${cls}">${esc(t)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
 function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet().has('unir');const d=new Date(),tn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const seen=new Set();let n=0;const parked=new Map();
   if(on)CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const st=frState(bi,d,tn);const s=st.s;
