@@ -51,14 +51,14 @@
       "hi": "22:00",
       "hf": "06:00",
       "sai": [
-       "CALE",
-       "CALE"
+       "CALE1",
+       "CALE1"
       ],
       "via": [
        "GONS2"
       ],
       "ps": [
-       "CALE"
+       "CALE1"
       ]
      },
      {
@@ -71,14 +71,14 @@
       "hi": "22:00",
       "hf": "06:00",
       "sai": [
-       "1BS3",
-       "1BS3"
+       "BBS2",
+       "BBS2"
       ],
       "via": [
-       "BS8"
+       "BSUC1"
       ],
       "ps": [
-       "1BS3"
+       "BBS2"
       ]
      }
     ]
@@ -103,14 +103,14 @@
       "hf": "06:00",
       "sai": [
        "RBVM1",
-       "JM1"
+       "JMAS1"
       ],
       "via": [
        "GONS1"
       ],
       "ps": [
        "RBVM1",
-       "JM1"
+       "JMAS1"
       ]
      }
     ]
@@ -130,15 +130,15 @@
       "de": "2026-12-10",
       "sai": [
        "BMAF1",
-       "NVT"
+       "NVT1"
       ],
       "via": [
-       "MEA",
-       "FBC1"
+       "MEA1",
+       "FBC2"
       ],
       "ps": [
        "BMAF1",
-       "NVT",
+       "NVT1",
        "SRC1"
       ]
      }
@@ -173,10 +173,10 @@
       "de": "2026-12-04",
       "entre": [
        "CHP1",
-       "HG3"
+       "HGAI1"
       ],
       "via": [
-       "1CVC1",
+       "TCVC1",
        "DISP2",
        "TRBG2"
       ]
@@ -187,11 +187,11 @@
       ],
       "de": "2026-12-04",
       "entre": [
-       "HG3",
-       "CMG3"
+       "HGAI1",
+       "CMG1"
       ],
       "via": [
-       "1DSRR1"
+       "DSRR2"
       ]
      }
     ]
@@ -233,15 +233,15 @@
       ],
       "d": "BOLH[AÃ]O$",
       "sai": [
-       "AL1",
-       "JN4"
+       "AAL8",
+       "JNOT2"
       ],
       "via": [
        "SDB5"
       ],
       "ps": [
-       "AL1",
-       "JN4",
+       "AAL8",
+       "JNOT2",
        "TRD1"
       ]
      },
@@ -283,7 +283,7 @@
        "501"
       ],
       "d": "^AV",
-      "ini": "CMO"
+      "ini": "CMO1"
      },
      {
       "dias": [
@@ -413,7 +413,7 @@
        "906"
       ],
       "d": "^TRINDADE",
-      "ini": "SBNT"
+      "ini": "SBNT4"
      },
      {
       "dias": [
@@ -452,11 +452,11 @@
       ],
       "d": "^TRINDADE",
       "sai": [
-       "AL3",
-       "AL3"
+       "AAL10",
+       "AAL10"
       ],
       "ps": [
-       "AL3"
+       "AAL10"
       ]
      },
      {
@@ -619,11 +619,11 @@
       ],
       "de": "2026-11-12",
       "sai": [
-       "AMRQ3",
-       "AMRQ3"
+       "AMRQ1",
+       "AMRQ1"
       ],
       "ps": [
-       "AMRQ3"
+       "AMRQ1"
       ]
      },
      {
