@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-16",
+ "atualizado": "2026-12-17",
  "redes": {
   "stcp": [
    {
@@ -31,14 +31,6 @@
     ],
     "quando": "18 de dezembro, das 10:00 às 14:00",
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-da-luz-porto-1"
-   },
-   {
-    "tit": "Alteração de percurso noturna (obras na R. de Cedofeita, Porto): Largo do Priorado, R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro",
-    "linhas": [
-     "301"
-    ],
-    "quando": "das 21:00 de 16 de dezembro às 07:00 de 17 de dezembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-cedofeita-porto"
    },
    {
     "tit": "Alteração de percurso (obras na R. do Bom Sucesso, Porto)",
