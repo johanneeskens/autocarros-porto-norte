@@ -1668,6 +1668,8 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     if(!p)p=gPlan(x,mn);const {T,P,per}=p;if(!T)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;n++;const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
     let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos));let red=false;if(G){let u=f;if(!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}
+    // (Daniel, 18 dez) já em viagem mas fora do ecrã: conta como desenhado, senão aparecia também "à espera" no terminal de origem
+    if(x.op==='unir'){const bb=busOf(x.l.l,x.t,x.h,x.c,x.ds);if(bb&&bb.nf!=null)GDRAWN.add(String(bb.nf))}
     if(!kp&&(pos[0]<vs||pos[0]>vn||pos[1]<vw||pos[1]>ve))continue;
     const dd=per?Math.round(per[P[j1].ri]||0):0,dst=p.dst;
     const info={x,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null,sem:red};on.add(x.c);
