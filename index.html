@@ -1804,9 +1804,16 @@ function frPlan(bi,per){const tr=frV(per).get(bi),R=frRec(bi);const out=[];if(!R
     const y=tr[i+1];if(!y){const t=FRTT(d,R.g);out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+t,b:1e9,k:'rec',p0:R.g});break}
     const o1=frTm(y[2])||d,gap=y[0]-x[1],tb=FRTT(d,R.g),ti=FRTT(R.g,o1);
     if(gap>=60+tb+ti){out.push({a:x[1],b:x[1]+tb,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+tb,b:y[0]-ti-5,k:'rec',p0:R.g});out.push({a:y[0]-ti-5,b:y[0]-5,k:'fs',p0:R.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
-    else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));out.push({a:x[1],b:y[0]-t,k:'term',p0:d,l:x[4],nx:y});out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}
-    else out.push({a:x[1],b:y[0],k:'term',p0:d,l:y[4],nx:y})}
+    else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));frEspera(out,x[1],y[0]-t,d,x[4],y);out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}
+    else frEspera(out,x[1],y[0],d,y[4],y)}
   return out}
+// (Daniel, 18 dez) nas Camélias e no Jardim do Morro só há uns 20 lugares: quem tem de esperar 30 min ou mais vai fazer o tempo de suporte
+//  no parque de Gaia (Plus Code 8CHH49QX+892) e volta ao terminal 3 min antes da partida
+const FRSUP={g:[41.1382625,-8.6016094],n:'parque de Gaia',hubs:[[41.1438,-8.6074],[41.13571,-8.60808]]};
+function frEspera(out,a,b,p,l,nx){const hub=FRSUP.hubs.some(h=>FRKM(h,p)<0.4),t=FRTT(p,FRSUP.g);
+  if(!hub||b-a<30||b-a<2*t+8){out.push({a,b,k:'term',p0:p,l,nx});return}
+  out.push({a,b:a+t,k:'fs',p0:p,p1:FRSUP.g,to:'suporte',l});out.push({a:a+t,b:b-t-3,k:'term',sup:1,p0:FRSUP.g,l,nx});
+  out.push({a:b-t-3,b:b-3,k:'fs',p0:FRSUP.g,p1:p,to:'terminal',l});out.push({a:b-3,b,k:'term',p0:p,l,nx})}
 const FRPL=new Map();
 function frPlanC(bi,per){const k=per+'|'+bi;let p=FRPL.get(k);if(!p){p=frPlan(bi,per);FRPL.set(k,p)}return p}
 // estado de um autocarro agora (minutos desde a meia-noite de hoje); de madrugada continua o serviço da véspera
@@ -1824,7 +1831,7 @@ function frPos(st,road){const s=st.s;if(s.k==='fs'&&s.p1){const f=Math.max(0,Mat
   if(road){const g=frRoad(s.p0,s.p1,true);if(g&&g.L>0)return frAt(g,f);if(g===undefined||!FRRD.has(s.p0.join(',')+'|'+s.p1.join(',')))return null/* ainda sem traçado: só aparece quando souber a estrada */}
   return [s.p0[0]+(s.p1[0]-s.p0[0])*f,s.p0[1]+(s.p1[1]-s.p0[1])*f]}return s.p0}
 const frNome=bi=>{const b=CHP.b[bi];return `Nº ${b[0]!=null?b[0]:'?'}${b[3]?' · '+b[3]:''}`};
-const frSt=(st)=>{const s=st.s;return s.k==='rec'?'🅿️ Parado na recolha':s.k==='fs'?`FS · a caminho ${s.to==='recolha'?'da recolha':'do terminal'}${s.l?' (linha '+esc(s.l)+')':''}`:s.k==='term'?`⏸ À espera no terminal${s.nx?' · próxima: '+esc(s.nx[4])+' às '+hm(s.nx[0]%1440):''}`:`🚌 Em serviço na linha ${esc(s.l)} (chapa ${esc(s.ch)})`};
+const frSt=(st)=>{const s=st.s;return s.k==='rec'?'🅿️ Parado na recolha':s.k==='fs'?`FS · a caminho ${s.to==='recolha'?'da recolha':s.to==='suporte'?'do '+FRSUP.n+' (tempo de suporte)':'do terminal'}${s.l?' (linha '+esc(s.l)+')':''}`:s.k==='term'?`⏸ ${s.sup?'Tempo de suporte no '+FRSUP.n:'À espera no terminal'}${s.nx?' · próxima: '+esc(s.nx[4])+' às '+hm(s.nx[0]%1440):''}`:`🚌 Em serviço na linha ${esc(s.l)} (chapa ${esc(s.ch)})`};
 // ---------- separador «Frota» ----------
 let FRF={d:null,op:'',rec:'',lote:'',est:'',q:''};
 function openFR(){if(D===DA)return;const B=document.body.classList;B.remove('mapa');B.remove('cc');B.remove('av');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;B.add('fr');renderLots();const v=$('frv');v.hidden=false;
