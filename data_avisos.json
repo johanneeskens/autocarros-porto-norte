@@ -1,7 +1,96 @@
 {
- "atualizado": "2026-12-17",
+ "atualizado": "2026-12-18",
  "redes": {
   "stcp": [
+   {
+    "tit": "Corrida de São Silvestre do Porto: desvios e términos encurtados na Baixa (09:00–14:00, 14:00–16:30 e 16:30–22:00). Das 16:30 às 22:00: 200/207 terminam na Pr. da Galiza; 201/208/501/507/601 no Bom Sucesso; 206/304/600/603/605 no Covelo; 300/301 só entre a Rotunda da Boavista e o Campo 24 de Agosto; 305/401/800/700/801 no Campo 24 de Agosto; 402/805/701/702/703/806 na paragem Combatentes; 500 na Cordoaria; 202/602 na Av. da França; 901/906 na Via da Misericórdia; 904/905 no Quartel da Serra do Pilar; 203 e elétrico 22 suprimidos",
+    "linhas": [
+     "200",
+     "201",
+     "202",
+     "203",
+     "206",
+     "207",
+     "208",
+     "300",
+     "301",
+     "304",
+     "305",
+     "400",
+     "401",
+     "402",
+     "500",
+     "501",
+     "507",
+     "600",
+     "601",
+     "602",
+     "603",
+     "605",
+     "700",
+     "701",
+     "702",
+     "703",
+     "800",
+     "801",
+     "805",
+     "806",
+     "901",
+     "904",
+     "905",
+     "906"
+    ],
+    "quando": "domingo, 20 de dezembro, das 09:00 às 22:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-corrida-s-silvestre-porto"
+   },
+   {
+    "tit": "Alteração de percurso (obras na R. da Bélgica, V. N. Gaia): no sentido Lavadores termina na R. de Jorge Dias; no sentido Casa da Música começa na R. de Jorge Dias e segue pela R. do Calisto e R. da Bélgica",
+    "linhas": [
+     "902"
+    ],
+    "quando": "20 e 21 de dezembro, das 09:00 às 17:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
+    "geo": [
+     {
+      "l": [
+       "902"
+      ],
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00",
+      "d": "LAVADORES \\(PRAIA\\)$",
+      "fim": "JGD1"
+     },
+     {
+      "l": [
+       "902"
+      ],
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00",
+      "d": "^LAVADORES",
+      "ini": "JGD2"
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso no sentido volta (obras na R. da Vilarinha, Porto): pela R. do Jornal de Notícias, R. de Angola e Av. Dr. Antunes Guimarães",
+    "linhas": [
+     "504"
+    ],
+    "quando": "21 de dezembro, das 10:00 às 16:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-da-vilarinha-porto"
+   },
+   {
+    "tit": "Alteração de percurso no sentido ida (obras na Av. O Comércio de Leixões, Matosinhos): pela Av. Eng. Duarte Pacheco, Pr. Guilhermina Suggia, R. Silva Cunha, R. da Misericórdia, R. Sendim e Av. O Comércio de Leixões",
+    "linhas": [
+     "507"
+    ],
+    "quando": "a partir de 21 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-o-comercio-de-leixoes-matosinhos"
+   },
    {
     "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
     "linhas": [
@@ -14,23 +103,6 @@
      41.1142,
      -8.614
     ]
-   },
-   {
-    "tit": "Alteração de percurso no sentido ida (obras na R. de António Aroso, Porto): pela Av. do Parque, R. de Martim Moniz, R. N.ª Sr.ª da Silva, R. Prof. Melo Adrião e R. do Jornal de Notícias",
-    "linhas": [
-     "504"
-    ],
-    "quando": "18 de dezembro, das 08:00 às 14:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-antonio-aroso-porto"
-   },
-   {
-    "tit": "Alteração de percurso (obras na R. Senhora da Luz, Porto): pela Esplanada do Castelo, R. Coronel Raúl Peres e Av. do Brasil (202 no sentido volta, 500 no sentido ida)",
-    "linhas": [
-     "202",
-     "500"
-    ],
-    "quando": "18 de dezembro, das 10:00 às 14:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-da-luz-porto-1"
    },
    {
     "tit": "Alteração de percurso (obras na R. do Bom Sucesso, Porto)",
@@ -653,6 +725,14 @@
    }
   ],
   "busway": [
+   {
+    "tit": "Alteração de percurso na Tocha (Cantanhede), por obras de reordenamento urbano: passa a parar nos novos abrigos do Largo da Feira",
+    "linhas": [
+     "18"
+    ],
+    "quando": "a partir de 18 de dezembro",
+    "url": "https://busway-cira.pt/avisos/2026/14009/"
+   },
    {
     "tit": "Natal e Ano Novo: a 24 e 31/12 últimas partidas às 18:00 (horário de domingo; a linha 19 faz o de sábado); a 25/12 e 1/1 só circulam as linhas 18 e 36, com horário especial (partidas de Aveiro entre as 09:35 e as 17:35 na 18 e as 17:00 na 36)",
     "linhas": [
