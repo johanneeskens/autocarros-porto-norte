@@ -1463,6 +1463,22 @@ const TRN_FROM=new Date(2026,11,15,3,0).getTime();
 // Limites: no máximo 1 min a mais por troço e 6 min por viagem (à parte dos 20 min do trânsito). No artefacto (sem internet) escolhe-se o tempo à mão.
 const WXP=[[41.15,-8.61],[41.13,-8.61],[41.55,-8.42],[41.44,-8.29],[41.69,-8.83],[41.53,-8.62],[41.27,-8.08],[41.30,-7.74],[41.74,-7.47],[41.81,-6.76],[41.12,-7.80],[40.93,-8.55]];
 const WX={h:null,ts:0,p:null};
+const WXN=['Porto','Gaia','Braga','Guimarães','Viana do Castelo','Barcelos','Amarante','Vila Real','Chaves','Bragança','Lamego','Feira'];
+// (Daniel, 18 dez) avisos meteorológicos do IPMA por distrito (amarelo/laranja/vermelho): um aviso de chuva, vento, neve ou trovoada
+//  ativo no distrito onde o autocarro anda conta como mau tempo, mesmo que a previsão hora a hora seja mais branda
+const IPD={PTO:['Porto',41.15,-8.61],BRG:['Braga',41.55,-8.42],VCT:['Viana do Castelo',41.69,-8.83],VRL:['Vila Real',41.30,-7.74],BGC:['Bragança',41.81,-6.76],AVR:['Aveiro',40.64,-8.65],VIS:['Viseu',40.66,-7.91]};
+const IPW={a:[],ts:0,p:null};const IPLV={yellow:[.35,'amarelo','#f9ab00'],orange:[.65,'laranja','#e8710a'],red:[.95,'vermelho','#d93025']};
+const IPTY=/precipita|chuva|vento|neve|trovoada/i;
+function ipDist(la,lo){let b=null,bd=1e9;for(const [k,v] of Object.entries(IPD)){const d=(v[1]-la)**2+((v[2]-lo)*.75)**2;if(d<bd){bd=d;b=k}}return b}
+function ipSet(j){if(!Array.isArray(j))return;IPW.a=j.filter(w=>w&&IPD[w.idAreaAviso]&&IPLV[w.awarenessLevelID]).map(w=>({d:w.idAreaAviso,lv:w.awarenessLevelID,ty:w.awarenessTypeName||'',tx:w.text||'',s:+new Date(w.startTime),e:+new Date(w.endTime)}));if(typeof SIM!=='undefined')SIM.cache=new Map()}
+function ipLoad(){const now=Date.now();if(IPW.p&&now-IPW.ts<1800000)return IPW.p;IPW.ts=now;
+  IPW.p=(async()=>{try{const c=JSON.parse(localStorage.getItem('wx:ipma')||'null');if(c&&now-c.ts<1800000){ipSet(c.j);return}}catch(e){}
+    try{const ct=new AbortController(),to=setTimeout(()=>ct.abort(),15000);const r=await fetch('https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json',{signal:ct.signal});clearTimeout(to);if(!r.ok)return;const j=await r.json();ipSet(j);try{localStorage.setItem('wx:ipma',JSON.stringify({ts:Date.now(),j}))}catch(e){}
+      if(typeof tripRefresh==='function')tripRefresh()}catch(e){}})();return IPW.p}
+// avisos ativos num distrito a uma hora (ms); só os que mexem com o trânsito contam para o atraso
+function ipAt(d,t){return IPW.a.filter(w=>w.d===d&&t>=w.s&&t<w.e)}
+function ipLvl(d,t){let r=0;for(const w of ipAt(d,t))if(IPTY.test(w.ty))r=Math.max(r,IPLV[w.lv][0]);return r}
+function ipBadge(w){const L=IPLV[w.lv];return `<span style="display:inline-block;padding:0 5px;border-radius:4px;background:${L[2]};color:${w.lv==='yellow'?'#202124':'#fff'};font-weight:700">⚠️ ${esc(w.ty)} · ${L[1]}</span>`}
 function wxLvl(p,code,gust){let r=p<.2?0:p<1?.25:p<2.5?.5:p<5?.75:1;
   if([65,67,82,95,96,99].includes(code))r=Math.max(r,.9);else if([71,73,75,77,85,86].includes(code))r=1;else if([63,81].includes(code))r=Math.max(r,.5);else if([45,48].includes(code))r=Math.max(r,.2);
   if(gust>=80)r+=.3;else if(gust>=60)r+=.15;return Math.min(1,r)}
@@ -1479,14 +1495,20 @@ const WXHK=new Map();
 function wxHourKey(m){const d=new Date(),n=d.getHours()*60+d.getMinutes();let x=((m%1440)+1440)%1440,df=x-n;if(df<-360)df+=1440;else if(df>1080)df-=1440;
   const t=new Date(d.getTime()+df*60000);const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+'T'+String(t.getHours()).padStart(2,'0');return k}
 // intensidade 0–1 no ponto (lat, lon) à hora m (minutos do dia)
-function wxAt(la,lo,m){const md=wxMode();if(md!=='auto')return +md||0;if(!WX.h)return 0;let b=0,bd=1e9;if(la!=null)for(let i=0;i<WXP.length;i++){const d=(WXP[i][0]-la)**2+((WXP[i][1]-lo)*.75)**2;if(d<bd){bd=d;b=i}}
-  const v=WX.h[b]&&WX.h[b].get(wxHourKey(m));return v||0}
+function wxAt(la,lo,m){const md=wxMode();if(md!=='auto')return +md||0;const ip=la!=null&&IPW.a.length?ipLvl(ipDist(la,lo),+new Date(wxHourKey(m)+':30:00')):0;if(!WX.h)return ip;let b=0,bd=1e9;if(la!=null)for(let i=0;i<WXP.length;i++){const d=(WXP[i][0]-la)**2+((WXP[i][1]-lo)*.75)**2;if(d<bd){bd=d;b=i}}
+  const v=WX.h[b]&&WX.h[b].get(wxHourKey(m));return Math.max(v||0,ip)}
 function wxName(w){return w>=.85?'chuva forte / temporal':w>=.45?'chuva':w>=.2?'chuva fraca':'tempo seco'}
 function wxNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return wxAt(41.15,-8.61,m)}
 function wxBar(){const md=wxMode(),w=wxNow();const src=md!=='auto'?'escolhido à mão':WX.h?'previsão Open-Meteo':'sem previsão (sem internet): conta como tempo seco';
-  return `<div class="ccf">🌧️ Tempo <select data-wxm="1">${[['auto','Automático (previsão)'],['0','Seco'],['0.5','Chuva'],['1','Chuva forte / temporal']].map(([v,t])=>`<option value="${v}"${md===v?' selected':''}>${t}</option>`).join('')}</select> <small>Agora no Porto: <b>${wxName(w)}</b> (${src}).${w>=.2?' Com chuva os autocarros demoram mais nas paragens e as previsões ficam mais lentas.':''}</small></div>`}
+  return `<div class="ccf">🌧️ Tempo <select data-wxm="1">${[['auto','Automático (previsão)'],['0','Seco'],['0.5','Chuva'],['1','Chuva forte / temporal']].map(([v,t])=>`<option value="${v}"${md===v?' selected':''}>${t}</option>`).join('')}</select> <small>Agora no Porto: <b>${wxName(w)}</b> (${src}${IPW.a.length?' + avisos IPMA':''}).${w>=.2?' Com chuva os autocarros demoram mais nas paragens e as previsões ficam mais lentas.':''}</small>${md==='auto'?wxRegioes():''}</div>`}
+function wxRegioes(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=Date.now();
+  const r=WXP.map((p,i)=>`${WXN[i]}: <b>${wxName(wxAt(p[0],p[1],m))}</b>`).join(' · ');
+  const av=Object.keys(IPD).flatMap(k=>ipAt(k,t).map(w=>`${ipBadge(w)} <small>distrito de ${IPD[k][0]} até ${hm(new Date(w.e).getHours()*60+new Date(w.e).getMinutes())}${w.tx?' · '+esc(w.tx):''}</small>`));
+  return `<div style="margin-top:4px;font-size:12px;line-height:1.6">${r}</div>${av.length?`<div style="margin-top:4px;font-size:12px;line-height:1.8">${av.join('<br>')}</div>`:`<div style="margin-top:2px;font-size:12px;color:var(--mute)">Sem avisos do IPMA no Norte${IPW.ts?'':' (ainda a carregar)'}.</div>`}`}
+function wxBus(la,lo){if(la==null)return '';const d=new Date(),m=d.getHours()*60+d.getMinutes(),w=wxAt(la,lo,m),k=ipDist(la,lo),av=ipAt(k,Date.now());
+  return `<br><small>${w>=.2?'🌧️':'☀️'} Tempo aqui: ${wxName(w)}${av.length?' · '+av.map(ipBadge).join(' '):''}</small>`}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-wxm]');if(!s)return;try{localStorage.setItem('wx-modo',s.value)}catch(x){}SIM.cache=new Map();if(typeof CCAC!=='undefined')CCAC=null;if(typeof ccRe==='function')ccRe()});
-wxLoad();setInterval(wxLoad,1800000);
+wxLoad();setInterval(wxLoad,1800000);ipLoad();setInterval(ipLoad,1800000);
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
 // (Daniel, 13 dez) a fila vale entre redes: um autocarro da STCP não passa um da Unir (nem o contrário) no mesmo troço e no mesmo sentido.
@@ -1694,7 +1716,7 @@ function gClear(keep){if(typeof FRLINE!=='undefined'&&FRLINE){FRLINE.remove();FR
 // (Daniel, 13 dez) o balão abre ao selecionar e de novo em cada paragem a que o autocarro chega; fecha sozinho ao fim de 6 s
 let GPT=null;
 function gPopup(m,op){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
-  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> ${x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}<b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:i.sem?`🚦 Parado no semáforo · próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small>${(()=>{const b=busOf(x.l.l,x.t,x.h,x.c,x.ds);return b?'<br>'+busLn(b):''})()}<br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
+  const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> ${x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}<b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:i.sem?`🚦 Parado no semáforo · próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small>${(()=>{const b=busOf(x.l.l,x.t,x.h,x.c,x.ds);return b?'<br>'+busLn(b):''})()}${(()=>{const ll=m.getLatLng();return wxBus(ll.lat,ll.lng)})()}<br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(op&&!m.isPopupOpen())m.openPopup();if(op){clearTimeout(GPT);GPT=setTimeout(()=>{if(m.isPopupOpen())m.closePopup()},6000)}}finally{D=D0}}
 function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!GVIEW&&GMAP)GVIEW=[GMAP.getCenter(),GMAP.getZoom()];GSEL=c;const {x,P}=m._info;const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
@@ -1873,7 +1895,7 @@ function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet()
     let pos=frPos(st);if(!pos)return;if(bounds&&!bounds.contains(pos))return;if(st.s.k==='fs'){pos=frPos(st,true);if(!pos)return}const key='b'+bi;seen.add(key);
     const fs=st.s.k==='fs',lab=fs?'FS':st.s.l||'⏸';let m=FRMK.get(key);
     const tip=`<b>${frNome(bi)}</b> · ${esc(b[1]||'')}<br>${frSt(st)}`;if(!m||!m._pp){}
-    if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;m.on('click',e=>{L.DomEvent.stopPropagation(e);frShowRoute(m);L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(`<div class="gpop"><b>${frNome(bi)}</b><br><small>${esc(b[1]||'')} · ${esc(b[2]||'')}</small><br><small>${frSt({s:m._st})}</small><br><small>Recolha: ${esc((frRec(bi)||{}).n||'—')}${fotoLn(b[1],b[3])}</small></div>`).openOn(GMAP)});FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}
+    if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;m.on('click',e=>{L.DomEvent.stopPropagation(e);frShowRoute(m);L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(`<div class="gpop"><b>${frNome(bi)}</b><br><small>${esc(b[1]||'')} · ${esc(b[2]||'')}</small><br><small>${frSt({s:m._st})}</small>${(()=>{const ll=m.getLatLng();return wxBus(ll.lat,ll.lng)})()}<br><small>Recolha: ${esc((frRec(bi)||{}).n||'—')}${fotoLn(b[1],b[3])}</small></div>`).openOn(GMAP)});FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}
     m._st=st.s;if(FRSEL===m)frShowRoute(m,true)});
   for(const [k,m] of FRMK)if(!seen.has(k)){m.remove();FRMK.delete(k);if(FRSEL===m){FRSEL=null;if(FRLINE){FRLINE.remove();FRLINE=null}}}
   // recolhas: um marcador por recolha, com os autocarros que lá estão parados
