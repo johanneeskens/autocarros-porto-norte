@@ -3,7 +3,7 @@
  "redes": {
   "stcp": [
    {
-    "tit": "Corrida de São Silvestre do Porto: desvios e términos encurtados na Baixa (09:00–14:00, 14:00–16:30 e 16:30–22:00). Das 16:30 às 22:00: 200/207 terminam na Pr. da Galiza; 201/208/501/507/601 no Bom Sucesso; 206/304/600/603/605 no Covelo; 300/301 só entre a Rotunda da Boavista e o Campo 24 de Agosto; 305/401/800/700/801 no Campo 24 de Agosto; 402/805/701/702/703/806 na paragem Combatentes; 500 na Cordoaria; 202/602 na Av. da França; 901/906 na Via da Misericórdia; 904/905 no Quartel da Serra do Pilar; 203 e elétrico 22 suprimidos",
+    "tit": "Corrida de São Silvestre do Porto: desvios e términos encurtados na Baixa. 09:00–14:00: 201/208/501 começam e acabam em Sá da Bandeira; 202/304/600 na Trindade; 200, 400, 703, 904 e 905 com desvio por Sá da Bandeira. 14:00–16:30: 200/201/208/501 começam no Carmo e acabam na Cordoaria; 202/304/600/703 na Trindade; 305/801 no Mercado do Bolhão; 400 na Alexandre Herculano; 901/906 em São Bento; 207 dividida em duas partes (Campanhã–Batalha e Foz–Cordoaria); 300/301 sem passar na Baixa. 16:30–22:00: 200/207 na Pr. da Galiza; 201/208/501/507/601 no Bom Sucesso; 202/602 na Casa da Música; 206/304/600/603/605 no Covelo; 305/401/800/400/700/801 no Campo 24 de Agosto; 402/805/701/702/703/806 na paragem Combatentes; 500 na Cordoaria; 901/906 na Via da Misericórdia; 904/905 no Quartel da Serra do Pilar; 300/301 só entre a Rotunda da Boavista e o Campo 24 de Agosto; 203 e elétrico 22 suprimidos",
     "linhas": [
      "200",
      "201",
@@ -41,22 +41,1016 @@
      "906"
     ],
     "quando": "domingo, 20 de dezembro, das 09:00 às 22:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-corrida-s-silvestre-porto"
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-corrida-s-silvestre-porto",
+    "geo": [
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": "^CASTELO DO QUEIJO - BOLH",
+      "sai": [
+       "AAL8",
+       "JNOT2"
+      ],
+      "via": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "SDB5",
+      "nova": true,
+      "ate_c": "PRFL1",
+      "nopv": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "SDB5",
+      "nova": true,
+      "ate_c": "CORD7",
+      "nopv": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "16:30",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "TRD2"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "16:30",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "TRD2",
+      "nova": true,
+      "ate_c": "PRR7",
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "l": [
+       "304",
+       "600"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "16:30",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "TRD1"
+     },
+     {
+      "l": [
+       "304",
+       "600"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "16:30",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "TRD1",
+      "nova": true,
+      "ate_c": "PRR5",
+      "nopv": [
+       "TRD1"
+      ]
+     },
+     {
+      "l": [
+       "400"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": "^PARQUE NASCENTE - TRINDADE$",
+      "sai": [
+       "ALXH3",
+       "PRDJ3"
+      ],
+      "via": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "703"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": "^CORDOARIA - ERMESINDE",
+      "sai": [
+       "AAL4",
+       "AAL4"
+      ],
+      "via": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "904",
+       "905"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "09:00",
+      "hf": "14:00",
+      "d": " - TRINDADE$",
+      "sai": [
+       "ALXH3",
+       "AAL5"
+      ],
+      "via": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "200",
+       "201",
+       "208",
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^(AV\\. ALIADOS|BOLHÃO) - ",
+      "ini": "CMO1"
+     },
+     {
+      "l": [
+       "200",
+       "201",
+       "208",
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - (AV\\. ALIADOS|BOLHÃO)$",
+      "fim": "CORD7"
+     },
+     {
+      "l": [
+       "207"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^CAMPANHÃ - ",
+      "sai": [
+       "BTLH1",
+       "GGF1"
+      ]
+     },
+     {
+      "l": [
+       "207"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - CAMPANHÃ$",
+      "sai": [
+       "SBNT2",
+       "BTLH6"
+      ]
+     },
+     {
+      "l": [
+       "300"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "sai": [
+       "PRDJ3",
+       "GGF2"
+      ]
+     },
+     {
+      "l": [
+       "301"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "sai": [
+       "SBNT2",
+       "LPDZ1"
+      ]
+     },
+     {
+      "l": [
+       "305"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^CORDOARIA - ",
+      "ini": "MCBL5",
+      "nova": true,
+      "ate_c": "SCAT2",
+      "nopv": [
+       "MCBL5"
+      ]
+     },
+     {
+      "l": [
+       "305",
+       "801"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - CORDOARIA$",
+      "fim": "MCBL5"
+     },
+     {
+      "l": [
+       "801"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^CORDOARIA - ",
+      "ini": "MCBL5",
+      "nova": true,
+      "ate_c": "SCAT1",
+      "nopv": [
+       "MCBL5"
+      ]
+     },
+     {
+      "l": [
+       "400"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^TRINDADE - ",
+      "ini": "ALXH3",
+      "nova": true,
+      "ate_c": "SLZ1",
+      "nopv": [
+       "ALXH3"
+      ]
+     },
+     {
+      "l": [
+       "400"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - TRINDADE$",
+      "fim": "ALXH3"
+     },
+     {
+      "l": [
+       "703"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^CORDOARIA - ",
+      "ini": "TRD2"
+     },
+     {
+      "l": [
+       "703"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - CORDOARIA$",
+      "fim": "TRD2",
+      "nova": true,
+      "ate_c": "GCRT2",
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "l": [
+       "901",
+       "906"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^TRINDADE - ",
+      "ini": "SBNT4"
+     },
+     {
+      "l": [
+       "901",
+       "906"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - TRINDADE$",
+      "fim": "SBNT3"
+     },
+     {
+      "l": [
+       "904",
+       "905"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": "^TRINDADE - ",
+      "sai": [
+       "AAL10",
+       "BTLH5"
+      ]
+     },
+     {
+      "l": [
+       "904",
+       "905"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "14:00",
+      "hf": "16:30",
+      "d": " - TRINDADE$",
+      "sai": [
+       "ALXH3",
+       "AAL5"
+      ],
+      "via": [
+       "SDB5"
+      ]
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^BOLHÃO - ",
+      "ini": "PRG4"
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - BOLHÃO$",
+      "fim": "PRG5"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "BBS3"
+     },
+     {
+      "l": [
+       "201"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "BBS5"
+     },
+     {
+      "l": [
+       "208"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "BBS3"
+     },
+     {
+      "l": [
+       "208"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "BBS5"
+     },
+     {
+      "l": [
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "BBS3"
+     },
+     {
+      "l": [
+       "501"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "BBS5"
+     },
+     {
+      "l": [
+       "507",
+       "601"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^CORDOARIA - ",
+      "ini": "BBS3"
+     },
+     {
+      "l": [
+       "507",
+       "601"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - CORDOARIA$",
+      "fim": "BBS1"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "BCM3"
+     },
+     {
+      "l": [
+       "202"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "BCM4"
+     },
+     {
+      "l": [
+       "203"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "sup": 1
+     },
+     {
+      "l": [
+       "603",
+       "605"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^MARQUÊS - ",
+      "ini": "CVLO1"
+     },
+     {
+      "l": [
+       "603",
+       "605"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - MARQUÊS$",
+      "fim": "CVLO3"
+     },
+     {
+      "l": [
+       "304",
+       "600"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^AV\\. ?ALIADOS - ",
+      "ini": "CVLO1",
+      "nova": true,
+      "ate_c": "VFM7",
+      "nopv": [
+       "CVLO1"
+      ]
+     },
+     {
+      "l": [
+       "304",
+       "600"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - AV\\. ?ALIADOS$",
+      "fim": "CVLO1",
+      "nova": true,
+      "ate_c": "VFM6",
+      "nopv": [
+       "CVLO1"
+      ]
+     },
+     {
+      "l": [
+       "305",
+       "401",
+       "800"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^(CORDOARIA|BOLHÃO|MERCADO DO BOLHÃO) - ",
+      "ini": "CAGO1"
+     },
+     {
+      "l": [
+       "305",
+       "401",
+       "800"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - (CORDOARIA|BOLHÃO \\(FIRMEZA\\)|MERCADO DO BOLHÃO)$",
+      "fim": "CAGO3"
+     },
+     {
+      "l": [
+       "700",
+       "801"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^(CORDOARIA|MERCADO DO BOLHÃO) - ",
+      "ini": "CAGO2"
+     },
+     {
+      "l": [
+       "700",
+       "801"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - (CORDOARIA|MERCADO DO BOLHÃO)$",
+      "fim": "CAGO5"
+     },
+     {
+      "l": [
+       "400"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^TRINDADE - ",
+      "ini": "CAGO1",
+      "nova": true,
+      "ate_c": "SLZ1",
+      "nopv": [
+       "CAGO1"
+      ]
+     },
+     {
+      "l": [
+       "400"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - TRINDADE$",
+      "fim": "CAGO5",
+      "nova": true,
+      "ate_c": "HER2",
+      "nopv": [
+       "CAGO5"
+      ]
+     },
+     {
+      "l": [
+       "805"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^MARQUÊS - ",
+      "ini": "COMB3",
+      "nova": true,
+      "ate_c": "SCR1",
+      "nopv": [
+       "COMB3"
+      ]
+     },
+     {
+      "l": [
+       "805"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - MARQUÊS$",
+      "fim": "COMB3",
+      "nova": true,
+      "ate_c": "SCR2",
+      "nopv": [
+       "COMB3"
+      ]
+     },
+     {
+      "l": [
+       "402"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^BOAVISTA",
+      "ini": "COMB3",
+      "nova": true,
+      "ate_c": "SCR1",
+      "nopv": [
+       "COMB3"
+      ]
+     },
+     {
+      "l": [
+       "402"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - BOAVISTA",
+      "fim": "COMB3",
+      "nova": true,
+      "ate_c": "SCR2",
+      "nopv": [
+       "COMB3"
+      ]
+     },
+     {
+      "l": [
+       "701",
+       "702"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^BOLHÃO - ",
+      "ini": "COMB1"
+     },
+     {
+      "l": [
+       "701",
+       "702"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - BOLHÃO$",
+      "fim": "COMB4"
+     },
+     {
+      "l": [
+       "703"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^CORDOARIA - ",
+      "ini": "COMB1"
+     },
+     {
+      "l": [
+       "703"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - CORDOARIA$",
+      "fim": "COMB4"
+     },
+     {
+      "l": [
+       "806"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^MARQUÊS - ",
+      "ini": "COMB3"
+     },
+     {
+      "l": [
+       "806"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - MARQUÊS$",
+      "fim": "COMB4"
+     },
+     {
+      "l": [
+       "500"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^S\\.BENTO - ",
+      "ini": "CORD2",
+      "nova": true,
+      "ate_c": "MCE1",
+      "nopv": [
+       "CORD2"
+      ]
+     },
+     {
+      "l": [
+       "500"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - S\\.BENTO$",
+      "fim": "CORD2",
+      "nova": true,
+      "ate_c": "MCE2",
+      "nopv": [
+       "CORD2"
+      ]
+     },
+     {
+      "l": [
+       "502"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^BOLHÃO - ",
+      "ini": "BCM1"
+     },
+     {
+      "l": [
+       "502"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - BOLHÃO$",
+      "fim": "BVCM3"
+     },
+     {
+      "l": [
+       "602"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^CORDOARIA - ",
+      "ini": "BCM3",
+      "nova": true,
+      "ate_c": "QTAM1",
+      "nopv": [
+       "BCM3"
+      ]
+     },
+     {
+      "l": [
+       "602"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - CORDOARIA$",
+      "fim": "BCM3",
+      "nova": true,
+      "ate_c": "QTAM2",
+      "nopv": [
+       "BCM3"
+      ]
+     },
+     {
+      "l": [
+       "904",
+       "905"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": "^TRINDADE - ",
+      "ini": "QSPL1"
+     },
+     {
+      "l": [
+       "904",
+       "905"
+      ],
+      "dias": [
+       "2026-12-20"
+      ],
+      "hi": "16:30",
+      "hf": "22:00",
+      "d": " - TRINDADE$",
+      "fim": "QSPL2"
+     }
+    ]
    },
    {
     "tit": "Alteração de percurso (obras na R. da Bélgica, V. N. Gaia): no sentido Lavadores termina na R. de Jorge Dias; no sentido Casa da Música começa na R. de Jorge Dias e segue pela R. do Calisto e R. da Bélgica",
     "linhas": [
      "902"
     ],
-    "quando": "20 e 21 de dezembro, das 09:00 às 17:00",
+    "quando": "21 e 22 de dezembro, das 09:00 às 17:00",
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
     "geo": [
      {
       "l": [
        "902"
       ],
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00",
       "d": "LAVADORES \\(PRAIA\\)$",
@@ -66,8 +1060,8 @@
       "l": [
        "902"
       ],
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00",
       "d": "^LAVADORES",
@@ -3044,7 +4038,7 @@
      "9092",
      "9202"
     ],
-    "quando": "20 e 21 de dezembro, das 09:00 às 17:00",
+    "quando": "21 e 22 de dezembro, das 09:00 às 17:00",
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
     "geo": [
      {
@@ -3063,8 +4057,8 @@
        "vng:662",
        "vng:662"
       ],
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00"
      },
@@ -3080,8 +4074,8 @@
        "vng:1234",
        "vng:1234"
       ],
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00"
      },
@@ -3095,8 +4089,8 @@
       "d": "- LAVADORES",
       "fim": "vng:762",
       "nova": true,
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00",
       "nopv": [
@@ -3109,8 +4103,8 @@
       ],
       "fim": "vng:762",
       "nova": true,
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00",
       "nopv": [
@@ -3123,8 +4117,8 @@
       ],
       "ini": "vng:605",
       "nova": true,
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00",
       "nopv": [
@@ -3136,8 +4130,8 @@
        "9079"
       ],
       "fim": "vng:762",
-      "de": "2026-12-20",
-      "ate": "2026-12-21",
+      "de": "2026-12-21",
+      "ate": "2026-12-22",
       "hi": "09:00",
       "hf": "17:00"
      }
