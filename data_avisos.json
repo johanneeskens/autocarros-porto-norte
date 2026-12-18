@@ -3032,7 +3032,7 @@
   ],
   "unir": [
    {
-    "tit": "Obras na R. da Bélgica (Lavadores, Gaia): a paragem Lavadores (Praia) fica sem serviço; as linhas que lá terminam (9012, 9013, 9014, 9052, 9078 e 9079) começam e acabam em Jorge Dias; a 9021, a 9092 e a 9202 seguem o percurso sem parar em Lavadores (Praia)",
+    "tit": "Obras na R. da Bélgica (Lavadores, Gaia): a paragem Lavadores (Praia) fica sem serviço; as linhas que lá terminam (9012, 9013, 9014, 9052, 9078 e 9079) acabam na paragem Jorge Dias do sentido Lavadores e começam na paragem Jorge Dias do lado oposto (sentido Porto); a 9021, a 9092 e a 9202 seguem o percurso sem parar em Lavadores (Praia)",
     "linhas": [
      "9012",
      "9013",
@@ -3052,8 +3052,8 @@
        "9012",
        "9013",
        "9014",
-       "9021",
        "9052",
+       "9021",
        "9078",
        "9079",
        "9092",
@@ -3070,13 +3070,66 @@
      },
      {
       "l": [
+       "9012",
+       "9013",
+       "9014",
+       "9052",
        "9078"
       ],
-      "fim": "vng:1234",
+      "sai": [
+       "vng:1234",
+       "vng:1234"
+      ],
       "de": "2026-12-20",
       "ate": "2026-12-21",
       "hi": "09:00",
       "hf": "17:00"
+     },
+     {
+      "l": [
+       "9012",
+       "9013",
+       "9014",
+       "9052"
+      ],
+      "d": "- LAVADORES",
+      "fim": "vng:762",
+      "nova": true,
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00",
+      "nopv": [
+       "vng:762"
+      ]
+     },
+     {
+      "l": [
+       "9078"
+      ],
+      "fim": "vng:762",
+      "nova": true,
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00",
+      "nopv": [
+       "vng:762"
+      ]
+     },
+     {
+      "l": [
+       "9078"
+      ],
+      "ini": "vng:605",
+      "nova": true,
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00",
+      "nopv": [
+       "vng:605"
+      ]
      },
      {
       "l": [
