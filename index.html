@@ -514,6 +514,9 @@ function holiday(d){
   const e=easter(y),diff=Math.round((d-e)/864e5);
   return {'-2':'Sexta-feira Santa','0':'Páscoa','60':'Corpo de Deus'}[diff]||null;
 }
+// (Daniel, 18 dez) centro de comando mais rápido: o que só depende do dia (tipo de horário, regras de Natal, tempo) é calculado uma vez por minuto
+const MEMO={k:'',m:new Map(),until:0,d:null,man:null};function memo(key,fn){const now=Date.now();if(now>=MEMO.until||st.date!==MEMO.d||st.manual!==MEMO.man){MEMO.until=(Math.floor(now/60000)+1)*60000;MEMO.d=st.date;MEMO.man=st.manual;MEMO.m.clear()}const kk=(LIVEX?'L':'-')+(PASSX?'P':'-')+key;const m=MEMO.m;let v=m.get(kk);if(v===undefined&&!m.has(kk)){v=fn();m.set(kk,v)}return v}
+const memoReset=()=>{MEMO.until=0};
 function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 // (Daniel, 14 dez) Natal na Unir: dia 24 lote 1 com horário de domingo, lotes 2, 3 e 5 com horário de sábado
 function autoType(d,k=(st.view==='par'?null:st.lote)){
@@ -584,11 +587,12 @@ function xmasT(k,ln,hs,m){
   return hs.map(h=>Object.assign({},h,{c:h.c.filter(c=>(m==='exc'&&S(c)<T20)||pick.has(c)).map(c=>pick.get(c)||c)}));
 }
 function xmasWrap(j){for(const k of ['1','2','3','4','4N','5'])for(const l of (j.lotes[k]||[])){if(l._xw)continue;l._xw=1;const H0=l.h,cache=new Map();
-  const mode=()=>{if(!st.date&&!LIVEX)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=xDate(k);/* (Daniel, 14 dez) madrugada: noites de 24 para 25 e de 25 para 26 (dias de serviço 25 e 26) */if(k==='4N'){if(d.getMonth()!==11)return null;/* (Daniel, 14 dez) noite de 24 para 25: sem serviço (no dia 25 tudo começa às 09:00) */if(d.getDate()===25)return 'off25';return d.getDate()===26?(l.l==='GATO'?'off':'one'):null}/* (Daniel, 14 dez) o GATO não circula nas noites de 24 para 25 e de 25 para 26 */const x=xmasDay(d);if(!x)return null;
+  const mode0=()=>{if(!st.date&&!LIVEX)return null;/* (Daniel, 14 dez) a regra do dia aplica-se a qualquer tipo de horário escolhido nesse dia */const d=xDate(k);/* (Daniel, 14 dez) madrugada: noites de 24 para 25 e de 25 para 26 (dias de serviço 25 e 26) */if(k==='4N'){if(d.getMonth()!==11)return null;/* (Daniel, 14 dez) noite de 24 para 25: sem serviço (no dia 25 tudo começa às 09:00) */if(d.getDate()===25)return 'off25';return d.getDate()===26?(l.l==='GATO'?'off':'one'):null}/* (Daniel, 14 dez) o GATO não circula nas noites de 24 para 25 e de 25 para 26 */const x=xmasDay(d);if(!x)return null;
     if(x===24)return k==='4'&&XMAS_EXC.has(l.l)?(l.l==='9092'?'exc92':'exc'):'cut';/* (Daniel, 14 dez) dia 25: um autocarro por linha em toda a Unir, exceto os lotes 3 e 5, que não circulam */if(k==='3'||k==='5')return 'none';return 'day1'};
+  const mode=()=>memo('xm|'+k+'|'+l.l,mode0);
   l._xm=mode;
   // (Daniel, 14 dez) linha sem nenhuma viagem que sobre nesse dia (ex.: 51XX do lote 1, só à noite) desaparece da lista
-  /* (Daniel, 14 dez) nesses dias só existe o tipo de horário do próprio dia, mesmo que se escolha outro à mão */const fT=()=>{let t=autoType(xDate(k),k).t;if(t==='balnear'&&!H0.balnear&&H0.escolar)t='escolar';return t};
+  /* (Daniel, 14 dez) nesses dias só existe o tipo de horário do próprio dia, mesmo que se escolha outro à mão */const fT=()=>memo('ft|'+k+'|'+l.l,()=>{let t=autoType(xDate(k),k).t;if(t==='balnear'&&!H0.balnear&&H0.escolar)t='escolar';return t});
   const val=(o,t)=>{const m=mode();const v=o[t];if(!m||!Array.isArray(v))return v;if(t!==fT())return undefined;if(m==='none'||m==='off'||m==='off25')return undefined;const mm=m==='exc92'?'exc':m,key=mm+'|'+t;if(!cache.has(key)){const r=xmasT(k,l.l,v,mm);cache.set(key,r.some(h=>h.c.length)?r:undefined)}return cache.get(key)};
   const hid=t=>typeof t==='string'&&t in H0&&Array.isArray(H0[t])&&mode()!=null&&val(H0,t)===undefined;
   l.h=new Proxy(H0,{get:(o,t)=>typeof t!=='string'?o[t]:val(o,t),
@@ -892,7 +896,9 @@ function stopDeps(s,ln,dest,tt,arr){
   const mx=Math.max(0,...sc);if(mx>0)cand=cand.filter((x,j)=>sc[j]===mx);
   return {t,tn,dirs:cand.map(x=>({d:x.h.d,i:x.i,ri:x.ri,times:x.h.c.filter(c=>{const v=c.t[x.ri];if(v==null)return false;let l=-1,f=-1;c.t.forEach((y,k)=>{if(y!=null){if(f<0)f=k;l=k}});return arr||!(l===x.ri&&f!==x.ri)}).map(c=>{let l=-1;c.t.forEach((y,k)=>{if(y!=null)l=k});return [c.t[x.ri],{n:x.h.s[l],full:l===x.h.s.length-1},c]}),h:x.h})).map(d=>({d:d.d,i:d.i,ri:d.ri,h:d.h,times:d.times.map(z=>z[0]),ends:d.times.map(z=>z[1]),cols:d.times.map(z=>z[2])}))};
 }
-function liveTypeOf(ln){const k=LOTOF[ln],l=lineObj(ln);const d=st.date?parseDate(st.date):new Date();d.setHours(12,0,0,0);if(!MAD(k,ln)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d,k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
+let DSKN=0;const DSK0=()=>{if(!D)return '';if(!D._mk)Object.defineProperty(D,'_mk',{value:'n'+(++DSKN)+':',enumerable:false});return D._mk};
+function liveTypeOf(ln){return memo('lt|'+DSK0()+ln,()=>liveTypeOf0(ln))}
+function liveTypeOf0(ln){const k=LOTOF[ln],l=lineObj(ln);const d=st.date?parseDate(st.date):new Date();d.setHours(12,0,0,0);if(!MAD(k,ln)&&nowMin()<180)d.setDate(d.getDate()-1);let t=autoType(d,k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
 // (Daniel) destino real de cada viagem: última paragem com hora dessa partida
 const TC=x=>String(x).toLowerCase().replace(/(^|[\s(\-\/.+])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Via|De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g,w=>w.toUpperCase());
 function tripDest(ln,dir,e,dst){
@@ -1476,7 +1482,7 @@ function wxMi(la,lo){let b=0,bd=1e9;for(let i=0;i<WXM.length;i++){const d=(WXM[i
 function ipDist(la,lo){return WXM[wxMi(la,lo)][3]}
 // nome do sítio: freguesia mais próxima (até ~3 km) e concelho
 function wxPlace(la,lo){const mi=wxMi(la,lo);let b=null,bd=.0009;for(const f of WXF){const d=(f[2]-la)**2+((f[3]-lo)*.75)**2;if(d<bd){bd=d;b=f}}return b?b[0]+(WXM[b[1]][0]!==b[0]?' ('+WXM[b[1]][0]+')':''):WXM[mi][0]}
-function ipSet(j){if(!Array.isArray(j))return;IPW.a=j.filter(w=>w&&IPD[w.idAreaAviso]&&IPLV[w.awarenessLevelID]).map(w=>({d:w.idAreaAviso,lv:w.awarenessLevelID,ty:w.awarenessTypeName||'',tx:w.text||'',s:+new Date(w.startTime),e:+new Date(w.endTime)}));if(typeof SIM!=='undefined')SIM.cache=new Map()}
+function ipSet(j){if(!Array.isArray(j))return;IPW.a=j.filter(w=>w&&IPD[w.idAreaAviso]&&IPLV[w.awarenessLevelID]).map(w=>({d:w.idAreaAviso,lv:w.awarenessLevelID,ty:w.awarenessTypeName||'',tx:w.text||'',s:+new Date(w.startTime),e:+new Date(w.endTime)}));memoReset();if(typeof SIM!=='undefined')SIM.cache=new Map()}
 function ipLoad(){const now=Date.now();if(IPW.p&&now-IPW.ts<1800000)return IPW.p;IPW.ts=now;
   IPW.p=(async()=>{try{const c=JSON.parse(localStorage.getItem('wx:ipma')||'null');if(c&&now-c.ts<1800000){ipSet(c.j);return}}catch(e){}
     try{const ct=new AbortController(),to=setTimeout(()=>ct.abort(),15000);const r=await fetch('https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json',{signal:ct.signal});clearTimeout(to);if(!r.ok)return;const j=await r.json();ipSet(j);try{localStorage.setItem('wx:ipma',JSON.stringify({ts:Date.now(),j}))}catch(e){}
@@ -1489,7 +1495,7 @@ function wxLvl(p,code,gust){let r=p<.2?0:p<1?.25:p<2.5?.5:p<5?.75:1;
   if([65,67,82,95,96,99].includes(code))r=Math.max(r,.9);else if([71,73,75,77,85,86].includes(code))r=1;else if([63,81].includes(code))r=Math.max(r,.5);else if([45,48].includes(code))r=Math.max(r,.2);
   if(gust>=80)r+=.3;else if(gust>=60)r+=.15;return Math.min(1,r)}
 function wxSet(j){const A=Array.isArray(j)?j:[j];const H=A.map(o=>{const m=new Map(),y=o&&o.hourly;if(!y||!y.time)return m;y.time.forEach((t,i)=>m.set(t.slice(0,13),wxLvl(+y.precipitation[i]||0,+y.weather_code[i]||0,+(y.wind_gusts_10m||[])[i]||0)));return m});
-  if(H.some(m=>m.size)){WX.h=H;if(typeof SIM!=='undefined')SIM.cache=new Map()}}
+  if(H.some(m=>m.size)){WX.h=H;memoReset();if(typeof SIM!=='undefined')SIM.cache=new Map()}}
 function wxLoad(){const now=Date.now();if(WX.p&&now-WX.ts<3600000)return WX.p;WX.ts=now;
   WX.p=(async()=>{try{const c=JSON.parse(localStorage.getItem('wx:om2')||'null');if(c&&now-c.ts<3600000){wxSet(c.j);return}}catch(e){}
     try{const u='https://api.open-meteo.com/v1/forecast?latitude='+WXM.map(p=>p[1]).join(',')+'&longitude='+WXM.map(p=>p[2]).join(',')+'&hourly=precipitation,weather_code,wind_gusts_10m&timezone=Europe%2FLisbon&past_days=1&forecast_days=2';
@@ -1501,7 +1507,8 @@ const WXHK=new Map();
 function wxHourKey(m){const d=new Date(),n=d.getHours()*60+d.getMinutes();let x=((m%1440)+1440)%1440,df=x-n;if(df<-360)df+=1440;else if(df>1080)df-=1440;
   const t=new Date(d.getTime()+df*60000);const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+'T'+String(t.getHours()).padStart(2,'0');return k}
 // intensidade 0–1 no ponto (lat, lon) à hora m (minutos do dia)
-function wxAt(la,lo,m){const md=wxMode();if(md!=='auto')return +md||0;const ip=la!=null&&IPW.a.length?ipLvl(ipDist(la,lo),+new Date(wxHourKey(m)+':30:00')):0;if(!WX.h)return ip;const b=la!=null?wxMi(la,lo):wxMi(41.15,-8.61);
+function wxAt(la,lo,m){return memo('wx|'+la+'|'+lo+'|'+Math.floor(m/60),()=>wxAt0(la,lo,m))}
+function wxAt0(la,lo,m){const md=wxMode();if(md!=='auto')return +md||0;const ip=la!=null&&IPW.a.length?ipLvl(ipDist(la,lo),+new Date(wxHourKey(m)+':30:00')):0;if(!WX.h)return ip;const b=la!=null?wxMi(la,lo):wxMi(41.15,-8.61);
   const v=WX.h[b]&&WX.h[b].get(wxHourKey(m));return Math.max(v||0,ip)}
 // (Daniel, 18 dez) atraso com o tempo como motivo: 🌧️ ao lado do atraso
 function WXI(per){const r=per&&per.ca&&per.ca.rain;return r>=1?` <span title="Atraso agravado pela chuva (+${Math.round(r)} min)">🌧️</span>`:''}
@@ -1518,7 +1525,7 @@ function wxRegioes(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=Date.
   return `<div style="margin-top:4px;font-size:12px;line-height:1.6">${r}</div>${rc}${av.length?`<div style="margin-top:4px;font-size:12px;line-height:1.8">${av.join('<br>')}</div>`:`<div style="margin-top:2px;font-size:12px;color:var(--mute)">Sem avisos do IPMA no Norte${IPW.ts?'':' (ainda a carregar)'}.</div>`}`}
 function wxBus(la,lo){if(la==null)return '';const d=new Date(),m=d.getHours()*60+d.getMinutes(),w=wxAt(la,lo,m),k=ipDist(la,lo),av=ipAt(k,Date.now());
   return `<br><small>${w>=.2?'🌧️':'☀️'} Tempo em ${esc(wxPlace(la,lo))}: ${wxName(w)}${av.length?' · '+av.map(ipBadge).join(' '):''}</small>`}
-document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-wxm]');if(!s)return;try{localStorage.setItem('wx-modo',s.value)}catch(x){}SIM.cache=new Map();if(typeof CCAC!=='undefined')CCAC=null;if(typeof ccRe==='function')ccRe()});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-wxm]');if(!s)return;try{localStorage.setItem('wx-modo',s.value)}catch(x){}memoReset();SIM.cache=new Map();if(typeof CCAC!=='undefined')CCAC=null;if(typeof ccRe==='function')ccRe()});
 wxLoad();setInterval(wxLoad,3600000);ipLoad();setInterval(ipLoad,1800000);
 const SIMBUSY=new Set(),SIMSTK=[];let SIMGEN=0;let SEGI=null;
 // índice dos troços (código da paragem → código da seguinte) com todas as viagens de hoje da Unir, por hora marcada
@@ -2243,7 +2250,11 @@ function ccShort(id,i){const x=ccFind(id);if(!x)return;const C=ccLoad();C.short[
   C.log=(C.log||[]).filter(z=>z.id!==id);C.log.push({id,txt,start:Object.keys(C.start).find(k=>C.start[k]!=null&&!(C.log||[]).some(z=>z.startId===k))});C.log[C.log.length-1].startId=nb?tripId(x.l.l,nb.h,nb.c):null;
   CCOPEN=null;ccSave();ccRe()}
 function ccUndo(id){const C=ccLoad();delete C.short[id];const g=(C.log||[]).find(z=>z.id===id);if(g&&g.startId)delete C.start[g.startId];C.log=(C.log||[]).filter(z=>z.id!==id);ccSave();ccRe()}
-function openCC(){if(D===DA)return;const B=document.body.classList;B.remove('fr');$('frv').hidden=true;B.remove('mapa');$('mapv').hidden=true;B.remove('av');$('avv').hidden=true;B.add('cc');renderLots();const v=$('ccv');v.hidden=false;renderCC();if(!CCIV)CCIV=setInterval(()=>{if(document.body.classList.contains('cc'))renderCC()},20000)}
+// (Daniel, 18 dez) centro de comando mais rápido: com o site parado, a simulação é feita antes (em segundo plano), por isso ao abrir já está pronta
+let CCLAST=0,CCWARM=null;
+function ccWarm(){if(!D||D===DA||document.hidden)return;const B=document.body.classList;if(B.contains('cc')||B.contains('mapa'))return;const go=()=>{if(!D||D===DA||document.body.classList.contains('cc'))return;try{ccScan();CCWARM={d:D,t:Date.now()}}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:5000});else setTimeout(go,200)}
+setInterval(()=>{if(Date.now()-CCLAST<20*60000||!CCWARM)ccWarm()},60000);
+function openCC(){if(D===DA)return;const B=document.body.classList;B.remove('fr');$('frv').hidden=true;B.remove('mapa');$('mapv').hidden=true;B.remove('av');$('avv').hidden=true;B.add('cc');renderLots();const v=$('ccv');v.hidden=false;CCLAST=Date.now();/* (Daniel, 18 dez) abre logo: mostra o aviso e calcula a seguir, sem bloquear o toque */if(!CCWARM||CCWARM.d!==D||Date.now()-CCWARM.t>55000){v.innerHTML='<div class="soon">⏳ A calcular os atrasos de todos os autocarros…</div>';requestAnimationFrame(()=>setTimeout(()=>{if(document.body.classList.contains('cc'))renderCC()},0))}else renderCC();if(!CCIV)CCIV=setInterval(()=>{if(document.body.classList.contains('cc'))renderCC()},20000)}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cctrf){CCTRF.all=+t.value;renderCC();return}if(t.dataset&&t.dataset.ccdf){CCDF[t.dataset.ccdf]=+t.value;renderCC();return}if(t.dataset&&t.dataset.ccf){CCF[t.dataset.ccf]=t.dataset.ccf==='min'?+t.value:t.value;renderCC()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cctab],[data-trmap],[data-ccall],[data-trign],[data-ccunfoc],[data-ccopen],[data-ccdo],[data-ccundo],[data-ccmap],[data-cchold],[data-ccunhold],[data-ccsup],[data-ccunsup],[data-ccsopen],[data-ccsdo],[data-ccunstart],[data-ccshopen],[data-ccshdo],[data-ccunshift]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.cctab){CCTAB=b.dataset.cctab==='tr'?'tr':'atr';renderCC();return}
@@ -2561,7 +2572,8 @@ async function setOp(op,fromH){
   const ks=lotKeys();if(!D.lotes[st.lote])st.lote=ks[0];
   if(!(fromH&&fromHash()))pickFirst();setHash();renderAll();
 }
-document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();if(b.dataset.gmo){(D&&D!==DA?Promise.resolve():setOp('unir')).then(()=>openMapa());return}setOp(b.dataset.op)});
+setTimeout(ccWarm,4000);
+document.getElementById('ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b)return;e.stopPropagation();closeMapa();if(b.dataset.gmo){(D&&D!==DA?Promise.resolve():setOp('unir')).then(()=>openMapa());return}Promise.resolve(setOp(b.dataset.op)).then(()=>setTimeout(ccWarm,2500))});
 document.getElementById('opv').addEventListener('click',e=>{const t=e.target.closest('[data-tusl]');if(t&&t.dataset.lote){e.stopPropagation();setOp('unir').then(()=>{st.lote=t.dataset.lote;st.line=t.dataset.tusl;st.view='h';st.q='';$('q').value='';
     // ao domingo as linhas do TUS não circulam: passa para o dia seguinte com serviço
     for(let i=0;i<7&&curLine()&&!hasType(st.lote,curLine(),listType());i++){const d=new Date(st.date+'T12:00');d.setDate(d.getDate()+1);st.date=localISO(d);$('dt').value=st.date;st.manual=false}
