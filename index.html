@@ -1612,7 +1612,14 @@ function declutter(m,mks){if(!m||!m._loaded)return;const ct=m.getContainer();ct.
   const put=(x0,y0,w,hh)=>{const k=Math.floor(x0/CW)+','+Math.floor(y0/CH);if(!cell.has(k))cell.set(k,[]);cell.get(k).push({x:x0,y:y0,w,h:hh})};
   // (Daniel) com o mapa afastado os pontos ficam sempre no sítio certo (sem desvios); só as etiquetas, ao perto, se afastam um pouco
   const far=m.getZoom()<13;
-  for(const o of arr){const st=o.hh+2;let dx=0,dy=0,ok=false;
+  // (Daniel, 18 dez) vários autocarros no mesmo sítio (terminal): os botões ficam lado a lado, pouco espaçados, para se ver quantos são
+  const grp=new Map();for(const o of arr){const k=Math.round(o.p.x/6)+','+Math.round(o.p.y/6);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(o)}
+  const done=new Set();for(const g of grp.values()){if(g.length<2)continue;const G=3,n=g.length,W=Math.max(...g.map(o=>o.w)),Hh=Math.max(...g.map(o=>o.hh)),cols=Math.min(n,Math.max(4,Math.ceil(Math.sqrt(n*(Hh+G)/(W+G))*1.3))),rows=Math.ceil(n/cols);
+    const cx=g.reduce((a,o)=>a+o.p.x,0)/n,cy=g.reduce((a,o)=>a+o.p.y,0)/n;
+    g.sort((a,b)=>String(a.sp.textContent).localeCompare(String(b.sp.textContent),'pt',{numeric:true}));
+    g.forEach((o,i)=>{const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols);const dx=cx-o.p.x+(c-(inRow-1)/2)*(W+G),dy=cy-o.p.y+(r-(rows-1)/2)*(Hh+G);
+      put(o.p.x+dx,o.p.y+dy,o.w,o.hh);o.sp.style.transform=dx||dy?`translate(${dx}px,${dy}px)`:'';done.add(o)})}
+  for(const o of arr){if(done.has(o))continue;const st=o.hh+2;let dx=0,dy=0,ok=false;
     for(const [tx,ty] of far?[[0,0]]:[[0,0],[0,-st],[0,st],[o.w/2+2,-st/2],[-o.w/2-2,-st/2],[o.w/2+2,st/2],[-o.w/2-2,st/2]]){if(!hit(o.p.x+tx,o.p.y+ty,o.w,o.hh)){dx=tx;dy=ty;ok=true;break}}
     put(o.p.x+dx,o.p.y+dy,o.w,o.hh);o.sp.style.transform=dx||dy?`translate(${dx}px,${dy}px)`:''}}
 function busPill(ln,k,l){const bg=LC(k,l),fg=LT(k,l),w=Math.max(34,String(ln).length*9+14);
@@ -1670,7 +1677,7 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
   for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);ch=true;if(GSEL===c)gClear()}
   let FRN=null;try{FRN=frMapTick(GDRAWN,VB)}catch(e){console.warn('frota',e)}
-  if(ch)declutter(GMAP,GMK.values());
+  declutter(GMAP,[...GMK.values(),...FRMK.values()]);
   gStopsDraw();
   const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=(!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora')+(FRN&&S.has('unir')?` · Unir: ${FRN.n} em FS ou à espera no terminal · ${FRN.np} parados nas recolhas`:'')}
 let GROUTE=null;
@@ -1719,7 +1726,7 @@ function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.rem
   Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
-    addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+    addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('zoomend',()=>declutter(m,[...GMK.values(),...FRMK.values()]));m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc')&&!B.contains('av')&&!B.contains('fr')){if(D)renderLots();return}B.remove('mapa');B.remove('cc');B.remove('av');B.remove('fr');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;$('frv').hidden=true;renderLots()}
 // (Daniel, 14 dez) Alterações de serviço: avisos reais dos operadores (desvios, horários, supressões), por rede
 // (Daniel, 16 dez) chapas de motorista e autocarro de cada viagem da Unir (esboço do lote 4 e subcontratação da UTC/JES): data_chapas.json
