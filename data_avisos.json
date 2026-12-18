@@ -3032,6 +3032,65 @@
   ],
   "unir": [
    {
+    "tit": "Obras na R. da Bélgica (Lavadores, Gaia): a paragem Lavadores (Praia) fica sem serviço; as linhas que lá terminam (9012, 9013, 9014, 9052, 9078 e 9079) começam e acabam em Jorge Dias; a 9021, a 9092 e a 9202 seguem o percurso sem parar em Lavadores (Praia)",
+    "linhas": [
+     "9012",
+     "9013",
+     "9014",
+     "9021",
+     "9052",
+     "9078",
+     "9079",
+     "9092",
+     "9202"
+    ],
+    "quando": "20 e 21 de dezembro, das 09:00 às 17:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
+    "geo": [
+     {
+      "l": [
+       "9012",
+       "9013",
+       "9014",
+       "9021",
+       "9052",
+       "9078",
+       "9079",
+       "9092",
+       "9202"
+      ],
+      "sai": [
+       "vng:662",
+       "vng:662"
+      ],
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00"
+     },
+     {
+      "l": [
+       "9078"
+      ],
+      "fim": "vng:1234",
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00"
+     },
+     {
+      "l": [
+       "9079"
+      ],
+      "fim": "vng:762",
+      "de": "2026-12-20",
+      "ate": "2026-12-21",
+      "hi": "09:00",
+      "hf": "17:00"
+     }
+    ]
+   },
+   {
     "tit": "Natal (Matosinhos, Maia e Trofa): a 24/12 oferta de dia útil não escolar, sem as viagens que começam depois das 18:00; a 25/12 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
     "linhas": [
      "5001",
