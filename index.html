@@ -1909,7 +1909,7 @@ let FRMK=new Map(),FRRM=null,FRSEL=null,FRLINE=null;
 function frShowRoute(m,upd){const s=m._st;if(!s||!GMAP)return;if(!upd){if(FRLINE){FRLINE.remove();FRLINE=null}FRSEL=m}
   let pp=null;if(s.k==='fs'&&s.p1){const g=frRoad(s.p0,s.p1,true);pp=g?g.pp:null;if(!pp&&!upd){setTimeout(()=>{if(FRSEL===m)frShowRoute(m,true)},1500)}}
   if(pp&&!FRLINE)FRLINE=L.polyline(pp,{color:'#3c4043',weight:5,opacity:.75,dashArray:'8 8'}).addTo(GMAP);else if(pp&&FRLINE&&upd)FRLINE.setLatLngs(pp)}
-window.FRDBG=()=>({CHP,frState,frPlan,GMAP,DU,busOf});
+window.FRDBG=()=>({CHP,frState,frPlan,GMAP,DU,busOf,frPer,frV,LOTOF,resetFRV:()=>{FRV=null}}); // (Daniel, 18 dez) frPer/frV/LOTOF: chapas diárias para o Excel
 function frPill(t,cls){const w=Math.max(30,String(t).length*8+14);return L.divIcon({className:'busi',html:`<span class="busp ${cls}">${esc(t)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
 function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet().has('unir');const d=new Date(),tn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const seen=new Set();let n=0;const parked=new Map();
   if(on)CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const st=frState(bi,d,tn);const s=st.s;
