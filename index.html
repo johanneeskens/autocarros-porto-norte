@@ -89,7 +89,7 @@ body.op-off .top:has(#types),body.op-off #lots,body.op-off #pvn,body.op-off #vsw
 .band h2{font:600 clamp(20px,2.6vw,28px)/1.15 "Barlow Condensed",sans-serif;margin:0}
 .band p{margin:2px 0 0;font-size:14px;opacity:.9}
 .obs{margin:12px 0 0;padding:10px 14px;background:var(--soft);border-radius:8px;font-size:14px}
-.dirs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.dirs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px} .dsel{display:flex;flex-direction:column;gap:6px;margin:16px 0 10px;font-size:14px;font-weight:600} .dsel select{font:500 15px/1.2 inherit;padding:10px 12px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
 .dir{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;min-height:44px;font-weight:500}
 .dir[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .dir small{display:block;color:var(--mute);font-weight:400;font-size:13px}
@@ -793,12 +793,12 @@ function renderView(){
   const ttl=TTL(t);
   const dd=parseDate(st.date);
   const dlab=t==='sjoao'&&!sjDay()?'noite de 23 para 24 de junho de 2027 (21:00 às 06:00)':dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
-  let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
+  let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(line.nm||hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(D!==DA)html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.rf?'Neste dia a linha tem viagens de reforço, marcadas com <b class="rfm">R</b> no horário, nas paragens, nas próximas passagens, no mapa ao vivo e no centro de comando.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">Sem horários de ${esc(ttl.toLowerCase())} para esta linha.</div>`;return}
-  html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
+  /* (Daniel, 19 dez) muitos sentidos (ex.: lista de vadios): menu suspenso em vez de botões */if(hs.length>8)html+=`<label class="dsel">Sentido <select id="dsel">${hs.map((h,i)=>`<option value="${i}"${i===st.dir?' selected':''}>${esc(h.d)} (${h.c.length} ${h.c.length===1?'viagem':'viagens'})</option>`).join('')}</select></label>`;else html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;
   const nx=nextIdx(h.c);const TR=st.trip&&st.trip.k===st.lote+'|'+st.line+'|'+st.dir+'|'+t?st.trip:null;const bc=i=>TR&&i===TR.i?' busc':'';
   let nxt='';
@@ -2511,7 +2511,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.m){st.mode=b.dataset.m;save();renderView();return}
   if(b.dataset.s!=null){st.stop=+b.dataset.s;st.mode='hour';save();renderView();return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='stp'){st.stop=+e.target.value;renderView()}});
+document.addEventListener('change',e=>{if(e.target.id==='dsel'){st.trip=null;st.dir=+e.target.value;st.stop=0;renderView();/* (Daniel, 19 dez) ao escolher, salta logo para o horário */requestAnimationFrame(()=>{const x=$('dsel');if(x)x.closest('.dsel').scrollIntoView({behavior:'smooth',block:'start'})});return}if(e.target.id==='stp'){st.stop=+e.target.value;renderView()}});
 $('dt').addEventListener('change',e=>{if(!e.target.value)return;st.date=e.target.value;st.manual=false;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
