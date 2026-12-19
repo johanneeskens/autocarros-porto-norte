@@ -1993,9 +1993,9 @@ function avApplyH(h,rules,SK,ln){
     if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i=k.indexOf(cd);return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
       let i=k.indexOf(cd);
       if(i<0&&(!g.nova||/^\d+E$/.test(ln)))continue; /* os elétricos não podem ir a paragens fora do carril */
-      if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:n>=0?c.t[n]-1:null})}
+      if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:null/* (Daniel, 19 dez) viagem que só começa depois (ex.: 600 das 05:51 em Carlos Amarante) não passa pela paragem provisória */})}
         aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}
-      else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=n>=0?c.t[n]:p>=0?c.t[p]+1:null})}
+      else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=n>=0?c.t[n]:null/* viagem que acaba antes não vai ao término provisório */})}
         aff.forEach(c=>{for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}}
   }
   if(!any)return h;
