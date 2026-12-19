@@ -1698,7 +1698,13 @@ function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D
 const gSetsOp=()=>[['unir',DU],...[...NETDATA].filter(o=>DN[o]).map(o=>[o,DN[o]])];
 const gSets=()=>gSetsOp().map(x=>x[1]);
 const gSetsKey=()=>String(gSets().length);
-async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;return d}
+/* (Daniel, 19 dez) STCP: em cada paragem só fica o destino mais longe de cada linha; os destinos das viagens encurtadas (ex.: 700 VALONGO (ESTAÇÃO), sentido CAMPO) saem */
+function farDest(j){const N=x=>String(x||'').toUpperCase().replace(/[\s.]/g,'');const T=new Map();
+  for(const k of Object.keys(j.lotes||{}))for(const l of j.lotes[k])for(const hs of Object.values(l.h||{}))for(const h of (Array.isArray(hs)?hs:[])){const t=[(h.d||'').split(' - ').slice(1).join(' - '),h.s&&h.s[h.s.length-1]].filter(Boolean).map(N);
+    for(const ln of new Set([l.l,l.n].filter(Boolean)))for(const c of h.k||[]){const key=c+'|'+ln;if(!T.has(key))T.set(key,new Set());t.forEach(x=>T.get(key).add(x))}}
+  for(const s of j.stops||[]){if(!s.l)continue;const by={};s.l.forEach(x=>(by[x[0]]=by[x[0]]||[]).push(x));
+    for(const ln in by){if(by[ln].length<2)continue;const t=T.get(s.c+'|'+ln);if(!t)continue;const ok=by[ln].filter(x=>t.has(N(x[1])));if(ok.length&&ok.length<by[ln].length)s.l=s.l.filter(x=>x[0]!==ln||ok.includes(x))}}}
+async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);if(op==='stcp')try{farDest(d)}catch(e){console.warn('destinos',e)}try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;return d}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(D===DA)return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);if(mn!==GPMIN){GPMIN=mn;GPLAN=new Map()}
   const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;SGT0=performance.now();
