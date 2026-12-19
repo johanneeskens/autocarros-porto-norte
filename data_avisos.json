@@ -1208,35 +1208,6 @@
     ]
    },
    {
-    "tit": "Alteração de percurso (obras na R. Senhora de Campanhã, Porto)",
-    "linhas": [
-     "402"
-    ],
-    "quando": "a partir de 10 de dezembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-senhora-de-campanha-porto",
-    "geo": [
-     {
-      "l": [
-       "402"
-      ],
-      "de": "2026-12-10",
-      "sai": [
-       "BMAF1",
-       "NVT1"
-      ],
-      "via": [
-       "MEA1",
-       "FBC2"
-      ],
-      "ps": [
-       "BMAF1",
-       "NVT1",
-       "SRC1"
-      ]
-     }
-    ]
-   },
-   {
     "tit": "Alteração de paragem (Largo do Priorado, Porto)",
     "linhas": [
      "202",
@@ -7197,6 +7168,197 @@
     ],
     "quando": "20 de dezembro (domingo)",
     "url": "https://www.cm-viana-castelo.pt/cmvianadocastelo/uploads/document/file/9241/alteracoes_a_linha_2___20_de_dezembro.pdf"
+   }
+  ],
+  "tub": [
+   {
+    "tit": "Alteração temporária de percurso (obras na R. de Baixo, Merelim): nos dois sentidos, depois do Pingo Doce, pela R. Quinta do Carreiro, Variante do Cávado, Caminho Ponte Sobremoure e R. da Goja. Paragens Baixo I, Baixo II e Ramoa sem serviço; duas paragens provisórias (R. Quinta do Carreiro e R. da Goja)",
+    "linhas": [
+     "2",
+     "3",
+     "9",
+     "52",
+     "98",
+     "949"
+    ],
+    "quando": "a partir de 16 de dezembro, sem fim previsto",
+    "url": "https://tub.pt/noticia/1785/",
+    "geo": [
+     {
+      "l": [
+       "2",
+       "3",
+       "9",
+       "52",
+       "949"
+      ],
+      "de": "2026-12-16",
+      "sai": [
+       "92",
+       "36"
+      ]
+     },
+     {
+      "l": [
+       "98"
+      ],
+      "de": "2026-12-16",
+      "sai": [
+       "64",
+       "36"
+      ]
+     },
+     {
+      "l": [
+       "2",
+       "3",
+       "9",
+       "52",
+       "98",
+       "949"
+      ],
+      "de": "2026-12-16",
+      "sai": [
+       "24",
+       "26"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração temporária de percurso (obras na R. Jaime Sotto Mayor): voltam os desvios da 1.ª fase. 40, 85 e 96 pela R. de Baixo, R. Prof. Machado Vilela e Av. 31 de Janeiro; 41 e 5 pela Av. Frei Bartolomeu dos Mártires e R. Jaime Sotto Mayor; 85 (sentido Ferreiros–Fraião) pela R. José António Cruz. Paragem Bernardo Sequeira (0150) sem serviço, substituída pela Machado Vilela II",
+    "linhas": [
+     "5",
+     "40",
+     "41",
+     "45",
+     "85",
+     "90",
+     "96"
+    ],
+    "quando": "a partir de 15 de dezembro",
+    "url": "https://tub.pt/noticia/1784/",
+    "geo": [
+     {
+      "l": [
+       "40",
+       "85",
+       "96"
+      ],
+      "de": "2026-12-15",
+      "sai": [
+       "150"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração temporária de local de paragem (Centro Comercial Nova Arcada, época de compras de Natal): das 14:00 às 20:00 a paragem Nova Arcada fica sem serviço e o embarque passa para o exterior do parque",
+    "linhas": [
+     "95",
+     "995"
+    ],
+    "quando": "5, 6, 8, 12, 13, 19, 20, 21, 22, 23, 24, 26 e 27 de dezembro, das 14:00 às 20:00",
+    "url": "https://tub.pt/noticia/1775/",
+    "geo": [
+     {
+      "l": [
+       "95",
+       "995"
+      ],
+      "dias": [
+       "2026-12-19",
+       "2026-12-20",
+       "2026-12-21",
+       "2026-12-22",
+       "2026-12-23",
+       "2026-12-24",
+       "2026-12-26",
+       "2026-12-27"
+      ],
+      "hi": "14:00",
+      "hf": "20:00",
+      "sai": [
+       "553"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Período não escolar: oferta horária de férias; o Interface Estádio–Minho Center passa a ter um autocarro de 20 em 20 minutos (linhas 5 e 95); a 43 manteve os 10 minutos até 18/12",
+    "linhas": [
+     "5",
+     "43",
+     "95"
+    ],
+    "quando": "16 de dezembro de 2026 a 3 de janeiro de 2027",
+    "url": "https://tub.pt/noticia/1782/"
+   },
+   {
+    "tit": "Alteração de percurso (interdição da R. Cidade do Porto, sentido cidade–periferia): pela R. da Quinta de Santa Maria e R. Padre Cruz. Paragens Cidade Porto I, II e III sem serviço nesse sentido; paragens provisórias no início da R. da Quinta de Santa Maria e na R. Cidade do Porto depois da rotunda da Bosch",
+    "linhas": [
+     "7",
+     "14",
+     "21",
+     "32",
+     "35",
+     "37",
+     "54",
+     "84",
+     "91",
+     "93",
+     "907",
+     "914",
+     "935",
+     "937"
+    ],
+    "quando": "desde 9 de novembro, previsivelmente até ao fim de dezembro ou janeiro",
+    "url": "https://tub.pt/noticia/1757/",
+    "geo": [
+     {
+      "l": [
+       "7",
+       "14",
+       "21",
+       "32",
+       "35",
+       "37",
+       "54",
+       "84",
+       "91",
+       "93",
+       "907",
+       "914",
+       "935",
+       "937"
+      ],
+      "de": "2026-11-09",
+      "sai": [
+       "229",
+       "1415"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Shuttle de substituição do Elevador do Bom Jesus (em manutenção): entre o Pórtico (fim da linha 2) e o Santuário, todos os dias das 09:00 às 20:00, de 30 em 30 minutos; aviso de serviço especial a 15/12",
+    "linhas": [
+     "2"
+    ],
+    "quando": "desde 26 de setembro, sem fim previsto",
+    "url": "https://tub.pt/noticia/1725/"
+   },
+   {
+    "tit": "Alteração temporária de percurso (risco de queda de fachada na R. D. Pedro V): no sentido periferia–cidade, depois da Av. Padre Júlio Fragata, pela Av. João Paulo II e Av. 31 de Janeiro; paragens D. Pedro V I e II e S. Victor sem serviço",
+    "linhas": [
+     "7",
+     "24",
+     "31",
+     "66",
+     "74"
+    ],
+    "quando": "desde 2 de março, por tempo indeterminado",
+    "url": "https://tub.pt/noticia/1569/"
    }
   ]
  }
