@@ -4049,7 +4049,7 @@
   ],
   "unir": [
    {
-    "tit": "Corrida de São Silvestre do Porto: das 16:30 às 22:00 as linhas que vão ao Parque das Camélias ficam em Gaia. 1220, 1223, 1614, 2026, 9064, 9065, 9076 e 9514 acabam e começam em D. João II (cais do metro); 9012 e 9089 acabam em General Torres e voltam pelo percurso da 9087 (R. Luís de Camões, R. Cândido dos Reis), a 9012 até Dr. António Granjo e a 9089 até ao Tribunal de Gaia; 1004, 9013, 9015, 9039, 9052, 9058 e 9088 acabam no Jardim do Morro e voltam da paragem do outro lado; 9002, 9007 e 9090 acabam na Serra do Pilar e voltam da paragem no sentido periferia.",
+    "tit": "Corrida de São Silvestre do Porto: das 16:30 às 22:00 as linhas que vão ao Parque das Camélias ficam em Gaia. 1220, 1223, 1614, 2026, 9064, 9065, 9076 e 9514 acabam e começam em D. João II (cais do metro); 9012 e 9089 acabam em General Torres e voltam pelo percurso da 9087 (Santa Marinha, GNR), a 9012 até Dr. António Granjo e a 9089 até ao Tribunal de Gaia; 1004, 9013, 9015, 9039, 9052, 9058 e 9088 acabam no Jardim do Morro e voltam da paragem do outro lado; 9002, 9007 e 9090 acabam na Serra do Pilar e voltam da paragem no sentido periferia.",
     "linhas": [
      "1004",
      "1220",
@@ -4155,12 +4155,9 @@
        "vng:1951"
       ],
       "via": [
-       "vng:2130",
-       "vng:904",
-       "vng:2138",
        "vng:2141"
       ],
-      "mais": 4,
+      "mais": 1,
       "dias": [
        "2026-12-20"
       ],
