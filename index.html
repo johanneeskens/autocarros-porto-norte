@@ -767,7 +767,7 @@ function renderSide(){
   for(const [k,l] of pool){
     const gg=q?LNAME(k)+(k==='4N'?'':' · '+(l.g||'')):(MAD(k)?'Rede de madrugada':(l.g||'Outras'));
     if(gg!==g){html+=`<div class="grp">${esc(gg)}</div>`;g=gg}
-    const nm=l.ds[0]||(Object.values(l.h)[0]?.[0]?.d)||'';
+    const nm=l.nm||l.ds[0]||(Object.values(l.h)[0]?.[0]?.d)||'';/* (Daniel, 19 dez) nm: descrição própria na lista (VADIO: «Lista de vadios») */
     const empty=!Object.keys(l.h).length;
     html+=`<button class="li${empty?' empty':''}" data-k="${k}" data-l="${esc(l.l)}" aria-current="${k===st.lote&&l.l===st.line}" style="--lc:${LC(k,l)};--lt:${LT(k,l)}"><span class="plate">${esc(l.l)}</span><span><span class="t">${esc(nm)}</span>${l.old?`<br><span class="o">Antiga ${esc(l.old)}</span>`:''}${empty?'<br><span class="o">Sem horários ainda</span>':''}</span></button>`;
   }
