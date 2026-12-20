@@ -339,6 +339,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .stcp2 .s2l[aria-pressed=true]{outline:calc(18*var(--u)) solid #000;outline-offset:calc(14*var(--u));z-index:1}
 .shr{margin:6px 0 20px;max-width:720px}.shr h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.shr-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;color:inherit;text-decoration:none}.shr-r .shr-n{min-width:110px;font-weight:700;color:inherit;text-decoration:none}.shr-r .shr-s{color:var(--mute);margin-left:auto;text-decoration:none;font-size:.92em}.shr-r .shr-s:hover,.shr-r .shr-n:hover{text-decoration:underline}.shr-r a.shr-l{font-weight:700;font-size:13px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,0,0,.15);text-decoration:none}.shr-r a.shr-l:hover{filter:brightness(1.12);outline:2px solid currentColor}.shr-r span{display:flex;flex-wrap:wrap;gap:4px}.shr-r i{font-style:normal;font-weight:700;font-size:13px;padding:2px 7px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}.shr-r small{color:var(--mute);margin-left:auto}
 .pnext .pbus{font-size:11px;color:var(--mute);white-space:nowrap}
+.gnx{list-style:none;margin:6px 0 2px;padding:0;min-width:220px}.gnx li{padding:4px 0;border-top:1px solid #e3e3e3;line-height:1.35}.gnx .gnd{font-weight:600}.gnx .gnt{float:right;margin-left:8px;white-space:nowrap}.gnx small .late{color:#d93025}.gnx small .early{color:#b06000}.gnx small .ontime{color:#188038}.gnx small .sch{color:#5f6368}
 .gpop .bus,.trh .bus,.cct .bus{display:inline-block;font-size:11.5px;color:var(--mute);margin-top:2px}.gpop .bus{color:#555}
 .pnext .opn{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.15);color:var(--mute);margin-left:6px;white-space:nowrap;align-self:center}
 .s2meta{font-size:13px;color:var(--mute);margin:8px 4px 0}.s2meta a{color:inherit}
@@ -1789,10 +1790,17 @@ function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!G
 // (Daniel, 15 dez) paragens sempre visíveis no mapa ao vivo, sem escolher uma linha. Para não tornar o mapa lento:
 //  só a partir do zoom 14, só as que estão no ecrã (índice em quadrículas de ~2 km), desenhadas em canvas, e o balão
 //  só é criado ao tocar. Mostra as paragens das redes ligadas (as mesmas dos autocarros).
-const GSZ=14;let GSTL=null,GSKEY='';const GSIDX=new WeakMap();
+const GSZ=14;let GSTL=null,GSKEY='',GSPT=null;const GSIDX=new WeakMap();
 function gsIdx(ds){let I=GSIDX.get(ds);if(I)return I;I=new Map();for(const s of ds.stops||[]){if(!s.g||!s.l||!s.l.length)continue;const k=Math.floor(s.g[0]*50)+':'+Math.floor(s.g[1]*50);let a=I.get(k);if(!a)I.set(k,a=[]);a.push(s)}GSIDX.set(ds,I);return I}
 function gsPop(s,ds,op){const D0=D;D=ds;try{const ln=[...new Set(s.l.map(x=>x[0]))];const nm=NETS[op]?NETS[op][0]:op;
-  return `<div class="gpop"><b>${esc(TC(s.n))}</b><br><small>${esc(nm)} · ${esc(NETC(s.c).replace(/^[a-z]+:/,""))}${s.m?' · '+esc(s.m):''}${s.ga?'<br><i>Localização aproximada</i>':''}</small><br>${ln.map(l=>`<span class="gsl">${esc(l)}</span>`).join(' ')}${(P=>P.length?`<br><span class="pvt">Paragem Provisória: ${esc(P.join(', '))}</span>`:'')([...PVSET(s,op)].filter(l=>ln.includes(l)))}<br><a href="${PURL}#${HK(s.c,ds)}">🚏 Abrir paragem (horários e próximas passagens)</a></div>`}finally{D=D0}}
+  return `<div class="gpop"><b>${esc(TC(s.n))}</b><br><small>${esc(nm)} · ${esc(NETC(s.c).replace(/^[a-z]+:/,""))}${s.m?' · '+esc(s.m):''}${s.ga?'<br><i>Localização aproximada</i>':''}</small><br>${ln.map(l=>`<span class="gsl">${esc(l)}</span>`).join(' ')}${(P=>P.length?`<br><span class="pvt">Paragem Provisória: ${esc(P.join(', '))}</span>`:'')([...PVSET(s,op)].filter(l=>ln.includes(l)))}${gsNext(s,ds)}<br><a href="${PURL}#${HK(s.c,ds)}">🚏 Abrir paragem (horários e todas as passagens)</a></div>`}finally{D=D0}}
+// (Daniel, 20 dez) ao tocar numa paragem do mapa ao vivo: as próximas 5 passagens (como no Google Maps), com o atraso em tempo real; atualiza enquanto o balão está aberto
+function gsNext(s,ds){let L=[];try{L=withDS(ds,()=>nextPass(s,10).filter(p=>!p.sup&&p.tm!=='fim').slice(0,5).map(p=>Object.assign(p,{bg:LC(p.k,lineObj(p.ln)),fg:LT(p.k,lineObj(p.ln))})))}catch(e){return ''}
+  if(!L.length)return `<div class="gnx"><i>Sem mais passagens hoje.</i></div>`;
+  return `<ol class="gnx">${L.map(p=>{const hx=hm(p.x%1440),v=p.lv!=null?p.lv:p.fv,fc=p.lv==null&&p.fv!=null;
+    const stt=v==null?`<span class="sch">Horário · ${hx}</span>`:v>=1?`<span class="late">${fc?'Previsto ':''}${v} min atrasado</span> · <s>${hx}</s>`:v<=-1?`<span class="early">${fc?'Previsto ':''}${-v} min adiantado</span> · <s>${hx}</s>`:`<span class="ontime">${fc?'Previsto a horas':'A horas'}</span> · ${hx}`;
+    const tt=p.ph==='stop'?'<b>Na paragem</b>':p.ph==='app'||p.dl<=0?`<b>${p.tm==='ini'?'A partir…':'A passar…'}</b>`:p.dl<60?`<b>${p.dl}</b> min`:`<b>${hm((p.x+(v||0)+1440)%1440)}</b>`;
+    return `<li><span class="gsl" style="background:${p.bg};color:${p.fg}">${esc(p.ln)}</span> <span class="gnd">${esc(p.show)}</span><span class="gnt">${tt}</span><br><small>${stt}</small></li>`}).join('')}</ol>`}
 function gStopsDraw(force){if(!GMAP)return;const z=GMAP.getZoom(),S=gNet(),B=GMAP.getBounds();
   const key=z<GSZ?'off':[z,B.toBBoxString(),[...S].sort().join(','),gSetsKey()].join('|');if(!force&&key===GSKEY)return;GSKEY=key;
   if(!GSTL){if(!GMAP.getPane('gstops')){const p=GMAP.createPane('gstops');p.style.zIndex=390}GSTL=L.layerGroup().addTo(GMAP)}
@@ -1801,7 +1809,7 @@ function gStopsDraw(force){if(!GMAP)return;const z=GMAP.getZoom(),S=gNet(),B=GMA
   for(const [op,ds] of gSetsOp()){if(!S.has(op))continue;const I=gsIdx(ds);let col=(NETS[op]||[])[1]||'#4777ff';if(/^#f{3,6}$/i.test(col))col='#5f6368';
     for(let a=s0;a<=n0;a++)for(let b=w0;b<=e0;b++){const A=I.get(a+':'+b);if(!A)continue;for(const s of A){if(!P.contains(s.g))continue;
       const m=L.circleMarker(s.g,{pane:'gstops',radius:r,color:'#fff',weight:1.5,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
-      m.on('click',()=>{if(!m.getPopup())m.bindPopup(gsPop(s,ds,op),{autoPan:false});m.openPopup()});
+      m.on('click',()=>{if(!m.getPopup())m.bindPopup('',{autoPan:false,maxWidth:300});m.setPopupContent(gsPop(s,ds,op));m.openPopup();clearInterval(GSPT);GSPT=setInterval(()=>{if(!m.isPopupOpen()){clearInterval(GSPT);return}m.setPopupContent(gsPop(s,ds,op))},20000)});
       if(z>=16)m.bindTooltip(esc(TC(s.n)),{direction:'top'});GSTL.addLayer(m);if(++n>=4000)return}}}}
 function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.remove('fr');$('frv').hidden=true;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
