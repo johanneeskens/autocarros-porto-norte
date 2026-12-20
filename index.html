@@ -1907,7 +1907,7 @@ function renderFR(){const v=$('frv');if(!v||v.hidden)return;if(!CHP||!CHP.b||!CH
   const rows=[];const ops=new Set(),recs=new Set();
   CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const R=frRec(bi);ops.add(b[2]);if(R)recs.add(R.n);const per=frPer(d,b[5]);const tr=frV(per).get(bi)||[];
     const st=hoje?frState(bi,new Date(),tn):null;const P=frPlanC(bi,per);const out=P.find(x=>x.k==='fs'&&x.to==='terminal'),inn=[...P].reverse().find(x=>x.k==='fs'&&x.to==='recolha');
-    const ch=[...new Set(tr.map(x=>x[5]))],ls=[...new Set(tr.map(x=>x[4]))];
+    const ch=[...new Set(tr.map(x=>x[5]))],ls=[...new Set(tr.map(x=>x[4]))].filter(l=>/^(\d|GATO$)/.test(String(l)));/* (Daniel, 20 dez) na frota só as linhas (sem vadios, fora de serviço nem recolha) */
     rows.push({bi,b,R,tr,st,out:out?out.a:null,inn:inn?inn.b:null,ch,ls,per})});
   const F=FRF,q=F.q.trim().toLowerCase();
   const sel=rows.filter(r=>(!F.op||r.b[2]===F.op)&&(!F.rec||(r.R&&r.R.n===F.rec))&&(!F.lote||String(r.b[5])===F.lote)&&(!F.est||(F.est==='srv'?r.tr.length:!r.tr.length))&&(!q||[r.b[0],r.b[1],r.b[3],...r.ls,...r.ch].join(' ').toLowerCase().includes(q)));
