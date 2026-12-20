@@ -1823,7 +1823,7 @@ let CHP=null;var CHPP=null;function chpLoad(){const f=CHPF();if(f===CHPN)return 
 // (Daniel, 18 dez) articulados no GATO ao domingo/feriado só na madrugada de um feriado cuja véspera é domingo (feriado à segunda)
 function gatoArt(d){return !!d&&d.getDay()===1&&!!holiday(d)}
 chpLoad();setInterval(chpLoad,60000);
-function busOf(ln,t,h,c,ds){if(!CHP||!h||!c||(ds||D)!==DU)return null;const tt=c.t0||c.t,f=tt.findIndex(v=>v!=null);if(f<0)return null;const P=CHP.p[t]||CHP.p[t==='balnear'?'escolar':t];let e=P&&P[ln]&&P[ln][h.d]&&P[ln][h.d][tt[f]];let xk=null;if(!e&&c.rf&&CHP.x)for(const k in CHP.x){const X=CHP.x[k].p;const y=X&&X[ln]&&X[ln][h.d]&&X[ln][h.d][tt[f]];if(y){e=y;xk=k;break}} /* (Daniel, 17 dez) reforços com data (greves): autocarro e chapa próprios */if(!e)return null;let _e1=e[1];if(ln==='GATO'&&!xk&&CHP.ga&&CHP.ga[_e1]!=null&&(CHP.p[t]?t:'')==='domingo'&&gatoArt(xDate(LOTOF[ln])))_e1=CHP.ga[_e1];const _bi=rotBi(_e1,xk||rotToday());const b=_bi!=null?CHP.b[_bi]:null;const t2=CHP.p[t]?t:(t==='balnear'?'escolar':t);return {ch:e[0],nf:b?b[0]:null,mod:b?b[1]:null,op:b?b[2]:null,mat:b?b[3]:null,t:xk?t2+'@'+xk:t2}}
+function busOf(ln,t,h,c,ds){if(!CHP||!h||!c||(ds||D)!==DU)return null;const tt=c.t0||c.t,f=tt.findIndex(v=>v!=null);if(f<0)return null;const P=CHP.p[t]||CHP.p[t==='balnear'?'escolar':t];const o0=c.o0!=null?c.o0:tt[f];let e=P&&P[ln]&&P[ln][h.d]&&P[ln][h.d][o0];let xk=null;if(!e&&c.rf&&CHP.x)for(const k in CHP.x){const X=CHP.x[k].p;const y=X&&X[ln]&&X[ln][h.d]&&X[ln][h.d][tt[f]];if(y){e=y;xk=k;break}} /* (Daniel, 17 dez) reforços com data (greves): autocarro e chapa próprios */if(!e)return null;let _e1=e[1];if(ln==='GATO'&&!xk&&CHP.ga&&CHP.ga[_e1]!=null&&(CHP.p[t]?t:'')==='domingo'&&gatoArt(xDate(LOTOF[ln])))_e1=CHP.ga[_e1];const _bi=rotBi(_e1,xk||rotToday());const b=_bi!=null?CHP.b[_bi]:null;const t2=CHP.p[t]?t:(t==='balnear'?'escolar':t);return {ch:e[0],nf:b?b[0]:null,mod:b?b[1]:null,op:b?b[2]:null,mat:b?b[3]:null,t:xk?t2+'@'+xk:t2}}
 // (Daniel, 16 dez) chapa sem autocarro (falta frota): a viagem é suprimida em todo o lado, para não haver «autocarros fantasma»
 function noBus(ln,h,c,t){if(!CHP||!h||!c)return false;let tt=t;if(!tt){try{tt=liveTypeOf(ln)}catch(e){return false}}const b=busOf(ln,tt,h,c);return !!(b&&b.nf==null&&b.mod==null)}
 const busTxt=b=>b?(b.nf==null&&b.mod==null?'🚫 suprimida por falta de material circulante':`🚌 ${b.nf!=null?'Nº '+b.nf+' · ':''}${esc(b.mod)}`):'';
@@ -2055,7 +2055,7 @@ function avMais(c,i,m){if(!m)return;for(let q=i;q<c.t.length;q++)if(c.t[q]!=null
 function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
-  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice()}));const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;const lab=k.map(()=>null);
+  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice(),o0:c.o0!=null?c.o0:(c.t0||c.t).find(x=>x!=null)}));/* (Daniel, 20 dez) o0 = partida do horário, para a chapa e o autocarro continuarem a ser encontrados quando um aviso corta o início */const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;const lab=k.map(()=>null);
   const ins=(at,codes,np)=>{np=np||[];codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+(np.includes(cd)?'':' (provisória)'));if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
     const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((cd,j)=>{if(!np.includes(cd))pv.add(at+j)})};
   const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
@@ -2072,7 +2072,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.rf){const tv=g.rfv?new RegExp(g.rfv,'i'):null;let T=C.filter(c=>!c.rf&&(!tv||tv.test(c.d||h.d)));if(!T.length)T=C.filter(c=>!c.rf);if(!T.length)continue;
       const sp=c=>{let f=-1,l=-1;c.t.forEach((v,q)=>{if(v!=null){if(f<0)f=q;l=q}});return l-f};const mx=Math.max(...T.map(sp));const F=T.filter(c=>sp(c)===mx);
       for(const x of g.rf){const m=avHM(x);if(C.some(c=>avDep(c)===m))continue;const tp=F.reduce((a,c)=>Math.abs(avDep(c)-m)<Math.abs(avDep(a)-m)?c:a);
-        const dl=m-avDep(tp);C.push(Object.assign({},tp,{t:tp.t.map(v=>v==null?v:v+dl),rf:1,n:'Reforço'+(g.rfn?' ('+g.rfn+')':'')}));any=true}
+        const dl=m-avDep(tp);C.push(Object.assign({},tp,{t:tp.t.map(v=>v==null?v:v+dl),o0:null,rf:1,n:'Reforço'+(g.rfn?' ('+g.rfn+')':'')}));any=true}
       {const co=h.co!=null?h.co:180,KD=c=>((c.t.find(v=>v!=null)-co)%1440+1440)%1440;C.sort((a,b)=>KD(a)-KD(b))}continue} /* o dia do horário começa às 03:00 (co), não à meia-noite */
     const hit=c=>{if(g.tp&&!g.tp.some(x=>avHM(x)===avDep(c)))return false;if(g.o){const fi=c.t.findIndex(v=>v!=null);if(fi<0||!avN(s[fi]).includes(avN(g.o)))return false}return true};
     if(g.sup){const n0=C.length;C=C.filter(c=>!(hit(c)&&avInWin(g,avDep(c))));if(C.length!==n0)any=true;continue}
