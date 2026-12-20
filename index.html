@@ -1874,7 +1874,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 const busLn=b=>b?`<small class="bus" title="Chapa ${esc(b.ch)}${b.op?' · '+esc(b.op):''}">${busTxt(b)} · ${chapaLn(b.ch,b.t)}${motLn(b.ch,b.t)}${fotoLn(b.mod,b.mat)}</small>`:'';
 // (Daniel, 20 dez) motoristas: cada chapa tem um motorista, o «Operador», com personalidade e estilo de condução (data_motoristas.json,
 //  gerado por motoristas/gerar_motoristas.py na pasta do projeto). MOT.m = [id, nome, sexo, nacionalidade, operadora, lote, recolha, personalidade, estilo, part time, grupo]; MOT.c = {tipo de dia ou x:AAAA-MM-DD: {chapa: índice}}
-let MOT=null;fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)MOT=j}).catch(()=>{});
+let MOT=null;fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){MOT=j;/* autocarros próprios: refazer a rotação */try{ROTC.clear();FRV=null}catch(e){}}}).catch(()=>{});
 // (Daniel, 20 dez) os motoristas de cada recolha revezam-se nas chapas, uma semana de cada vez (MOT.r: grupos [chapas, motoristas]; na semana w a chapa k fica com o motorista (k+w) % n)
 let MOTR=null;function motRot(){if(MOTR||!MOT||!MOT.r)return MOTR;MOTR={};for(const [t,G] of Object.entries(MOT.r)){const o=MOTR[t]={};G.forEach((g,gi)=>g[0].forEach((c,k)=>o[c]=[gi,k]))}return MOTR}
 const motDay=t=>{const m=String(t||'').match(/#(\d{4}-\d\d-\d\d)/);return m?m[1]:localISO(new Date(Date.now()-180*60000))};
@@ -1906,7 +1906,13 @@ let FRV=null; // cache: per -> Map(bi -> viagens)
 // (Daniel, 17 dez) rotação diária: autocarros do mesmo grupo (CHP.g: operador, lote, recolha, modelo, ano) trocam de chapa de dia para dia
 const rotToday=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);return localISO(d)};
 const ROTC=new Map();
-function rotMap(iso){let M=ROTC.get(iso);if(M)return M;M=new Map();if(CHP&&CHP.g){const G=new Map();CHP.g.forEach((g,bi)=>{if(g!=null){if(!G.has(g))G.set(g,[]);G.get(g).push(bi)}});const day=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5);for(const L of G.values()){const n=L.length,o=((day%n)+n)%n;if(o)L.forEach((bi,j)=>M.set(bi,L[(j+o)%n]))}try{manutDia(iso,day,M)}catch(e){console.warn('manutenção',e)}}ROTC.set(iso,M);return M}
+function rotMap(iso){let M=ROTC.get(iso);if(M)return M;M=new Map();if(CHP&&CHP.g){const G=new Map();CHP.g.forEach((g,bi)=>{if(g!=null){if(!G.has(g))G.set(g,[]);G.get(g).push(bi)}});const day=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5);for(const L of G.values()){const n=L.length,o=((day%n)+n)%n;if(o)L.forEach((bi,j)=>M.set(bi,L[(j+o)%n]))}try{manutDia(iso,day,M)}catch(e){console.warn('manutenção',e)}try{motProprio(iso,M)}catch(e){console.warn('autocarro próprio',e)}}ROTC.set(iso,M);return M}
+/* (Daniel, 20 dez) motoristas com autocarro próprio (MOT.m[i][13] = matrícula, ex.: Quintino Lima e o BI-34-TR): o autocarro vai sempre com ele.
+   O serviço de autocarro da chapa dele nesse dia fica com o autocarro próprio, e o serviço que o tinha fica com o autocarro que era da chapa dele. */
+function motProprio(iso,M){if(!MOT||!CHP||!CHP.v)return;const dt=new Date(iso+'T12:00:00');MOT.m.forEach((m,i)=>{if(!m[13])return;const own=CHP.b.findIndex(b=>b&&b[3]===m[13]);if(own<0)return;
+  let pt='escolar';try{pt=autoType(dt,String(m[5]||4)).t}catch(e){}if(pt==='sjoao')pt='domingo';const ch=motChapa(i,pt,iso)||(pt==='balnear'?motChapa(i,'escolar',iso):null);if(!ch)return;
+  let s=null,t0=1e9;for(const [bi,tr] of (CHP.v[pt]||CHP.v.escolar||[]))for(const x of tr)if(x[5]===ch&&x[0]<t0){t0=x[0];s=bi}if(s==null)return;
+  const a=M.has(s)?M.get(s):s;if(a===own)return;let s2=null;for(const [k,v] of M)if(v===own){s2=k;break}if(s2==null&&!M.has(own))s2=own;M.set(s,own);if(s2!=null)M.set(s2,a)})}
 /* (Daniel, 20 dez) manutenção: cada autocarro em serviço vai à manutenção um dia em cada 30 (dia fixo de cada autocarro).
    Nesse dia, uma reserva livre do mesmo operador e da mesma recolha faz-lhe o serviço: primeiro o mesmo modelo, depois a mesma
    tipologia (minibus só por minibus); os Mercedes O345 só em último caso. Sem reserva possível, a manutenção passa para outro dia. */
