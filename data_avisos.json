@@ -3723,6 +3723,38 @@
   ],
   "unir": [
    {
+    "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço",
+    "linhas": [
+     "9088",
+     "9089",
+     "9091"
+    ],
+    "quando": "a partir de 20 de dezembro",
+    "geo": [
+     {
+      "l": [
+       "9088",
+       "9089"
+      ],
+      "sai": [
+       "vng:2144",
+       "vng:2153"
+      ],
+      "de": "2026-12-20"
+     },
+     {
+      "l": [
+       "9091"
+      ],
+      "sai": [
+       "vng:2144",
+       "vng:2144"
+      ],
+      "de": "2026-12-20"
+     }
+    ]
+   },
+   {
     "tit": "Corrida de São Silvestre do Porto: das 16:30 às 22:00 as linhas que vão ao Parque das Camélias ficam em Gaia. 1220, 1223, 1614, 2026, 9064, 9065, 9076 e 9514 acabam e começam em D. João II (cais do metro); 9012 e 9089 acabam em General Torres e voltam por Santa Marinha; a 9012 segue o percurso da 9087 (Tribunal de Gaia, Choupelo) até Dr. António Granjo e a 9089 segue em frente pelo Tribunal Gaia; 1004, 9013, 9015, 9039, 9052, 9058 e 9088 acabam no Jardim do Morro e voltam da paragem do outro lado; 9002, 9007 e 9090 acabam na Serra do Pilar e voltam da paragem no sentido periferia.",
     "linhas": [
      "1004",
