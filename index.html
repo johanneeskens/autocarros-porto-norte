@@ -1792,7 +1792,7 @@ function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!G
 // (Daniel, 15 dez) paragens sempre visíveis no mapa ao vivo, sem escolher uma linha. Para não tornar o mapa lento:
 //  só a partir do zoom 14, só as que estão no ecrã (índice em quadrículas de ~2 km), desenhadas em canvas, e o balão
 //  só é criado ao tocar. Mostra as paragens das redes ligadas (as mesmas dos autocarros).
-const GSZ=14;let GSTL=null,GSKEY='',GSPT=null;const GSIDX=new WeakMap();
+const GSZ=14;let GSTL=null,GSKEY='',GSPT=null,GSRN=null;const GSIDX=new WeakMap();
 function gsIdx(ds){let I=GSIDX.get(ds);if(I)return I;I=new Map();for(const s of ds.stops||[]){if(!s.g||!s.l||!s.l.length)continue;const k=Math.floor(s.g[0]*50)+':'+Math.floor(s.g[1]*50);let a=I.get(k);if(!a)I.set(k,a=[]);a.push(s)}GSIDX.set(ds,I);return I}
 function gsPop(s,ds,op){const D0=D;D=ds;try{const ln=[...new Set(s.l.map(x=>x[0]))];const nm=NETS[op]?NETS[op][0]:op;
   return `<div class="gpop"><b>${esc(TC(s.n))}</b><br><small>${esc(nm)} · ${esc(NETC(s.c).replace(/^[a-z]+:/,""))}${s.m?' · '+esc(s.m):''}${s.ga?'<br><i>Localização aproximada</i>':''}</small><br>${ln.map(l=>`<span class="gsl">${esc(l)}</span>`).join(' ')}${(P=>P.length?`<br><span class="pvt">Paragem Provisória: ${esc(P.join(', '))}</span>`:'')([...PVSET(s,op)].filter(l=>ln.includes(l)))}${gsNext(s,ds)}<br><a href="${PURL}#${HK(s.c,ds)}">🚏 Abrir paragem (horários e todas as passagens)</a></div>`}finally{D=D0}}
@@ -1810,7 +1810,7 @@ function gStopsDraw(force){if(!GMAP)return;const z=GMAP.getZoom(),S=gNet(),B=GMA
   const r=z>=16?5:z>=15?4:z>=14?3:2.5;let n=0;
   for(const [op,ds] of gSetsOp()){if(!S.has(op))continue;const I=gsIdx(ds);let col=(NETS[op]||[])[1]||'#4777ff';if(/^#f{3,6}$/i.test(col))col='#5f6368';
     for(let a=s0;a<=n0;a++)for(let b=w0;b<=e0;b++){const A=I.get(a+':'+b);if(!A)continue;for(const s of A){if(!P.contains(s.g))continue;
-      const m=L.circleMarker(s.g,{pane:'gstops',radius:r,color:'#fff',weight:1.5,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
+      const m=L.circleMarker(s.g,{pane:'gstops',renderer:GSRN||(GSRN=L.canvas({pane:'gstops',tolerance:12}))/* (Daniel, 20 dez) no telemóvel o dedo acerta na paragem até 12 px à volta */,radius:r,color:'#fff',weight:1.5,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
       m.on('click',()=>{if(!m.getPopup())m.bindPopup('',{autoPan:false,maxWidth:300});m.setPopupContent(gsPop(s,ds,op));m.openPopup();clearInterval(GSPT);GSPT=setInterval(()=>{if(!m.isPopupOpen()){clearInterval(GSPT);return}m.setPopupContent(gsPop(s,ds,op))},20000)});
       if(z>=16)m.bindTooltip(esc(TC(s.n)),{direction:'top'});GSTL.addLayer(m);if(++n>=4000)return}}}}
 function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.remove('fr');$('frv').hidden=true;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
