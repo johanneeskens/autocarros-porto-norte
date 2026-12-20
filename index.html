@@ -1392,6 +1392,8 @@ function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.no
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const P=[];h.k.forEach((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;if(s&&s.g)P.push(s.g)});
   const N=24,pick=P.length<=N?P:Array.from({length:N},(_,i)=>P[Math.round(i*(P.length-1)/(N-1))]);realFetch(pick)}
+/* (Daniel, 20 dez) tempos de estrada entre paragens (data_legs.json: "paragem|paragem" -> [metros, segundos]) */
+let LEGS=null;try{fetch('data_legs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LEGS=j;if(typeof SIM!=='undefined'&&SIM.cache)SIM.cache=new Map()}}).catch(()=>{})}catch(e){}
 function simGrid(){if(D._sg){SIM.grid=D._sg;SIM.norm=D._sn;return}const g=new Map(),C=0.005;(D.stops||[]).forEach(s=>{if(!s.g)return;const k=Math.floor(s.g[0]/C)+'|'+Math.floor(s.g[1]/C);g.set(k,(g.get(k)||0)+1)});SIM.grid=g;
   const v=[];(D.stops||[]).forEach(s=>{if(s.g)v.push(simCount(s.g[0],s.g[1]))});v.sort((a,b)=>a-b);SIM.norm=v[Math.floor(v.length*.9)]||1;D._sg=g;D._sn=SIM.norm}
 function simCount(la,lo){const C=0.005,a=Math.floor(la/C),b=Math.floor(lo/C);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=SIM.grid.get((a+i)+'|'+(b+j))||0;return n}
@@ -1435,6 +1437,8 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel, 14 dez) trânsito real só a 300 m do troço (antes 1,5 km: um ponto lento na VCI pintava meia Gaia)
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
+  /* (Daniel, 20 dez) velocidade real: tempo de cada troço pela estrada (OSRM × 1,15 para autocarro) + 12 s por paragem + trânsito; o autocarro anda sempre a essa velocidade, mesmo que se adiante ao horário */
+  const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1]}return s/60*1.15})}
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,tB:{},qB:{},iB:{},wB:{},oB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
@@ -1449,16 +1453,18 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
+    const rb=LG&&c._rt?c._rt[q]:null;
+    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,rt=(rb>2*dt+3||dt>4*rb+5)?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u)+(q<R.length-1?.2:0),d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl;dl=rr!=null?Math.max(0,dl+add):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
-    const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+    const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}
     {const ob=obraSeg(G(a),G(b),c.t[a],t);if(ob){const x=dt*ob*(.7+.6*rnd());dl+=x;CA.obra+=x;CA.oB[a]=(CA.oB[a]||0)+x}}
     // (Daniel, 14 dez) chuva: mais tempo na paragem (3–7 s com chuva forte) e, sem TomTom, andar 3–9 % mais devagar no troço; máx. 1 min por troço e 6 min por viagem
     const w=SG[q][2]||0;if(w>0){let x=(q<R.length-1?w*(.04+.08*u):0)+(rr==null?dt*w*(.03+.06*u):0);x=Math.min(x,1,6-CA.rain);if(x>0){dl+=x;CA.rain+=x;CA.wB[b]=x}}
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
     if(q<R.length-1&&!CA.inc&&rnd()<.35/R.length){const x=Math.min(4,1+rnd()*3);dl+=x;CA.inc+=x;CA.iB[b]=x}
-    if(eT&&cong<(pp?.5:.2)&&w<.5)e=Math.max(pp?-6:-2.5,e-dt*(pp?.16:.06)*rnd());if(dl>.5)e=0;
-    const v0=dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
+    if(rb==null&&eT&&cong<(pp?.5:.2)&&w<.5)e=Math.max(pp?-6:-2.5,e-dt*(pp?.16:.06)*rnd());if(dl>.5)e=0;
+    const v0=rb!=null?dl:dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
     per[b]=v1}
   return per};
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
