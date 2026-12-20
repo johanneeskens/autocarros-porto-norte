@@ -1820,10 +1820,11 @@ function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.
 //  chave = linha | sentido (h.d) | 1.ª hora da viagem, como o tripId; aparece no mapa ao vivo, nas próximas passagens, no horário da viagem e no centro de comando
 // (Daniel, 18 dez) novas regras (sem minibus nas linhas de maior procura exceto ao domingo; sem articulados ao domingo) só a partir do serviço de 19 dez: até lá, a afetação de 18 dez
 const CHPF=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);return localISO(d)<'2026-12-19'?'data_chapas_18dez.json':'data_chapas.json'};let CHPN=null;
-let CHP=null;var CHPP=null;function chpLoad(){const f=CHPF();if(f===CHPN)return CHPP;CHPN=f;CHPP=fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){CHP=j;if(typeof FRV!=='undefined')FRV=null}}).catch(()=>{});return CHPP}
+let CHP=null;var CHPP=null;/* (Daniel, 20 dez) a página aberta vai buscar as chapas e os motoristas outra vez de 2 em 2 min: quando mudam, o site atualiza sem recarregar */
+let CHPT=null;function chpLoad(force){const f=CHPF();if(f===CHPN&&!force)return CHPP;CHPN=f;CHPP=fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t!==CHPT){const j=JSON.parse(t);CHPT=t;CHP=j;try{FRV=null}catch(e){}try{FRPL.clear()}catch(e){}try{ROTC.clear()}catch(e){}}}).catch(()=>{});return CHPP}
 // (Daniel, 18 dez) articulados no GATO ao domingo/feriado só na madrugada de um feriado cuja véspera é domingo (feriado à segunda)
 function gatoArt(d){return !!d&&d.getDay()===1&&!!holiday(d)}
-chpLoad();setInterval(chpLoad,60000);
+chpLoad();setInterval(chpLoad,60000);setInterval(()=>{chpLoad(true);motLoad()},120000);
 function busOf(ln,t,h,c,ds){if(!CHP||!h||!c||(ds||D)!==DU)return null;const tt=c.t0||c.t,f=tt.findIndex(v=>v!=null);if(f<0)return null;const P=CHP.p[t]||CHP.p[t==='balnear'?'escolar':t];const o0=c.o0!=null?c.o0:tt[f];let e=P&&P[ln]&&P[ln][h.d]&&P[ln][h.d][o0];let xk=null;if(!e&&c.rf&&CHP.x)for(const k in CHP.x){const X=CHP.x[k].p;const y=X&&X[ln]&&X[ln][h.d]&&X[ln][h.d][tt[f]];if(y){e=y;xk=k;break}} /* (Daniel, 17 dez) reforços com data (greves): autocarro e chapa próprios */if(!e)return null;let _e1=e[1];if(ln==='GATO'&&!xk&&CHP.ga&&CHP.ga[_e1]!=null&&(CHP.p[t]?t:'')==='domingo'&&gatoArt(xDate(LOTOF[ln])))_e1=CHP.ga[_e1];const _bi=rotBi(_e1,xk||rotToday());const b=_bi!=null?CHP.b[_bi]:null;const t2=CHP.p[t]?t:(t==='balnear'?'escolar':t);return {ch:e[0],nf:b?b[0]:null,mod:b?b[1]:null,op:b?b[2]:null,mat:b?b[3]:null,t:xk?t2+'@'+xk:t2}}
 // (Daniel, 16 dez) chapa sem autocarro (falta frota): a viagem é suprimida em todo o lado, para não haver «autocarros fantasma»
 function noBus(ln,h,c,t){if(!CHP||!h||!c)return false;let tt=t;if(!tt){try{tt=liveTypeOf(ln)}catch(e){return false}}const b=busOf(ln,tt,h,c);return !!(b&&b.nf==null&&b.mod==null)}
@@ -1875,7 +1876,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 const busLn=b=>b?`<small class="bus" title="Chapa ${esc(b.ch)}${b.op?' · '+esc(b.op):''}">${busTxt(b)} · ${chapaLn(b.ch,b.t)}${motLn(b.ch,b.t)}${fotoLn(b.mod,b.mat)}</small>`:'';
 // (Daniel, 20 dez) motoristas: cada chapa tem um motorista, o «Operador», com personalidade e estilo de condução (data_motoristas.json,
 //  gerado por motoristas/gerar_motoristas.py na pasta do projeto). MOT.m = [id, nome, sexo, nacionalidade, operadora, lote, recolha, personalidade, estilo, part time, grupo]; MOT.c = {tipo de dia ou x:AAAA-MM-DD: {chapa: índice}}
-let MOT=null;fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){MOT=j;/* autocarros próprios: refazer a rotação */try{ROTC.clear();FRV=null}catch(e){}}}).catch(()=>{});
+let MOT=null,MOTT=null;function motLoad(){fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t!==MOTT){MOTT=t;MOT=JSON.parse(t);try{MOTR=null}catch(e){}/* autocarros próprios: refazer a rotação */try{ROTC.clear();FRV=null}catch(e){}}}).catch(()=>{})}motLoad();
 // (Daniel, 20 dez) os motoristas de cada recolha revezam-se nas chapas, uma semana de cada vez (MOT.r: grupos [chapas, motoristas]; na semana w a chapa k fica com o motorista (k+w) % n)
 let MOTR=null;function motRot(){if(MOTR||!MOT||!MOT.r)return MOTR;MOTR={};for(const [t,G] of Object.entries(MOT.r)){const o=MOTR[t]={};G.forEach((g,gi)=>g[0].forEach((c,k)=>o[c]=[gi,k]))}return MOTR}
 const motDay=t=>{const m=String(t||'').match(/#(\d{4}-\d\d-\d\d)/);return m?m[1]:localISO(new Date(Date.now()-180*60000))};
