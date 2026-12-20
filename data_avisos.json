@@ -3723,7 +3723,7 @@
   ],
   "unir": [
    {
-    "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço",
+    "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço; a 9091 (sentido S. Félix) faz desvio por Coimbrões, com paragem provisória B.V. Coimbrões (do lado oposto à das 9016 e 9017), e não passa na Rotunda Eng. Edgar Cardoso (desativada por obras)",
     "linhas": [
      "9088",
      "9089",
@@ -3749,6 +3749,20 @@
       "sai": [
        "vng:2144",
        "vng:2144"
+      ],
+      "de": "2026-12-20"
+     },
+     {
+      "l": [
+       "9091"
+      ],
+      "d": "- S\\. F",
+      "sai": [
+       "vng:995",
+       "vng:995"
+      ],
+      "via": [
+       "vng:2512"
       ],
       "de": "2026-12-20"
      }
