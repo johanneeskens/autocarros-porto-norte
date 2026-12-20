@@ -1479,7 +1479,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,bad=(rb>2*dt+3||dt>4*rb+5),rt=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
       /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,cong,rnd());if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
-    const d0=dl;dl=rr!=null?Math.max(0,dl+add):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
+    const d0=dl,lo=Math.min(0,dl)/* (Daniel, 20 dez) se já vem adiantado (velocidade real), não volta a ficar a horas num troço sem dados: segue adiantado até ao terminal */;dl=rr!=null?Math.max(lo,dl+add):Math.max(lo,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}
     {const ob=obraSeg(G(a),G(b),c.t[a],t);if(ob){const x=dt*ob*(.7+.6*rnd());dl+=x;CA.obra+=x;CA.oB[a]=(CA.oB[a]||0)+x}}
     // (Daniel, 14 dez) chuva: mais tempo na paragem (3–7 s com chuva forte) e, sem TomTom, andar 3–9 % mais devagar no troço; máx. 1 min por troço e 6 min por viagem
@@ -1487,7 +1487,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
     if(q<R.length-1&&!CA.inc&&rnd()<.35/R.length){const x=Math.min(4,1+rnd()*3);dl+=x;CA.inc+=x;CA.iB[b]=x}
     if(rb==null&&eT&&cong<(pp?.5:.2)&&w<.5)e=Math.max(pp?-6:-2.5,e-dt*(pp?.16:.06)*rnd());if(dl>.5)e=0;
-    const v0=rb!=null?dl:dl>.5?dl:e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
+    const v0=rb!=null?dl:dl>.5?dl:dl<0?Math.min(dl,e):e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
     per[b]=v1}
   return per};
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
