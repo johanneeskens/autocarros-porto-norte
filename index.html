@@ -2047,7 +2047,12 @@ function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet()
     const pop=`<div class="gpop"><b>Recolha de ${esc(r[0])}</b><br><small>${cnt} autocarro${cnt===1?'':'s'} parado${cnt===1?'':'s'} agora</small>${a?'<br><small>'+a.l.slice(0,60).map(bi=>esc('Nº '+CHP.b[bi][0])).join(', ')+(a.l.length>60?'…':'')+'</small>':''}</div>`;
     if(m._p!==pop){m._p=pop;if(m.getPopup())m.setPopupContent(pop);else m.bindPopup(pop,{autoPan:false})}}
   let np=0;for(const a of parked.values())np+=a.l.length;return {n,np}}
-let AVD=null;var AVP=fetch('data_avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{AVD=d;if(d&&typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}).catch(()=>{});
+// (Daniel, 20 dez) aviso que acabou sai logo do site: com hora, no minuto seguinte ao fim; de dias inteiros, às 00:01 do dia seguinte.
+// O fim vem de "fim" no aviso ("AAAA-MM-DD" ou "AAAA-MM-DD HH:MM") ou, sem ele, das regras geo (dias+hf, ate); sem fim conhecido, fica.
+function avFimT(a){const T=(y,h,ex)=>{const[Y,M,Dd]=y.split('-').map(Number);const[hh,mm]=(h||'00:00').split(':').map(Number);return new Date(Y,M-1,Dd+(ex||0),hh,mm).getTime()+60000};if(a.fim){const[y,h]=String(a.fim).split(' ');return h?T(y,h):T(y,'00:00',1)}const G=a.geo||[];if(!G.length)return Infinity;let m=0;for(const g of G){let t;if(g.dias&&g.dias.length){const y=g.dias.slice().sort().pop();t=g.hf?T(y,g.hf,(g.hi&&g.hf<=g.hi)?1:0):T(y,'00:00',1);if(g.ate&&g.ate<y)t=T(g.ate,'00:00',1)}else if(g.ate)t=T(g.ate,'00:00',1);else return Infinity;if(t>m)m=t}return m}
+let AVD0=null;function avPrune(){if(!AVD0)return false;const now=Date.now(),R={};let n=0;for(const k in (AVD0.redes||{})){R[k]=AVD0.redes[k].filter(a=>now<avFimT(a));n+=R[k].length}const old=AVD?Object.values(AVD.redes||{}).reduce((s,L)=>s+L.length,0):-1;AVD=Object.assign({},AVD0,{redes:R});return n!==old}
+setInterval(()=>{if(avPrune()){if(typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}},30000);
+let AVD=null;var AVP=fetch('data_avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{AVD0=d;AVD=null;if(d)avPrune();else AVD=d;if(d&&typeof renderLots==='function'&&D&&D!==DA)renderLots();if(document.body.classList.contains('av'))renderAV()}).catch(()=>{});
 const avList=()=>(AVD&&AVD.redes&&AVD.redes[OP])||[];
 // (Daniel, 14 dez) avisos aplicados aos horários pela geolocalização: em cada aviso, "geo" diz que paragens a linha deixa de servir (sai),
 //  por que paragens já existentes nas ruas do desvio passa provisoriamente (via, achadas pelas coordenadas), onde começa ou acaba
