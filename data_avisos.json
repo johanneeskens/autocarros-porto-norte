@@ -1112,19 +1112,6 @@
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-o-comercio-de-leixoes-matosinhos"
    },
    {
-    "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
-    "linhas": [
-     "900"
-    ],
-    "quando": "14 a 20 de dezembro",
-    "zona": [
-     41.0975,
-     -8.6205,
-     41.1142,
-     -8.614
-    ]
-   },
-   {
     "tit": "Alteração de paragem (Largo do Priorado, Porto)",
     "linhas": [
      "202",
@@ -6012,23 +5999,6 @@
       ],
       "mais": 1
      }
-    ]
-   },
-   {
-    "tit": "Atrasos: obras de repavimentação na R. do Jardim (Vilar do Paraíso, Gaia), com semáforo provisório",
-    "linhas": [
-     "9045",
-     "9058",
-     "9082",
-     "9086",
-     "9089"
-    ],
-    "quando": "14 a 20 de dezembro",
-    "zona": [
-     41.0975,
-     -8.6205,
-     41.1142,
-     -8.614
     ]
    },
    {
