@@ -1902,13 +1902,20 @@ const frTm=i=>i==null?null:CHP.tm[i];
 // tipo de dia de cada lote numa data
 const frPer=(d,lote)=>{let t=autoType(d,String(lote||4)).t;t=t==='sjoao'?'domingo':t;const iso=localISO(d);return (CHP&&CHP.x&&CHP.x[iso]?t+'@'+iso:t)+'#'+iso};
 // plano do dia de um autocarro: lista de troços {a,b,k:'rec'|'fs'|'term'|'trip',p0,p1,l,ch,tr}
+// (Daniel, 20 dez) avisos com início/fim provisório (ini/fim, ex.: São Silvestre) também mudam os terminais das chapas no mapa: o autocarro espera, chega e parte da paragem do aviso
+let FRDD=null,FRSKG=null;
+function frDir(pt,x){if(!CHP.p)return null;if(!FRDD)FRDD={};let m=FRDD[pt];if(!m){m=new Map();const P=CHP.p[pt]||{};for(const ln in P)for(const dd in P[ln])for(const t in P[ln][dd]){const e=P[ln][dd][t];m.set(ln+'|'+t+'|'+(e&&e[0]),dd)}FRDD[pt]=m}return m.get(x[4]+'|'+x[0]+'|'+x[5])||null}
+function frTO(x,per){let o=frTm(x[2]),d=frTm(x[3])||o;try{if(typeof avRulesOf!=='function'||typeof DU==='undefined'||!DU)return [o,d];const [base,dq]=String(per).split('#');const pt=base.split('@')[0],iso=dq||base.split('@')[1];if(!iso)return [o,d];
+  const dt=parseDate(iso);const G=avRulesOf('unir').filter(g=>(g.ini||g.fim)&&(g.l||g.av.linhas||[]).includes(x[4])&&avOnDay(g,dt)&&avInWin(g,x[0]));if(!G.length)return [o,d];
+  const dd=frDir(pt,x);if(!dd)return [o,d];if(!FRSKG)FRSKG=new Map((DU.stops||[]).map(s=>[s.c,s.g]));
+  for(const g of G){if(g.d&&!new RegExp(g.d,'i').test(dd))continue;if(g.ini&&FRSKG.get(g.ini))o=FRSKG.get(g.ini);if(g.fim&&FRSKG.get(g.fim))d=FRSKG.get(g.fim)}}catch(e){}return [o,d]}
 function frPlan(bi,per){const tr=frV(per).get(bi),R=frRec(bi);const out=[];if(!R)return out;if(!tr||!tr.length){out.push({a:-1e9,b:1e9,k:'rec',p0:R.g});return out}
-  const s0=tr[0][0],o0=frTm(tr[0][2])||R.g,t0=FRTT(R.g,o0);out.push({a:-1e9,b:s0-t0-5,k:'rec',p0:R.g});out.push({a:s0-t0-5,b:s0-5,k:'fs',p0:R.g,p1:o0,to:'terminal',l:tr[0][4]});out.push({a:s0-5,b:s0,k:'term',p0:o0,l:tr[0][4],nx:tr[0]});
-  for(let i=0;i<tr.length;i++){const x=tr[i],o=frTm(x[2]),d=frTm(x[3])||o;out.push({a:x[0],b:x[1],k:'trip',p0:o,p1:d,l:x[4],ch:x[5],tr:x});
+  const s0=tr[0][0],o0=frTO(tr[0],per)[0]||R.g,t0=FRTT(R.g,o0);out.push({a:-1e9,b:s0-t0-5,k:'rec',p0:R.g});out.push({a:s0-t0-5,b:s0-5,k:'fs',p0:R.g,p1:o0,to:'terminal',l:tr[0][4]});out.push({a:s0-5,b:s0,k:'term',p0:o0,l:tr[0][4],nx:tr[0]});
+  for(let i=0;i<tr.length;i++){const x=tr[i],[o,d]=frTO(x,per);out.push({a:x[0],b:x[1],k:'trip',p0:o,p1:d,l:x[4],ch:x[5],tr:x});
     const y=tr[i+1];if(!y){const t=FRTT(d,R.g);out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+t,b:1e9,k:'rec',p0:R.g});break}
-    const o1=frTm(y[2])||d,gap=y[0]-x[1],tb=FRTT(d,R.g),ti=FRTT(R.g,o1);
+    const o1=frTO(y,per)[0]||d,gap=y[0]-x[1],tb=FRTT(d,R.g),ti=FRTT(R.g,o1);
     if(gap>60&&gap>=tb+ti+10){/* (Daniel, 19 dez) mais de 1 h de espera: volta à recolha se der tempo de ir e voltar (mais de 2 h, sempre que der) */out.push({a:x[1],b:x[1]+tb,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+tb,b:y[0]-ti-5,k:'rec',p0:R.g});out.push({a:y[0]-ti-5,b:y[0]-5,k:'fs',p0:R.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
-    else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));frEspera(out,x[1],y[0]-t,d,x[4],y);out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}
+    else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));if(o1!==frTm(y[2])){/* (Daniel, 20 dez) a próxima parte do terminal provisório de um aviso: vai logo para lá e espera lá (no terminal normal não pode ficar) */out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]});frEspera(out,x[1]+t,y[0],o1,y[4],y)}else{frEspera(out,x[1],y[0]-t,d,x[4],y);out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}}
     else frEspera(out,x[1],y[0],d,y[4],y)}
   return out}
 // (Daniel, 18 e 19 dez) parques de espera: esperas de 20 min a 1 h em terminais pequenos fazem-se num parque perto e o autocarro volta ao terminal 3 min antes da partida
