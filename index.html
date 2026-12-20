@@ -1875,7 +1875,15 @@ const busLn=b=>b?`<small class="bus" title="Chapa ${esc(b.ch)}${b.op?' · '+esc(
 // (Daniel, 20 dez) motoristas: cada chapa tem um motorista, o «Operador», com personalidade e estilo de condução (data_motoristas.json,
 //  gerado por motoristas/gerar_motoristas.py na pasta do projeto). MOT.m = [id, nome, sexo, nacionalidade, operadora, lote, recolha, personalidade, estilo, part time, grupo]; MOT.c = {tipo de dia ou x:AAAA-MM-DD: {chapa: índice}}
 let MOT=null;fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)MOT=j}).catch(()=>{});
-function motIdx(ch,t){if(!MOT||!ch)return null;const [t0,xk]=String(t||'escolar').split('#')[0].split('@');const C=MOT.c;let i=xk&&C['x:'+xk]?C['x:'+xk][ch]:null;if(i==null&&C[t0])i=C[t0][ch];if(i==null&&t0==='balnear'&&C.escolar)i=C.escolar[ch];return i==null?null:i}
+// (Daniel, 20 dez) os motoristas de cada recolha revezam-se nas chapas, uma semana de cada vez (MOT.r: grupos [chapas, motoristas]; na semana w a chapa k fica com o motorista (k+w) % n)
+let MOTR=null;function motRot(){if(MOTR||!MOT||!MOT.r)return MOTR;MOTR={};for(const [t,G] of Object.entries(MOT.r)){const o=MOTR[t]={};G.forEach((g,gi)=>g[0].forEach((c,k)=>o[c]=[gi,k]))}return MOTR}
+const motDay=t=>{const m=String(t||'').match(/#(\d{4}-\d\d-\d\d)/);return m?m[1]:localISO(new Date(Date.now()-180*60000))};
+const motWeek=iso=>{const r=(MOT&&MOT.r0)||'2026-12-21',u=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));return Math.floor((u(iso)-u(r))/864e5/7)};
+const motMod=(a,n)=>((a%n)+n)%n;
+function motIdx(ch,t){if(!MOT||!ch)return null;const [t0,xk]=String(t||'escolar').split('#')[0].split('@');const C=MOT.c;let i=xk&&C['x:'+xk]?C['x:'+xk][ch]:null;if(i!=null)return i;let tt=t0;if(C[tt]&&C[tt][ch]!=null)i=C[tt][ch];else if(t0==='balnear'&&C.escolar){tt='escolar';i=C.escolar[ch]}if(i==null)return null;
+  const R=motRot(),p=R&&R[tt]&&R[tt][ch];if(p){const g=MOT.r[tt][p[0]];i=g[1][motMod(p[1]+motWeek(motDay(t)),g[1].length)]}return i}
+// chapa do motorista i num tipo de dia, na semana do dia iso
+function motChapa(i,tt,iso){const G=MOT.r&&MOT.r[tt];if(G)for(const g of G){const q=g[1].indexOf(i);if(q>=0)return g[0][motMod(q-motWeek(iso),g[0].length)]}for(const [c,j] of Object.entries(MOT.c[tt]||{}))if(j===i)return c;return null}
 const motA=i=>`<a class="mota" href="#" data-mi="${i}">${esc(MOT.m[i][1])}</a>`;
 const motLn=(ch,t)=>{const i=motIdx(ch,t);return i==null?'':` · 👤 ${motA(i)}`};
 const motPerfil=i=>{const m=MOT.m[i];return `personalidade ${esc(m[7])} · condução ${esc(m[8])}`};
@@ -1883,11 +1891,11 @@ const motPerfil=i=>{const m=MOT.m[i];return `personalidade ${esc(m[7])} · condu
 function motBus(bi,per,tn){try{const tr=(frV(per).get(bi)||[]).slice().sort((a,b)=>a[0]-b[0]);if(!tr.length)return null;let t=tn;if(t<180)t+=1440;const x=tr.find(x=>x[1]>=t)||tr[tr.length-1];return motIdx(x[5],per)}catch(e){return null}}
 const TNM={escolar:'Dias úteis (época escolar)',balnear:'Dias úteis (verão)',sabado:'Sábados',domingo:'Domingos e feriados'};
 function motOpen(i){if(!MOT||!MOT.m[i])return;const m=MOT.m[i];let d=document.getElementById('fotov');if(!d){d=document.createElement('div');d.id='fotov';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.fx'))d.remove()})}
-  const ch=[];for(const [t,C] of Object.entries(MOT.c))for(const [c,j] of Object.entries(C))if(j===i)ch.push([t,c]);const _o=['escolar','balnear','sabado','domingo'];ch.sort((a,b)=>((_o.indexOf(a[0])+1||9)-(_o.indexOf(b[0])+1||9))||a[0].localeCompare(b[0]));
+  const _iso=localISO(new Date(Date.now()-180*60000));const ch=[];for(const t of Object.keys(MOT.c)){if(t.startsWith('x:')){for(const [c,j] of Object.entries(MOT.c[t]))if(j===i)ch.push([t,c]);continue}const c=motChapa(i,t,_iso);if(c)ch.push([t,c])}const _o=['escolar','balnear','sabado','domingo'];ch.sort((a,b)=>((_o.indexOf(a[0])+1||9)-(_o.indexOf(b[0])+1||9))||a[0].localeCompare(b[0]));
   const tl=t=>t.startsWith('x:')?'Reforço de '+t.slice(2).split('-').reverse().join('/'):(TNM[t]||t);
   d.innerHTML=`<div class="fbox"><button class="fx" aria-label="Fechar">✕</button><b>👤 ${esc(m[1])}</b> <small>· nº ${esc(m[0])}${m[9]?' · part time':''}</small><br><small>${esc(m[4])} · lote ${esc(m[5])} · recolha de ${esc(m[6])} · ${esc(m[3])}${m[12]?' · mora em '+esc(m[12]):''}</small>
   <p style="margin:8px 0">Personalidade: <b>${esc(m[7])}</b><br>Estilo de condução: <b>${esc(m[8])}</b>${m[11]?`<br><small>${esc(m[11])}</small>`:''}</p>
-  ${ch.length?`<table class="cct cht"><thead><tr><th>Tipo de dia</th><th>Chapa</th></tr></thead><tbody>${ch.map(([t,c])=>`<tr><td>${esc(tl(t))}</td><td>${chapaLn(c,t.startsWith('x:')?'escolar@'+t.slice(2):t)}</td></tr>`).join('')}</tbody></table>`:'<small>Reserva: substitui faltas, folgas e férias.</small>'}</div>`}
+  ${ch.length?`<table class="cct cht"><thead><tr><th>Tipo de dia</th><th>Chapa esta semana</th></tr></thead><tbody>${ch.map(([t,c])=>`<tr><td>${esc(tl(t))}</td><td>${chapaLn(c,t.startsWith('x:')?'escolar@'+t.slice(2):t)}</td></tr>`).join('')}</tbody></table>`:'<small>Reserva: substitui faltas, folgas e férias.</small>'}${ch.length?'<small>Os motoristas da mesma recolha revezam-se nas chapas: a chapa muda todas as segundas-feiras.</small>':''}</div>`}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.mota');if(!a)return;e.preventDefault();e.stopPropagation();motOpen(+a.dataset.mi)},true);
 // (Daniel, 17 dez) recolhas e serviço diário de TODOS os autocarros da Unir (lotes 2 da UTC, 4 e 5): data_chapas.json (b, r, tm, v)
 //  Cada autocarro está numa recolha (onde fica parado) e só faz linhas dessa recolha. Entre a recolha e o terminal (e de volta) anda em FS (Fora de Serviço).
