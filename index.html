@@ -1414,6 +1414,27 @@ function obraSeg(ga,gb,m,t){if(!ga||!gb||m==null)return 0;const d=new Date(Date.
     // (Daniel, 14 dez) com trânsito real da TomTom no troço, é ele que manda (sobretudo ao fim de semana): fluido = só o semáforo; lento, fila ou parado = mais espera
     const rf=typeof realGet==='function'?realF(realGet((ga[0]+gb[0])/2,(ga[1]+gb[1])/2,300)):null;if(rf!=null)return rf>=8?2:rf>=3?1.3:rf>=1.6?.7:.2;
     return o.f(m)*(t==='domingo'?.5:t==='sabado'?.7:1)}return 0}
+/* (Daniel, 20 dez) TEMPO DE EMBARQUE nas paragens: minutos que o autocarro fica parado a embarcar e desembarcar.
+   Paragens lentas indicadas pelo Daniel (valor típico na hora de ponta; «até X» conta como 0,8·X); nas outras, 12 s mais o que o trânsito/movimento da zona pedir.
+   ls = só nessas linhas; esc = só em tempo de aulas; qua = só à quarta (dia de feira); fx = só nas linhas de maior fluxo. */
+const EMB=(()=>{const M={},A=(cs,v,o)=>cs.split(' ').forEach(c=>(M[c]=M[c]||[]).push(Object.assign({v},o||{})));
+  A('vng:255',4.0,{ls:['2026']});A('vng:255',3.5);
+  A('vng:546 vng:1222',3.5,{ls:['9013','9016','9058','9082']}); /* General Torres e Jardim do Morro, sentido periferia */
+  A('vng:1203 vng:234 vng:778 esp:176',3);A('vng:899 vng:1239 vng:1322',3,{esc:1});A('vng:319',3,{qua:1});A('prt:98',3,{fx:1});A('vng:1397',3,{ls:['9076']});
+  A('prt:11',4.8,{ls:['9514']});A('prt:11',4.0,{ls:['2026','9076']});A('prt:11',3.2); /* Camélias: embarque acima da média */
+  A('mat:600 prt:101 prt:1 mat:857 mat:377 mat:613 vlg:175 vlg:504 prd:637 prt:146 vng:906 vng:1825 vng:1225 vng:1242 vng:1403 vng:1533 vng:1284',2);
+  A('mat:276 prt:2 vng:1941 vng:185 vng:588 vng:946 vng:975 vng:626 vng:1327 vng:1016 vng:1842 vng:1147 vng:472',1.5);
+  A('gon:30 gon:374 gon:808',1.5,{ls:['8020']});A('gon:965 gon:733 gon:1082 gon:918 gon:474',1.5,{ls:['8023','8025']});A('gon:447 gon:482',1.5,{ls:['8025']});
+  A('gon:1077 gon:1078 gon:1120 gon:1121 gon:1122 gon:1123 gon:1124 gon:1125 gon:625 gon:63',1.5); /* todas as do Gondomar (Souto) */
+  return M})();
+function embDw(ln,h,c,i,m,t,cong,u){const k=h.k&&h.k[i];const L=EMB[k];
+  // fator da hora (mais gente na ponta) e da linha (as de maior uso demoram mais)
+  const tf=.45+.55*Math.min(1,simPeak(m,'escolar')/.9)*(t==='domingo'?.6:t==='sabado'?.75:1),nt=(h.c||[]).length,lf=Math.min(1,.55+.45*Math.min(1,nt/40)),r=.8+.35*u;
+  if(L){const wd=new Date(Date.now()-180*60000).getDay();for(const o of L){if(o.ls&&!o.ls.includes(String(ln)))continue;if(o.esc&&t!=='escolar')continue;if(o.qua&&wd!==3)continue;if(o.fx&&nt<40)continue;return o.v*tf*lf*r}}
+  // 9055 no sentido D. João II: a partir de Brandariz cerca de 1 min por paragem (daí os articulados)
+  if(String(ln)==='9055'&&h.k){const j=h.k.indexOf('vng:824');if(j>=0&&i>=j)return 1*tf*r}
+  // restantes: 12 s, mais quanto mais vermelho estiver o trânsito à volta (mais gente a entrar e sair)
+  return .2*(.6+.7*(cong||0))*(.85+.3*u)}
 function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
@@ -1440,10 +1461,10 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   /* (Daniel, 20 dez) velocidade real: tempo de cada troço pela estrada (OSRM × 1,15 para autocarro) + 12 s por paragem + trânsito; o autocarro anda sempre a essa velocidade, mesmo que se adiante ao horário */
   const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1]}return s/60*1.15})}
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
-  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,tB:{},qB:{},iB:{},wB:{},oB:{}};per.ca=CA;
+  const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
-  const st0=rnd()<.3?rnd()*2:0;let dl=hold(R[0],Math.max(st0,cr)),e=0;
+  const st0=rnd()<.3?rnd()*2:0;let E0=0;/* (Daniel, 20 dez) embarque lento no terminal de partida (ex.: Camélias): o que passar de 1,5 min atrasa a partida */if(LG){const x0=embDw(ln,h,c,R[0],c.t[R[0]],t,simPeak(c.t[R[0]],t)*(c._dn[1]?c._dn[1][0]:.4),rnd())-1.5;if(x0>0){E0=x0;CA.emb+=x0;CA.eB[R[0]]=x0}}let dl=hold(R[0],Math.max(st0,cr))+E0,e=0;
   // (Daniel, 12 dez) ~1 em cada 6 motoristas tem pé pesado: ganha tempo mesmo com algum trânsito e pode chegar a ir 6 min adiantado
   const pp=rnd()<.17,eT=pp||rnd()<.35;CA.pp=pp;per[R[0]]=dl;
   // (Daniel) causas do atraso, para o centro de comando
@@ -1454,7 +1475,8 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
     const rb=LG&&c._rt?c._rt[q]:null;
-    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,rt=(rb>2*dt+3||dt>4*rb+5)?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u)+(q<R.length-1?.2:0),d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}else{
+    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,bad=(rb>2*dt+3||dt>4*rb+5),rt=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+      /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,cong,rnd());/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl;dl=rr!=null?Math.max(0,dl+add):Math.max(0,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}
@@ -2218,7 +2240,7 @@ function ccCause(r){const ca=r.per.ca;if(!ca)return '';const x=r.x,nm=i=>esc(x.h
   if(ca.traffic>=1){const a=mx(ca.tB);L.push([ca.traffic,`🚗 Trânsito${a!=null?' perto de '+nm(a):''} (+${Math.round(ca.traffic)})`])}
   if(ca.rain>=1){const b=mx(ca.wB);L.push([ca.rain,`🌧️ Chuva: paragens mais demoradas${b!=null?' (até '+nm(b)+')':''} (+${Math.round(ca.rain)})`])}
   if(ca.queue>=1){const b=mx(ca.qB);L.push([ca.queue,`🚌 Fila atrás de outros autocarros${b!=null?' em '+nm(b):''} (+${Math.round(ca.queue)})`])}
-  if(ca.obra>=1){L.push([ca.obra,`🚧 Obras na R. do Jardim (semáforo provisório) (+${Math.round(ca.obra)})`])}if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
+  if(ca.obra>=1){L.push([ca.obra,`🚧 Obras na R. do Jardim (semáforo provisório) (+${Math.round(ca.obra)})`])}if(ca.emb>=1){const b=mx(ca.eB);L.push([ca.emb,`🧍 Embarque demorado${b!=null?' em '+nm(b):''} (+${Math.round(ca.emb)})`])}if(ca.inc>=1){const b=mx(ca.iB);L.push([ca.inc,`🚏 Paragem demorada${b!=null?' em '+nm(b):''} (+${Math.round(ca.inc)})`])}
   return L.sort((a,b)=>b[0]-a[0]).slice(0,2).map(z=>z[1]).join('<br>')}
 function ccHot(L){const Q=new Map(),T=new Map(),C=new Map();const add=(M,k,v,lab)=>{const o=M.get(k)||{v:0,n:0,lab,ls:new Set()};o.v+=v;o.n++;M.set(k,o);return o};
   for(const r of L){const ca=r.per.ca;if(!ca)continue;const x=r.x,kk=x.h.k||[],nm=i=>x.h.e&&x.h.e[i]?x.h.s[i]:TC(x.h.s[i]);
