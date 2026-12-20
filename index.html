@@ -1439,7 +1439,8 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
   /* (Daniel, 14 dez) elétricos (1E, 18E, 22E): andam no carril próprio, sem trânsito nem filas atrás de autocarros; cumprem o horário */
-  if(ELET(ln)){const per=new Array(c.t.length).fill(null);R.forEach(i=>per[i]=0);per.ca={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};return per}
+  /* (Daniel, 20 dez) vadios: carreiras extraordinárias sem horário definido, sem atrasos */
+  if(ELET(ln)||/^VADIO/i.test(String(ln))){const per=new Array(c.t.length).fill(null);R.forEach(i=>per[i]=0);per.ca={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,tB:{},qB:{},iB:{}};return per}
   // (Daniel, 12 dez) o autocarro vem da viagem anterior: se esta chega atrasada ao terminal, a partida atrasa também
   // memória curta (15 s): cada viagem é calculada uma vez por atualização, mesmo sendo pedida por várias outras
   const mk=(fc?'F':'R')+lv;let cc=SIM.cache.get(c);if(cc&&cc[mk]&&Math.floor(Date.now()/60000)===Math.floor(cc[mk].ts/60000))return cc[mk].v; // (desempenho) válido durante o minuto: os resultados só mudam de minuto a minuto
