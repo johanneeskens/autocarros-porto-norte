@@ -1438,6 +1438,9 @@ function embDw(ln,h,c,i,m,t,cong,u){const k=h.k&&h.k[i];const L=EMB[k];
   if(String(ln)==='9055'&&h.k){const j=h.k.indexOf('vng:824');if(j>=0&&i>=j)return 1*tf*r}
   // restantes: 12 s, mais quanto mais vermelho estiver o trânsito à volta (mais gente a entrar e sair)
   return .2*(.6+.7*(cong||0))*(.85+.3*u)}
+/* (Daniel, 21 dez) velocidade máxima pelo tipo do autocarro que faz a viagem (chapas); sem autocarro: 68 nas redes urbanas, 75 nas outras */
+function vMaxOf(ln,t,h,c){if(c._vmD===D&&c._vm)return c._vm;let v=null;try{const r=typeof busOf==='function'?busOf(ln,t,h,c):null;if(r&&CHP&&CHP.b){const b=CHP.b.find(x=>x[0]===r.nf&&x[3]===r.mat);const ty=b?String(b[6]||''):'';v=/longo/i.test(ty)?90:/turismo|m[ée]dio/i.test(ty)?80:/interurb/i.test(ty)?75:/urban/i.test(ty)?68:ty?75:null}}catch(e){}
+  if(v==null)v=D&&D.lotes&&(D.lotes.STCP||D.lotes.TUB)?68:75;c._vmD=D;c._vm=v;return v}
 function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   if(D===DA)return null;const day=simDay();if(SIM.day!==day){SIM.day=day;SIM.cache=new Map()}
   const R=servedR(ln,h,c);if(R.length<2)return null;
@@ -1463,7 +1466,9 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
   /* (Daniel, 20 dez) velocidade real: tempo de cada troço pela estrada (OSRM × 1,15 para autocarro) + 12 s por paragem + trânsito; o autocarro anda sempre a essa velocidade, mesmo que se adiante ao horário */
-  const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1]}return s/60*1.15})}
+  const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
+  /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
+  const VM=vMaxOf(ln,t,h,c);
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
@@ -1478,7 +1483,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
-    const nx=c.t[a]%1440,NT=String(ln)==='5102'||(typeof LOTOF!=='undefined'&&LOTOF[ln]==='4N')||nx>=1290||nx<360/* (Daniel, 20 dez) noite e noturnas: anda ao ritmo de um carro e para pouco */,rb=LG&&c._rt&&c._rt[q]!=null?c._rt[q]*(NT?.8:1):null;
+    const nx=c.t[a]%1440,NT=String(ln)==='5102'||(typeof LOTOF!=='undefined'&&LOTOF[ln]==='4N')||nx>=1290||nx<360/* (Daniel, 20 dez) noite e noturnas: anda ao ritmo de um carro e para pouco */,rb=LG&&c._rt&&c._rt[q]!=null?Math.max(c._rt[q][0]*(NT?.8:1),c._rt[q][1]/1000/(VM*.85)*60):null;
     if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,bad=(rb>2*dt+3||dt>4*rb+5),rt=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
       /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,cong,rnd());if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
