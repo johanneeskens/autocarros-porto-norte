@@ -1482,6 +1482,9 @@ const REAL=new Map(),REALQ=new Map();
 // verde s≥0,75 (normal, ×1) · laranja 0,5–0,75 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
 function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.5?1.6:s>=.25?3:8}
 function realKey(la,lo){return la.toFixed(3)+','+lo.toFixed(3)}
+/* (Daniel, 21 dez) troço todo: nos troços com mais de 1 km lê-se o trânsito a cada ~500 m ao longo do troço (e não só no meio); o tempo do troço soma o de cada bocado */
+function realPts(a,b){const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000,n=d>1000?Math.min(12,Math.ceil(d/500)):1,o=[];for(let i=0;i<n;i++){const f=(i+.5)/n;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return o}
+function realLeg(pts,rad){let s=0,n=0;for(const p of pts){const x=realF(realGet(p[0],p[1],rad));if(x!=null){s+=x;n++}}return n?s/n:null}
 function realGet(la,lo,rad){let b=null,bd=rad||1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
 async function realFetch(pts){
   if(!GH||!TT_KEY)return;let got=0;
@@ -1502,9 +1505,10 @@ function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.no
   // (Daniel, 21 dez) o simulador lê o trânsito no meio de cada troço (a 300 m): pede-se a TomTom aí, e não nas paragens,
   // para os troços compridos sem paragens (Ponte da Arrábida, VCI, A1, A44...) terem trânsito real. Primeiro os troços mais compridos.
   const P=[];h.k.forEach(c=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;P.push(s&&s.g?s.g:null)});
-  const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;M.push([d,[(a[0]+b[0])/2,(a[1]+b[1])/2]])}
-  M.sort((x,y)=>y[0]-x[0]);const N=32,pick=[];
-  for(const [d,g] of M){if(pick.length>=N)break;if(pick.some(q=>Math.abs(q[0]-g[0])<.0015&&Math.abs(q[1]-g[1])<.002))continue;pick.push(g)}
+  // (Daniel, 21 dez) troços com mais de 1 km: um ponto a cada ~500 m ao longo do troço; até 64 pedidos por viagem
+  const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;M.push([d,realPts(a,b)])}
+  M.sort((x,y)=>y[0]-x[0]);const N=64,pick=[];
+  for(const [d,gs] of M)for(const g of gs){if(pick.length>=N)break;if(pick.some(q=>Math.abs(q[0]-g[0])<.0015&&Math.abs(q[1]-g[1])<.002))continue;pick.push(g)}
   realFetch(pick)}
 /* (Daniel, 20 dez) tempos de estrada entre paragens (data_legs.json: "paragem|paragem" -> [metros, segundos]) */
 let LEGS=null;try{fetch('data_legs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LEGS=j;if(typeof SIM!=='undefined'&&SIM.cache)SIM.cache=new Map()}}).catch(()=>{})}catch(e){}
@@ -1572,7 +1576,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   // (desempenho) densidade e trânsito de cada troço calculados uma vez (e não em cada uma das 8 simulações)
-  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null]})}
+  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null,ga&&gb?realPts(ga,gb):null]})}
   // (Daniel, 14 dez) trânsito real só a 300 m do troço (antes 1,5 km: um ponto lento na VCI pintava meia Gaia)
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
@@ -1580,7 +1584,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
-  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?realF(realGet(x[1][0],x[1][1],TRN?300:1500)):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
+  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
