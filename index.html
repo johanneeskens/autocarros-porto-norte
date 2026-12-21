@@ -1444,7 +1444,7 @@ function tripPanel(ln,h,t){
   const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
   const past=sel.started?cur:0;
   let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small>${(()=>{const b=busOf(ln,t,h,sel.c);return b?'<br>'+busLn(b):''})()}</div>`;
-  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}"${x.sup?' title="Suprimida"':''}>${x.started?'<i class="dot"></i>':''}${x.c&&x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}${x.sup?'<s>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}${x.sup?'</s>':''}</button>`).join('')}</div>`;
+  o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}"${x.sup?' title="Suprimida"':` title="${realInfo(h)}"`}>${x.started?'<i class="dot"></i>':''}${x.c&&x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}${x.sup?'<s>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}${x.sup?'</s>':''}</button>`).join('')}</div>`;
   if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl'+(sel.sup?' supl':'')+'">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
@@ -1478,6 +1478,11 @@ const SIM={grid:null,norm:1,cache:new Map(),day:''};
 // r = velocidade livre / velocidade atual (1 = sem trânsito). Guardado 5 min no browser. Sem resposta, fica a simulação por zona.
 const TT_KEY='TDsMYS3N6WFf7l742lkvCeu0QtNEtshZ';
 const REAL=new Map(),REALQ=new Map();
+/* (Daniel, 21 dez) de onde vem o trânsito da viagem: só no título (passar o rato no separador da hora), não visível; pormenor na consola */
+const RSTAT={err:0,at:0};const REALP=new WeakMap();
+function realInfo(h){if(!GH)return 'Trânsito: estimado (a TomTom só funciona no GitHub Pages)';const P=REALP.get(h)||[];let n=0,sl=0;for(const [la,lo] of P){const v=REAL.get(realKey(la,lo));if(v&&Date.now()-v.ts<600000){n++;if(1/v.r<.75)sl++}}
+  if(!n&&RSTAT.err&&Date.now()-RSTAT.at<3600000)return `Trânsito: estimado (a TomTom recusou, erro ${RSTAT.err}: limite diário da chave?)`;
+  return n?`Trânsito: TomTom, ${n} de ${P.length} leituras (${sl} com trânsito)`:`Trânsito: estimado (sem leituras da TomTom${P.length?', a pedir '+P.length:''})`}
 // (Daniel, 12 dez) as nossas 4 classes, pela velocidade atual / velocidade normal (s = 1/r):
 // verde s≥0,75 (normal, ×1) · laranja 0,5–0,75 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
 function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.5?1.6:s>=.25?3:8}
@@ -1493,9 +1498,9 @@ async function realFetch(pts){
     try{const c=JSON.parse(localStorage.getItem('tt:'+k)||'null');if(c&&now-c.ts<300000){REAL.set(k,c);got++;continue}}catch(e){}
     if(REALQ.get(k)&&now-REALQ.get(k)<60000)continue;REALQ.set(k,now);
     try{const r=await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json?point=${la.toFixed(5)},${lo.toFixed(5)}&unit=KMPH&key=${TT_KEY}`);
-      if(!r.ok){if(r.status===403||r.status===429)return;continue}
+      if(!r.ok){if(r.status===403||r.status===429){RSTAT.err=r.status;RSTAT.at=Date.now();console.warn('TomTom recusou ('+r.status+')');tripRefresh();return}continue}
       const j=await r.json();const f=j.flowSegmentData;if(!f||!f.currentSpeed||!f.freeFlowSpeed)continue;
-      const v={la,lo,r:Math.max(1,f.freeFlowSpeed/f.currentSpeed),ts:Date.now()};REAL.set(k,v);got++;try{localStorage.setItem('tt:'+k,JSON.stringify(v))}catch(e){}
+      const v={la,lo,r:Math.max(1,f.freeFlowSpeed/f.currentSpeed),ts:Date.now()};REAL.set(k,v);got++;RSTAT.err=0;console.info('TomTom',la.toFixed(5),lo.toFixed(5),'atual/livre',(1/v.r).toFixed(2));try{localStorage.setItem('tt:'+k,JSON.stringify(v))}catch(e){}
     }catch(e){}
     await new Promise(r=>setTimeout(r,120))}
   if(got){SIM.cache=new Map();tripRefresh()}}
@@ -1509,6 +1514,7 @@ function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.no
   const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;M.push([d,realPts(a,b)])}
   M.sort((x,y)=>y[0]-x[0]);const N=64,pick=[];
   for(const [d,gs] of M)for(const g of gs){if(pick.length>=N)break;if(pick.some(q=>Math.abs(q[0]-g[0])<.0015&&Math.abs(q[1]-g[1])<.002))continue;pick.push(g)}
+  REALP.set(h,pick);
   realFetch(pick)}
 /* (Daniel, 20 dez) tempos de estrada entre paragens (data_legs.json: "paragem|paragem" -> [metros, segundos]) */
 let LEGS=null;try{fetch('data_legs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LEGS=j;if(typeof SIM!=='undefined'&&SIM.cache)SIM.cache=new Map()}}).catch(()=>{})}catch(e){}
