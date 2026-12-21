@@ -2828,15 +2828,17 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.175976,-8.666497],[41.176386,-8.664087],[[41.175436,-8.667219]]],
   // (Daniel, 21 dez) desvio na Corujeira, sentido periferia: Unir (5003, 5017, 7009, 8013, 8020, 8022, 8023, 8025) faz o percurso da 800 entre o Estádio do Dragão e a Junta Freg. Campanhã (Av. 25 de Abril); a Corujeira prt:110 fica fora do traçado (NOROUTE)
   [[41.162313,-8.582001],[41.159724,-8.577495],[[41.15872,-8.58218],[41.1558,-8.58217],[41.15622,-8.57922],[41.15843,-8.57865]]],
-  [[41.162518,-8.582157],[41.159724,-8.577495],[[41.15872,-8.58218],[41.1558,-8.58217],[41.15622,-8.57922],[41.15843,-8.57865]]]];
+  [[41.162518,-8.582157],[41.159724,-8.577495],[[41.15872,-8.58218],[41.1558,-8.58217],[41.15622,-8.57922],[41.15843,-8.57865]]],
+  // (Daniel, 21 dez) 604: serve as duas paragens Padrão Moreira (PDM3 a subir, PDM4 a descer) e dá a volta na rotunda mais acima (R. Conselheiro Luís Magalhães), sem inverter a marcha
+  [[41.24684,-8.648789],[41.246666,-8.648859],[[41.24965,-8.64995]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W.map(V));else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd30:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd30:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd31:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd31:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-0]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
