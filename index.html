@@ -1294,16 +1294,40 @@ async function fillShared(){
   if(after&&after.parentNode===v)after.after(box);else if(after){let a=after;while(a.parentNode&&a.parentNode!==v)a=a.parentNode;a.after(box)}else v.prepend(box)}
 function renderStop(){renderStop0();fillShared();try{stopMap()}catch(e){console.warn('mapa da paragem',e)}}
 /* (Daniel, 21 dez) mapa da paragem na página dela (só no GitHub, como o mapa ao vivo): a paragem ao centro e as paragens à volta (toca para abrir) */
-let PMAP=null;
+/* (Daniel, 21 dez) também os autocarros a passar ao vivo, de todas as operadoras, e as paragens com as cores de cada rede, como no mapa ao vivo.
+   Só se carregam as redes cuja área (PMBB, com 1 km de folga) inclui a paragem. */
+const PMBB={"circula":[41.604,-8.871,42.114,-8.187],"ttm":[41.164,-7.557,41.981,-6.224],"stcp":[41.071,-8.724,41.266,-8.447],"linhas":[40.919,-8.617,41.524,-7.726],"cavado":[41.165,-8.842,41.862,-8.12],"mobiave":[41.29,-8.634,41.487,-8.314],"move":[41.148,-8.094,41.915,-7.152],"tub":[41.464,-8.526,41.625,-8.288],"tug":[41.355,-8.437,41.549,-8.218],"tuba":[41.405,-8.766,41.664,-8.498],"stub":[41.518,-7.03,41.95,-6.607],"tuviana":[41.64,-8.876,41.76,-8.747],"rodoamarante":[41.199,-8.226,41.357,-7.928],"tupr":[41.146,-7.816,41.185,-7.724],"verdinho":[41.008,-7.881,41.162,-7.755],"ave":[41.165,-8.78,41.834,-7.726],"busway":[40.138,-8.859,41.055,-8.161],"getbus":[41.227,-8.842,41.862,-7.466]};
+let PMAP=null,PMIV=null;const PMK=new Map();
+const pmCol=op=>{let c=(NETS[op]||[])[1]||'#4777ff';return /^#f{3,6}$/i.test(c)?'#5f6368':c};
+function pmStops(m,s){const R=0.006,lay=m._pst;lay.clearLayers();const done=new Set();const SETS=gSetsOp();if(!SETS.some(x=>x[1]===D))SETS.push([OP,D]);
+  for(const [op,ds] of SETS){const I=gsIdx(ds),col=pmCol(op);
+    for(let a=Math.floor((s.g[0]-R)*50);a<=Math.floor((s.g[0]+R)*50);a++)for(let b=Math.floor((s.g[1]-R*1.4)*50);b<=Math.floor((s.g[1]+R*1.4)*50);b++){const A=I.get(a+':'+b);if(!A)continue;
+      for(const o of A){if(o===s||o.rv||done.has(o)||Math.abs(o.g[0]-s.g[0])>R||Math.abs(o.g[1]-s.g[1])>R*1.4)continue;done.add(o);
+        L.circleMarker(o.g,{radius:6,color:'#fff',weight:2,fillColor:col,fillOpacity:.95}).bindTooltip(esc(TC(o.n))+' <small>'+esc((NETS[op]||[op])[0])+' · '+esc(NETC(o.c).replace(/^[a-z]+:/,''))+'</small>',{direction:'top'})
+          .on('click',()=>{if(ds===D){st.view='par';st.ps=D.stops.indexOf(o);st.pl=0;setHash();renderAll();scrollTo(0,0)}else location.hash=HK(o.c,ds)}).addTo(lay)}}}}
+function pmTick(){const m=PMAP;if(!m||!document.body.contains(m.getContainer())){clearInterval(PMIV);PMIV=null;return}
+  if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);
+  const VB=m.getBounds().pad(.3),vs=VB.getSouth(),vw=VB.getWest(),vn=VB.getNorth(),ve=VB.getEast(),on=new Set();const co0=CO,D0=D;
+  try{for(const x of GTRIPS.T){const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve)continue;CO=x.co;D=x.ds;
+    let p=GPLAN.get(x.c);if(!p||p.mn!==mn)p=gPlan(x,mn);const {T,P,per}=p;if(!T||tn<T[0][1]||tn>T[T.length-1][1])continue;
+    const w=dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]),a=w.a,f=w.f,j0=T[a][0],j1=T[a+1][0];let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];
+    if(pos[0]<vs||pos[0]>vn||pos[1]<vw||pos[1]>ve)continue;const G=gGeom(x.h,P,true);if(G)pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*f);
+    const dd=per?Math.round(per[P[j1].ri]||0):0;on.add(x.c);let mk=PMK.get(x.c);
+    if(!mk){mk=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l),zIndexOffset:500}).addTo(m);PMK.set(x.c,mk)}else mk.setLatLng(pos);
+    const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(p.dst))}<br><small>${esc((NETS[x.op]||[x.op])[0])} · ${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}<br>${w.stop?'Na paragem '+esc(TC(P[f>=1?j1:j0].n)):'Próxima paragem: '+esc(TC(P[j1].n))}</small>`;
+    if(mk._tt!==tt){mk._tt=tt;if(mk.getTooltip())mk.setTooltipContent(tt);else mk.bindTooltip(tt,{direction:'top'})}}}finally{CO=co0;D=D0}
+  for(const [c,mk] of PMK)if(!on.has(c)){mk.remove();PMK.delete(c)}
+  try{declutter(m,[...PMK.values()])}catch(e){}}
 function stopMap(){const v=$('view'),s=(D.stops||[])[st.ps];if(!GH||!v||!s||!s.g)return;const key=OP+'|'+st.ps;
   let el=v.querySelector('#pmap');if(!el){el=document.createElement('div');el.id='pmap';el.className='pmap';const pm=v.querySelector('.pmeta');if(pm)pm.after(el);else v.prepend(el)}
-  if(PMAP&&PMAP._pk===key){el.replaceWith(PMAP.getContainer());PMAP.invalidateSize();return}
-  if(PMAP){PMAP.remove();PMAP=null}
+  if(PMAP&&PMAP._pk===key){el.replaceWith(PMAP.getContainer());PMAP.invalidateSize();if(!PMIV&&D!==DA){pmTick();PMIV=setInterval(pmTick,4000)}return}
+  if(PMAP){PMAP.remove();PMAP=null;PMK.clear();clearInterval(PMIV);PMIV=null}
   loadLeaflet().then(()=>{const el2=$('pmap');if(!el2||OP+'|'+st.ps!==key||PMAP)return;const m=L.map(el2);m._pk=key;PMAP=m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
-    m.setView(s.g,17);const R=0.006;
-    (D.stops||[]).forEach((o,i)=>{if(!o.g||i===st.ps||o.rv||Math.abs(o.g[0]-s.g[0])>R||Math.abs(o.g[1]-s.g[1])>R*1.4)return;
-      L.circleMarker(o.g,{radius:6,color:'#fff',weight:2,fillColor:'#8a8f98',fillOpacity:1}).bindTooltip(esc(TC(o.n))+' <small>'+esc(o.c)+'</small>',{direction:'top'}).on('click',()=>{st.view='par';st.ps=i;st.pl=0;setHash();renderAll();scrollTo(0,0)}).addTo(m)});
+    m.setView(s.g,17);m._pst=L.layerGroup().addTo(m);if(D===DA){const R=0.006;(D.stops||[]).forEach((o,i)=>{if(!o.g||i===st.ps||Math.abs(o.g[0]-s.g[0])>R||Math.abs(o.g[1]-s.g[1])>R*1.4)return;L.circleMarker(o.g,{radius:6,color:'#fff',weight:2,fillColor:'#8a8f98',fillOpacity:1}).bindTooltip(esc(TC(o.n)),{direction:'top'}).addTo(m._pst)})}
+    else{pmStops(m,s);const need=[...NETDATA].filter(o=>!DN[o]&&PMBB[o]&&s.g[0]>=PMBB[o][0]&&s.g[0]<=PMBB[o][2]&&s.g[1]>=PMBB[o][1]&&s.g[1]<=PMBB[o][3]);
+      Promise.all(need.map(o=>loadNet(o).catch(()=>null))).then(()=>{if(PMAP!==m)return;if(need.length)pmStops(m,s);pmTick();clearInterval(PMIV);PMIV=setInterval(pmTick,4000)})}
     L.circleMarker(s.g,{radius:9,color:'#fff',weight:3,fillColor:'#e53935',fillOpacity:1}).bindTooltip(esc(TC(s.n)),{direction:'top',permanent:true}).addTo(m);
     addLocate(m)}).catch(()=>{const e=$('pmap');if(e)e.remove()})}
 function renderStop0(){
