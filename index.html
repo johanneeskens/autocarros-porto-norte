@@ -2689,8 +2689,6 @@ const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 const CORR=[
   // Av. Fernão de Magalhães, Campo 24 de Agosto → Monte Aventino → Antas (L. Cidadão)
   [[41.1486,-8.5987],[41.1516,-8.5975],[41.1546,-8.5957],[41.1577,-8.5938],[41.1606,-8.5921],[41.1632,-8.5903],[41.1652,-8.5890]],
-  // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão
-  [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]],
   // (Daniel, 16 dez) Rua 25 de Abril em Serzedo, Tv. Corvo → 25 de Abril → Agrela: no OSM está de sentido único e o OSRM dava a volta (9513 sentido Espinho)
   [[41.0497733,-8.626145],[41.0500699,-8.6252794],[41.050259,-8.6247773],[41.0509766,-8.6232299],[41.0512142,-8.6225545],[41.0514886,-8.6203547]],
   // (Daniel, 21 dez) Rua Dr. Roberto Frias, Manuel Laranjeira → Faculdade de Economia → FEUP → Hospital S. João (Circunvalação → Urgência): tem faixa BUS nos dois sentidos; o OSRM mandava a 204 às voltas pelo Hospital e pela Universidade
@@ -2704,7 +2702,19 @@ const CORR=[
   // (Daniel, 21 dez) Rua de Fernandes Tomás para poente: D. João IV → Bolhão (Metro) → Sá da Bandeira → Mercado do Bolhão, em frente (305, 401, 700, 7M, 800, 801, 8M)
   {d:20,p:[[41.14876,-8.600924],[41.148909,-8.6017],[41.148912,-8.601714],[41.148948,-8.601906],[41.148957,-8.601954],[41.148964,-8.60199],[41.148982,-8.602083],[41.149005,-8.6022],[41.149014,-8.602244],[41.149185,-8.603106],[41.149198,-8.603171],[41.14936,-8.603947],[41.149368,-8.603989],[41.149396,-8.604109],[41.149509,-8.604581],[41.149516,-8.604613],[41.149532,-8.604685],[41.14954,-8.604716],[41.149698,-8.605398],[41.149759,-8.605671],[41.149763,-8.605692],[41.149784,-8.605782],[41.149805,-8.605873],[41.149817,-8.605925],[41.149866,-8.606131],[41.14992,-8.606369],[41.150059,-8.606996],[41.150065,-8.607023],[41.150101,-8.607181],[41.149984,-8.60724],[41.149969,-8.607247],[41.149822,-8.607321],[41.149488,-8.607491],[41.14932,-8.607577]]},
   // (Daniel, 21 dez) Rua Formosa para nascente: Sá da Bandeira → Santa Catarina, em frente (o OSRM passava a Sá da Bandeira e voltava para trás)
-  {d:20,p:[[41.149488,-8.607491],[41.148888,-8.607798],[41.148836,-8.607825],[41.14873,-8.60787],[41.14853,-8.607088],[41.148475,-8.606891],[41.148393,-8.606599],[41.148345,-8.606427],[41.148312,-8.606306],[41.148229,-8.606016],[41.14815,-8.60574],[41.14812,-8.6054]]}];
+  {d:20,p:[[41.149488,-8.607491],[41.148888,-8.607798],[41.14853,-8.607088],[41.148475,-8.606891],[41.148393,-8.606599],[41.148345,-8.606427],[41.148312,-8.606306],[41.148229,-8.606016],[41.14815,-8.60574],[41.14812,-8.6054]]},
+  // (Daniel, 21 dez) 305, 801, 7M e 8M: dos Aliados (AAL7) / Mercado do Bolhão (MCBL2) pela Rua Formosa, sobem a Sá da Bandeira e viram à direita para a Rua Formosa até Santa Catarina
+  {d:20,p:[[41.149159,-8.610003],[41.149124,-8.609657],[41.149133,-8.609542],[41.149138,-8.609487],[41.14915,-8.609357],[41.149142,-8.609231],[41.149122,-8.609126],[41.148929,-8.60847],[41.148893,-8.608341],[41.148804,-8.608023],[41.148795,-8.60799],[41.148761,-8.607862],[41.148836,-8.607825],[41.148888,-8.607798],[41.14853,-8.607088],[41.148475,-8.606891],[41.148393,-8.606599],[41.148345,-8.606427],[41.148312,-8.606306],[41.148229,-8.606016],[41.14815,-8.60574],[41.14812,-8.6054]]},
+  // (Daniel, 21 dez) Av. da Boavista para poente: Serralves → Paulo Novais → Fonte da Moura em frente (o OSRM saía pela Vilarinha); 502, 2M e 201. Só a ≤12 m, para não apanhar o outro sentido
+  {d:12,p:[[41.162561,-8.656511],[41.162809,-8.657965],[41.162977,-8.659013],[41.163152,-8.660072],[41.16345,-8.661815],[41.163735,-8.663503],[41.16394,-8.664718]]},
+  // (Daniel, 21 dez) 504 junto ao Hospital Magalhães Lemos: sobe a R. Prof. Álvaro Rodrigues, entra na Circunvalação e segue em frente pelo Lidador até à Preciosa (o OSRM dava a volta por Salazares e Martim Moniz)
+  {d:20,p:[[41.177298,-8.663682],[41.177521,-8.663463],[41.177806,-8.663184],[41.177838,-8.663155],[41.177935,-8.663066],[41.177332,-8.662541],[41.177216,-8.66244],[41.177069,-8.662315],[41.176936,-8.662184],[41.176908,-8.662143],[41.176879,-8.6621],[41.17684,-8.662013],[41.176806,-8.661909],[41.176801,-8.661884],[41.176786,-8.661806],[41.176763,-8.661677],[41.176813,-8.661372],[41.176828,-8.661266],[41.176865,-8.660995],[41.176903,-8.660725],[41.176918,-8.660616],[41.176943,-8.660431],[41.176946,-8.66041],[41.177073,-8.659499],[41.177078,-8.659464],[41.177113,-8.659209],[41.177208,-8.658497],[41.177255,-8.658151],[41.17728,-8.657967],[41.177293,-8.65788],[41.177331,-8.657614],[41.177358,-8.657444],[41.177376,-8.657357],[41.177396,-8.657265],[41.177406,-8.657064],[41.177419,-8.656991],[41.177442,-8.656908],[41.177471,-8.656808],[41.177474,-8.656796],[41.17752,-8.6565]]},
+  // (Daniel, 21 dez) 502 (e 2M, 202): Hospital Militar → Rua da Boavista → Rua Augusto Luso → Pr. Pedro Nunes → Igreja Cedofeita
+  {d:20,p:[[41.157131,-8.624446],[41.157114,-8.62425],[41.157051,-8.623835],[41.157038,-8.623759],[41.156868,-8.62277],[41.156854,-8.622772],[41.156783,-8.622783],[41.156542,-8.622855],[41.156272,-8.622935],[41.15622,-8.62295],[41.156002,-8.623012],[41.155938,-8.623028],[41.155811,-8.623045],[41.155807,-8.622975],[41.155792,-8.622879],[41.155787,-8.622809],[41.15579,-8.622709],[41.15581,-8.622599],[41.155816,-8.622562],[41.155932,-8.622077]]},
+  // (Daniel, 21 dez) 504: depois da Ruela vira à esquerda para a Rua Henrique Pousão e desce ao terminal do NorteShopping (sem Sete Bicas)
+  {d:20,p:[[41.181352,-8.652893],[41.181446,-8.652918],[41.1815,-8.65293],[41.181793,-8.652992],[41.181947,-8.653025],[41.181993,-8.653201],[41.181958,-8.65359],[41.181909,-8.653992],[41.181869,-8.654291],[41.181746,-8.654312],[41.181619,-8.654313],[41.181489,-8.654283],[41.181202,-8.654218],[41.1811,-8.654195]]},
+  // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
+  [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
   for(let i=0;i<C.length-1;i++){const a=C[i],b=C[i+1],vx=(b[1]-a[1])*kx,vy=(b[0]-a[0])*ky,L=Math.hypot(vx,vy),wx=(p[1]-a[1])*kx,wy=(p[0]-a[0])*ky;
     const t=Math.max(0,Math.min(1,(wx*vx+wy*vy)/(L*L))),d=Math.hypot(wx-t*vx,wy-t*vy);if(!best||d<best.d)best={d,s:acc+t*L,i,t};acc+=L}if(best)best.T=acc;return best}
@@ -2749,9 +2759,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593]];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd17:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd17:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-6]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd19:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd19:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-8]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
