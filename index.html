@@ -469,6 +469,8 @@ body.pjon{overflow:hidden}
 .pjt input{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
 .pjgo{margin-left:auto;height:42px;padding:0 20px;border-radius:999px;border:0;background:#1a73e8;color:#fff;font-weight:600;cursor:pointer}
 .pjr{margin-top:14px;display:grid;gap:10px}.pjmsg{color:var(--mute);margin:6px 2px}.pjnote{color:var(--mute);font-size:13px;margin:4px 2px 0}
+.pmap{height:220px;border-radius:12px;margin:8px 0 14px;overflow:hidden;z-index:0;position:relative}
+.tpd summary{cursor:pointer;font-weight:600}
 .pjgb{background:#fff4e5;border:1px solid #f0b46a;border-radius:10px;padding:6px 10px;margin:0 0 10px;font-size:13px;color:#5a3a00}.pjgb p{margin:4px 0}.pjgv{display:block;color:#b45309}
 .pjc{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pjc[open]{box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .pjc summary{cursor:pointer;list-style:none;display:grid;gap:6px}.pjc summary::-webkit-details-marker{display:none}
@@ -1290,7 +1292,20 @@ async function fillShared(){
   const box=document.createElement('section');box.className='shr';box.innerHTML='<h4>Também nesta paragem</h4>'+rows.join('');
   const after=[...v.querySelectorAll('.s2wrap,.bw2wrap,.tub2wrap,.pwrap,.cxwrap,.apc')].pop();
   if(after&&after.parentNode===v)after.after(box);else if(after){let a=after;while(a.parentNode&&a.parentNode!==v)a=a.parentNode;a.after(box)}else v.prepend(box)}
-function renderStop(){renderStop0();fillShared()}
+function renderStop(){renderStop0();fillShared();try{stopMap()}catch(e){console.warn('mapa da paragem',e)}}
+/* (Daniel, 21 dez) mapa da paragem na página dela (só no GitHub, como o mapa ao vivo): a paragem ao centro e as paragens à volta (toca para abrir) */
+let PMAP=null;
+function stopMap(){const v=$('view'),s=(D.stops||[])[st.ps];if(!GH||!v||!s||!s.g)return;const key=OP+'|'+st.ps;
+  let el=v.querySelector('#pmap');if(!el){el=document.createElement('div');el.id='pmap';el.className='pmap';const pm=v.querySelector('.pmeta');if(pm)pm.after(el);else v.prepend(el)}
+  if(PMAP&&PMAP._pk===key){el.replaceWith(PMAP.getContainer());PMAP.invalidateSize();return}
+  if(PMAP){PMAP.remove();PMAP=null}
+  loadLeaflet().then(()=>{const el2=$('pmap');if(!el2||OP+'|'+st.ps!==key||PMAP)return;const m=L.map(el2);m._pk=key;PMAP=m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+    m.setView(s.g,17);const R=0.006;
+    (D.stops||[]).forEach((o,i)=>{if(!o.g||i===st.ps||o.rv||Math.abs(o.g[0]-s.g[0])>R||Math.abs(o.g[1]-s.g[1])>R*1.4)return;
+      L.circleMarker(o.g,{radius:6,color:'#fff',weight:2,fillColor:'#8a8f98',fillOpacity:1}).bindTooltip(esc(TC(o.n))+' <small>'+esc(o.c)+'</small>',{direction:'top'}).on('click',()=>{st.view='par';st.ps=i;st.pl=0;setHash();renderAll();scrollTo(0,0)}).addTo(m)});
+    L.circleMarker(s.g,{radius:9,color:'#fff',weight:3,fillColor:'#e53935',fillOpacity:1}).bindTooltip(esc(TC(s.n)),{direction:'top',permanent:true}).addTo(m);
+    addLocate(m)}).catch(()=>{const e=$('pmap');if(e)e.remove()})}
 function renderStop0(){
   const v=$('view');const s=(D.stops||[])[st.ps];
   document.documentElement.style.setProperty('--lc',LCOL['4']);document.documentElement.style.setProperty('--lt',LTX('4'));
@@ -1419,7 +1434,10 @@ function tripPanel(ln,h,t){
             nt=Rb.length<2?`<div class="tact2">Próxima viagem do autocarro (${hm(nb.c.t[nb.c.t.findIndex(v=>v!=null)]%1440)}): <b>suprimida</b> <button class="ccbtn" data-ccunsup="${esc(idb)}">Repor</button></div>`:`<div class="tact2">Próxima viagem do autocarro: <b>${hm(nb.c.t[Rb[0]]%1440)}</b> → ${esc(TC(nb.h.s[Rb[Rb.length-1]]))}${pb&&pb[Rb[0]]>=1?` <span class="dl ${pb[Rb[0]]>=10?'r':'w'}">+${Math.round(pb[Rb[0]])}</span>`:''}${C0.start[idb]!=null?` <small>(começa em ${esc(TC(nb.h.s[Rb[0]]))})</small>`:''}<br>${ccAct(x,nb.h,nb.c,idb,Rb,pb,sel.end)}</div>`}
           A+=`<div class="tact"><b>⚠️ Ação a tomar! ${dd} min de atraso.</b><div style="margin-top:6px">${opts.length?`<button class="ccbtn" data-ccopen="${esc(id)}">Encurtar…</button>`:''}<button class="ccbtn" data-trign="${esc(id)}">Não fazer nada</button></div>${CCOPEN===id&&opts.length?`<div class="ccshort"><select data-ccsel="${esc(id)}">${opts.map(i=>`<option value="${i}">Terminar em ${esc(h.e&&h.e[i]?h.s[i]:TC(h.s[i]))} (${hm((Math.round(sel.pt(i))+CO)%1440)})</option>`).join('')}</select><button class="ccbtn p" data-ccdo="${esc(id)}">Confirmar</button><button class="ccbtn" data-ccopen="">Cancelar</button></div>`:''}${nt}</div>`}}
       else if(!sel.started){const dd=Math.round(sel.per[sel.R[0]]||0);const sh0=(C0.shift||{})[id];if(dd>20||C0.start[id]!=null||sh0)A+=`<div class="tact"><b>${dd>20?`⚠️ Ação a tomar! Partida prevista com ${dd} min de atraso.`:sh0?`⏱️ Partida ${sh0<0?'antecipada':'atrasada'} ${Math.abs(sh0)} min no centro de comando.`:`⚠️ Partida prevista com ${dd} min de atraso.`}</b><div style="margin-top:6px">${ccAct(x,h,sel.c,id,sel.R,sel.per)}<button class="ccbtn" data-trign="${esc(id)}">Não fazer nada</button></div></div>`}}
-    else if(C0.short[id]!=null)A+=`<div class="tact ok">✂️ Viagem encurtada: termina em ${esc(TC(h.s[C0.short[id]]))}. <button class="ccbtn" data-ccundo="${esc(id)}">Desfazer</button></div>`;if(A)o=o.replace('<ol class="trl">',A+'<ol class="trl">')}
+    else if(C0.short[id]!=null)A+=`<div class="tact ok">✂️ Viagem encurtada: termina em ${esc(TC(h.s[C0.short[id]]))}. <button class="ccbtn" data-ccundo="${esc(id)}">Desfazer</button></div>`;/* (Daniel, 21 dez) mesmo sem atraso: pedir ao centro de comando para encurtar, atrasar 10 min (desde o terminal inicial) ou suprimir */
+    if(!A&&x.l&&!sel.sup&&C0.short[id]==null&&C0.start[id]==null&&!(C0.shift||{})[id]&&(!sel.started||cur<rows.length)){const ri=sel.started?rows[Math.min(cur,rows.length-1)].i:sel.R[0],end=sel.R[sel.R.length-1];const opts=sel.R.filter(i=>i>ri&&i<end&&!(h.e&&h.e[i]));const f0=sel.R[0];
+      A+=`<details class="tact tpd"${CCOPEN===id?' open':''}><summary>🎛️ Pedir ao centro de comando…</summary><div style="margin-top:6px">${opts.length?`<button class="ccbtn" data-ccopen="${esc(id)}">Encurtar…</button>`:''}${sel.started?'':`<button class="ccbtn" data-ccsh10="${esc(id)}">Atrasar 10 min (sai às ${hm(((sel.c.t[f0]+10)%1440+1440)%1440)})</button><button class="ccbtn" data-ccsup="${esc(id)}">Suprimir</button>`}</div>${CCOPEN===id&&opts.length?`<div class="ccshort"><select data-ccsel="${esc(id)}">${opts.map(i=>`<option value="${i}">Terminar em ${esc(h.e&&h.e[i]?h.s[i]:TC(h.s[i]))} (${hm((Math.round(sel.pt(i))+CO)%1440)})</option>`).join('')}</select><button class="ccbtn p" data-ccdo="${esc(id)}">Confirmar</button><button class="ccbtn" data-ccopen="">Cancelar</button></div>`:''}</details>`}
+    if(A)o=o.replace('<ol class="trl">',A+'<ol class="trl">')}
   {const cy=sel.sup?null:simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;if(cy.brk>=1)o+=`<p class="sub2 carry">☕ O motorista faz a pausa obrigatória de 5 min (2 h a conduzir) antes desta viagem.</p>`;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?('Viagem ainda por partir: previsão pelo trânsito esperado'+(wxAt(null,null,sel.c.t[sel.R[0]])>=.2?' e pela chuva':'')+'. '):'Viagem ainda por partir: horas do horário. '}${GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}${sel.per&&sel.per.ca&&sel.per.ca.rain>=.5?` 🌧️ Com ${wxName(wxNow())} os autocarros demoram mais nas paragens: +${Math.round(sel.per.ca.rain)} min nesta viagem.`:''}</p></section>`;
   return o}
@@ -2549,7 +2567,7 @@ function renderCC(){const v=$('ccv');if(!v||v.hidden)return;if(CCALL)return rend
   if(CCFSCR){CCFSCR=false;const fr=v.querySelector('tr.ccfoc')||v.querySelector('.ccfocb');if(fr)setTimeout(()=>fr.scrollIntoView({block:'center'}),50)}}
 function ccRe(){renderCC();if(document.getElementById('trip'))tripRefresh()}
 function ccFind(id){if(!GTRIPS||GTRIPS.n!==gSetsKey())gBuild();return GTRIPS.T.find(x=>tripId(x.l.l,x.h,x.c)===id)}
-function ccShort(id,i){const x=ccFind(id);if(!x)return;const C=ccLoad();C.short[id]=i;const nb=ccNext(x);
+function ccShort(id,i){const x=ccFind(id)||(f=>f&&Object.assign({},f.x,{h:f.h,c:f.c}))(ccFindTrip(id));if(!x)return;const C=ccLoad();C.short[id]=i;const nb=ccNext(x);
   const nmz=z=>String(z||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
   let txt=`${x.l.l} das ${hm(x.c.t[x.c.t.findIndex(v=>v!=null)]%1440)} (${TC(x.h.s[x.h.s.length-1])}) termina em ${TC(x.h.s[i])}`;
   if(nb){const SK=D._sk;const g=k=>{const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g};const ga=g(x.h.k&&x.h.k[i]);let j=-1;
@@ -2564,7 +2582,7 @@ function ccWarm(){if(!D||D===DA||document.hidden)return;const B=document.body.cl
 setInterval(()=>{if(Date.now()-CCLAST<20*60000||!CCWARM)ccWarm()},60000);
 function openCC(){if(D===DA)return;const B=document.body.classList;B.remove('fr');$('frv').hidden=true;B.remove('mapa');$('mapv').hidden=true;B.remove('av');$('avv').hidden=true;B.add('cc');renderLots();const v=$('ccv');v.hidden=false;CCLAST=Date.now();/* (Daniel, 18 dez) abre logo: mostra o aviso e calcula a seguir, sem bloquear o toque */if(!CCWARM||CCWARM.d!==D||Date.now()-CCWARM.t>55000){v.innerHTML='<div class="soon">⏳ A calcular os atrasos de todos os autocarros…</div>';requestAnimationFrame(()=>setTimeout(()=>{if(document.body.classList.contains('cc'))renderCC()},0))}else renderCC();if(!CCIV)CCIV=setInterval(()=>{if(document.body.classList.contains('cc'))renderCC()},20000)}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cctrf){CCTRF.all=+t.value;renderCC();return}if(t.dataset&&t.dataset.ccdf){CCDF[t.dataset.ccdf]=+t.value;renderCC();return}if(t.dataset&&t.dataset.ccf){CCF[t.dataset.ccf]=t.dataset.ccf==='min'?+t.value:t.value;renderCC()}});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cctab],[data-trmap],[data-ccall],[data-trign],[data-ccunfoc],[data-ccopen],[data-ccdo],[data-ccundo],[data-ccmap],[data-cchold],[data-ccunhold],[data-ccsup],[data-ccunsup],[data-ccsopen],[data-ccsdo],[data-ccunstart],[data-ccshopen],[data-ccshdo],[data-ccunshift]');if(!b)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cctab],[data-trmap],[data-ccall],[data-trign],[data-ccunfoc],[data-ccopen],[data-ccdo],[data-ccundo],[data-ccmap],[data-cchold],[data-ccunhold],[data-ccsup],[data-ccunsup],[data-ccsopen],[data-ccsdo],[data-ccunstart],[data-ccshopen],[data-ccshdo],[data-ccunshift],[data-ccsh10]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.cctab){CCTAB=b.dataset.cctab==='tr'?'tr':'atr';renderCC();return}
   if(b.dataset.trmap){const [la,lo]=b.dataset.trmap.split(',').map(Number);openMapa();let k=0;const go=()=>{if(GMAP){setTimeout(()=>GMAP.setView([la,lo],16),300);return}if(++k<20)setTimeout(go,250)};go();return}
   if(b.dataset.ccall){if(b.dataset.ccall==='1')openCCAll();else{CCALL=false;renderCC()}return}
@@ -2574,6 +2592,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.ccunsup){const C=ccLoad();if(C.sup)delete C.sup[b.dataset.ccunsup];ccSave();ccRe();return}
   if(b.dataset.ccsopen!=null){CCSOPEN=b.dataset.ccsopen||null;ccRe();return}
   if(b.dataset.ccsdo){const sel=document.querySelector(`[data-ccssel="${CSS.escape(b.dataset.ccsdo)}"]`);if(sel)ccStartAt(b.dataset.ccsdo,+sel.value);return}
+  if(b.dataset.ccsh10){ccShift(b.dataset.ccsh10,10);return}
   if(b.dataset.ccshopen!=null){CCSHOPEN=b.dataset.ccshopen||null;ccRe();return}
   if(b.dataset.ccshdo){const sel=document.querySelector(`[data-ccshsel="${CSS.escape(b.dataset.ccshdo)}"]`);if(sel)ccShift(b.dataset.ccshdo,+sel.value);return}
   if(b.dataset.ccunshift){const C=ccLoad();if(C.shift)delete C.shift[b.dataset.ccunshift];if(C.shx)delete C.shx[b.dataset.ccunshift];ccSave();ccRe();return}
