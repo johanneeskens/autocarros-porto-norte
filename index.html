@@ -1928,13 +1928,38 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 const busLn=b=>b?`<small class="bus" title="Chapa ${esc(b.ch)}${b.op?' · '+esc(b.op):''}">${busTxt(b)} · ${chapaLn(b.ch,b.t)}${motLn(b.ch,b.t)}${fotoLn(b.mod,b.mat)}</small>`:'';
 // (Daniel, 20 dez) motoristas: cada chapa tem um motorista, o «Operador», com personalidade e estilo de condução (data_motoristas.json,
 //  gerado por motoristas/gerar_motoristas.py na pasta do projeto). MOT.m = [id, nome, sexo, nacionalidade, operadora, lote, recolha, personalidade, estilo, part time, grupo]; MOT.c = {tipo de dia ou x:AAAA-MM-DD: {chapa: índice}}
-let MOT=null,MOTT=null;function motLoad(){fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t!==MOTT){MOTT=t;MOT=JSON.parse(t);try{MOTR=null}catch(e){}/* autocarros próprios: refazer a rotação */try{ROTC.clear();FRV=null}catch(e){}}}).catch(()=>{})}motLoad();
+let MOT=null,MOTT=null;function motLoad(){fetch('data_motoristas.json',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t!==MOTT){MOTT=t;MOT=JSON.parse(t);try{MOTR=null;MPC.clear();MOTV=null}catch(e){}/* autocarros próprios: refazer a rotação */try{ROTC.clear();FRV=null}catch(e){}}}).catch(()=>{})}motLoad();
 // (Daniel, 20 dez) os motoristas de cada recolha revezam-se nas chapas, uma semana de cada vez (MOT.r: grupos [chapas, motoristas]; na semana w a chapa k fica com o motorista (k+w) % n)
 let MOTR=null;function motRot(){if(MOTR||!MOT||!MOT.r)return MOTR;MOTR={};for(const [t,G] of Object.entries(MOT.r)){const o=MOTR[t]={};G.forEach((g,gi)=>g[0].forEach((c,k)=>o[c]=[gi,k]))}return MOTR}
 const motDay=t=>{const m=String(t||'').match(/#(\d{4}-\d\d-\d\d)/);return m?m[1]:localISO(new Date(Date.now()-180*60000))};
 const motWeek=iso=>{const r=(MOT&&MOT.r0)||'2026-12-21',u=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));return Math.max(0,Math.floor((u(iso)-u(r))/864e5/7))};
 const motMod=(a,n)=>((a%n)+n)%n;
-function motIdx(ch,t){if(!MOT||!ch)return null;const [t0,xk]=String(t||'escolar').split('#')[0].split('@');const C=MOT.c;let i=xk&&C['x:'+xk]?C['x:'+xk][ch]:null;if(i!=null)return i;let tt=t0;if(C[tt]&&C[tt][ch]!=null)i=C[tt][ch];else if(t0==='balnear'&&C.escolar){tt='escolar';i=C.escolar[ch]}if(i==null)return null;
+// (Daniel, 21 dez) escala: todos os motoristas (os antigos reservas também) rodam por linhas de 5 dias de trabalho e 2 folgas;
+//  quem está de férias deixa a chapa a um motorista de reserva desse dia. MOT.e (grupos: d motoristas, L linhas seg..dom com
+//  chapa/-2 reserva/-1 folga, W/S/D chapas), MOT.v férias [dia desde 21/12/2026, nº de dias]. Feito por motoristas/escala/escala.py
+const MPC=new Map();let MOTV=null;
+const motTipo=p=>{const t=String(p||'').split('#')[0].split('@')[0];return t==='sjoao'?'domingo':t};
+const motCol=(t,dow)=>t==='sabado'?5:t==='domingo'?6:(dow<5?dow:0);
+const motDN=iso=>Math.round((Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))-Date.UTC(2026,11,21))/864e5);
+function motFer(i){if(!MOTV){MOTV=new Map();for(const [k,v] of Object.entries((MOT&&MOT.v)||{}))MOTV.set(+k,v)}return MOTV.get(i)||[]}
+function motHol(i,dn){for(const [a,n] of motFer(i))if(dn>=a&&dn<a+n)return true;return false}
+function motPlan(iso){let P=MPC.get(iso);if(P)return P;if(!MOT||!MOT.e||!iso)return null;const d=new Date(iso+'T12:00:00'),dow=(d.getDay()+6)%7,w=motWeek(iso),dn=motDN(iso);
+  const ty={};const T=lo=>ty[lo]||(ty[lo]=motTipo(frPer(d,lo)));P={c:{},s:{},x:{}};
+  MOT.e.g.forEach((g,gi)=>{const n=g.d.length;if(!n)return;const mc=motCol(T(g.lo),dow),free=[],vac=[];
+    const SB=x=>x!=='balnear'&&x!=='sabado'&&x!=='domingo';const lw=x=>String(x||'').split('');
+    const actW=s=>{for(const lo of lw(s[2])){const t=T(lo);if(SB(t)&&motCol(t,dow)===mc&&s[0])return s[0]}for(const lo of lw(s[3])){if(T(lo)==='balnear'&&motCol('balnear',dow)===mc&&s[1])return s[1]}return null};
+    const tS=mc===5?'sabado':'domingo';const act=e=>{if(e==null||e<0)return null;if(mc<5){const s=g.W[e];return s?actW(s):null}const s=(mc===5?g.S:g.D)[e];return s&&lw(s[1]).some(lo=>T(lo)===tS)?s[0]:null};
+    const fol=[];g.d.forEach((i,q)=>{const Lq=g.L[(q+w)%n],e=Lq[mc],c=act(e);if(motHol(i,dn)){P.s[i]=['V'];if(c)vac.push(c);return}if(Lq[dow]===-1){P.s[i]=['F'];fol.push(i);if(c)vac.push(c);return}if(c){P.c[c]=i;P.s[i]=['C',c]}else{P.s[i]=['R'];free.push(i)}});
+    const ex=new Set();g.W.forEach(s=>{if(s[0]&&lw(s[2]).some(lo=>{const t=T(lo);return SB(t)&&motCol(t,dow)!==mc}))ex.add(s[0]);if(s[1]&&lw(s[3]).some(lo=>T(lo)==='balnear'&&motCol('balnear',dow)!==mc))ex.add(s[1])});
+    [[g.S,'sabado',5],[g.D,'domingo',6]].forEach(([Ls,tt,cc])=>{if(cc!==mc)Ls.forEach(s=>{if(lw(s[1]).some(lo=>T(lo)===tt))ex.add(s[0])})});
+    const exl=[...ex].filter(c=>P.c[c]==null&&!vac.includes(c));
+    const nx=()=>{if(free.length)return free.shift();const i=fol.shift();return i};/* sem reservas livres: chama quem está de folga */
+    for(const c of vac.concat(exl)){const i=nx();if(i==null)break;P.c[c]=i;P.s[i]=['S',c]}
+    for(const [c,gg] of Object.entries((MOT.e.x||{})[iso]||{})){if(gg!==gi)continue;const i=nx();if(i==null)break;P.x[c]=i;P.s[i]=['S',c]}});
+  MPC.set(iso,P);if(MPC.size>60)MPC.delete(MPC.keys().next().value);return P}
+const motEst=(i,iso)=>{const P=motPlan(iso);return P&&P.s[i]||null};
+function motIdx(ch,t){if(!MOT||!ch)return null;const [t0,xk]=String(t||'escolar').split('#')[0].split('@');const C=MOT.c;
+  if(MOT.e){const P=motPlan(motDay(t));if(P){if(xk&&P.x[ch]!=null)return P.x[ch];if(P.c[ch]!=null)return P.c[ch]}}let i=xk&&C['x:'+xk]?C['x:'+xk][ch]:null;if(i!=null)return i;let tt=t0;if(C[tt]&&C[tt][ch]!=null)i=C[tt][ch];else if(t0==='balnear'&&C.escolar){tt='escolar';i=C.escolar[ch]}if(i==null)return null;
   const R=motRot(),p=R&&R[tt]&&R[tt][ch];if(p){const g=MOT.r[tt][p[0]];i=g[1][motMod(p[1]+motWeek(motDay(t)),g[1].length)]}return i}
 // chapa do motorista i num tipo de dia, na semana do dia iso
 function motChapa(i,tt,iso){const G=MOT.r&&MOT.r[tt];if(G)for(const g of G){const q=g[1].indexOf(i);if(q>=0)return g[0][motMod(q-motWeek(iso),g[0].length)]}for(const [c,j] of Object.entries(MOT.c[tt]||{}))if(j===i)return c;return null}
@@ -1944,12 +1969,21 @@ const motPerfil=i=>{const m=MOT.m[i];return `personalidade ${esc(m[7])} · condu
 // motorista de um autocarro fora das viagens (FS ou à espera): o da próxima viagem, senão o da última
 function motBus(bi,per,tn){try{const tr=(frV(per).get(bi)||[]).slice().sort((a,b)=>a[0]-b[0]);if(!tr.length)return null;let t=tn;if(t<180)t+=1440;const x=tr.find(x=>x[1]>=t)||tr[tr.length-1];return motIdx(x[5],per)}catch(e){return null}}
 const TNM={escolar:'Dias úteis (época escolar)',balnear:'Dias úteis (verão)',sabado:'Sábados',domingo:'Domingos e feriados'};
+// (Daniel, 21 dez) ficha: a semana do motorista (chapa, reserva, folga ou férias) e as férias marcadas
+const DSN=['seg','ter','qua','qui','sex','sáb','dom'];
+function motSem(i,iso){const m=MOT.m[i];const d0=new Date(iso+'T12:00:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const rows=[];
+  for(let k=0;k<7;k++){const d=new Date(d0);d.setDate(d0.getDate()+k);const s=localISO(d);const st=motEst(i,s)||['?'];let per='escolar';try{per=frPer(d,String(m[5]||4))}catch(e){}
+    const x=st[0]==='C'?chapaLn(st[1],per):st[0]==='S'?`${chapaLn(st[1],per)} <small>(substitui)</small>`:st[0]==='R'?'<small>Reserva</small>':st[0]==='F'?'<b>Folga</b>':st[0]==='V'?'🏖️ Férias':'';
+    rows.push(`<tr${s===iso?' style="font-weight:600"':''}><td>${DSN[k]} ${s.slice(8)}/${s.slice(5,7)}</td><td>${x}</td></tr>`)}
+  const r0=Date.UTC(2026,11,21),fd=n=>{const x=new Date(r0+n*864e5);return String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0')+'/'+x.getUTCFullYear()};
+  const F=motFer(i).map(([a,n])=>n>1?`${fd(a)} a ${fd(a+n-1)}`:fd(a));
+  return `<table class="cct cht"><thead><tr><th>Esta semana</th><th>Serviço</th></tr></thead><tbody>${rows.join('')}</tbody></table><small>5 dias de trabalho e 2 folgas por semana. Todas as semanas passa para a linha seguinte da escala da recolha; nos dias de reserva substitui quem está de férias.</small>${F.length?`<p style="margin:6px 0 0"><b>🏖️ Férias</b> <small>· ${F.join(' · ')}</small></p>`:''}`}
 function motOpen(i){if(!MOT||!MOT.m[i])return;const m=MOT.m[i];let d=document.getElementById('fotov');if(!d){d=document.createElement('div');d.id='fotov';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.fx'))d.remove()})}
   const _iso=localISO(new Date(Date.now()-180*60000));const ch=[];for(const t of Object.keys(MOT.c)){if(t.startsWith('x:')){for(const [c,j] of Object.entries(MOT.c[t]))if(j===i)ch.push([t,c]);continue}const c=motChapa(i,t,_iso);if(c)ch.push([t,c])}const _o=['escolar','balnear','sabado','domingo'];ch.sort((a,b)=>((_o.indexOf(a[0])+1||9)-(_o.indexOf(b[0])+1||9))||a[0].localeCompare(b[0]));
   const tl=t=>t.startsWith('x:')?'Reforço de '+t.slice(2).split('-').reverse().join('/'):(TNM[t]||t);
   d.innerHTML=`<div class="fbox"><button class="fx" aria-label="Fechar">✕</button><b>👤 ${esc(m[1])}</b> <small>· nº ${esc(m[0])}${m[9]?' · part time':''}</small><br><small>${esc(m[4])} · lote ${esc(m[5])} · recolha de ${esc(m[6])} · ${esc(m[3])}${m[12]?' · mora em '+esc(m[12]):''}</small>
   <p style="margin:8px 0">Personalidade: <b>${esc(m[7])}</b><br>Estilo de condução: <b>${esc(m[8])}</b>${m[11]?`<br><small>${esc(m[11])}</small>`:''}</p>
-  ${ch.length?`<table class="cct cht"><thead><tr><th>Tipo de dia</th><th>Chapa esta semana</th></tr></thead><tbody>${ch.map(([t,c])=>`<tr><td>${esc(tl(t))}</td><td>${chapaLn(c,t.startsWith('x:')?'escolar@'+t.slice(2):t)}</td></tr>`).join('')}</tbody></table>`:'<small>Reserva: substitui faltas, folgas e férias.</small>'}${ch.length?'<small>Os motoristas da mesma recolha revezam-se nas chapas: a chapa muda todas as segundas-feiras.</small>':''}<div id="motven"><small>A carregar o vencimento…</small></div></div>`;venFill(i)}
+  ${MOT.e?motSem(i,_iso):(ch.length?`<table class="cct cht"><thead><tr><th>Tipo de dia</th><th>Chapa esta semana</th></tr></thead><tbody>${ch.map(([t,c])=>`<tr><td>${esc(tl(t))}</td><td>${chapaLn(c,t.startsWith('x:')?'escolar@'+t.slice(2):t)}</td></tr>`).join('')}</tbody></table>`:'')}<div id="motven"><small>A carregar o vencimento…</small></div></div>`;venFill(i)}
 // (Daniel, 21 dez) vencimento do motorista: €11,70/h (€0,195/min) pelos minutos trabalhados, subsídio de alimentação €10,80/dia, Natal (início de dezembro), férias (quando as tira), Segurança Social e IRS (tabela de 2026). data_vencimentos.json, feito por motoristas/vencimentos/vencimentos.py
 let VEN=null,VENT=0;function venLoad(){if(VEN&&Date.now()-VENT<600000)return Promise.resolve(VEN);return fetch('data_vencimentos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){VEN=j;VENT=Date.now()}return VEN}).catch(()=>VEN)}
 const EUR=v=>(+v||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});const HMIN=m=>Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
@@ -1957,11 +1991,11 @@ const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agost
 function venFill(i){venLoad().then(V=>{const el=document.getElementById('motven');if(!el)return;if(!V){el.innerHTML='';return}const k=String(i);
   const ms=Object.keys(V.m||{}).sort().reverse().filter(m=>V.m[m][k]);const ate=V.ate||'';
   if(!ms.length){el.innerHTML='<p style="margin:8px 0"><b>💶 Vencimento</b><br><small>Sem dias de trabalho registados (motorista de reserva).</small></p>';return}
-  const rows=ms.map(m=>{const x=V.m[m][k];const lb=MESN[+m.slice(5)-1]+' '+m.slice(0,4)+(ate.startsWith(m)?' (até '+ate.slice(8)+'/'+ate.slice(5,7)+')':'');const L=(t,v,b)=>`<tr><td>${t}</td><td style="text-align:right">${b?'<b>'+v+'</b>':v}</td></tr>`;return `<table class="cct cht" style="margin-bottom:6px"><thead><tr><th colspan="2">Recibo de ${lb}</th></tr></thead><tbody>${L(`Vencimento (${x[0]} dias, ${HMIN(x[1])})`,EUR(x[2]))}${L('Subsídio de alimentação',EUR(x[3]))}${x[4]?L('Subsídio de Natal',EUR(x[4])):''}${x[5]?L('Subsídio de férias',EUR(x[5])):''}${L('Total bruto',EUR(x[6]),1)}${L('Segurança Social',`−${EUR(x[7])}`)}${L('IRS',`−${EUR(x[8])}`)}${L('Líquido',EUR(x[9]),1)}</tbody></table>`}).join('');
+  const rows=ms.map(m=>{const x=V.m[m][k];const lb=MESN[+m.slice(5)-1]+' '+m.slice(0,4)+(ate.startsWith(m)?' (até '+ate.slice(8)+'/'+ate.slice(5,7)+')':'');const L=(t,v,b)=>`<tr><td>${t}</td><td style="text-align:right">${b?'<b>'+v+'</b>':v}</td></tr>`;return `<table class="cct cht" style="margin-bottom:6px"><thead><tr><th colspan="2">Recibo de ${lb}</th></tr></thead><tbody>${L(`Vencimento (${x[0]} dias, ${HMIN(x[1])})`,EUR(x[2]))}${x[10]?L(`Férias (${x[10]} dias úteis)`,EUR(x[11])):''}${L('Subsídio de alimentação',EUR(x[3]))}${x[4]?L('Subsídio de Natal',EUR(x[4])):''}${x[5]?L('Subsídio de férias',EUR(x[5])):''}${L('Total bruto',EUR(x[6]),1)}${L('Segurança Social',`−${EUR(x[7])}`)}${L('IRS',`−${EUR(x[8])}`)}${L('Líquido',EUR(x[9]),1)}</tbody></table>`}).join('');
   const ds=Object.keys(V.d||{}).sort().filter(d=>V.d[d][k]&&ms[0]&&d.startsWith(ms[0]));const r=V.r||{};
   el.innerHTML=`<p style="margin:10px 0 4px"><b>💶 Vencimento</b> <small>· ${EUR(r.hora||11.7)}/h (€0,195/min) · subsídio de alimentação ${EUR(r.alim||10.8)}/dia</small></p>${rows}`+
-   (ds.length?`<details><summary><small>Dias trabalhados em ${MESN[+ms[0].slice(5)-1]} (${ds.length})</small></summary><table class="cct cht"><thead><tr><th>Dia</th><th>Chapa</th><th>Horas pagas</th><th>Vencimento</th></tr></thead><tbody>${ds.map(d=>{const y=V.d[d][k];return `<tr><td>${d.slice(8)}/${d.slice(5,7)}</td><td>${esc(y[0])}</td><td>${HMIN(y[1])}</td><td>${EUR(y[1]*(r.min||0.195))}</td></tr>`}).join('')}</tbody></table></details>`:'')+
-   `<small>Os intervalos de 1 h ou mais (refeição, bipartidas) não são pagos. Subsídio de Natal pago no início de dezembro; subsídio de férias no mês em que tira férias. Descontos: Segurança Social ${Math.round((r.ss||0.11)*100)} % e IRS (${esc(r.irs||'tabela de 2026')}).</small>`})}
+   (ds.length?`<details><summary><small>Dias trabalhados em ${MESN[+ms[0].slice(5)-1]} (${ds.length})</small></summary><table class="cct cht"><thead><tr><th>Dia</th><th>Chapa</th><th>Horas pagas</th><th>Vencimento</th></tr></thead><tbody>${ds.map(d=>{const y=V.d[d][k];return `<tr><td>${d.slice(8)}/${d.slice(5,7)}</td><td>${esc(y[0])}</td><td>${y[0]==='Férias'?'8h00':HMIN(y[1])}</td><td>${EUR((y[0]==='Férias'?480:y[1])*(r.min||0.195))}</td></tr>`}).join('')}</tbody></table></details>`:'')+
+   `<small>Os intervalos de 1 h ou mais (refeição, bipartidas) não são pagos. Os dias de reserva sem substituição contam 8 h; cada dia útil de férias conta 8 h. Subsídio de Natal pago no início de dezembro; subsídio de férias pago à medida que tira férias (1/22 por dia útil). Descontos: Segurança Social ${Math.round((r.ss||0.11)*100)} % e IRS (${esc(r.irs||'tabela de 2026')}).</small>`})}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.mota');if(!a)return;e.preventDefault();e.stopPropagation();motOpen(+a.dataset.mi)},true);
 // (Daniel, 17 dez) recolhas e serviço diário de TODOS os autocarros da Unir (lotes 2 da UTC, 4 e 5): data_chapas.json (b, r, tm, v)
 //  Cada autocarro está numa recolha (onde fica parado) e só faz linhas dessa recolha. Entre a recolha e o terminal (e de volta) anda em FS (Fora de Serviço).
@@ -1980,7 +2014,7 @@ function rotMap(iso){let M=ROTC.get(iso);if(M)return M;M=new Map();if(CHP&&CHP.g
 /* (Daniel, 20 dez) motoristas com autocarro próprio (MOT.m[i][13] = matrícula, ex.: Quintino Lima e o BI-34-TR): o autocarro vai sempre com ele.
    O serviço de autocarro da chapa dele nesse dia fica com o autocarro próprio, e o serviço que o tinha fica com o autocarro que era da chapa dele. */
 function motProprio(iso,M){return withCHD(iso,()=>motProprio_(iso,M))}function motProprio_(iso,M){if(!MOT||!CHP||!CHP.v)return;const dt=new Date(iso+'T12:00:00');MOT.m.forEach((m,i)=>{if(!m[13])return;const own=CHP.b.findIndex(b=>b&&b[3]===m[13]);if(own<0)return;
-  let pt='escolar';try{pt=autoType(dt,String(m[5]||4)).t}catch(e){}if(pt==='sjoao')pt='domingo';const ch=motChapa(i,pt,iso)||(pt==='balnear'?motChapa(i,'escolar',iso):null);if(!ch)return;
+  let pt='escolar';try{pt=autoType(dt,String(m[5]||4)).t}catch(e){}if(pt==='sjoao')pt='domingo';const _st=MOT.e?motEst(i,iso):null;const ch=MOT.e?(_st&&_st[1]):(motChapa(i,pt,iso)||(pt==='balnear'?motChapa(i,'escolar',iso):null));if(!ch)return;
   let s=null,t0=1e9;for(const [bi,tr] of (CHP.v[pt]||CHP.v.escolar||[]))for(const x of tr)if(x[5]===ch&&x[0]<t0){t0=x[0];s=bi}if(s==null)return;
   const a=M.has(s)?M.get(s):s;if(a===own)return;let s2=null;for(const [k,v] of M)if(v===own){s2=k;break}if(s2==null&&!M.has(own))s2=own;M.set(s,own);if(s2!=null)M.set(s2,a)})}
 /* (Daniel, 20 dez) manutenção: cada autocarro em serviço vai à manutenção um dia em cada 30 (dia fixo de cada autocarro).
@@ -2088,7 +2122,7 @@ let FRMK=new Map(),FRRM=null,FRSEL=null,FRLINE=null;
 function frShowRoute(m,upd){const s=m._st;if(!s||!GMAP)return;if(!upd){if(FRLINE){FRLINE.remove();FRLINE=null}FRSEL=m}
   let pp=null;if(s.k==='fs'&&s.p1){const g=frRoad(s.p0,s.p1,true);pp=g?g.pp:null;if(!pp&&!upd){setTimeout(()=>{if(FRSEL===m)frShowRoute(m,true)},1500)}}
   if(pp&&!FRLINE)FRLINE=L.polyline(pp,{color:'#3c4043',weight:5,opacity:.75,dashArray:'8 8'}).addTo(GMAP);else if(pp&&FRLINE&&upd)FRLINE.setLatLngs(pp)}
-window.FRDBG=()=>({motIdx,MOT,withCHD,gRuns,chVarName,CHP,frState,frPlan,GMAP,DU,busOf,frPer,frV,LOTOF,resetFRV:()=>{FRV=null}}); // (Daniel, 18 dez) frPer/frV/LOTOF: chapas diárias para o Excel
+window.FRDBG=()=>({motIdx,motPlan,motEst,MOT,withCHD,gRuns,chVarName,CHP,frState,frPlan,GMAP,DU,busOf,frPer,frV,LOTOF,resetFRV:()=>{FRV=null}}); // (Daniel, 18 dez) frPer/frV/LOTOF: chapas diárias para o Excel
 // (Daniel, 21 dez, 01h42) carrinhas de serviço no mapa ao vivo, com fundo branco e letras vermelhas: data_carrinhas.json
 // (frota lote4/frota_carrinhas.py): {f:{nº:[modelo,matrícula,recolha,operadora]}, v:{tipo de dia:[[nº,partida,chegada,lat1,lon1,lat2,lon2,de,para,motoristas]]}}
 // A carrinha anda pela estrada (frRoad, como os FS) entre a origem e o destino durante a deslocação; parada não aparece.
