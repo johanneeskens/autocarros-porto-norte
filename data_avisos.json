@@ -3,6 +3,30 @@
  "redes": {
   "stcp": [
    {
+    "tit": "Alteração de percurso (obras na R. do Breiner, Porto): do Largo do Priorado segue pela R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro. Paragens Cedofeita (CDF1), ISCET (TRH3) e Maternidade (MATR2) sem serviço; para na Torrinha (TRH2) e na Maternidade (MATR3)",
+    "linhas": [
+     "301"
+    ],
+    "quando": "a partir de 21 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-do-breiner-porto",
+    "geo": [
+     {
+      "l": [
+       "301"
+      ],
+      "de": "2026-12-21",
+      "sai": [
+       "CDF1",
+       "MATR2"
+      ],
+      "via": [
+       "TRH2",
+       "MATR3"
+      ]
+     }
+    ]
+   },
+   {
     "tit": "Alteração de percurso (obras na R. da Bélgica, V. N. Gaia): no sentido Lavadores termina na R. de Jorge Dias; no sentido Casa da Música começa na R. de Jorge Dias e segue pela R. do Calisto e R. da Bélgica",
     "linhas": [
      "902"
@@ -33,15 +57,6 @@
       "ini": "JGD2"
      }
     ]
-   },
-   {
-    "tit": "Alteração de percurso no sentido volta (obras na R. da Vilarinha, Porto): pela R. do Jornal de Notícias, R. de Angola e Av. Dr. Antunes Guimarães",
-    "linhas": [
-     "504"
-    ],
-    "quando": "21 de dezembro, das 10:00 às 16:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-da-vilarinha-porto",
-    "fim": "2026-12-21 16:00"
    },
    {
     "tit": "Alteração de percurso no sentido ida (obras na Av. O Comércio de Leixões, Matosinhos): pela Av. Eng. Duarte Pacheco, Pr. Guilhermina Suggia, R. Silva Cunha, R. da Misericórdia, R. Sendim e Av. O Comércio de Leixões",
@@ -6142,7 +6157,7 @@
      "98",
      "949"
     ],
-    "quando": "a partir de 16 de dezembro, sem fim previsto",
+    "quando": "16 a 21 de dezembro (percurso normal reposto a 22 de dezembro)",
     "url": "https://tub.pt/noticia/1785/",
     "geo": [
      {
@@ -6157,7 +6172,8 @@
       "sai": [
        "92",
        "36"
-      ]
+      ],
+      "ate": "2026-12-21"
      },
      {
       "l": [
@@ -6167,7 +6183,8 @@
       "sai": [
        "64",
        "36"
-      ]
+      ],
+      "ate": "2026-12-21"
      },
      {
       "l": [
@@ -6182,7 +6199,8 @@
       "sai": [
        "24",
        "26"
-      ]
+      ],
+      "ate": "2026-12-21"
      }
     ]
    },
