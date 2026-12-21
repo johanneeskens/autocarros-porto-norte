@@ -2917,7 +2917,7 @@ async function atrToggle(){if(atrOn()){try{localStorage.setItem('avisos-atraso',
   else atrToast('Avisos de atraso ligados','Recebes uma notificação sempre que um autocarro de qualquer operadora passa os 20 min de atraso (com o site aberto, mesmo minimizado).');
   // na 1.ª vez não avisa dos que já estão atrasados há muito: só dos que passarem os 20 min a partir de agora
   atrBtn();await atrLoad();try{const S=atrSeen();for(const r of atrScan())S.o[r.id]=r.dd;S.save()}catch(e){}atrStart()}
-// ===== (Daniel, 21 dez) PLANEADOR DE VIAGENS «De / Para», como no Google Maps, só com os horários do site (Unir e STCP) =====
+// ===== (Daniel, 21 dez) PLANEADOR DE VIAGENS «De / Para», como no Google Maps, só com os horários do site (todas as redes) =====
 // Connection Scan: todas as viagens do dia (tipo de dia de cada lote, avisos, férias e dias da semana já aplicados), transbordos a pé até 400 m, até 3 transbordos.
 const PJ={L:null,S:null,IX:null,FP:null,G:null,cache:new Map(),sel:{f:null,t:null},res:[],busy:false};
 const pjN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\b(sao|santo|sto)\b/g,'s').replace(/\b(senhora|sra)\b/g,'sr').replace(/\bnossa\b/g,'n');/* «São João» = «S. João» */
@@ -2928,7 +2928,8 @@ const pjHM=v=>hm(((v%1440)+1440)%1440);
 const pjDur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 async function pjNets(){
   if(PJ.S)return;
-  const L=[['unir',DU]];try{L.push(['stcp',await loadNet('stcp')])}catch(e){console.warn('planeador: STCP',e)}
+  /* (Daniel, 21 dez) todas as redes com horários no site: Unir, STCP e as regionais e urbanas */const L=[['unir',DU]];const ops=[...NETDATA];let nd=0;const pm=$('pjr').querySelector('.pjmsg');
+  const got=await Promise.all(ops.map(op=>loadNet(op).then(d=>{nd++;if(pm&&pm.isConnected)pm.textContent='A carregar as redes ('+nd+' de '+ops.length+')…';return [op,d]}).catch(e=>{console.warn('planeador: '+op,e);return null})));for(const x of got)if(x)L.push(x);
   const S=[],IX=new Map();
   for(const [op,d] of L)(d.stops||[]).forEach(s=>{if(!s.c||s.c==='.'||s.rv)return;/* sem as paragens fictícias das recolhas (VADIO · Desembarque) */const id=op+'|'+s.c;if(IX.has(id))return;IX.set(id,S.length);const n=pjNm(s.n||s.c);S.push({op,c:s.c,n,m:s.m||'',g:s.g&&s.g[0]?s.g:null,nn:pjN(n)})});
   const cell=new Map(),ck=(a,b)=>a+':'+b;
@@ -2937,7 +2938,9 @@ async function pjNets(){
   S.forEach((s,i)=>{if(!s.g)return;const a=Math.floor(s.g[0]*250),b=Math.floor(s.g[1]*180);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(const j of cell.get(ck(a+x,b+y))||[]){if(j===i)continue;const d=pjD(s.g,S[j].g);if(d<=400)FP[i].push([j,pjW(d)])}});
   // locais para escolher: nome da paragem + concelho (as paragens com o mesmo nome no mesmo concelho juntam-se)
   const G=new Map();S.forEach((s,i)=>{const k=s.nn+'|'+s.m;let g=G.get(k);if(!g)G.set(k,g={n:s.n,m:s.m,nn:s.nn,ix:[],ops:new Set()});g.ix.push(i);g.ops.add(s.op)});
-  PJ.L=L;PJ.S=S;PJ.IX=IX;PJ.FP=FP;PJ.G=[...G.values()];
+  // concelhos: «Braga» = todas as paragens do concelho de Braga
+  const M=new Map();S.forEach((s,i)=>{if(!s.m)return;const k=pjN(s.m);let c=M.get(k);if(!c)M.set(k,c={n:s.m,nn:k,ix:[]});c.ix.push(i)});
+  PJ.L=L;PJ.S=S;PJ.IX=IX;PJ.FP=FP;PJ.G=[...G.values()];PJ.M=M;
 }
 // viagens de um dia de serviço (03:00 às 02:59; madrugada desde as 00:00), em ligações paragem → paragem
 function pjDay(iso){
@@ -2956,7 +2959,7 @@ function pjDay(iso){
             v=v<co?v+1440:v;if(v<last)v+=1440;last=v;
             if(ps>=0&&si!==ps){dep.push(pt);arr.push(v);fr.push(ps);to.push(si);tr.push(ti);sq.push(pi*1000+i);n++}
             ps=si;pt=v;pi=i}
-          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,bg:op==='unir'?LC(k,l):(l.bg||'#5eddc1'),fg:op==='unir'?LT(k,l):(l.fg||'#15171a')})})})}
+          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,bg:LC(k,l)||(NETS[op]&&NETS[op][1])||'#5eddc1',fg:LT(k,l)||'#15171a'})})})}
   })}finally{PASSX--;st.date=s0;st.manual=m0}
   const r={dep,arr,fr,to,tr,sq,T};PJ.cache.set(iso,r);return r;
 }
@@ -2977,19 +2980,19 @@ function pjRun(C,src,dst,T0,K=4){
   const NS=PJ.S.length,NT=C.T.length,INF=1e9,A=[],AV=[],P=[],WK=[],TB=[];
   for(let k=0;k<=K;k++){A.push(new Int32Array(NS).fill(INF));AV.push(new Int32Array(NS).fill(INF));P.push(new Int32Array(NS).fill(-1));WK.push(new Int32Array(NS).fill(-1));TB.push(new Int32Array(NT).fill(-1))}
   for(const [s,w] of src)if(T0+w<A[0][s])A[0][s]=T0+w;
-  const dl=[...dst],BK=new Int32Array(K+1).fill(INF);
+  let BA=INF;const dl=[...dst],BK=new Int32Array(K+1).fill(INF),DW=new Int32Array(NS).fill(-1);for(const [s,w] of dl)DW[s]=w;
   // começa na 1.ª ligação que parte depois de T0 (procura binária)
   let lo=0,hi=C.dep.length;while(lo<hi){const m=(lo+hi)>>1;if(C.dep[m]<T0)lo=m+1;else hi=m}
   const END=T0+480;
   for(let c=lo;c<C.dep.length;c++){
-    const d=C.dep[c];if(d>END||d>=BK[1])break;/* depois de haver ligação direta, nada que parta mais tarde a melhora */
+    const d=C.dep[c];if(d>END||d>=BK[1]||d>BA+60)break;/* depois de haver ligação direta, nada que parta mais tarde a melhora; e a lista só mostra até 60 min depois da mais rápida */
     const t=C.tr[c],f=C.fr[c],u=C.to[c],a=C.arr[c];
     for(let k=1;k<=K;k++){
       if(TB[k][t]<0){const r=A[k-1][f];if(r<INF&&r+(k>1&&WK[k-1][f]<0?1:0)<=d)TB[k][t]=c}
       if(TB[k][t]>=0&&a<AV[k][u]){AV[k][u]=a;P[k][u]=c;
         if(a<A[k][u]){A[k][u]=a;WK[k][u]=-1}
-        for(const [j,w] of PJ.FP[u])if(a+w<A[k][j]){A[k][j]=a+w;WK[k][j]=u}
-        for(const [s,w] of dl){const v=w?AV[k][s]+w:A[k][s];if(v<BK[k])BK[k]=v}}
+        if(DW[u]>=0&&a+DW[u]<BK[k]){BK[k]=a+DW[u];if(BK[k]<BA)BA=BK[k]}
+        for(const [j,w] of PJ.FP[u])if(a+w<A[k][j]){A[k][j]=a+w;WK[k][j]=u;if(DW[j]===0&&a+w<BK[k]){BK[k]=a+w;if(BK[k]<BA)BA=BK[k]}}}
     }
   }
   const out=[];let prev=INF;
@@ -3009,7 +3012,10 @@ function pjEnds(sel,txt){
   let base=[];
   if(sel&&sel.geo){PJ.S.forEach((s,i)=>{if(s.g){const d=pjD(sel.geo,s.g);if(d<=800)add(i,pjW(d))}});return m}
   if(sel&&sel.g)base=sel.g.ix;
-  else{const q=pjN(txt);if(!q)return m;const ex=PJ.G.filter(g=>g.nn===q);const gs=ex.length?ex:PJ.G.filter(g=>g.nn.includes(q));gs.slice(0,80).forEach(g=>base.push(...g.ix))}
+  else{/* texto livre: o concelho com esse nome (todas as paragens) e as paragens com essa palavra no nome */const q=pjN(txt);if(!q)return m;const cm=PJ.M.get(q);const re=new RegExp('(^| )'+q+'( |$)');let gs=PJ.G.filter(g=>re.test(g.nn));
+    /* nome de concelho (ex.: «Braga»): as paragens desse concelho com o nome no nome (centro, terminal…); se não houver, todas as do concelho */
+    if(cm){const gc=gs.filter(g=>pjN(g.m)===q);if(gc.length)gs=gc;else{gs=[];base.push(...cm.ix)}}
+    else if(!gs.length)gs=PJ.G.filter(g=>g.nn.includes(q));gs.slice(0,150).forEach(g=>base.push(...g.ix))}
   base.forEach(i=>add(i,0));
   for(const i of base)for(const [j,w] of PJ.FP[i])add(j,w);
   return m;
@@ -3018,6 +3024,8 @@ function pjSug(q){
   const n=pjN(q);if(!n)return [];
   const sc=g=>g.nn===n?0:g.nn.startsWith(n)?1:g.nn.split(' ').some(w=>w.startsWith(n))?2:g.nn.includes(n)?3:9;
   return PJ.G.map(g=>[sc(g),g]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].ix.length-a[1].ix.length||a[1].n.localeCompare(b[1].n)).slice(0,8).map(x=>x[1]);
+}
+function pjSugM(q){const n=pjN(q);if(n.length<3)return [];return [...PJ.M.values()].filter(c=>c.nn.startsWith(n)).sort((a,b)=>a.nn.length-b.nn.length).slice(0,2)
 }
 function pjOpen(){const o=$('pjov');o.hidden=false;document.body.classList.add('pjon');
   if(!$('pjd').value)$('pjd').value=st.date||localISO(new Date());
@@ -3028,7 +3036,8 @@ function pjClose(){$('pjov').hidden=true;document.body.classList.remove('pjon')}
 function pjShowSug(w){const inp=$(w==='f'?'pjfrom':'pjto'),box=$(w==='f'?'pjsf':'pjst');if(!PJ.S){box.innerHTML='';return}
   const L=pjSug(inp.value);let h='';
   if(w==='f')h+=`<button type="button" data-pjs="geo" data-pjw="f">📍 A minha localização</button>`;
-  h+=L.map((g,i)=>`<button type="button" data-pjs="${PJ.G.indexOf(g)}" data-pjw="${w}"><b>${esc(g.n)}</b><small>${esc(g.m)}${g.ops.has('stcp')&&g.ops.size===1?' · STCP':''}</small></button>`).join('');
+  h+=pjSugM(inp.value).map(c=>`<button type="button" data-pjs="m:${esc(c.nn)}" data-pjw="${w}"><b>${esc(c.n)}</b><small>todo o concelho</small></button>`).join('');
+  h+=L.map((g,i)=>`<button type="button" data-pjs="${PJ.G.indexOf(g)}" data-pjw="${w}"><b>${esc(g.n)}</b><small>${esc(g.m)}${g.ops.has('unir')?'':' · '+esc([...g.ops].map(o=>NETS[o]?NETS[o][0]:o).join(', '))}</small></button>`).join('');
   box.innerHTML=h;box.hidden=!h}
 function pjSearch(){
   const fi=$('pjfrom').value.trim(),ti=$('pjto').value.trim(),R=$('pjr');
@@ -3050,13 +3059,13 @@ function pjSearch(){
     /* uma opção sai da lista se houver outra que chega antes (ou ao mesmo tempo), com menos ou iguais transbordos e que não obriga a sair mais de 15 min mais cedo */const res=all.filter(j=>!all.some(x=>x!==j&&x.dep>=j.dep-15&&x.arr<=j.arr&&x.k<=j.k&&(x.dep>j.dep||x.arr<j.arr||x.k<j.k))).sort((a,b)=>a.arr-b.arr||a.k-b.k);const fa=Math.min(...res.map(j=>j.arr));res.splice(0,res.length,...res.filter(j=>j.arr<=fa+60).slice(0,5));
     PJ.res=res;PJ.iso=iso;
     if(!res.length||!isFinite(Math.min(...res.map(j=>j.arr)))){R.innerHTML='<p class="pjmsg">Não há ligação nas próximas 8 horas com os horários do site (até 3 transbordos).</p>';return}
-    R.innerHTML=res.map((j,i)=>pjCard(j,i)).join('')+'<p class="pjnote">Só com os horários do site (Unir e STCP). Tempo a pé estimado em linha reta. Os horários são fictícios.</p>';
+    R.innerHTML=res.map((j,i)=>pjCard(j,i)).join('')+'<p class="pjnote">Só com os horários do site (todas as redes). Tempo a pé estimado em linha reta. Os horários são fictícios.</p>';
   }catch(e){console.error(e);R.innerHTML='<p class="pjmsg">Houve um erro a procurar a viagem.</p>'}},30);
 }
 function pjCard(j,i){const C=j.C,S=PJ.S;
   const bus=j.legs.filter(x=>x.c!=null);const nt=bus.length-1;
   const chips=j.legs.map(x=>x.c!=null?`<span class="pjln" style="background:${C.T[x.t].bg};color:${C.T[x.t].fg}">${esc(C.T[x.t].ln)}</span>`:`<span class="pjwk">🚶${x.w}</span>`).join('<span class="pjar">›</span>');
-  const sn=i=>`${esc(S[i].n)}${S[i].op==='stcp'?' <small>STCP</small>':''}`;
+  const sn=i=>`${esc(S[i].n)}${S[i].op!=='unir'?' <small>'+esc(NETS[S[i].op]?NETS[S[i].op][0]:S[i].op)+'</small>':''}`;
   const det=j.legs.map(x=>{
     if(x.c==null)return `<li class="pjw"><span class="pjtm"></span><div>🚶 A pé ${x.w} min${x.a==null?' até '+sn(x.b):x.b==null?' até ao destino':' até '+sn(x.b)}</div></li>`;
     const T=C.T[x.t],h=T.h,ds=String(h.d||'').split(' - ').pop();
@@ -3074,6 +3083,7 @@ $('pjopen').addEventListener('click',pjOpen);$('pjx').addEventListener('click',p
 $('pjov').addEventListener('click',e=>{if(e.target.id==='pjov'){pjClose();return}
   const s=e.target.closest('[data-pjs]');if(s){const w=s.dataset.pjw,inp=$(w==='f'?'pjfrom':'pjto');
     if(s.dataset.pjs==='geo'){inp.value='A localizar…';navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{PJ.sel.f={geo:[p.coords.latitude,p.coords.longitude]};inp.value='📍 A minha localização'},()=>{inp.value='';PJ.sel.f=null;$('pjr').innerHTML='<p class="pjmsg">Não consegui saber onde estás.</p>'},{enableHighAccuracy:true,timeout:15000}):(inp.value='')}
+    else if(s.dataset.pjs.startsWith('m:')){const c=PJ.M.get(s.dataset.pjs.slice(2));PJ.sel[w]={g:c};inp.value=c.n+' (concelho)'}
     else{const g=PJ.G[+s.dataset.pjs];PJ.sel[w]={g};inp.value=g.n+(g.m?' ('+g.m+')':'')}
     $(w==='f'?'pjsf':'pjst').hidden=true;if(w==='f'&&!$('pjto').value)$('pjto').focus();else if(PJ.sel.f&&PJ.sel.t)pjSearch();return}
   const l=e.target.closest('[data-pjl]');if(l){const [i,li]=l.dataset.pjl.split('|').map(Number);pjLine(i,li);return}
