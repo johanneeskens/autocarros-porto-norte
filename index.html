@@ -427,6 +427,12 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .tt th.st .pl:hover{color:var(--ink)}
 @media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}.tt th.st{max-width:140px}}
 @media(prefers-reduced-motion:no-preference){.nowc{transition:background .3s}}
+@media(max-width:760px){.main.errm{display:flex;flex-direction:column}.main.errm .side{order:2;max-height:none;border-bottom:0;padding:0 12px}.main.errm>:not(.side){order:1}}.main.errm .side{padding-right:10px}
+.imap.imap{height:480px;border-radius:12px;z-index:0;background:light-dark(#e6e9ec,#23272c);isolation:isolate}.imap.imap.big{height:min(72vh,720px)}
+.ileg{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;padding:0;font-size:14px}.ileg li{display:flex;align-items:center;gap:7px}.ileg i{width:26px;height:0;border-top:6px solid var(--c)}.ileg i.d{border-top-style:dashed;border-top-width:4px}.ileg i.f{border-top-width:3px}
+.ivs{margin:0 0 10px;gap:6px}.ivs .chip{text-align:left;height:auto;border-radius:12px;padding:7px 12px;line-height:1.35;white-space:normal}.ivs .mxc small{display:inline;margin-left:3px}.ivs .chip small{display:block;font-weight:400}.ier{color:light-dark(#c92a2a,#ff8a80)}.chip[aria-pressed=true] .ier{color:light-dark(#ff9d96,#c92a2a)}
+.ih{margin:14px 0 6px;font-size:15px}.iel{list-style:none;margin:0;padding:0;display:grid;gap:6px}.iel button{display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line,rgba(127,127,127,.3));border-left:4px solid #ff3b30;border-radius:8px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}.iel button[aria-current=true]{background:rgba(127,127,127,.16)}.iel b,.iel span{display:block}.iel span{opacity:.85;margin-top:2px}.iel span .mxc,.iel .mxc{display:inline-block;margin:3px 3px 0 0}.iel .mxc small{margin-left:3px}
+.iemk i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid #fff;font:700 14px/1 Barlow,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.6)}.iln{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.iln button{border:0;background:none;padding:0;cursor:pointer;font-size:14px}
 tr.est th.st,tr.est td,.tt td.es1{color:#8a8f98;font-style:italic;font-weight:400}
 .rmap>svg{width:100%;height:auto;background:var(--card,rgba(127,127,127,.08));border-radius:12px}.rmap .ml{fill:none;stroke:var(--lc,#e53935);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;opacity:.85}.rmap .mp{fill:#fff;stroke:var(--lc,#e53935);stroke-width:3}.rmap .me{fill:var(--lc,#e53935);opacity:.75}.rmap .mt{font-size:12px;fill:currentColor;paint-order:stroke;stroke:var(--bg,#111);stroke-width:3px}
 .trip{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
@@ -660,6 +666,7 @@ const INI=()=>typeof DI!=='undefined'&&!!DI&&D===DI;
 function iniWrap(j){
   /* grelhas mescladas: as viagens vêm das linhas de origem (h.mi = sentido da grelha junta, h.mr = linha dela onde fica cada paragem); c.z = paragens em que a hora desta viagem é estimada */
   const by={};for(const k in j.lotes)for(const l of j.lotes[k])by[l.l]=l;
+  for(const k in j.lotes)for(const l of j.lotes[k])l._h=l.h;/* horários sem o filtro das datas (mapa dos percursos por confirmar) */
   for(const l of j.lotes['4'])for(const t in l.m||{})l.m[t].forEach((M,mi)=>{M.c=[];for(const x of [l,...(l.mo||[]).map(n=>by[n])])for(const h of x.h[t]||[]){if(h.mi!==mi)continue;const o=x===l?-1:M.ol.findIndex(q=>q[0]===x.l&&q[1]===h.d);
     for(const c of h.c){const T=Array(M.s.length).fill(null),Z=[];c.t.forEach((v,i)=>{if(v==null)return;const r=h.mr[i];T[r]=v;if(!M.e[r]&&(h.e[i]||c.z&&c.z.includes(i)))Z.push(r)});const q={...c,t:T};delete q.z;if(Z.length)q.z=Z;if(o>=0)q.o=o;M.c.push(q)}}
     const f=c=>(c.t.find(v=>v!=null)+1260)%1440;M.c.sort((a,b)=>f(a)-f(b))});
@@ -869,8 +876,8 @@ function renderTypesStop(){
 }
 function renderLots(){
   const gm=document.body.classList.contains('mapa')||document.body.classList.contains('cc')||document.body.classList.contains('av');const par=st.view==='par'&&!gm;
-  $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
-  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(ARQ(D)?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv" role="tab" data-avv="1" aria-selected="${document.body.classList.contains('av')}">⚠️ Alterações de serviço<small>${avCount()}</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de comando<span class="beta">Beta</span></button><button class="lot pv" role="tab" data-frv="1" aria-selected="${document.body.classList.contains('fr')}">🚌 Frota<small>${CHP&&CHP.b?CHP.b.filter(b=>b[3]!=null).length+' autocarros':'recolhas e serviço do dia'}</small></button>`):'';
+  $('lots').innerHTML=lotKeys().map(k=>`<button class="lot" role="tab" style="--c:${LC(k)}" data-l="${k}" aria-selected="${!gm&&!par&&st.view!=='erros'&&k===st.lote}">${LNAME(k)}<small>${D.lotes[k].length} linhas</small></button>`).join('');
+  const hasP=(D.stops||[]).length;$('pvn').hidden=!hasP;$('pvn').innerHTML=hasP?`<button class="lot pv" role="tab" data-pv="1" aria-selected="${par}">Paragens<small>${D.stops.length}</small></button>`+(INI()?`<button class="lot pv" role="tab" data-ierr="1" aria-selected="${st.view==='erros'}">Percursos por confirmar<small>${iniErros().length}</small></button>`:'')+(ARQ(D)?'':`<button class="lot pv" role="tab" data-gm="1" aria-selected="${document.body.classList.contains('mapa')}">🗺️ Mapa<small>autocarros agora</small></button><button class="lot pv" role="tab" data-avv="1" aria-selected="${document.body.classList.contains('av')}">⚠️ Alterações de serviço<small>${avCount()}</small></button><button class="lot pv ccb" role="tab" data-ccv="1" aria-selected="${document.body.classList.contains('cc')}">🎛️ Centro de comando<span class="beta">Beta</span></button><button class="lot pv" role="tab" data-frv="1" aria-selected="${document.body.classList.contains('fr')}">🚌 Frota<small>${CHP&&CHP.b?CHP.b.filter(b=>b[3]!=null).length+' autocarros':'recolhas e serviço do dia'}</small></button>`):'';
 }
 function matches(l,q){
   if(!q)return true;q=q.toUpperCase();
@@ -969,7 +976,7 @@ function renderView(){
   // (Daniel, 14 dez) legenda das letras (a, b...) logo abaixo das partidas, antes da grelha completa e do mapa
   if(vars.length||hasRF)html+=`<ul class="leg">${hasRF?'<li><b class="rfm">R</b>Viagem de reforço</li>':''}${vars.map((d,i)=>`<li><b>${L(i)}</b>${esc(d)}</li>`).join('')}</ul>`;
   if(hasE)html+=`<details class="gridd"${GRIDSHOW?' open':''}><summary>Todas as paragens (grelha completa)</summary>${gridTable(false)}<p class="obs">${INI()?'As folhas desta fase só têm os pontos com hora. As outras paragens, a cinzento, vêm das espinhas de hoje e as horas delas são estimadas pela distância.':'As paragens a cinzento vêm da espinha e as horas delas são estimadas pela distância entre os pontos com hora.'}</p></details>`;
-  if(MAPT.has(line.l)||(GH&&h.k))html+=routeMap(h);
+  if(INI())html+=iniMapa(line,t,h);else if(MAPT.has(line.l)||(GH&&h.k))html+=routeMap(h);
   const gn=(st.lote==='4'||st.lote==='4N')?(((D.notes||{})['4']||{})[t]||[]):[];if(gn.length)html+=`<div class="notes">Observações do lote 4<ul>${gn.map(x=>`<li>${esc(x.replace(/^-\s*/,''))}</li>`).join('')}</ul></div>`;
   v.innerHTML=html;
   const nc=v.querySelector('thead .busc')||v.querySelector('thead .nowc');
@@ -1434,6 +1441,7 @@ function renderStop0(){
   v.innerHTML=h;fitTiles(v);
 }
 function renderAll(){
+  $('main').classList.toggle('errm',st.view==='erros');if(st.view==='erros'){if(INI()){$('vsw').hidden=$('types').parentElement.hidden=true;$('main').hidden=false;$('ligv').hidden=true;renderLots();renderErros();return}st.view='h'}
   if(st.view==='par'){$('vsw').hidden=true;$('main').hidden=false;$('ligv').hidden=true;$('types').parentElement.hidden=false;renderLots();renderTypesStop();renderStopSide();renderStop();return}
   const hasLig=false; // (Daniel) Ligações principais retiradas; vão ser refeitas
   if(!hasLig)st.view='h';
@@ -3010,6 +3018,76 @@ function mountLeaflet(P,col,h){const el=document.getElementById('lmap');if(!el)r
     mk.bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${PURL}#${AP()}${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`);mk.bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'})});
   if(INCG)incLayer(m,P,INCG,MKS);
   m.fitBounds(ll,{padding:[24,24]})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+// (Daniel, 21 dez) início da operação: mapa do percurso de cada linha, para se verem os erros das espinhas
+// h.dv = [linha da grelha onde começa, onde acaba, tipo, minutos, caminho de hoje que ficou de fora]
+const IDV=['Paragem que não encontrei hoje','O caminho de hoje é longo demais para o tempo do horário','O único caminho de hoje dá uma volta grande','Nenhuma linha de hoje faz este caminho','Falta a paragem de um ponto pelo meio'];
+const IRED='#ff3b30',IORA='#ffb020',IHOJ='#7cc4ff';
+const iG=c=>{if(!DI._g){DI._g=new Map();for(const J of [DU,DI])for(const s of J.stops||[])if(s.g)DI._g.set(s.c,s)}return DI._g.get(c)};
+const iKm=P=>{let d=0;for(let i=1;i<P.length;i++)d+=avDist(P[i-1],P[i]);return (d*1.2/1000).toFixed(1).replace('.',',')};
+// percurso de uma viagem: paragens com coordenadas, como se fez cada troço (0 = da própria linha, 1 = de outras linhas, 2 = por confirmar) e os casos por confirmar
+function iniRota(h,c){const T=[];c.t.forEach((v,i)=>{if(v!=null&&!h.e[i]&&!(c.z&&c.z.includes(i)))T.push(i)});
+  const dv=(h.dv||[]).filter(([a,b,k])=>{const x=T.indexOf(a),y=T.indexOf(b);return x>=0&&y>=x&&(k===0||(k===4?T.slice(x+1,y).every(i=>!h.k[i]):y===x+1))});
+  const P=[];c.t.forEach((v,i)=>{const s=v!=null&&h.k[i]&&iG(h.k[i]);if(s)P.push({ri:i,c:h.k[i],n:T.includes(i)?h.s[i]:s.n,e:!T.includes(i),g:s.g})});
+  const K=P.slice(1).map((p,i)=>{const a=P[i].ri,b=p.ri,q=dv.filter(d=>d[2]&&d[0]<=a&&d[1]>=b);return q.some(d=>d[2]<5)?2:q.length?1:0});
+  return {P,K,er:dv.filter(d=>d[2]<5),h,c}}
+// percursos diferentes das viagens que estão neste sentido da grelha
+function iniPerc(line,t,h){const V=new Map(),u=iniU(line),mx=h._i!=null;
+  for(const x of mx?[u,...(u.mo||[]).map(lineObj)]:[line])for(const q of (mx?x.h[t]||[]:[h]))if(!mx||q.mi===h._i)for(const c of q.c){const k=x.l+'|'+q.k.filter((_,i)=>c.t[i]!=null).join();const v=V.get(k);if(v)v.n++;else V.set(k,{l:x.l,n:1,h:q,c})}
+  return [...V.values()].map(v=>({...iniRota(v.h,v.c),l:v.l,n:v.n})).filter(v=>v.P.length>1).sort((a,b)=>b.n-a.n)}
+// a linha de hoje no mesmo sentido (algumas mudaram de número entretanto)
+const IHJ={'9041':'9033','9033':'9037'};
+function iniHoje(line,P){const n=iniU(line).l,m=IHJ[n]||n;let l=null;for(const k in DU.lotes)l=l||DU.lotes[k].find(x=>x.l===m);if(!l)return null;const S=new Map(P.map((p,i)=>[p.c,i]));let b=null,bs=0;
+  for(const t of ['escolar','sabado','domingo'])for(const h of l.h[t]||[]){let k=0,u=-1;for(const c of h.k||[]){const i=S.get(c);if(i>u){k++;u=i}}if(k>bs){bs=k;b=h}}
+  if(!b||bs<2)return null;return {l:m,d:b.d,g:b.k.map(c=>iG(c)).filter(Boolean).map(s=>s.g)}}
+const iTx=(h,d)=>d[2]?`${h.s[d[0]]} → ${h.s[d[1]]}`:h.s[d[0]];
+function iWhy(h,d){const [a,b,k,m,x]=d,A=iG(h.k[a]),B=iG(h.k[b]);const q=x&&A&&B?iKm([A.g,...x.map(c=>iG(c)).filter(Boolean).map(s=>s.g),B.g]):null;
+  return IDV[k]+(q?`: ${q} km para ${m} min`:k&&m?` (${m} min no horário)`:'')}
+let IPV=null,IPK='';
+function iniMapa(line,t,h){IPV=iniPerc(line,t,h);if(!IPV.length)return '';const key=line.l+'|'+t+'|'+st.dir;
+  if(st.ivk!=null){const [l,a,b]=st.ivk;const i=IPV.findIndex(v=>v.l===l&&v.er.some(d=>iTx(v.h,d)===a));st.iv=Math.max(0,i);st.ivk=null}else if(IPK!==key)st.iv=0;IPK=key;
+  setTimeout(iniMapaDraw,0);return `<section class="rmap" id="inimap"></section>`}
+function iniMapaDraw(){const el=$('inimap');if(!el||!IPV)return;const v=IPV[st.iv]||IPV[0],line=curLine(),H=iniHoje(line,v.P),l=lineObj(v.l),col=LC(LOTOF[v.l],l);
+  el.innerHTML=`<h3 style="margin:18px 0 6px;font-size:16px">Percurso no mapa</h3>`+(IPV.length>1?`<div class="chips ivs" role="group" aria-label="Percurso">${IPV.map((x,i)=>`<button class="chip" data-iv="${i}" aria-pressed="${x===v}">${iniChip(x.l)} ${esc(TC(x.P[0].n))} → ${esc(TC(x.P[x.P.length-1].n))} <small>${x.n} ${x.n===1?'viagem':'viagens'}${x.er.length?` · <b class="ier">${x.er.length} por confirmar</b>`:''}</small></button>`).join('')}</div>`:'')
+    +`<div id="imap" class="imap"></div>${iLeg(col,H)}`
+    +(v.er.length?`<h4 class="ih">Por confirmar neste percurso</h4><ul class="iel">${v.er.map((d,i)=>`<li><button data-iz="${i}"><b>${esc(iTx(v.h,d))}</b><span>${esc(iWhy(v.h,d))}</span></button></li>`).join('')}</ul>`:'<p class="obs">Neste percurso não há troços por confirmar.</p>');
+  iniMount('imap',m=>{const run=[];v.K.forEach((k,i)=>{const u=run[run.length-1];if(u&&u.k===k)u.p.push(v.P[i+1].g);else run.push({k,p:[v.P[i].g,v.P[i+1].g]})});
+    if(H)iRoad(m,H.g,{color:IHOJ,weight:3,opacity:.9},1);
+    for(const q of run)if(q.k===2)L.polyline(q.p,{color:IRED,weight:5,dashArray:'4 9',interactive:false}).addTo(m);else iRoad(m,q.p,{color:q.k?IORA:col,weight:6},2);
+    IZ=v.er.map(d=>iErr(m,v.h,d,v.P));
+    v.P.forEach(p=>L.circleMarker(p.g,{radius:p.e?4:6.5,color:p.e?'#555b63':'#15171a',weight:p.e?1.5:2.5,fillColor:'#fff',fillOpacity:1,pane:'stopsPane'}).bindTooltip(esc(p.e?p.n:TC(p.n))+(p.e?'':' · '+hm(v.c.t[p.ri])),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(p.c)}<br>${p.e?'Paragem intermédia':'Ponto com hora'}<br><a href="${PURL}#i-${HK(p.c)}" target="_blank" rel="noopener">🚏 Abrir paragem</a>`).addTo(m));
+    return v.P.map(p=>p.g)})}
+const iLeg=(col,H)=>`<ul class="ileg">${col?`<li><i style="--c:${col}"></i>Percurso, com as paragens da própria linha</li>`:''}<li><i style="--c:${IORA}"></i>Feito com paragens de outras linhas</li><li><i class="d" style="--c:${IRED}"></i>Por confirmar</li><li><i class="f" style="--c:${IRED}"></i>Caminho de hoje que não coube no tempo</li>${H?`<li><i class="f" style="--c:${IHOJ}"></i>A ${esc(H.l)} de hoje</li>`:''}</ul>`;
+let IZ=[],IMAP=null;
+// um caso por confirmar: o caminho posto de lado, a fino, e uma marca a meio para tocar; devolve a zona para aproximar
+function iErr(m,h,d,P,btn){const [a,b,k,,x]=d,A=iG(h.k[a]),B=iG(h.k[b]);let z=null;
+  if(k&&A&&B){z=[A.g,B.g];if(x&&x.length){const q=[A.g,...x.map(c=>iG(c)).filter(Boolean).map(s=>s.g),B.g];z=q;/* no mapa geral o caminho posto de lado só aparece no caso escolhido */if(!btn)iRoad(m,q,{color:IRED,weight:2.5,opacity:.95},1)}}
+  else{const g=(P||[]).filter(p=>p.ri<a).pop(),f=(P||[]).find(p=>p.ri>a);z=[g,f].filter(Boolean).map(p=>p.g)}
+  if(!z.length)return null;const c=k&&A&&B?[(A.g[0]+B.g[0])/2,(A.g[1]+B.g[1])/2]:[z.reduce((s,p)=>s+p[0],0)/z.length,z.reduce((s,p)=>s+p[1],0)/z.length];
+  const mk=L.marker(c,{keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'iemk',html:k?'<i>!</i>':'<i>?</i>',iconSize:[24,24],iconAnchor:[12,12]})}).bindPopup(`<b>${esc(iTx(h,d))}</b><br>${esc(iWhy(h,d))}${btn||''}`).addTo(m);if(btn&&z.length>2)mk.on('popupopen',()=>{if(m._cam)m._cam.forEach(x=>x.remove());m._cam=[L.polyline(z,{color:IRED,weight:3,pane:'iniLow',interactive:false}).addTo(m)]});return {z,mk}}
+// linha a direito logo; no GitHub passa depois para o traçado pela estrada, um pedido de cada vez
+let IRQ=Promise.resolve();
+function iRoad(m,ll,o,lv){ll=ll.filter((p,i)=>!i||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]);if(ll.length<2)return;const pane=lv===2?'iniTop':'iniLow';const add=q=>[...(lv===2?[L.polyline(q,{color:'#15171a',weight:o.weight+4,opacity:.8,pane,interactive:false})]:[]),L.polyline(q,{...o,pane,interactive:false})].map(x=>x.addTo(m));
+  let g=add(ll);if(!GH)return;const c=roadCached(ll);const put=rd=>{if(!rd||m!==IMAP)return;g.forEach(x=>x.remove());g=add(rd)};if(c){put(c);return}
+  IRQ=IRQ.then(()=>m===IMAP?roadPath(ll).then(put):null).catch(()=>{})}
+// fundo: OpenStreetMap no GitHub; no artefacto (sem imagens de fora) as ligações de todas as linhas de hoje, a cinzento
+function iNet(){if(DU._net)return DU._net;const S=new Map(),G=new Map((DU.stops||[]).filter(s=>s.g).map(s=>[s.c,s.g]));for(const k in DU.lotes)for(const l of DU.lotes[k])for(const t of ['escolar','sabado'])for(const h of l.h[t]||[]){let a=null;for(const c of h.k||[]){const g=G.get(c);if(!g)continue;if(a&&a!==c){const q=a<c?a+'|'+c:c+'|'+a;if(!S.has(q)&&avDist(G.get(a),g)<4000)S.set(q,[G.get(a),g])}a=c}}return DU._net=[...S.values()]}
+function iniMount(id,draw){const el=$(id);if(!el)return;loadLeaflet().then(()=>{if(!el.isConnected||el._leaflet_id)return;if(IMAP){try{IMAP.remove()}catch(e){}}
+  const m=L.map(el,{scrollWheelZoom:true,zoomSnap:.5});IMAP=m;if(GH)addLocate(m);for(const [p,z] of [['iniNet',401],['iniLow',405],['iniTop',410],['stopsPane',450]])m.createPane(p).style.zIndex=z;
+  if(GH)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+  m.setView([41.09,-8.6],12);if(!GH)L.polyline(iNet(),{color:'#7d8590',weight:1.5,opacity:.6,interactive:false,pane:'iniNet'}).addTo(m);
+  const ll=draw(m);if(ll&&ll.length)m.fitBounds(ll,{padding:[28,28],animate:false})}).catch(()=>{el.outerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+// todos os troços e paragens por confirmar, juntos por troço
+function iniErros(){if(DI._er)return DI._er;const M=new Map();for(const k in DI.lotes)for(const l of DI.lotes[k])for(const t of ['escolar','sabado'])(l._h[t]||[]).forEach(h=>{for(const d of h.dv||[]){if(d[2]>4)continue;const q=(h.k[d[0]]||h.s[d[0]])+'|'+(h.k[d[1]]||h.s[d[1]])+'|'+(d[2]===0?0:1);let e=M.get(q);if(!e)M.set(q,e={h,d,P:iniRota(h,h.c.find(c=>c.t[d[0]]!=null&&c.t[d[1]]!=null)||h.c[0]).P,L:[],x:iTx(h,d)});
+    if(!e.L.some(x=>x.l===l.l))e.L.push({l:l.l,k,t,d:h.d,mi:h.mi,x:iTx(h,d)})}});
+  return DI._er=[...M.values()].sort((a,b)=>b.L.length-a.L.length||a.x.localeCompare(b.x,'pt'))}
+const iBtn=(e,i)=>`<div class="iln">${e.L.map((x,j)=>`<button data-il="${i}|${j}" title="Abrir a linha ${esc(x.l)}">${iniChip(x.l)}</button>`).join('')}</div>`;
+function renderErros(){const E=iniErros();$('side').innerHTML=`<div class="psearch"><p><span>${E.length} troços e paragens por confirmar</span></p></div><ul class="iel">${E.map((e,i)=>`<li><button data-ie="${i}" aria-current="false"><b>${esc(e.x)}</b><span>${esc(iWhy(e.h,e.d))}</span><span>${e.L.map(x=>iniChip(x.l)).join(' ')}</span></button></li>`).join('')}</ul>`;
+  $('view').innerHTML=`<h2 style="margin:0 0 6px">Percursos por confirmar</h2><p class="obs">Troços em que o caminho feito com as paragens de hoje não bate com o horário de 2023/24. Toca numa marca para veres o motivo e abrires a linha.</p><div id="imap" class="imap big"></div><ul class="ileg"><li><i class="d" style="--c:${IRED}"></i>Troço por confirmar</li><li><i class="f" style="--c:${IRED}"></i>Caminho de hoje que não coube no tempo (no caso escolhido)</li></ul>`;
+  iniMount('imap',m=>{const B=[];IZ=E.map((e,i)=>{const z=iErr(m,e.h,e.d,e.P,iBtn(e,i));if(z){if(e.d[2]&&z.z.length>1)L.polyline([z.z[0],z.z[z.z.length-1]],{color:IRED,weight:4,dashArray:'4 8',interactive:false}).addTo(m);B.push(...z.z)}return z});return B})}
+function iniZoom(i){const z=IZ[i];if(!z||!IMAP)return;IMAP.fitBounds(z.z,{padding:[60,60],maxZoom:16,animate:false});z.mk.openPopup();const r=$('imap').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)$('imap').scrollIntoView({block:'start'})}
+// abrir a linha no troço escolhido, num dia em que ela ande
+function iniAbre(e,x){const l=lineObj(x.l);for(const v of [st.date,'2023-11-02','2023-11-04','2024-01-03','2024-01-06','2024-06-04','2024-06-08']){st.date=v;st.manual=false;if(autoType(parseDate(v),x.k).t===x.t&&l.h[x.t])break}$('dt').value=st.date;
+  st.view='h';st.lote=x.k;st.line=x.l;st.mode='grid';st.trip=null;st.q='';$('q').value='';const X=iniMix(l,x.t);st.dir=Math.max(0,X?X.findIndex(h=>h._i===x.mi):(l.h[x.t]||[]).findIndex(h=>h.d===x.d));st.ivk=[x.l,x.x];setHash();renderAll();setTimeout(()=>{const s=$('inimap');if(s)s.scrollIntoView({block:'start'})},60)}
 function routeMap(h){
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   const P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g&&!avMapHide(h,i)?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);
@@ -3032,14 +3110,19 @@ const PURL=GH?location.origin+location.pathname:'https://claude.ai/artifact/XnVY
 // (desempenho) o botão carregado fica marcado logo; o resto desenha-se na frame seguinte
 const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
 function markCur(b){const p=b.parentElement&&b.closest('#side');if(p)p.querySelectorAll('.li[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true')}
-function setHash(){save();let h=st.view==='par'?HK(((D.stops||[])[st.ps]||{}).c):'l'+st.lote+'-'+encodeURIComponent(st.line||'');h=AP()+h;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
-function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#[ai]-/,'#');const pm=/^#(p[^-]*-)(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>HK(s.c)===pm[1]+pm[2]||(pm[1]==='p-'&&s.c===pm[2]));if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([^-@]+)-([^@]+)(?:@(.*))?/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];
+function setHash(){save();let h=st.view==='erros'?'erros':st.view==='par'?HK(((D.stops||[])[st.ps]||{}).c):'l'+st.lote+'-'+encodeURIComponent(st.line||'');h=AP()+h;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+function fromHash(){const H=decodeURIComponent(location.hash).replace(/^#[ai]-/,'#');if(H==='#erros'&&INI()){st.view='erros';return true}if(st.view==='erros')st.view='h';const pm=/^#(p[^-]*-)(.+)/.exec(H);if(pm){const i=(D.stops||[]).findIndex(s=>HK(s.c)===pm[1]+pm[2]||(pm[1]==='p-'&&s.c===pm[2]));if(i>=0){st.view='par';st.ps=i;st.pl=0;return true}}const m=/^#l([^-@]+)-([^@]+)(?:@(.*))?/.exec(H);if(m&&D.lotes[m[1]]&&D.lotes[m[1]].some(l=>l.l===m[2])){st.lote=m[1];st.line=m[2];
     if(m[3]){const [t,d,ci,ri]=m[3].split('|');st.view='h';st.dir=Math.max(0,+d||0);st.mode='grid';if(effType(curLine()).t!==t){st.type=t;st.manual=true}st.trip={k:m[1]+'|'+m[2]+'|'+st.dir+'|'+t,i:+ci,ri:ri===''||ri==null?null:+ri,sc:1};window._vk=null}
     return true}return false}
 function pickFirst(){const l=lotes().find(l=>Object.keys(l.h).length)||lotes()[0];st.line=l?l.l:null;st.dir=0}
 document.addEventListener('click',e=>{
   if(e.target.closest('a[target=_blank]'))return;
   const b=e.target.closest('button,th[data-s]');if(!b)return;
+  if(b.dataset.iv!=null){st.iv=+b.dataset.iv;iniMapaDraw();return}
+  if(b.dataset.iz!=null){iniZoom(+b.dataset.iz);return}
+  if(b.dataset.ie!=null){document.querySelectorAll('#side [data-ie]').forEach(x=>x.setAttribute('aria-current',String(x===b)));iniZoom(+b.dataset.ie);return}
+  if(b.dataset.il){const [i,j]=b.dataset.il.split('|');const E=iniErros()[+i];iniAbre(E,E.L[+j]);return}
+  if(b.dataset.ierr){st.view='erros';setHash();renderAll();return}
   if(b.dataset.gm){openMapa();return}
   // (Daniel, 12 dez) do mapa geral para o horário: mesma linha, tipo de dia, sentido e viagem do autocarro (coluna destacada)
   if(b.dataset.gtrip!=null){const [k,l,t,d,ci,ri]=b.dataset.gtrip.split('|');closeMapa();st.view='h';st.lote=k;st.line=l;st.dir=Math.max(0,+d);st.mode='grid';st.q='';$('q').value='';
@@ -3069,7 +3152,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.s!=null){st.stop=+b.dataset.s;st.mode='hour';save();renderView();return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='dsel'){st.trip=null;st.dir=+e.target.value;st.stop=0;renderView();/* (Daniel, 19 dez) ao escolher, salta logo para o horário */requestAnimationFrame(()=>{const x=$('dsel');if(x)x.closest('.dsel').scrollIntoView({behavior:'smooth',block:'start'})});return}if(e.target.id==='stp'){st.stop=+e.target.value;renderView()}});
-$('dt').addEventListener('change',e=>{if(!e.target.value)return;if(INI()){const v=e.target.value;if(+v.slice(0,4)<1000)return;/* ano ainda a meio de ser escrito */if(v<DI.ini)e.target.value=DI.ini;else if(v>DI.fim)e.target.value=DI.fim}st.date=e.target.value;st.manual=false;save();if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
+$('dt').addEventListener('change',e=>{if(!e.target.value)return;if(INI()){const v=e.target.value;if(+v.slice(0,4)<1000)return;/* ano ainda a meio de ser escrito */if(v<DI.ini)e.target.value=DI.ini;else if(v>DI.fim)e.target.value=DI.fim}st.date=e.target.value;st.manual=false;save();if(st.view==='erros')return;if(st.view==='par'){renderTypesStop();renderStop();return}fixLine();renderTypes();renderSide();renderView()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;if(st.view==='lig'){st.view='h';renderAll()}renderSide()});
 document.addEventListener('input',e=>{if(e.target.id==='pq'){st.pq=e.target.value;st.plim=300;const pos=e.target.selectionStart;renderStopSide();const n=$('pq');n.focus();n.setSelectionRange(pos,pos);return}if(e.target.id==='lq'){st.lq=e.target.value;const pos=e.target.selectionStart;renderLig();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
 // (Daniel, 13 dez) rede GTFS pedida no endereço: linha #lTUB-2 ou paragem #p-tub-1410
