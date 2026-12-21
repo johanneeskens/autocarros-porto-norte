@@ -2925,10 +2925,12 @@ const pjNm=s=>{s=String(s||'');return /[a-zà-ú]/.test(s)&&/[A-ZÀ-Ú]/.test(s)
 const pjD=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const pjW=d=>Math.max(1,Math.ceil(d*1.3/75));/* a pé: 4,5 km/h, ruas 30 % mais compridas que a linha reta */
 const pjHM=v=>hm(((v%1440)+1440)%1440);
+/* (Daniel, 21 dez) o Metro do Porto e a CP só entram no planeador (sem horários no site), com os GTFS oficiais */
+const PJX={metro:['Metro do Porto','#0d47a1'],cp:['CP','#00843d']};const pjNet=o=>PJX[o]?PJX[o][0]:NETS[o]?NETS[o][0]:o;
 const pjDur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 async function pjNets(){
   if(PJ.S)return;
-  /* (Daniel, 21 dez) todas as redes com horários no site: Unir, STCP e as regionais e urbanas */const L=[['unir',DU]];const ops=[...NETDATA];let nd=0;const pm=$('pjr').querySelector('.pjmsg');
+  /* (Daniel, 21 dez) todas as redes com horários no site: Unir, STCP e as regionais e urbanas */const L=[['unir',DU]];const ops=[...NETDATA,'metro','cp'];let nd=0;const pm=$('pjr').querySelector('.pjmsg');
   const got=await Promise.all(ops.map(op=>loadNet(op).then(d=>{nd++;if(pm&&pm.isConnected)pm.textContent='A carregar as redes ('+nd+' de '+ops.length+')…';return [op,d]}).catch(e=>{console.warn('planeador: '+op,e);return null})));for(const x of got)if(x)L.push(x);
   const S=[],IX=new Map();
   for(const [op,d] of L)(d.stops||[]).forEach(s=>{if(!s.c||s.c==='.'||s.rv)return;/* sem as paragens fictícias das recolhas (VADIO · Desembarque) */const id=op+'|'+s.c;if(IX.has(id))return;IX.set(id,S.length);const n=pjNm(s.n||s.c);S.push({op,c:s.c,n,m:s.m||'',g:s.g&&s.g[0]?s.g:null,nn:pjN(n)})});
@@ -2959,7 +2961,7 @@ function pjDay(iso){
             v=v<co?v+1440:v;if(v<last)v+=1440;last=v;
             if(ps>=0&&si!==ps){dep.push(pt);arr.push(v);fr.push(ps);to.push(si);tr.push(ti);sq.push(pi*1000+i);n++}
             ps=si;pt=v;pi=i}
-          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,bg:LC(k,l)||(NETS[op]&&NETS[op][1])||'#5eddc1',fg:LT(k,l)||'#15171a'})})})}
+          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,tn:c.tn||null,bg:LC(k,l)||(NETS[op]&&NETS[op][1])||'#5eddc1',fg:LT(k,l)||'#15171a'})})})}
   })}finally{PASSX--;st.date=s0;st.manual=m0}
   const r={dep,arr,fr,to,tr,sq,T};PJ.cache.set(iso,r);return r;
 }
@@ -3037,7 +3039,7 @@ function pjShowSug(w){const inp=$(w==='f'?'pjfrom':'pjto'),box=$(w==='f'?'pjsf':
   const L=pjSug(inp.value);let h='';
   if(w==='f')h+=`<button type="button" data-pjs="geo" data-pjw="f">📍 A minha localização</button>`;
   h+=pjSugM(inp.value).map(c=>`<button type="button" data-pjs="m:${esc(c.nn)}" data-pjw="${w}"><b>${esc(c.n)}</b><small>todo o concelho</small></button>`).join('');
-  h+=L.map((g,i)=>`<button type="button" data-pjs="${PJ.G.indexOf(g)}" data-pjw="${w}"><b>${esc(g.n)}</b><small>${esc(g.m)}${g.ops.has('unir')?'':' · '+esc([...g.ops].map(o=>NETS[o]?NETS[o][0]:o).join(', '))}</small></button>`).join('');
+  h+=L.map((g,i)=>`<button type="button" data-pjs="${PJ.G.indexOf(g)}" data-pjw="${w}"><b>${esc(g.n)}</b><small>${esc(g.m)}${g.ops.has('unir')?'':' · '+esc([...g.ops].map(pjNet).join(', '))}</small></button>`).join('');
   box.innerHTML=h;box.hidden=!h}
 function pjSearch(){
   const fi=$('pjfrom').value.trim(),ti=$('pjto').value.trim(),R=$('pjr');
@@ -3059,18 +3061,18 @@ function pjSearch(){
     /* uma opção sai da lista se houver outra que chega antes (ou ao mesmo tempo), com menos ou iguais transbordos e que não obriga a sair mais de 15 min mais cedo */const res=all.filter(j=>!all.some(x=>x!==j&&x.dep>=j.dep-15&&x.arr<=j.arr&&x.k<=j.k&&(x.dep>j.dep||x.arr<j.arr||x.k<j.k))).sort((a,b)=>a.arr-b.arr||a.k-b.k);const fa=Math.min(...res.map(j=>j.arr));res.splice(0,res.length,...res.filter(j=>j.arr<=fa+60).slice(0,5));
     PJ.res=res;PJ.iso=iso;
     if(!res.length||!isFinite(Math.min(...res.map(j=>j.arr)))){R.innerHTML='<p class="pjmsg">Não há ligação nas próximas 8 horas com os horários do site (até 3 transbordos).</p>';return}
-    R.innerHTML=res.map((j,i)=>pjCard(j,i)).join('')+'<p class="pjnote">Só com os horários do site (todas as redes). Tempo a pé estimado em linha reta. Os horários são fictícios.</p>';
+    R.innerHTML=res.map((j,i)=>pjCard(j,i)).join('')+'<p class="pjnote">Horários do site (todas as redes), do Metro do Porto e da CP. Tempo a pé estimado em linha reta. Os horários são fictícios.</p>';
   }catch(e){console.error(e);R.innerHTML='<p class="pjmsg">Houve um erro a procurar a viagem.</p>'}},30);
 }
 function pjCard(j,i){const C=j.C,S=PJ.S;
   const bus=j.legs.filter(x=>x.c!=null);const nt=bus.length-1;
-  const chips=j.legs.map(x=>x.c!=null?`<span class="pjln" style="background:${C.T[x.t].bg};color:${C.T[x.t].fg}">${esc(C.T[x.t].ln)}</span>`:`<span class="pjwk">🚶${x.w}</span>`).join('<span class="pjar">›</span>');
-  const sn=i=>`${esc(S[i].n)}${S[i].op!=='unir'?' <small>'+esc(NETS[S[i].op]?NETS[S[i].op][0]:S[i].op)+'</small>':''}`;
+  const chips=j.legs.map(x=>x.c!=null?`<span class="pjln" style="background:${C.T[x.t].bg};color:${C.T[x.t].fg}">${PJX[C.T[x.t].op]?(C.T[x.t].op==='cp'?'🚆 ':'Ⓜ ')+esc(C.T[x.t].l.n||C.T[x.t].ln):esc(C.T[x.t].ln)}</span>`:`<span class="pjwk">🚶${x.w}</span>`).join('<span class="pjar">›</span>');
+  const sn=i=>`${esc(S[i].n)}${S[i].op!=='unir'?' <small>'+esc(pjNet(S[i].op))+'</small>':''}`;
   const det=j.legs.map(x=>{
     if(x.c==null)return `<li class="pjw"><span class="pjtm"></span><div>🚶 A pé ${x.w} min${x.a==null?' até '+sn(x.b):x.b==null?' até ao destino':' até '+sn(x.b)}</div></li>`;
     const T=C.T[x.t],h=T.h,ds=String(h.d||'').split(' - ').pop();
     const nst=(()=>{let n=0;const a=Math.floor(C.sq[x.b]/1000),b=C.sq[x.c]%1000;for(let i=a+1;i<=b;i++)if(h.k[i])n++;return n})();
-    return `<li class="pjb" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.dep[x.b])}</span><div><b>${sn(C.fr[x.b])}</b><button type="button" class="pjlnb" data-pjl="${i}|${j.legs.indexOf(x)}"><span class="pjln" style="background:${T.bg};color:${T.fg}">${esc(T.ln)}</span> ${esc(pjNm(ds))} ›</button><small>${nst} ${nst===1?'paragem':'paragens'}</small></div></li><li class="pjb pje" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.arr[x.c])}</span><div><b>${sn(C.to[x.c])}</b></div></li>`}).join('');
+    return `<li class="pjb" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.dep[x.b])}</span><div><b>${sn(C.fr[x.b])}</b>${PJX[T.op]?`<span class="pjlnb"><span class="pjln" style="background:${T.bg};color:${T.fg}">${T.op==='cp'?'🚆 ':'Ⓜ '}${esc(T.l.n||T.ln)}</span> ${T.op==='cp'?'Comboio'+(T.tn?' '+esc(T.tn):'')+' · ':'Metro · '}${esc(pjNm(ds))}</span>`:`<button type="button" class="pjlnb" data-pjl="${i}|${j.legs.indexOf(x)}"><span class="pjln" style="background:${T.bg};color:${T.fg}">${esc(T.ln)}</span> ${esc(pjNm(ds))} ›</button>`}<small>${nst} ${nst===1?'paragem':'paragens'}</small></div></li><li class="pjb pje" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.arr[x.c])}</span><div><b>${sn(C.to[x.c])}</b></div></li>`}).join('');
   return `<details class="pjc"${i===0?' open':''}><summary><div class="pjtop"><b>${pjHM(j.dep)} – ${pjHM(j.arr)}</b><span>${pjDur(j.arr-j.dep)}</span></div><div class="pjchips">${chips}</div><small>${nt?nt+' transbordo'+(nt>1?'s':''):'Direto'} · sai às ${pjHM(C.dep[bus[0].b])} de ${esc(S[C.fr[bus[0].b]].n)}</small></summary><ol class="pjtl">${det}</ol></details>`}
 async function pjLine(i,li){const j=PJ.res[i];if(!j)return;const x=j.legs[li],C=j.C,T=C.T[x.t];pjClose();
   if(OP!==T.op)await setOp(T.op);closeMapa();
