@@ -624,6 +624,27 @@ const passX=f=>function(...a){PASSX++;try{return f.apply(this,a)}finally{PASSX--
 function tripDays(j){for(const k in j.lotes)for(const l of j.lotes[k])for(const t in l.h)for(const x of l.h[t]){if(!x.c||!x.c.some(c=>c.w||c.xm||c.xd||c.mk||c.gv)||x._c)continue;const all=x.c;x._c=all;Object.defineProperty(x,'c',{configurable:true,enumerable:true,get(){if(!LIVEX&&(st.manual||!st.date))return all;try{const d=xDate(k),wd=d.getDay(),m=d.getMonth()+1,md=String(m).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return all.filter(c=>(!c.gv||gvOK(c.gv,d,t))&&(!c.w||c.w.includes(wd))&&(!c.xm||!c.xm.includes(m))&&(!c.xd||!c.xd.includes(md))&&(!c.mk||(()=>{const f=(c.mk.d||[]).includes(d.getDate())||(c.mk.w||[]).includes(wd)||(c.mk.x||[]).includes(md);return c.mo?f:!f})()))}catch(e){return all}}})}}
 // (Daniel, 19 dez) linhas com bw=1 (9045): o horário 'balnear' é o dos sábados e domingos de 1 de junho a 30 de setembro (Miramar); nos dias úteis de verão usa o escolar (fica em Valadares). Com tipo de dia escolhido à mão mostra o que se escolheu.
 function bwWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.bw||l._bw)continue;l._bw=1;const H0=l.h;const ver=()=>{try{const d=xDate(k),m=d.getMonth()+1,w=d.getDay();return m>=6&&m<=9&&(w===0||w===6)}catch(e){return false}};l.h=new Proxy(H0,{get:(o,t)=>{if(typeof t==='string'&&o.balnear&&(LIVEX||!st.manual)){if((t==='sabado'||t==='domingo')&&ver())return o.balnear;if(t==='balnear'&&!ver()&&o.escolar)return o.escolar}return o[t]}})}}
+// (Daniel, 21 dez) feira dos Carvalhos: às quartas-feiras (dias úteis), as viagens que saem ou chegam aos Carvalhos entre as 07:00 e as 19:00 não vão à Interface.
+//  Partida em Cruz de Carrais (Escola) > União dos Transportes > N1 (à esquerda para a 9053, 9054, 9055, 9060 e 9510; à direita para a 9056, 9057, 9064 e 9065; Rua da Raposa na 9062);
+//  chegada por Padre Tomás Aquino > Carvalhos (Feira) > Esc. Padre A. L. Moreira > Cruz de Carrais; a 9023 e a 9043 chegam pela União, vão à rotunda da N1 e voltam.
+//  p = [paragens da feira com os minutos até à seguinte], paragem onde retoma o percurso normal; c = última paragem do percurso normal, [minutos até cada paragem da feira].
+const QFA=[['vng:2076',3],['vng:1568',1],['vng:1311',1],['vng:1550',.7]],QFR=[['vng:1550',.8]],QFP=[['vng:1550',.9],['vng:722',.9]],QFU=[['vng:1550',2.1]];
+const QFE=[...QFP,['vng:711',1.2],['vng:331',1.1]],QFD=[...QFP,['vng:711',1.3]],QF3=[...QFP,['vng:711',1.2],['vng:331',.4],['vng:702',.7]];
+const QF={'9023':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9043':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9053':{p:[QF3,'vng:1993'],c:['vng:732',QFA]},'9054':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9055':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9056':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9057':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9060':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9062':{p:[QFD,'vng:1774'],c:['vng:331',QFA]},'9064':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9065':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9510':{p:[QF3,'vng:1891'],c:['vng:732',QFA]}};
+function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:2075',in7=v=>{const m=((v%1440)+1440)%1440;return m>=420&&m<1140};
+  const on=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{return xDate(k).getDay()===3}catch(e){return false}};
+  const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];
+    const V=dep?Q.p[0]:Q.c[1],x=dep?k.indexOf(Q.p[1]):k.lastIndexOf(Q.c[0]);if(x<0)return [h];const tot=V.reduce((a,v)=>a+v[1],0);
+    const tx=c=>{if(c.t[x]!=null)return c.t[x];let a=x,b=x;while(a>=0&&c.t[a]==null)a--;while(b<=n&&c.t[b]==null)b++;return a<0||b>n?null:Math.round(c.t[a]+(c.t[b]-c.t[a])*(x-a)/(b-a))};/* hora em falta na paragem: a meio das vizinhas */
+    const vai=c=>dep?c.t[0]!=null&&tx(c)!=null&&in7(c.t[0]):c.t[n]!=null&&tx(c)!=null&&in7(c.t[n]);const F=h.c.filter(vai);if(!F.length)return [h];
+    const vk=V.map(v=>v[0]),vs=vk.map((c,i)=>i===(dep?0:V.length-1)?'CRUZ DE CARRAIS (ESCOLA)':SN.get(c)||c),ve=vk.map((c,i)=>i===(dep?0:V.length-1)?0:1);
+    const mix=(a,b)=>dep?[...b,...a.slice(x)]:[...a.slice(0,x+1),...b];
+    const horas=c=>{let ac=0;if(dep){const a=c.t[0],g=tx(c)-a;return V.map(v=>{const r=Math.round(a+g*ac/tot);ac+=v[1];return r})}
+      const a=tx(c),g=Math.max(c.t[n]-a,Math.ceil(tot-.3));return V.map(v=>{ac+=v[1];return Math.round(a+g*ac/tot)})};
+    const q=Object.assign({},h,{qf:1,k:mix(k,vk),s:mix(h.s,vs),c:F.map(c=>Object.assign({},c,{t:mix(c.t,horas(c)),_rt:null,_rtL:null}))});if(h.e)q.e=mix(h.e,ve);
+    const R=h.c.filter(c=>!vai(c));return R.length?[Object.assign({},h,{c:R}),q]:[q]};
+  for(const l of (j.lotes['4']||[])){const Q=QF[l.l];if(!Q||l._qf)continue;l._qf=1;const cache=new WeakMap();
+    l.h=new Proxy(l.h,{get:(o,t)=>{const v=o[t];if((t!=='escolar'&&t!=='balnear')||!Array.isArray(v)||!on('4'))return v;if(!cache.has(v))cache.set(v,v.flatMap(h=>feira(h,Q)));return cache.get(v)}})}}
 // (Daniel, 21 dez) calendário das férias escolares (ano letivo 2026/2027); noutros anos, só o Natal (16 dez a 3 jan)
 const FERESC=[['2023-12-18','2024-01-02','Natal'],['2024-02-12','2024-02-14','Carnaval'],['2024-03-25','2024-04-05','Páscoa'],['2026-12-16','2027-01-03','Natal'],['2027-02-08','2027-02-10','Carnaval'],['2027-03-22','2027-04-04','Páscoa']];
 function ferEsc(d){const y=localISO(d);for(const [a,b,n] of FERESC)if(y>=a&&y<=b)return n;if(y>='2023-09-01'&&y<='2024-08-31')return null;const m=d.getMonth()+1,dd=d.getDate();if(d.getFullYear()!==2026&&d.getFullYear()!==2027&&((m===12&&dd>=16)||(m===1&&dd<=3)))return 'Natal';return null}
@@ -890,7 +911,7 @@ function renderView(){
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(!ARQ(D))html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.rf?'Neste dia a linha tem viagens de reforço, marcadas com <b class="rfm">R</b> no horário, nas paragens, nas próximas passagens, no mapa ao vivo e no centro de comando.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">${INI()&&t==='domingo'?'Os horários de domingos e feriados desta fase ainda não estão feitos. Escolhe um dia útil ou um sábado.':`Sem horários de ${esc(ttl.toLowerCase())} para esta linha.`}</div>`;return}
-  /* (Daniel, 19 dez) muitos sentidos (ex.: lista de vadios): menu suspenso em vez de botões */if(hs.length>8)html+=`<label class="dsel">Sentido <select id="dsel">${hs.map((h,i)=>`<option value="${i}"${i===st.dir?' selected':''}>${esc(h.d)} (${h.c.length} ${h.c.length===1?'viagem':'viagens'})</option>`).join('')}</select></label>`;else html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
+  /* (Daniel, 19 dez) muitos sentidos (ex.: lista de vadios): menu suspenso em vez de botões */if(hs.length>8)html+=`<label class="dsel">Sentido <select id="dsel">${hs.map((h,i)=>`<option value="${i}"${i===st.dir?' selected':''}>${esc(h.d)} (${h.c.length} ${h.c.length===1?'viagem':'viagens'})</option>`).join('')}</select></label>`;else html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}${h.qf?'<small>Percurso da feira dos Carvalhos (07:00–19:00)</small>':''}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;
   const nx=nextIdx(h.c);const TR=st.trip&&st.trip.k===st.lote+'|'+st.line+'|'+st.dir+'|'+t?st.trip:null;const bc=i=>TR&&i===TR.i?' busc':'';
   if(MX){const N=new Map();h.c.forEach(c=>{const n=iniOf(h,c),q=n+'|'+(c.o==null?h.d:h.ol[c.o][1]);N.set(q,(N.get(q)||0)+1)});
@@ -1384,7 +1405,7 @@ function renderStop0(){
   if(GM){const rs=G.map(j=>{const x=stopDeps(s,s.l[j][0],s.l[j][1]);if(x)x.dirs.forEach(d=>{d.ln=s.l[j][0];d.dst=s.l[j][1]});return x}).filter(Boolean);if(rs.length){const seen=new Set();r={t:rs[0].t,tn:rs[0].tn,dirs:rs.flatMap(x=>x.dirs).filter(d=>{const q=d.ln+'|'+d.i+'|'+d.ri;if(seen.has(q))return false;seen.add(q);return true})}}}
   const t=stopType(ln);const ttl=TTL(t);
   h+=`<section class="pdep" style="--lc:${LC(k,lineObj(ln))};--lt:${LT(k,lineObj(ln))}"><h3><span class="plate">${esc(ln)}</span>${esc(GM?MLAB(s,G).filter(Boolean).join(' · '):dst)}</h3>`;
-  if(!r){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Esta paragem não é um dos pontos com hora no horário da linha ${esc(ln)}. Abre o horário completo para veres as horas nas paragens próximas.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
+  if(!r){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">${WQ.has(ln+'|'+dst)?`A linha ${esc(ln)} só para aqui às quartas-feiras úteis, entre as 07:00 e as 19:00 (feira dos Carvalhos). Escolhe uma quarta-feira para veres as horas.`:`Esta paragem não é um dos pontos com hora no horário da linha ${esc(ln)}. Abre o horário completo para veres as horas nas paragens próximas.`}</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
   else if(!r.dirs.length||r.dirs.every(d=>!d.times.length)){h+=`<p class="sub2">${esc(ttl)}</p><div class="none">Sem partidas de ${esc(ttl.toLowerCase())} nesta paragem.</div><button class="go" data-gl="${esc(ln)}" data-gk="${k}">Abrir horário da linha ${esc(ln)}</button>`}
   else{
     CO=t==='sjoao'?(k==='4'&&sjDay()&&parseDate(st.date).getDate()===23?360:SJCO):MAD(k,ln)?0:180;const live=stopLive(ln);const n=nowMin();
@@ -1656,7 +1677,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
   /* (Daniel, 20 dez) velocidade real: tempo de cada troço pela estrada (OSRM × 1,15 para autocarro) + 12 s por paragem + trânsito; o autocarro anda sempre a essa velocidade, mesmo que se adiante ao horário */
-  const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
+  const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[(h.qf&&h.k[i]==='vng:722'&&h.k[i+1]==='vng:1550'?'qf:':'')+h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
   if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R,ln)}const BL=c._bl;
@@ -2829,6 +2850,8 @@ const CORR=[
   {d:20,e:0,o:1,p:[[41.032168,-8.510938],[41.031981,-8.510873],[41.031851,-8.51086],[41.031606,-8.510982],[41.031509,-8.51101],[41.031413,-8.511004],[41.030986,-8.510927],[41.030811,-8.510815],[41.03074,-8.51077],[41.030538,-8.510615],[41.030338,-8.510434],[41.030293,-8.51039],[41.030146,-8.510197],[41.030019,-8.510067],[41.029889,-8.509986],[41.029405,-8.509786],[41.02912,-8.509709],[41.029058,-8.509704],[41.028996,-8.509704],[41.028789,-8.509706],[41.028658,-8.50961],[41.028225,-8.509261],[41.028031,-8.509091],[41.027851,-8.508925],[41.027756,-8.508806],[41.027699,-8.50872],[41.027564,-8.508501],[41.027551,-8.508478]]},
   // (Daniel, 21 dez) 9040 sentido D. João II: do Espinhaço vng:179 sobe a Rua Gradouro e vira à direita na Rua da Liberdade até à vng:678 (o OSRM dava a volta pela Rua Miguel Bombarda); só neste sentido
   {d:20,e:0,o:1,p:[[41.117034,-8.550151],[41.116805,-8.550176],[41.116494,-8.550164],[41.116266,-8.550122],[41.116068,-8.550048],[41.115402,-8.549836],[41.11503,-8.549747],[41.114871,-8.549722],[41.114724,-8.550801],[41.114615,-8.551139],[41.114484,-8.552061]]},
+  // (Daniel, 21 dez) 9056 sentido Carvalhos: Ribeira Grande → R. dos Terços a descer a Rua da Ribeira Grande até ao fim (o OSRM voltava para trás); só neste sentido
+  {d:20,e:0,o:1,p:[[41.082608,-8.602122],[41.082434,-8.601875],[41.082256,-8.601623],[41.082117,-8.601414],[41.08206,-8.601334],[41.081992,-8.601253],[41.081924,-8.601186],[41.081847,-8.601116],[41.081725,-8.60102],[41.081603,-8.600951],[41.081534,-8.600918],[41.081479,-8.600901],[41.081378,-8.600913],[41.081286,-8.60096],[41.081247,-8.600972],[41.081204,-8.600957]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2867,10 +2890,16 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.071047,-8.570186],[41.068427,-8.57716],[[41.07122,-8.56922,0]]],
   // (Daniel, 15 dez) vng:50 (Carvalhos, Bombeiros) fica na faixa da Av. Dr. Moreira de Sousa que desce: vindo da vng:1561, sobe pela faixa
   // de sentido único do lado nascente, inverte a marcha onde as faixas se juntam e desce até à paragem (9064 e 9030)
-  [[41.07007,-8.577802],[41.072641,-8.578771],[[41.07330,-8.57880,345]]],
+  [[41.07007,-8.577802],[41.072641,-8.578771],[[41.07330,-8.57880,345]],1],/* só a chegar (Daniel, 21 dez): a sair da vng:50 desce logo à rotunda */
   // (Daniel, 21 dez) 6309: Ferreiros vnf:22 > Via Norte mat:791 pela Variante à EN14 (Trofa, Muro, Maia), sem paragens; volta mat:423 > vnf:24 ao contrário (o OSRM mandava pela A3)
   [[41.359583,-8.548675],[41.180395,-8.622302],[[41.33997,-8.54984],[41.31442,-8.55936],[41.29509,-8.58008],[41.28058,-8.59121]]],
   [[41.180562,-8.622236],[41.360012,-8.548474],[[41.28058,-8.59121],[41.31442,-8.55936]]],
+  // (Daniel, 21 dez) 9056: dá a volta na rotunda da Rua Nova da Portela nos dois sentidos (já não para na Pereirinho); Areias → Ribeira Grande pela Rua da Aldeia
+  [[41.081157,-8.626801],[41.078277,-8.627817],[[41.08222,-8.62797]],1],
+  [[41.078717,-8.627454],[41.081169,-8.626814],[[41.08222,-8.62797]],1],
+  [[41.083181,-8.604697],[41.082608,-8.602122],[[41.08422,-8.60387]],1],
+  // (Daniel, 21 dez) 9058 a partir de Espinho-Vouga: sobe a Rua 27 (Igreja de Espinho), vira à direita na Rua 20 e à esquerda na Rua 37
+  [[41.005936,-8.6406],[41.004313,-8.638063],[[41.0023,-8.6395]],1],
   // (Daniel, 21 dez) 208: depois do C. Saúde de Aldoar (CSA3) dá a volta à Rotunda Acácio da Silva Gomes, nos dois sentidos (o traçado fazia inversão de marcha na rua)
   [[41.175976,-8.666497],[41.177329,-8.663542],[[41.175436,-8.667219]]],
   [[41.175976,-8.666497],[41.176386,-8.664087],[[41.175436,-8.667219]]],
@@ -2892,15 +2921,17 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.064007,-8.568991],[41.065046,-8.569779],[[41.06489,-8.570769]],1],
   [[41.065046,-8.569779],[41.067254,-8.571616],[[41.06572,-8.56962]],1],
   // (Daniel, 21 dez) 9044: de Cruz de Carrais (Escola) vng:1550 dá a volta à rotunda do Casal antes da União dos Transportes dos Carvalhos vng:722
-  [[41.068471,-8.572648],[41.071038,-8.570172],[[41.07122,-8.56922,0]],1]];
+  [[41.068471,-8.572648],[41.071038,-8.570172],[[41.07122,-8.56922,0]],1],
+  // (Daniel, 21 dez) feira de quarta: 9023 e 9043 sentido Carvalhos, da União vng:722 vão à rotunda da N1 e voltam à Cruz de Carrais (Escola) vng:1550
+  [[41.071038,-8.570172],[41.068471,-8.572648],[[41.067763,-8.575375]],1]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W,O1]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B)){if(!(o.length>1&&o[o.length-2].via&&eq(o[o.length-2],W[0])))o.push(...W.map(V))/* a mesma volta não se faz duas vezes seguidas */}else if(!O1&&eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd42:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd42:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[01]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd43:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd43:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-2]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
@@ -3049,7 +3080,7 @@ setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;cons
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
-  D=j;DU=j;sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
