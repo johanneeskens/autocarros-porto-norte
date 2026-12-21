@@ -2789,6 +2789,8 @@ const CORR=[
   {d:20,e:0,o:1,p:[[41.166013,-8.570308],[41.165974,-8.570496],[41.165919,-8.570725],[41.165859,-8.570819],[41.165789,-8.570897],[41.165681,-8.570945],[41.16487,-8.571254],[41.164779,-8.571292],[41.164351,-8.571461],[41.163979,-8.571718],[41.163735,-8.571899],[41.163588,-8.572005],[41.163561,-8.572037],[41.163535,-8.572083],[41.163395,-8.572369]]},
   // (Daniel, 21 dez) 901/906 (e 904, 905): Av. dos Aliados (AAL11) a descer pelo lado poente, Pr. da Liberdade e S. Bento (SBNT4), sem a volta pela Pr. Filipa de Lencastre, Fábrica e Clérigos; só neste sentido
   {d:20,e:0,o:1,p:[[41.148155,-8.611358],[41.147905,-8.611307],[41.147703,-8.611436],[41.147379,-8.6115],[41.146854,-8.611554],[41.14641,-8.611597],[41.146087,-8.611618],[41.146054,-8.611221],[41.146022,-8.610899],[41.145764,-8.610916],[41.145521,-8.610964],[41.145393,-8.611004]]},
+  // (Daniel, 21 dez) 902 sentido Lavadores: Machado dos Santos → Rua do Major Pala → Major Pála (MJP2) → Av. Padre Alves Correia → Tv. Fonte Lodosa, sem a volta pelas ruas de cima; só neste sentido
+  {d:20,e:0,o:1,p:[[41.130395,-8.630094],[41.130391,-8.630683],[41.130391,-8.631209],[41.13064,-8.63113],[41.131602,-8.630966],[41.131655,-8.630955],[41.131679,-8.631149],[41.131746,-8.631768],[41.131792,-8.632295],[41.131828,-8.632912],[41.1318,-8.632996]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2848,9 +2850,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd33:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd33:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-2]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd34:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd34:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-3]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
