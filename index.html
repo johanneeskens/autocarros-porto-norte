@@ -1556,6 +1556,7 @@ const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
   [/^(ALTO DA )?AREOSA$/,/^MARQUES$/]/* Costa Cabral */,
   [/^AREOSA$/,/^AREOSA \(MERCADO\)$/,1,.6],[/^AREOSA \(MERCADO\)$/,/^AREOSA \(FEIRA\)$/,1]/* R. D. Afonso Henriques: da Circunvalação à Areosa (Feira) */,
   [/^S\. ?ROQUE$/,/^S\. ?ROQUE ?(\(GAMA BARROS\)|G\. ?BARROS)$/]/* R. S. Roque da Lameira */,
+  [/^S\. ?ROQUE ?(\(GAMA BARROS\)|G\. ?BARROS)$/,/^ILHEU$/,1,.25]/* faixa BUS estendida no cruzamento (Daniel, 21 dez) */,
   [/^LAPA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTA|S\.?TA\.?) MARIA$/]/* Lapa */];
 const busN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
 function busLegs(h,R){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>0);
@@ -2782,6 +2783,12 @@ const CORR=[
   {d:20,e:0,p:[[41.16841,-8.61234],[41.16851,-8.61239],[41.16872,-8.61247],[41.16961,-8.61284],[41.16991,-8.61292],[41.1701,-8.61295],[41.17037,-8.61293],[41.17074,-8.61288],[41.17102,-8.61285],[41.1713,-8.61281],[41.17175,-8.61275],[41.17193,-8.61272],[41.17226,-8.61268],[41.17244,-8.6127],[41.17263,-8.61278],[41.17277,-8.61283],[41.17284,-8.61286],[41.17362,-8.61312],[41.17372,-8.61316],[41.17381,-8.61319],[41.17391,-8.61323],[41.17403,-8.61328],[41.17414,-8.61335]]},
   // (Daniel, 21 dez) 9004, 9018, 9511 e 2046 sentido Casa da Música: Gonçalo Sampaio → Bom Sucesso → faixa BUS do Largo de Ferreira Lapa → Rotunda da Boavista → Av. de França, sem a volta ao quarteirão nem Júlio Dinis
   {d:20,e:0,p:[[41.154133,-8.631643],[41.15433,-8.631366],[41.154567,-8.631054],[41.154678,-8.630913],[41.154714,-8.630873],[41.154809,-8.630739],[41.155167,-8.630294],[41.155351,-8.630082],[41.155455,-8.629998],[41.155526,-8.62989],[41.155555,-8.629782],[41.155549,-8.62966],[41.155484,-8.629508],[41.155356,-8.629315],[41.155275,-8.629195],[41.155137,-8.62898],[41.155116,-8.628907],[41.155151,-8.628791],[41.155431,-8.628453],[41.15548,-8.628421],[41.155648,-8.628388],[41.1559,-8.62826],[41.156019,-8.628333],[41.156623,-8.62875],[41.156921,-8.628462],[41.157079,-8.62857],[41.157148,-8.628419],[41.157235,-8.628286],[41.157338,-8.628175],[41.157454,-8.628089],[41.157579,-8.628031],[41.157726,-8.627988],[41.157813,-8.627965],[41.157886,-8.627944],[41.157964,-8.627931],[41.158043,-8.627928],[41.158112,-8.627935],[41.1582,-8.627955],[41.158276,-8.627984],[41.158306,-8.627998],[41.1584,-8.628057],[41.158508,-8.628133],[41.158603,-8.628235],[41.158687,-8.628354],[41.158758,-8.628487],[41.158814,-8.628632],[41.158855,-8.628785],[41.158895,-8.628845],[41.158928,-8.628861],[41.15904,-8.628841],[41.159479,-8.628702]]},
+  // (Daniel, 21 dez) 803 a chegar ao Bom Sucesso: depois da curva junto à Livraria desce o Largo de Ferreira Lapa e entra na placa das paragens (BBS6) pela entrada da direita; só neste sentido (o:1)
+  {d:20,e:0,o:1,p:[[41.157812,-8.63034],[41.157766,-8.630344],[41.157614,-8.630314],[41.157469,-8.630245],[41.157337,-8.630138],[41.157285,-8.630079],[41.157237,-8.630015],[41.157217,-8.629984],[41.157153,-8.6299],[41.157097,-8.629806],[41.157051,-8.629703],[41.157015,-8.629593],[41.156994,-8.629497],[41.156979,-8.629398],[41.156802,-8.629443],[41.15677,-8.629451],[41.15656,-8.629505],[41.15649,-8.629527],[41.15615,-8.629626],[41.155997,-8.629671],[41.155854,-8.629685],[41.155759,-8.629692],[41.155696,-8.629684],[41.15566,-8.629664],[41.155622,-8.62964],[41.15556,-8.629582],[41.155484,-8.629508],[41.155356,-8.629315],[41.155275,-8.629195],[41.155137,-8.62898],[41.155116,-8.628907],[41.155151,-8.628791],[41.155431,-8.628453],[41.15548,-8.628421],[41.155537,-8.628435],[41.156089,-8.628776],[41.156117,-8.628769],[41.156201,-8.628747],[41.156318,-8.628716],[41.156347,-8.628742],[41.156412,-8.628797],[41.15645,-8.628879],[41.156467,-8.628974],[41.156504,-8.628967],[41.156617,-8.628944],[41.156644,-8.628904],[41.156653,-8.628854],[41.156653,-8.628795],[41.156623,-8.62875],[41.156377,-8.62858],[41.156288,-8.628518],[41.156128,-8.628564]]},
+  // (Daniel, 21 dez) S. Roque G. Barros → Ilhéu: faixa BUS estendida no cruzamento, vira logo para a Rua de S. Roque da Lameira (sem a volta pela Circunvalação/Rua de Ourique); só neste sentido
+  {d:20,e:0,o:1,p:[[41.166013,-8.570308],[41.165974,-8.570496],[41.165919,-8.570725],[41.165859,-8.570819],[41.165789,-8.570897],[41.165681,-8.570945],[41.16487,-8.571254],[41.164779,-8.571292],[41.164351,-8.571461],[41.163979,-8.571718],[41.163735,-8.571899],[41.163588,-8.572005],[41.163561,-8.572037],[41.163535,-8.572083],[41.163395,-8.572369]]},
+  // (Daniel, 21 dez) 901/906 (e 904, 905): Av. dos Aliados (AAL11) a descer pelo lado poente, Pr. da Liberdade e S. Bento (SBNT4), sem a volta pela Pr. Filipa de Lencastre, Fábrica e Clérigos; só neste sentido
+  {d:20,e:0,o:1,p:[[41.148155,-8.611358],[41.147905,-8.611307],[41.147703,-8.611436],[41.147379,-8.6115],[41.146854,-8.611554],[41.14641,-8.611597],[41.146087,-8.611618],[41.146054,-8.611221],[41.146022,-8.610899],[41.145764,-8.610916],[41.145521,-8.610964],[41.145393,-8.611004]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2789,6 +2796,7 @@ function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
     const t=Math.max(0,Math.min(1,(wx*vx+wy*vy)/(L*L))),d=Math.hypot(wx-t*vx,wy-t*vy);if(!best||d<best.d)best={d,s:acc+t*L,i,t};acc+=L}if(best)best.T=acc;return best}
 // paragem a ≤45 m do eixo (ou E.d m, num eixo {p:[...],d}): segue o eixo. Paragem até 250 m para lá de uma ponta: vai pelo OSRM até essa ponta (pre/post) e depois pelo eixo.
 function corrPath(p,q){for(const E of CORR){const C=E.p||E,R=E.d||45,a=corrProj(C,p),b=corrProj(C,q);if(!a||!b)continue;const T=a.T;
+    if(E.o&&a.s>b.s)continue;
     const nr=x=>x.d<=R,ne=x=>x.d<=(E.e??250)&&(x.s<=.5||x.s>=T-.5);if(!(nr(a)||ne(a))||!(nr(b)||ne(b))||!(nr(a)||nr(b))||Math.abs(a.s-b.s)<150)continue;
     const mid=[];if(a.s<b.s){for(let i=a.i+1;i<=b.i;i++)mid.push(C[i])}else{for(let i=a.i;i>b.i;i--)mid.push(C[i])}
     const end=x=>x.s<=.5?C[0]:C[C.length-1];return {pre:nr(a)?null:end(a),mid:nr(b)?mid:mid.filter(v=>v!==end(b)),post:nr(b)?null:end(b)}}return null}
@@ -2832,15 +2840,17 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   // (Daniel, 21 dez) 604: serve as duas paragens Padrão Moreira (PDM3 a subir, PDM4 a descer) e dá a volta na rotunda mais acima (R. Conselheiro Luís Magalhães), sem inverter a marcha
   [[41.24684,-8.648789],[41.246666,-8.648859],[[41.24965,-8.64995]]],
   // (Daniel, 21 dez) 803 (como a 508/402): do Bom Sucesso (BBS6) vira à direita para a Rotunda da Boavista pela faixa BUS do Largo de Ferreira Lapa (ponto no fim desse eixo do CORR)
-  [[41.156128,-8.628564],[41.15978,-8.6286],[[41.1582,-8.627955]]]];
+  [[41.156128,-8.628564],[41.15978,-8.6286],[[41.1582,-8.627955]]],
+  // (Daniel, 21 dez) 805 sentido Marquês: inverte a marcha na passagem entre as duas faixas da Circunvalação a poente das Enxurreiras (ENX1), antes da paragem
+  [[41.181417,-8.585056],[41.17957,-8.58809],[[41.179742,-8.589196]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W.map(V));else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd32:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd32:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-1]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd33:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd33:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-2]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
