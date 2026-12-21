@@ -928,9 +928,12 @@ const TMF=(p,x)=>p.tm==='fim'?x.replace(/Partiu/g,'Chegou').replace(/Na paragem/
 let TMHIDE={ini:false,fim:false};try{const o=JSON.parse(localStorage.getItem('tm-hide')||'{}');TMHIDE.ini=!!o.ini;TMHIDE.fim=!!o.fim}catch(e){}
 const tmHideSave=()=>{try{localStorage.setItem('tm-hide',JSON.stringify(TMHIDE))}catch(e){}};
 const nextPass=passX(nextPass0);
+// (Daniel, 21 dez) os vadios entram nas próximas passagens de todas as paragens por onde passam (não nos postaletes, só no «VADIO · Desembarque» das recolhas)
+function vadX(s){if(!D||!D.lotes)return [];if(!D._vdx){const M=new Map();for(const k in D.lotes)for(const l of D.lotes[k]){if(!/^VADIO/.test(l.l))continue;for(const t in l.h)for(const h of (l.h[t]||[])){const dst=String(h.d).split(' - ').pop();for(const c of new Set(h.k||[])){if(!M.has(c))M.set(c,new Map());M.get(c).set(l.l+'|'+dst,[l.l,dst])}}}Object.defineProperty(D,'_vdx',{value:M,enumerable:false})}
+  const m=D._vdx.get(s.c);if(!m)return [];const own=new Set(s.l.map(x=>x[0]));return [...m.values()].filter(([ln])=>!own.has(ln))}
 function nextPass0(s,max){
   const n=nowMin(),out=[],seen=new Set(),past=[],tmN={ini:0,fim:0};
-  s.l.forEach(([ln,dst,fd],j)=>{
+  [...s.l,...vadX(s)].forEach(([ln,dst,fd],j)=>{
     const k=LOTOF[ln];if(!k)return;const r=stopDeps(s,ln,dst,liveTypeOf(ln),true);if(!r)return;
     const co=MAD(k,ln)?0:180,kk=v=>((v-co)%1440+1440)%1440;
     const nf=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60})();
