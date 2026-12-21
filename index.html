@@ -1810,13 +1810,15 @@ function gsNext(s,ds){let L=[];try{L=withDS(ds,()=>nextPass(s,10).filter(p=>!p.s
     return `<li><span class="gsl" style="background:${p.bg};color:${p.fg}">${esc(p.ln)}</span> <span class="gnd">${esc(p.show)}</span><span class="gnt">${tt}</span><br><small>${stt}</small></li>`}).join('')}</ol>`}
 function gStopsDraw(force){if(!GMAP)return;const z=GMAP.getZoom(),S=gNet(),B=GMAP.getBounds();
   const key=z<GSZ?'off':[z,B.toBBoxString(),[...S].sort().join(','),gSetsKey()].join('|');if(!force&&key===GSKEY)return;GSKEY=key;
-  if(!GSTL){if(!GMAP.getPane('gstops')){const p=GMAP.createPane('gstops');p.style.zIndex=390}GSTL=L.layerGroup().addTo(GMAP)}
+  if(!GSTL){if(!GMAP.getPane('gstops')){const p=GMAP.createPane('gstops');p.style.zIndex=390}GSTL=L.layerGroup().addTo(GMAP);
+    // (Daniel, 21 dez) quando há linhas desenhadas no mapa (percurso de um autocarro, desvios…), a camada dessas linhas fica por cima das paragens e o toque não lhes chegava: o toque no mapa procura a paragem mais perto (até 14 px à volta)
+    GMAP.on('click',e=>{if(!GSTL)return;const c=e.containerPoint;let best=null,bd=1e9;GSTL.eachLayer(m=>{if(!m._gso)return;const d=GMAP.latLngToContainerPoint(m.getLatLng()).distanceTo(c);if(d<bd){bd=d;best=m}});if(best&&bd<=best.getRadius()+14)best._gso()})}
   GSTL.clearLayers();if(z<GSZ)return;const P=B.pad(.1),s0=Math.floor(P.getSouth()*50),n0=Math.floor(P.getNorth()*50),w0=Math.floor(P.getWest()*50),e0=Math.floor(P.getEast()*50);
   const r=z>=16?5:z>=15?4:z>=14?3:2.5;let n=0;
   for(const [op,ds] of gSetsOp()){if(!S.has(op))continue;const I=gsIdx(ds);let col=(NETS[op]||[])[1]||'#4777ff';if(/^#f{3,6}$/i.test(col))col='#5f6368';
     for(let a=s0;a<=n0;a++)for(let b=w0;b<=e0;b++){const A=I.get(a+':'+b);if(!A)continue;for(const s of A){if(!P.contains(s.g))continue;
       const m=L.circleMarker(s.g,{pane:'gstops',renderer:GSRN||(GSRN=L.canvas({pane:'gstops',tolerance:12}))/* (Daniel, 20 dez) no telemóvel o dedo acerta na paragem até 12 px à volta */,radius:r,color:'#fff',weight:1.5,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
-      m.on('click',()=>{if(!m.getPopup())m.bindPopup('',{autoPan:false,maxWidth:300});m.setPopupContent(gsPop(s,ds,op));m.openPopup();clearInterval(GSPT);GSPT=setInterval(()=>{if(!m.isPopupOpen()){clearInterval(GSPT);return}m.setPopupContent(gsPop(s,ds,op))},20000)});
+      m._gso=()=>{if(!m.getPopup())m.bindPopup('',{autoPan:false,maxWidth:300});m.setPopupContent(gsPop(s,ds,op));m.openPopup();clearInterval(GSPT);GSPT=setInterval(()=>{if(!m.isPopupOpen()){clearInterval(GSPT);return}m.setPopupContent(gsPop(s,ds,op))},20000)};m.on('click',m._gso);
       if(z>=16)m.bindTooltip(esc(TC(s.n)),{direction:'top'});GSTL.addLayer(m);if(++n>=4000)return}}}}
 function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.remove('fr');$('frv').hidden=true;document.body.classList.remove('cc');$('ccv').hidden=true;document.body.classList.remove('av');$('avv').hidden=true;document.body.classList.add('mapa');renderLots();
   const v=$('mapv');v.hidden=false;
@@ -1825,7 +1827,7 @@ function openMapa(){if(D===DA)return;if(GH)sigLoad();document.body.classList.rem
   if(OP!=='unir'&&NETDATA.has(OP))gNet().add(OP); // aberto a partir de uma rede: essa rede aparece (sem mudar a escolha guardada)
   v.innerHTML=`<div class="gnet" id="gnet"></div><div class="gbar"><b id="gcnt">A calcular…</b><small>Autocarros simulados a partir dos horários de hoje (não é GPS). Toca num autocarro para ver o percurso da linha. Aproxima o mapa para veres as paragens.</small></div><div id="gmap"></div>`;
   gNetBar();$('gnet').onclick=e=>{const b=e.target.closest('[data-gnet]');if(b)gNetToggle(b.dataset.gnet)};
-  Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;
+  Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;if(matchMedia('(hover: none)').matches&&m.dragging&&m.dragging._draggable)m.dragging._draggable.options.clickTolerance=10; /* (Daniel, 21 dez) no telemóvel o dedo mexe-se uns píxeis ao tocar: até 10 px ainda conta como toque (paragens e autocarros) e não como arrastar o mapa */
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
     addLocate(m,()=>gClear(true));m.setView([41.18,-8.6],11);if(D!==DU){const g=(D.stops||[]).filter(s=>s.g).map(s=>s.g);if(g.length)m.fitBounds(g,{padding:[20,20]})}m.on('click',()=>gClear());m.on('zoomend',()=>declutter(m,[...GMK.values(),...FRMK.values()]));m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
