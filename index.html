@@ -1532,6 +1532,34 @@ function hotLegs(h,R,rt){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[])
     for(let q2=q1+1;q2<R.length&&q2-q1<=8;q2++){if(!T(fa?B:A,q2))continue;
       let W=0;for(let q=q1+1;q<=q2;q++)W+=rt&&rt[q]?rt[q][1]:1;for(let q=q1+1;q<=q2;q++){const f=(rt&&rt[q]?rt[q][1]:1)/W;(o[q]=o[q]||[]).push([lo*f,hi*f,op])}q1=q2-1;break}}
   return o}
+/* (Daniel, 21 dez) faixas BUS: entre estas paragens o autocarro não apanha trânsito (nem TomTom nem estimativa por zona); nomes sem acentos, em maiúsculas.
+   Terceiro valor 1 = só no sentido A > B; sem ele, nos dois sentidos. Os pontos crónicos (HOT) continuam a contar. */
+const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
+  [/^CAMPO 24 (DE )?AGOSTO$/,/^BARROS LIMA$/,1]/* Fernao Magalhaes */,
+  [/^R(UA|\.) ?CONTUMIL$/,/^ROT(UNDA|\.) DA AREOSA$/,1]/* Fernao Magalhaes */,
+  [/^ROT(UNDA|\.) DA AREOSA$/,/^R(UA|\.) ?CONTUMIL$/,1]/* Fernao Magalhaes */,
+  [/^S\. ?CRISPIM$/,/^CAMPO 24 (DE )?AGOSTO$/,1]/* Fernao Magalhaes */,
+  [/^PARQUE REPUBLICA$/,/^BIBLIOTECA DE GAIA$/]/* Av. Republica */,
+  [/^PR(ACA|\.) DA GALIZA$/,/^JUNTA (DE )?MASSARELOS$/,1]/* Campo Alegre */,
+  [/^GOLGOTA$/,/^UNIV(ERSIDADE|\.) CATOLICA$/,1]/* Campo Alegre */,
+  [/^PAULO DA GAMA$/,/^GOLGOTA$/,1]/* Campo Alegre */,
+  [/^JUNTA (DE )?MASSARELOS$/,/^PR(ACA|\.) DA GALIZA$/,1]/* Campo Alegre */,
+  [/^CARMO$/,/^(BOAVISTA ?(\(|- ?)B(OM|\.) ?SUCESSO\)?|BOM SUCESSO)$/,1]/* Baixa */,
+  [/^PR(ACA|\.) DA GALIZA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTO|STO?\.) +ANTONIO$/,1]/* Baixa */,
+  [/^GRACIOSA$/,/^SIDONIO PAIS$/]/* Av. Franca */,
+  [/^PISCINA CONSTIT(UICAO|\.)$/,/^(BOAVISTA-CASA DA MUSICA|CASA DA MUSICA \(METRO\)|BOAVISTA \(CASA DA MUSICA\))$/]/* Constituicao */,
+  [/^MOREIRA (DE )?SA$/,/^(BOAVISTA-CASA DA MUSICA|BOAVISTA \(CASA DA MUSICA\))$/]/* 5 de Outubro */,
+  [/^SERPA PINTO$/,/^MARQUES$/]/* Damiao de Gois */,
+  [/^ESC\. AURELIA (DE )?SOUSA$/,/^MARQUES$/]/* Constituicao */,
+  [/^PRADO (DO )?REPOUSO$/,/^S\. ?LAZARO$/]/* Rodrigues de Freitas */,
+  [/^(SANTA|S\.TA) CATARINA$/,/^LARGO DO PADRAO$/]/* Passos Manuel */,
+  [/^(ALTO DA )?AREOSA$/,/^MARQUES$/]/* Costa Cabral */,
+  [/^LAPA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTA|S\.?TA\.?) MARIA$/]/* Lapa */];
+const busN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+function busLegs(h,R){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>false);
+  for(const [A,B,d] of BUSL)for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
+    for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=true;q1=q2-1;break}}
+  return o}
 function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1600,7 +1628,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
-  if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;
+  if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R)}const BL=c._bl;
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
@@ -1611,7 +1639,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel) causas do atraso, para o centro de comando
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
-    const dens=SG[q][0],rr=SG[q][1];const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2]),0):0;
+    const dens=SG[q][0],rr=BL[q]?1/* faixa BUS */:SG[q][1];const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2]),0):0;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
@@ -2704,6 +2732,8 @@ const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 // (Daniel, 13 dez) avenidas com corredor bus: o OSRM (carros) manda os autocarros às voltas pelas ruas ao lado; entre duas paragens
 // seguidas encostadas à avenida (≤45 m) o traçado segue a direito pelo eixo da avenida. Vale para todas as redes.
 const CORR=[
+  // (Daniel, 21 dez) Rua de Costa Cabral, Areosa → Marquês: faixa BUS, o autocarro segue sempre a direito (o OSRM dava voltas aos quarteirões); traçado da rua, paragem a paragem
+  [[41.180603,-8.583466],[41.179976,-8.583678],[41.178886,-8.584072],[41.178751,-8.584131],[41.178634,-8.5842],[41.178459,-8.584318],[41.178282,-8.584457],[41.177712,-8.584843],[41.177377,-8.58505],[41.177021,-8.585264],[41.176908,-8.585331],[41.176808,-8.585385],[41.176317,-8.585612],[41.176213,-8.585671],[41.175936,-8.585837],[41.17577,-8.585935],[41.175084,-8.586331],[41.174962,-8.58639],[41.174823,-8.586445],[41.174472,-8.586558],[41.174296,-8.586615],[41.17386,-8.5868],[41.173485,-8.586986],[41.172963,-8.587258],[41.172295,-8.587661],[41.172143,-8.587761],[41.171867,-8.587936],[41.17133,-8.588278],[41.171233,-8.588344],[41.171096,-8.588432],[41.170755,-8.58865],[41.170059,-8.589084],[41.169899,-8.589203],[41.169809,-8.589302],[41.169658,-8.589469],[41.169559,-8.589591],[41.16912,-8.590282],[41.168942,-8.590578],[41.168867,-8.590704],[41.168404,-8.591477],[41.168217,-8.591818],[41.16811,-8.592015],[41.168021,-8.592182],[41.167474,-8.593235],[41.167377,-8.593422],[41.167185,-8.593817],[41.167108,-8.594021],[41.16703,-8.594246],[41.166797,-8.595054],[41.166157,-8.597198],[41.166083,-8.597445],[41.166003,-8.59773],[41.165913,-8.598013],[41.165804,-8.598297],[41.165733,-8.598446],[41.165623,-8.598572],[41.165431,-8.59866],[41.16532,-8.598707],[41.165178,-8.598764],[41.164528,-8.599025],[41.164398,-8.599079],[41.163386,-8.599501],[41.163262,-8.599548],[41.162076,-8.600023],[41.1616,-8.600214],[41.161469,-8.600267],[41.161365,-8.60031],[41.161436,-8.600871],[41.16153,-8.601634],[41.161685,-8.602835],[41.161725,-8.603151]],
   // Av. Fernão de Magalhães, Campo 24 de Agosto → Monte Aventino → Antas (L. Cidadão)
   [[41.1486,-8.5987],[41.1516,-8.5975],[41.1546,-8.5957],[41.1577,-8.5938],[41.1606,-8.5921],[41.1632,-8.5903],[41.1652,-8.5890]],
   // (Daniel, 16 dez) Rua 25 de Abril em Serzedo, Tv. Corvo → 25 de Abril → Agrela: no OSM está de sentido único e o OSRM dava a volta (9513 sentido Espinho)
@@ -2793,9 +2823,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593]];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd25:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd25:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-4]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd26:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd26:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-5]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
