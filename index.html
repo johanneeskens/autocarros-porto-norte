@@ -1944,7 +1944,7 @@ const motDN=iso=>Math.round((Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.sli
 function motFer(i){if(!MOTV){MOTV=new Map();for(const [k,v] of Object.entries((MOT&&MOT.v)||{}))MOTV.set(+k,v)}return MOTV.get(i)||[]}
 function motHol(i,dn){for(const [a,n] of motFer(i))if(dn>=a&&dn<a+n)return true;return false}
 function motPlan(iso){let P=MPC.get(iso);if(P)return P;if(!MOT||!MOT.e||!iso)return null;const d=new Date(iso+'T12:00:00'),dow=(d.getDay()+6)%7,w=motWeek(iso),dn=motDN(iso);
-  const ty={};const T=lo=>ty[lo]||(ty[lo]=motTipo(frPer(d,lo)));P={c:{},s:{},x:{}};
+  const ty={};const T=lo=>ty[lo]||(ty[lo]=motTipo(frPer(d,lo)));P={c:{},s:{},x:{}};const GR=[],ND=[];
   MOT.e.g.forEach((g,gi)=>{const n=g.d.length;if(!n)return;const mc=motCol(T(g.lo),dow),free=[],vac=[];
     const SB=x=>x!=='balnear'&&x!=='sabado'&&x!=='domingo';const lw=x=>String(x||'').split('');
     const actW=s=>{for(const lo of lw(s[2])){const t=T(lo);if(SB(t)&&motCol(t,dow)===mc&&s[0])return s[0]}for(const lo of lw(s[3])){if(T(lo)==='balnear'&&motCol('balnear',dow)===mc&&s[1])return s[1]}return null};
@@ -1953,9 +1953,13 @@ function motPlan(iso){let P=MPC.get(iso);if(P)return P;if(!MOT||!MOT.e||!iso)ret
     const ex=new Set();g.W.forEach(s=>{if(s[0]&&lw(s[2]).some(lo=>{const t=T(lo);return SB(t)&&motCol(t,dow)!==mc}))ex.add(s[0]);if(s[1]&&lw(s[3]).some(lo=>T(lo)==='balnear'&&motCol('balnear',dow)!==mc))ex.add(s[1])});
     [[g.S,'sabado',5],[g.D,'domingo',6]].forEach(([Ls,tt,cc])=>{if(cc!==mc)Ls.forEach(s=>{if(lw(s[1]).some(lo=>T(lo)===tt))ex.add(s[0])})});
     const exl=[...ex].filter(c=>P.c[c]==null&&!vac.includes(c));
-    const nx=()=>{if(free.length)return free.shift();const i=fol.shift();return i};/* sem reservas livres: chama quem está de folga */
-    for(const c of vac.concat(exl)){const i=nx();if(i==null)break;P.c[c]=i;P.s[i]=['S',c]}
-    for(const [c,gg] of Object.entries((MOT.e.x||{})[iso]||{})){if(gg!==gi)continue;const i=nx();if(i==null)break;P.x[c]=i;P.s[i]=['S',c]}});
+    const m0=MOT.m[g.d[0]]||[],op=String(m0[10]||'').split('-')[0];GR.push({op,rc:m0[6],free,fol});
+    const nx=()=>free.length?free.shift():null;
+    for(const c of vac.concat(exl)){const i=nx();if(i==null){ND.push([c,0,GR.length-1]);continue}P.c[c]=i;P.s[i]=['S',c]}
+    for(const [c,gg] of Object.entries((MOT.e.x||{})[iso]||{})){if(gg!==gi)continue;const i=nx();if(i==null){ND.push([c,1,GR.length-1]);continue}P.x[c]=i;P.s[i]=['S',c]}});
+  /* (Daniel, 21 dez: todos folgam 2 vezes por semana) sem reservas livres no grupo: vem um reserva da mesma operadora, primeiro da mesma recolha; só em último caso quem está de folga */
+  for(const [c,isx,k] of ND){const a=GR[k];let b=GR.find(h=>h!==a&&h.op===a.op&&h.rc===a.rc&&h.free.length)||GR.find(h=>h!==a&&h.op===a.op&&h.free.length);
+    const i=b?b.free.shift():a.fol.shift();if(i==null)continue;(isx?P.x:P.c)[c]=i;P.s[i]=['S',c]}
   MPC.set(iso,P);if(MPC.size>60)MPC.delete(MPC.keys().next().value);return P}
 const motEst=(i,iso)=>{const P=motPlan(iso);return P&&P.s[i]||null};
 function motIdx(ch,t){if(!MOT||!ch)return null;const [t0,xk]=String(t||'escolar').split('#')[0].split('@');const C=MOT.c;
