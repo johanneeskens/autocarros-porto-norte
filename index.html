@@ -446,6 +446,45 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
 .cut{color:#e2261c;font-size:12px;font-weight:600;white-space:nowrap}.tlg{background:rgba(255,255,255,.92);color:#15171a;padding:6px 8px;border-radius:8px;font:500 12px "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.tlg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.trip .sub2{font-size:13px;color:var(--mute);margin:8px 0 0}
 
 .locb a{display:grid!important;place-items:center;color:#333}.locb a.on{color:#1a73e8}.locb a.busy svg{animation:locp 1s ease-in-out infinite}@keyframes locp{50%{opacity:.3}}.locdot i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4)}.cht tr.nowr td{background:#e6f4ea;font-weight:600}#fotov details.ppast summary{cursor:pointer;margin:.4em 0;color:#5f6368}
+/* (Daniel, 21 dez) planeador de viagens «De / Para» */
+.pjbar{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.pjpill{display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:999px;background:var(--soft);border:0;cursor:pointer;color:var(--mute);font:500 17px Barlow,sans-serif;white-space:nowrap}
+.pjpill svg{flex:none;color:var(--ink)}.pjpill:hover{filter:brightness(.97)}
+.pjq input[type=search]{all:unset;width:min(150px,32vw);font:500 17px Barlow,sans-serif;color:var(--ink)}.pjq input::placeholder{color:var(--mute)}
+.pjou{color:var(--mute);font-size:15px}
+@media (max-width:560px){.pjbar{width:100%}.pjpill{flex:1;padding:0 12px;gap:8px;font-size:16px}.pjq input[type=search]{width:100%}}
+body.pjon{overflow:hidden}
+.pjov{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:4vh 12px;overflow-y:auto}
+.pjov[hidden]{display:none}
+.pjbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(620px,100%);padding:16px 16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.pjh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pjh h2{margin:0;font:700 26px "Barlow Condensed",sans-serif}
+.pjh button{all:unset;cursor:pointer;font-size:22px;padding:4px 10px;color:var(--mute)}
+.pjf{display:grid;grid-template-columns:1fr auto;gap:8px 8px;align-items:center}
+.pjin{position:relative;grid-column:1}.pjin input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px 0 34px;font-size:16px}
+.pjdot{position:absolute;left:13px;top:17px;width:12px;height:12px;border-radius:50%;border:3px solid #1a73e8;background:var(--bg)}.pjdot.b{border-color:#d93025;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+#pjsw{all:unset;grid-column:2;grid-row:1/3;cursor:pointer;font-size:22px;padding:6px 10px;border-radius:50%;color:var(--mute)}#pjsw:hover{background:var(--soft)}
+.pjsug{position:absolute;left:0;right:0;top:48px;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow-y:auto}
+.pjsug button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.pjsug button:hover{background:var(--soft)}.pjsug small{color:var(--mute)}
+.pjt{grid-column:1/3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pjt label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.pjt input{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
+.pjgo{margin-left:auto;height:42px;padding:0 20px;border-radius:999px;border:0;background:#1a73e8;color:#fff;font-weight:600;cursor:pointer}
+.pjr{margin-top:14px;display:grid;gap:10px}.pjmsg{color:var(--mute);margin:6px 2px}.pjnote{color:var(--mute);font-size:13px;margin:4px 2px 0}
+.pjc{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pjc[open]{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.pjc summary{cursor:pointer;list-style:none;display:grid;gap:6px}.pjc summary::-webkit-details-marker{display:none}
+.pjtop{display:flex;justify-content:space-between;gap:10px;font:700 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.pjtop span{font-weight:600;color:var(--mute)}
+.pjc summary small{color:var(--mute)}
+.pjchips{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pjln{display:inline-block;min-width:40px;text-align:center;padding:1px 7px;border-radius:6px;font:700 17px "Barlow Condensed",sans-serif;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pjwk{font-size:14px;color:var(--mute)}.pjar{color:var(--mute);margin:0 1px}
+.pjtl{list-style:none;margin:12px 0 2px;padding:0}
+.pjtl li{display:grid;grid-template-columns:52px 1fr;gap:10px;position:relative;padding:0 0 12px}
+.pjtl li>div{border-left:4px solid var(--pc,transparent);padding-left:14px;display:flex;flex-direction:column;gap:3px;position:relative}
+.pjtl li.pjb>div:before{content:"";position:absolute;left:-9px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.pjtl li.pjw>div{border-left:4px dotted var(--mute);color:var(--mute);padding-bottom:2px}
+.pjtl li.pje{padding-bottom:16px}.pjtl li.pje>div{border-left-color:transparent}
+.pjtm{font:700 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.pjtl b small{font-weight:500;color:var(--mute)}.pjtl small{color:var(--mute)}
+.pjlnb{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px}.pjlnb:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -456,9 +495,13 @@ tr.est th.st,tr.est td{color:#8a8f98;font-style:italic;font-weight:400}
   </div>
   <div class="ctl">
     <label for="dt">Dia <input type="date" id="dt"></label>
-    <input type="search" id="q" placeholder="Procurar linha ou local" aria-label="Procurar linha ou local">
+    <div class="pjbar"><button type="button" id="pjopen" class="pjpill" title="Planear viagem: de onde para onde"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M15.8 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H8.2"/></svg><span>Para onde?</span></button><span class="pjou">ou</span><label class="pjpill pjq"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v3M16 18v3"/><circle cx="8.5" cy="14.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".6" fill="currentColor"/></svg><input type="search" id="q" placeholder="Nº da linha" aria-label="Procurar linha ou local"></label></div>
   </div>
 </header>
+<div class="pjov" id="pjov" hidden><div class="pjbox" role="dialog" aria-modal="true" aria-label="Planear viagem"><div class="pjh"><h2>Planear viagem</h2><button type="button" id="pjx" aria-label="Fechar">✕</button></div>
+<div class="pjf"><div class="pjin"><span class="pjdot"></span><input id="pjfrom" placeholder="De onde? (paragem ou local)" autocomplete="off" aria-label="De"><div class="pjsug" id="pjsf" hidden></div></div><button type="button" id="pjsw" title="Trocar origem e destino" aria-label="Trocar">⇅</button><div class="pjin"><span class="pjdot b"></span><input id="pjto" placeholder="Para onde? (paragem ou local)" autocomplete="off" aria-label="Para"><div class="pjsug" id="pjst" hidden></div></div>
+<div class="pjt"><label>Dia <input type="date" id="pjd"></label><label>Partir às <input type="time" id="pjh"></label><button type="button" id="pjgo" class="pjgo">Procurar</button></div></div>
+<div class="pjr" id="pjr"></div></div></div>
 <nav class="ops" id="ops" role="tablist" aria-label="Redes">
  <div class="og"><small>Área Metropolitana do Porto</small><div><button class="op" role="tab" data-op="stcp" aria-selected="false"><i style="background:#5eddc1"></i>STCP</button><button class="op" role="tab" data-op="unir" aria-selected="true"><i style="background:#4777ff"></i>Unir<small id="opn"></small></button></div></div>
  <div class="og"><small>Regionais</small><div><button class="op" role="tab" data-op="linhas" aria-selected="false"><i style="background:#00a609"></i>Linhas</button><button class="op" role="tab" data-op="ttm" aria-selected="false"><i style="background:#7e9e40"></i>Terras</button><button class="op" role="tab" data-op="ave" aria-selected="false"><i style="background:#ff0000"></i>Ave Mobilidade</button><button class="op" role="tab" data-op="mobiave" aria-selected="false"><i style="background:#163a4e"></i>Mobiave</button><button class="op" role="tab" data-op="cavado" aria-selected="false"><i style="background:#ffffff"></i>Cávado Mobilidade</button><button class="op" role="tab" data-op="circula" aria-selected="false"><i style="background:#0f59b8"></i>CIRCULA</button><button class="op" role="tab" data-op="move" aria-selected="false"><i style="background:#149deb"></i>Move</button><button class="op" role="tab" data-op="busway" aria-selected="false"><i style="background:#177bb4"></i>Busway</button><button class="op" role="tab" data-op="getbus" aria-selected="false"><i style="background:#fbe800"></i>Getbus</button></div></div>
@@ -2874,6 +2917,172 @@ async function atrToggle(){if(atrOn()){try{localStorage.setItem('avisos-atraso',
   else atrToast('Avisos de atraso ligados','Recebes uma notificação sempre que um autocarro de qualquer operadora passa os 20 min de atraso (com o site aberto, mesmo minimizado).');
   // na 1.ª vez não avisa dos que já estão atrasados há muito: só dos que passarem os 20 min a partir de agora
   atrBtn();await atrLoad();try{const S=atrSeen();for(const r of atrScan())S.o[r.id]=r.dd;S.save()}catch(e){}atrStart()}
+// ===== (Daniel, 21 dez) PLANEADOR DE VIAGENS «De / Para», como no Google Maps, só com os horários do site (Unir e STCP) =====
+// Connection Scan: todas as viagens do dia (tipo de dia de cada lote, avisos, férias e dias da semana já aplicados), transbordos a pé até 400 m, até 3 transbordos.
+const PJ={L:null,S:null,IX:null,FP:null,G:null,cache:new Map(),sel:{f:null,t:null},res:[],busy:false};
+const pjN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\b(sao|santo|sto)\b/g,'s').replace(/\b(senhora|sra)\b/g,'sr').replace(/\bnossa\b/g,'n');/* «São João» = «S. João» */
+const pjNm=s=>{s=String(s||'');return /[a-zà-ú]/.test(s)&&/[A-ZÀ-Ú]/.test(s)?s:TC(s)};
+const pjD=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const pjW=d=>Math.max(1,Math.ceil(d*1.3/75));/* a pé: 4,5 km/h, ruas 30 % mais compridas que a linha reta */
+const pjHM=v=>hm(((v%1440)+1440)%1440);
+const pjDur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+async function pjNets(){
+  if(PJ.S)return;
+  const L=[['unir',DU]];try{L.push(['stcp',await loadNet('stcp')])}catch(e){console.warn('planeador: STCP',e)}
+  const S=[],IX=new Map();
+  for(const [op,d] of L)(d.stops||[]).forEach(s=>{if(!s.c||s.c==='.'||s.rv)return;/* sem as paragens fictícias das recolhas (VADIO · Desembarque) */const id=op+'|'+s.c;if(IX.has(id))return;IX.set(id,S.length);const n=pjNm(s.n||s.c);S.push({op,c:s.c,n,m:s.m||'',g:s.g&&s.g[0]?s.g:null,nn:pjN(n)})});
+  const cell=new Map(),ck=(a,b)=>a+':'+b;
+  S.forEach((s,i)=>{if(!s.g)return;const k=ck(Math.floor(s.g[0]*250),Math.floor(s.g[1]*180));let a=cell.get(k);if(!a)cell.set(k,a=[]);a.push(i)});
+  const FP=S.map(()=>[]);
+  S.forEach((s,i)=>{if(!s.g)return;const a=Math.floor(s.g[0]*250),b=Math.floor(s.g[1]*180);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(const j of cell.get(ck(a+x,b+y))||[]){if(j===i)continue;const d=pjD(s.g,S[j].g);if(d<=400)FP[i].push([j,pjW(d)])}});
+  // locais para escolher: nome da paragem + concelho (as paragens com o mesmo nome no mesmo concelho juntam-se)
+  const G=new Map();S.forEach((s,i)=>{const k=s.nn+'|'+s.m;let g=G.get(k);if(!g)G.set(k,g={n:s.n,m:s.m,nn:s.nn,ix:[],ops:new Set()});g.ix.push(i);g.ops.add(s.op)});
+  PJ.L=L;PJ.S=S;PJ.IX=IX;PJ.FP=FP;PJ.G=[...G.values()];
+}
+// viagens de um dia de serviço (03:00 às 02:59; madrugada desde as 00:00), em ligações paragem → paragem
+function pjDay(iso){
+  if(PJ.cache.has(iso))return PJ.cache.get(iso);
+  const dep=[],arr=[],fr=[],to=[],tr=[],sq=[],T=[];
+  const s0=st.date,m0=st.manual;st.date=iso;st.manual=false;PASSX++;
+  try{for(const [op,d] of PJ.L)withDS(d,()=>{
+    const dd=parseDate(iso);dd.setHours(12,0,0,0);
+    for(const k of lotKeys())for(const l of D.lotes[k]){
+      if(/^VADIO/.test(l.l))continue;/* os vadios não são carreiras para passageiros no planeador */
+      let t;try{t=autoType(dd,k).t;if(!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar'}catch(e){continue}
+      const dirs=l.h[t]||[];const co=MAD(k,l.l)?0:180;
+      dirs.forEach((h,di)=>{if(!h||!h.k)return;const cs=h.c||[];
+        cs.forEach((c,ci)=>{if(!c||!c.t)return;const ti=T.length;let ps=-1,pt=null,pi=-1,n=0,last=-1e9;
+          for(let i=0;i<c.t.length;i++){let v=c.t[i];const code=h.k[i];if(v==null||!code)continue;const si=PJ.IX.get(op+'|'+code);if(si==null)continue;
+            v=v<co?v+1440:v;if(v<last)v+=1440;last=v;
+            if(ps>=0&&si!==ps){dep.push(pt);arr.push(v);fr.push(ps);to.push(si);tr.push(ti);sq.push(pi*1000+i);n++}
+            ps=si;pt=v;pi=i}
+          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,bg:op==='unir'?LC(k,l):(l.bg||'#5eddc1'),fg:op==='unir'?LT(k,l):(l.fg||'#15171a')})})})}
+  })}finally{PASSX--;st.date=s0;st.manual=m0}
+  const r={dep,arr,fr,to,tr,sq,T};PJ.cache.set(iso,r);return r;
+}
+function pjConns(iso){
+  const key='C'+iso;if(PJ.cache.has(key))return PJ.cache.get(key);
+  const a=pjDay(iso),y=new Date(iso+'T12:00');y.setDate(y.getDate()-1);const b=pjDay(localISO(y));
+  // as viagens da véspera depois da meia-noite também contam (dia de serviço até às 02:59)
+  const idx=[];for(let i=0;i<a.dep.length;i++)idx.push(i);const off=a.dep.length;for(let i=0;i<b.dep.length;i++)if(b.dep[i]>=1440)idx.push(off+i);
+  const n=idx.length,dep=new Int32Array(n),arr=new Int32Array(n),fr=new Int32Array(n),to=new Int32Array(n),tr=new Int32Array(n),sq=new Int32Array(n);
+  const tOff=a.T.length;
+  idx.forEach((x,j)=>{if(x<off){dep[j]=a.dep[x];arr[j]=a.arr[x];fr[j]=a.fr[x];to[j]=a.to[x];tr[j]=a.tr[x];sq[j]=a.sq[x]}else{const z=x-off;dep[j]=b.dep[z]-1440;arr[j]=b.arr[z]-1440;fr[j]=b.fr[z];to[j]=b.to[z];tr[j]=b.tr[z]+tOff;sq[j]=b.sq[z]}});
+  const o=Uint32Array.from({length:n},(_,i)=>i).sort((p,q)=>dep[p]-dep[q]||arr[p]-arr[q]);
+  const S=k=>{const z=new Int32Array(n);o.forEach((p,i)=>z[i]=k[p]);return z};
+  const r={dep:S(dep),arr:S(arr),fr:S(fr),to:S(to),tr:S(tr),sq:S(sq),T:a.T.concat(b.T),y:localISO(y)};PJ.cache.set(key,r);return r;
+}
+// pesquisa: src e dst são Map(paragem → minutos a pé); devolve as melhores viagens com 1, 2, 3 ou 4 autocarros
+function pjRun(C,src,dst,T0,K=4){
+  const NS=PJ.S.length,NT=C.T.length,INF=1e9,A=[],AV=[],P=[],WK=[],TB=[];
+  for(let k=0;k<=K;k++){A.push(new Int32Array(NS).fill(INF));AV.push(new Int32Array(NS).fill(INF));P.push(new Int32Array(NS).fill(-1));WK.push(new Int32Array(NS).fill(-1));TB.push(new Int32Array(NT).fill(-1))}
+  for(const [s,w] of src)if(T0+w<A[0][s])A[0][s]=T0+w;
+  const dl=[...dst],BK=new Int32Array(K+1).fill(INF);
+  // começa na 1.ª ligação que parte depois de T0 (procura binária)
+  let lo=0,hi=C.dep.length;while(lo<hi){const m=(lo+hi)>>1;if(C.dep[m]<T0)lo=m+1;else hi=m}
+  const END=T0+480;
+  for(let c=lo;c<C.dep.length;c++){
+    const d=C.dep[c];if(d>END||d>=BK[1])break;/* depois de haver ligação direta, nada que parta mais tarde a melhora */
+    const t=C.tr[c],f=C.fr[c],u=C.to[c],a=C.arr[c];
+    for(let k=1;k<=K;k++){
+      if(TB[k][t]<0){const r=A[k-1][f];if(r<INF&&r+(k>1&&WK[k-1][f]<0?1:0)<=d)TB[k][t]=c}
+      if(TB[k][t]>=0&&a<AV[k][u]){AV[k][u]=a;P[k][u]=c;
+        if(a<A[k][u]){A[k][u]=a;WK[k][u]=-1}
+        for(const [j,w] of PJ.FP[u])if(a+w<A[k][j]){A[k][j]=a+w;WK[k][j]=u}
+        for(const [s,w] of dl){const v=w?AV[k][s]+w:A[k][s];if(v<BK[k])BK[k]=v}}
+    }
+  }
+  const out=[];let prev=INF;
+  for(let k=1;k<=K;k++){let bs=-1,bv=INF;/* paragem do destino a pé: só a partir da paragem onde se sai do autocarro (nada de duas caminhadas seguidas) */for(const [s,w] of dl){const v=w?AV[k][s]:A[k][s];if(v<INF&&v+w<bv){bv=v+w;bs=s}}
+    if(bs<0||bv>=prev)continue;prev=bv;
+    // reconstruir para trás
+    const legs=[];let cur=bs,kk=k,ok=true;const wEnd=dst.get(bs)||0;if(wEnd)legs.push({w:wEnd,a:bs,b:null});
+    let first=!!wEnd;while(kk>0){const f=first?-1:WK[kk][cur];first=false;if(f>=0){legs.push({w:A[kk][cur]-AV[kk][f],a:f,b:cur});cur=f}
+      const c=P[kk][cur];if(c<0){ok=false;break}const b=TB[kk][C.tr[c]];legs.push({c,b,t:C.tr[c]});cur=C.fr[b];kk--}
+    if(!ok)continue;const w0=A[0][cur]-T0;if(w0>0)legs.push({w:w0,a:null,b:cur});legs.reverse();
+    const fb=legs.find(x=>x.c!=null);out.push({k,arr:bv,dep:C.dep[fb.b]-Math.max(0,w0),legs})}
+  return out;
+}
+function pjEnds(sel,txt){
+  // devolve Map(paragem → minutos a pé até ela)
+  const m=new Map();const add=(i,w)=>{if(!m.has(i)||m.get(i)>w)m.set(i,w)};
+  let base=[];
+  if(sel&&sel.geo){PJ.S.forEach((s,i)=>{if(s.g){const d=pjD(sel.geo,s.g);if(d<=800)add(i,pjW(d))}});return m}
+  if(sel&&sel.g)base=sel.g.ix;
+  else{const q=pjN(txt);if(!q)return m;const ex=PJ.G.filter(g=>g.nn===q);const gs=ex.length?ex:PJ.G.filter(g=>g.nn.includes(q));gs.slice(0,80).forEach(g=>base.push(...g.ix))}
+  base.forEach(i=>add(i,0));
+  for(const i of base)for(const [j,w] of PJ.FP[i])add(j,w);
+  return m;
+}
+function pjSug(q){
+  const n=pjN(q);if(!n)return [];
+  const sc=g=>g.nn===n?0:g.nn.startsWith(n)?1:g.nn.split(' ').some(w=>w.startsWith(n))?2:g.nn.includes(n)?3:9;
+  return PJ.G.map(g=>[sc(g),g]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].ix.length-a[1].ix.length||a[1].n.localeCompare(b[1].n)).slice(0,8).map(x=>x[1]);
+}
+function pjOpen(){const o=$('pjov');o.hidden=false;document.body.classList.add('pjon');
+  if(!$('pjd').value)$('pjd').value=st.date||localISO(new Date());
+  if(!$('pjh').value){const n=new Date();$('pjh').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+  setTimeout(()=>$(PJ.sel.f||$('pjfrom').value?'pjto':'pjfrom').focus(),50);
+  if(!PJ.S){$('pjr').innerHTML='<p class="pjmsg">A preparar as paragens…</p>';pjNets().then(()=>{if($('pjr').querySelector('.pjmsg'))$('pjr').innerHTML=''})}}
+function pjClose(){$('pjov').hidden=true;document.body.classList.remove('pjon')}
+function pjShowSug(w){const inp=$(w==='f'?'pjfrom':'pjto'),box=$(w==='f'?'pjsf':'pjst');if(!PJ.S){box.innerHTML='';return}
+  const L=pjSug(inp.value);let h='';
+  if(w==='f')h+=`<button type="button" data-pjs="geo" data-pjw="f">📍 A minha localização</button>`;
+  h+=L.map((g,i)=>`<button type="button" data-pjs="${PJ.G.indexOf(g)}" data-pjw="${w}"><b>${esc(g.n)}</b><small>${esc(g.m)}${g.ops.has('stcp')&&g.ops.size===1?' · STCP':''}</small></button>`).join('');
+  box.innerHTML=h;box.hidden=!h}
+function pjSearch(){
+  const fi=$('pjfrom').value.trim(),ti=$('pjto').value.trim(),R=$('pjr');
+  if(!fi&&!PJ.sel.f||!ti&&!PJ.sel.t){R.innerHTML='<p class="pjmsg">Escreve de onde e para onde vais.</p>';return}
+  R.innerHTML='<p class="pjmsg">A procurar…</p>';
+  setTimeout(async()=>{try{await pjNets();
+    const src=pjEnds(PJ.sel.f,fi),dst=pjEnds(PJ.sel.t,ti);
+    if(!src.size){R.innerHTML=`<p class="pjmsg">Não encontrei nenhuma paragem com «${esc(fi)}».</p>`;return}
+    if(!dst.size){R.innerHTML=`<p class="pjmsg">Não encontrei nenhuma paragem com «${esc(ti)}».</p>`;return}
+    if([...src.keys()].some(i=>dst.has(i)&&!src.get(i)&&!dst.get(i))){R.innerHTML='<p class="pjmsg">A origem e o destino são o mesmo sítio.</p>';return}
+    const iso=$('pjd').value||localISO(new Date());const [hh,mm]=($('pjh').value||'00:00').split(':').map(Number);let T0=hh*60+mm;
+    const C=pjConns(iso);
+    // várias partidas seguidas, como no Google Maps: depois de cada resultado procura a partir do minuto seguinte
+    const seen=new Set(),all=[];let t=T0;
+    for(let r=0;r<5&&all.length<8;r++){const o=pjRun(C,src,dst,t);if(!o.length)break;
+      for(const j of o){const key=j.legs.filter(x=>x.c!=null).map(x=>x.t+':'+x.b).join('|');if(seen.has(key))continue;seen.add(key);j.C=C;all.push(j)}
+      t=Math.min(...o.map(j=>j.dep))+1}
+    // tira as que chegam mais tarde com mais transbordos e partem mais cedo (piores em tudo)
+    /* uma opção sai da lista se houver outra que chega antes (ou ao mesmo tempo), com menos ou iguais transbordos e que não obriga a sair mais de 15 min mais cedo */const res=all.filter(j=>!all.some(x=>x!==j&&x.dep>=j.dep-15&&x.arr<=j.arr&&x.k<=j.k&&(x.dep>j.dep||x.arr<j.arr||x.k<j.k))).sort((a,b)=>a.arr-b.arr||a.k-b.k);const fa=Math.min(...res.map(j=>j.arr));res.splice(0,res.length,...res.filter(j=>j.arr<=fa+60).slice(0,5));
+    PJ.res=res;PJ.iso=iso;
+    if(!res.length||!isFinite(Math.min(...res.map(j=>j.arr)))){R.innerHTML='<p class="pjmsg">Não há ligação nas próximas 8 horas com os horários do site (até 3 transbordos).</p>';return}
+    R.innerHTML=res.map((j,i)=>pjCard(j,i)).join('')+'<p class="pjnote">Só com os horários do site (Unir e STCP). Tempo a pé estimado em linha reta. Os horários são fictícios.</p>';
+  }catch(e){console.error(e);R.innerHTML='<p class="pjmsg">Houve um erro a procurar a viagem.</p>'}},30);
+}
+function pjCard(j,i){const C=j.C,S=PJ.S;
+  const bus=j.legs.filter(x=>x.c!=null);const nt=bus.length-1;
+  const chips=j.legs.map(x=>x.c!=null?`<span class="pjln" style="background:${C.T[x.t].bg};color:${C.T[x.t].fg}">${esc(C.T[x.t].ln)}</span>`:`<span class="pjwk">🚶${x.w}</span>`).join('<span class="pjar">›</span>');
+  const sn=i=>`${esc(S[i].n)}${S[i].op==='stcp'?' <small>STCP</small>':''}`;
+  const det=j.legs.map(x=>{
+    if(x.c==null)return `<li class="pjw"><span class="pjtm"></span><div>🚶 A pé ${x.w} min${x.a==null?' até '+sn(x.b):x.b==null?' até ao destino':' até '+sn(x.b)}</div></li>`;
+    const T=C.T[x.t],h=T.h,ds=String(h.d||'').split(' - ').pop();
+    const nst=(()=>{let n=0;const a=Math.floor(C.sq[x.b]/1000),b=C.sq[x.c]%1000;for(let i=a+1;i<=b;i++)if(h.k[i])n++;return n})();
+    return `<li class="pjb" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.dep[x.b])}</span><div><b>${sn(C.fr[x.b])}</b><button type="button" class="pjlnb" data-pjl="${i}|${j.legs.indexOf(x)}"><span class="pjln" style="background:${T.bg};color:${T.fg}">${esc(T.ln)}</span> ${esc(pjNm(ds))} ›</button><small>${nst} ${nst===1?'paragem':'paragens'}</small></div></li><li class="pjb pje" style="--pc:${T.bg}"><span class="pjtm">${pjHM(C.arr[x.c])}</span><div><b>${sn(C.to[x.c])}</b></div></li>`}).join('');
+  return `<details class="pjc"${i===0?' open':''}><summary><div class="pjtop"><b>${pjHM(j.dep)} – ${pjHM(j.arr)}</b><span>${pjDur(j.arr-j.dep)}</span></div><div class="pjchips">${chips}</div><small>${nt?nt+' transbordo'+(nt>1?'s':''):'Direto'} · sai às ${pjHM(C.dep[bus[0].b])} de ${esc(S[C.fr[bus[0].b]].n)}</small></summary><ol class="pjtl">${det}</ol></details>`}
+async function pjLine(i,li){const j=PJ.res[i];if(!j)return;const x=j.legs[li],C=j.C,T=C.T[x.t];pjClose();
+  if(OP!==T.op)await setOp(T.op);closeMapa();
+  st.date=T.iso;$('dt').value=st.date;st.manual=false;
+  st.view='h';st.lote=T.k;st.line=T.ln;st.dir=T.di;st.mode='grid';st.q='';$('q').value='';
+  if(effType(curLine()).t!==T.t){st.type=T.t;st.manual=true}
+  st.trip={k:T.k+'|'+T.ln+'|'+T.di+'|'+T.t,i:T.ci,ri:Math.floor(C.sq[x.b]/1000)};window._vk=null;setHash();renderAll();scrollTo(0,0);
+  later(()=>{const r=document.querySelector('#view tr.busr');if(r)r.scrollIntoView({block:'center'})})}
+$('pjopen').addEventListener('click',pjOpen);$('pjx').addEventListener('click',pjClose);
+$('pjov').addEventListener('click',e=>{if(e.target.id==='pjov'){pjClose();return}
+  const s=e.target.closest('[data-pjs]');if(s){const w=s.dataset.pjw,inp=$(w==='f'?'pjfrom':'pjto');
+    if(s.dataset.pjs==='geo'){inp.value='A localizar…';navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{PJ.sel.f={geo:[p.coords.latitude,p.coords.longitude]};inp.value='📍 A minha localização'},()=>{inp.value='';PJ.sel.f=null;$('pjr').innerHTML='<p class="pjmsg">Não consegui saber onde estás.</p>'},{enableHighAccuracy:true,timeout:15000}):(inp.value='')}
+    else{const g=PJ.G[+s.dataset.pjs];PJ.sel[w]={g};inp.value=g.n+(g.m?' ('+g.m+')':'')}
+    $(w==='f'?'pjsf':'pjst').hidden=true;if(w==='f'&&!$('pjto').value)$('pjto').focus();else if(PJ.sel.f&&PJ.sel.t)pjSearch();return}
+  const l=e.target.closest('[data-pjl]');if(l){const [i,li]=l.dataset.pjl.split('|').map(Number);pjLine(i,li);return}
+  if(e.target.closest('#pjsw')){const a=$('pjfrom').value,b=$('pjto').value;$('pjfrom').value=b;$('pjto').value=a;const f=PJ.sel.f;PJ.sel.f=PJ.sel.t;PJ.sel.t=f;if(PJ.sel.t&&PJ.sel.t.geo){PJ.sel.t=null;$('pjto').value=''}if(a&&b)pjSearch();return}
+  if(e.target.closest('#pjgo')){pjSearch();return}
+  if(!e.target.closest('.pjin')){$('pjsf').hidden=true;$('pjst').hidden=true}});
+for(const w of ['f','t']){const inp=$(w==='f'?'pjfrom':'pjto');inp.addEventListener('input',()=>{PJ.sel[w]=null;if(!PJ.S){pjNets().then(()=>pjShowSug(w));return}pjShowSug(w)});inp.addEventListener('focus',()=>{if(inp.value&&!PJ.sel[w])pjShowSug(w)});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$(w==='f'?'pjsf':'pjst');const f=!b.hidden&&b.querySelector('[data-pjs]:not([data-pjs=geo])');if(f&&!PJ.sel[w])f.click();else{b.hidden=true;pjSearch()}}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pjov').hidden)pjClose()});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 }
