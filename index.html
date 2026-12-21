@@ -2738,6 +2738,12 @@ const CORR=[
   {d:20,e:0,p:[[41.145246,-8.616045],[41.145399,-8.615728],[41.145446,-8.615631],[41.145491,-8.615541],[41.145578,-8.615329],[41.145656,-8.615137],[41.145772,-8.614811],[41.145873,-8.614497],[41.145962,-8.614172],[41.146006,-8.613974],[41.146029,-8.613873],[41.146031,-8.61383],[41.146018,-8.613773],[41.145944,-8.613627],[41.145891,-8.613544],[41.145874,-8.61346],[41.14588,-8.61338],[41.145967,-8.612486],[41.14599,-8.612235],[41.146043,-8.611633],[41.146053,-8.611315],[41.1458,-8.61112],[41.14553,-8.610879]]},
   // (Daniel, 21 dez) 501 (e 208, 13M): Av. Vasco da Gama → Antunes Guimarães (ANTG1/ANTG2) → Lidador pela avenida, sem dar a volta ao quarteirão do Mercado das Campinas
   {d:30,e:0,p:[[41.16954,-8.65365],[41.16964,-8.65387],[41.16971,-8.65402],[41.1698,-8.65425],[41.1699,-8.65447],[41.16995,-8.65458],[41.17002,-8.65477],[41.17013,-8.65502],[41.17018,-8.65514],[41.17024,-8.65528],[41.17037,-8.65557],[41.17048,-8.65584],[41.17056,-8.656],[41.17061,-8.65611],[41.17073,-8.65637],[41.17077,-8.65648],[41.17082,-8.6566],[41.17087,-8.65673],[41.17092,-8.65684],[41.17077,-8.65696],[41.17065,-8.65706],[41.1705,-8.65718],[41.17039,-8.65727],[41.17026,-8.65738],[41.17013,-8.65749],[41.16998,-8.65762],[41.16989,-8.6577],[41.16976,-8.65781],[41.16967,-8.65789],[41.16956,-8.65798]]},
+  // (Daniel, 21 dez) 508 (e 402): do Bom Sucesso (Largo de Ferreira Lapa) vira à direita para a Rotunda da Boavista pela faixa BUS, sem dar a volta pelo Bom Sucesso e Júlio Dinis
+  {d:20,e:0,p:[[41.1559,-8.62826],[41.156019,-8.628333],[41.156623,-8.62875],[41.156921,-8.628462],[41.157079,-8.62857],[41.157148,-8.628419],[41.157235,-8.628286],[41.157338,-8.628175],[41.157454,-8.628089],[41.157579,-8.628031],[41.157726,-8.627988],[41.157813,-8.627965],[41.157886,-8.627944],[41.157964,-8.627931],[41.158043,-8.627928],[41.158112,-8.627935],[41.1582,-8.627955]]},
+  // (Daniel, 21 dez) 508: Rua de Linhares em frente na Esposade (Metro), sem dar a volta ao quarteirão
+  {d:20,p:[[41.21452,-8.65504],[41.21465,-8.65533],[41.21478,-8.65555],[41.21513,-8.65602],[41.21556,-8.65656],[41.21585,-8.65687],[41.21589,-8.65691],[41.21613,-8.65716],[41.21641,-8.65736],[41.21677,-8.65759],[41.21689,-8.65773],[41.21698,-8.65786]]},
+  // (Daniel, 21 dez) 600 (e 304, 4M): Arca d'Água em frente pelo lado poente, sem dar a volta à Praça Nove de Abril
+  {d:20,e:0,p:[[41.16841,-8.61234],[41.16851,-8.61239],[41.16872,-8.61247],[41.16961,-8.61284],[41.16991,-8.61292],[41.1701,-8.61295],[41.17037,-8.61293],[41.17074,-8.61288],[41.17102,-8.61285],[41.1713,-8.61281],[41.17175,-8.61275],[41.17193,-8.61272],[41.17226,-8.61268],[41.17244,-8.6127],[41.17263,-8.61278],[41.17277,-8.61283],[41.17284,-8.61286],[41.17362,-8.61312],[41.17372,-8.61316],[41.17381,-8.61319],[41.17391,-8.61323],[41.17403,-8.61328],[41.17414,-8.61335]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2787,9 +2793,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593]];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd23:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd23:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-2]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd25:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd25:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-4]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
