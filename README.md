@@ -5,7 +5,7 @@ Site pessoal com horários fictícios da Unir e das Antigas Operadoras.
 - `index.html`: o site (o mesmo do artefacto, com mapa OpenStreetMap quando servido no GitHub Pages).
 - `data.json`: dados da Unir (gerados pelo pipeline em `horarios-site/`).
 - `data_ao.json`: dados das Antigas Operadoras.
-- `data_inicio.json`: separador «Unir - Início da Operação» (1/11/2023 a 1/9/2024, por agora só o lote 4), com as linhas antigas e as da Unir mescladas. As paragens entre os pontos com hora vêm das espinhas de hoje (horas estimadas pela distância); não é refeito pela rotina diária.
+- `data_inicio.json`: separador «Unir - Início da Operação» (1/11/2023 a 1/9/2024, por agora só o lote 4), com as linhas antigas e as da Unir mescladas. As paragens entre os pontos com hora vêm das espinhas de hoje (horas estimadas pela distância); não é refeito pela rotina diária. `dv` em cada sentido = troços por confirmar, mostrados no mapa de cada linha e em «Percursos por confirmar».
 - `data_tuviana.json`: TUViana (Viana do Castelo), passado dos PDF oficiais da Câmara (em vigor desde 2/3/2026).
 - `data_tupr.json` / `data_verdinho.json`: TUPR (Peso da Régua) e Verdinho (Lamego), passados do Moovit (script em `urbanos_douro/build.py` na pasta do projeto).
 - `data_rodoamarante.json`: Rodoamarante (Amarante, 29 linhas), passado dos PDF oficiais de horário em rodoamarante.pt (dez. 2025); coordenadas das paragens do mesmo site.
