@@ -1552,7 +1552,7 @@ const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
   [/^SERPA PINTO$/,/^MARQUES$/]/* Damiao de Gois */,
   [/^ESC\. AURELIA (DE )?SOUSA$/,/^MARQUES$/]/* Constituicao */,
   [/^PRADO (DO )?REPOUSO$/,/^S\. ?LAZARO$/]/* Rodrigues de Freitas */,
-  [/^(SANTA|S\.TA) CATARINA$/,/^LARGO DO PADRAO$/]/* Passos Manuel */,
+  [/^LARGO DO PADRAO$/,/^COLISEU( DO PORTO)?$/,1]/* Passos Manuel (302; só a Coliseu tem faixa BUS) */,
   [/^(ALTO DA )?AREOSA$/,/^MARQUES$/]/* Costa Cabral */,
   [/^LAPA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTA|S\.?TA\.?) MARIA$/]/* Lapa */];
 const busN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
