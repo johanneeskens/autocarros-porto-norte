@@ -2799,6 +2799,8 @@ const CORR=[
   {d:20,o:1,p:[[41.131623,-8.624879],[41.131846,-8.624879],[41.132068,-8.624868],[41.132553,-8.624852],[41.133064,-8.624858],[41.13345,-8.624842],[41.133652,-8.624879],[41.134015,-8.624976],[41.134339,-8.625072],[41.134743,-8.62518],[41.135111,-8.625306]]},
   // (Daniel, 21 dez) 901/903/906/907 (e 902) para sul: Castro Portugal → Rua do Major Pala → Machado dos Santos → vira à esquerda para a Major Pála (MJP1) → Pr. M. Silva Reis, sem voltas aos quarteirões; só neste sentido
   {d:20,e:0,o:1,p:[[41.131652,-8.627853],[41.131559,-8.627926],[41.131276,-8.62813],[41.130933,-8.628425],[41.130799,-8.628613],[41.130694,-8.628881],[41.130528,-8.629364],[41.130452,-8.629632],[41.130403,-8.6299],[41.130395,-8.630099],[41.130391,-8.631209],[41.13013,-8.6313],[41.129613,-8.631458],[41.128576,-8.631789],[41.128151,-8.631953],[41.128009,-8.631986],[41.127872,-8.632016],[41.127552,-8.632034]]},
+  // (Daniel, 21 dez) 9010 (e 9030, 9032, 9036) para sul: Igreja de Sandim → Moscoso → Sandim (Centro de Dia) a direito pela N222 (o OSRM punha a Moscoso na Rua de Moscoso e dava a volta pela Rua Sandim de Baixo); só neste sentido
+  {d:20,e:0,o:1,p:[[41.032168,-8.510938],[41.031981,-8.510873],[41.031851,-8.51086],[41.031606,-8.510982],[41.031509,-8.51101],[41.031413,-8.511004],[41.030986,-8.510927],[41.030811,-8.510815],[41.03074,-8.51077],[41.030538,-8.510615],[41.030338,-8.510434],[41.030293,-8.51039],[41.030146,-8.510197],[41.030019,-8.510067],[41.029889,-8.509986],[41.029405,-8.509786],[41.02912,-8.509709],[41.029058,-8.509704],[41.028996,-8.509704],[41.028789,-8.509706],[41.028658,-8.50961],[41.028225,-8.509261],[41.028031,-8.509091],[41.027851,-8.508925],[41.027756,-8.508806],[41.027699,-8.50872],[41.027564,-8.508501],[41.027551,-8.508478]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2858,9 +2860,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd37:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd37:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-6]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd38:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd38:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-7]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
