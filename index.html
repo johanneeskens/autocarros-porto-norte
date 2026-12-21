@@ -1523,7 +1523,7 @@ const HOT=[[/^Gonçalo Sampaio$/,/^Chãs$/,15,20]/* Ponte da Arrábida */,[/D\. 
   [/^(EDP|Freixo \(Rotunda\))$/,/^(CAMPANHÃ|Campanhã( Estação)?)$/,7,8,{d:1}]/* R. do Freixo, sentido Freixo > Campanhã */,[/^Preciosa$/,/^Sr\.?ª (da )?Penha$/,5,6]/* Rotunda AEP */,
   [/^Corvo \(Escolas\)$/,/^Quinta da Camarinha$/,5,6,{w:[[13,13.25],[16,16.25],[18,18.25]],r:.25,esc:1}]/* Corvo, saída das escolas */,
   [/^Junta Freg\. Vilar Paraíso$/,/^Telheira do Meio$/,9,10,{w:[[7.5,9.5]]}]/* R. do Jardim, ponta da manhã */,[/^Bairro da Ponte de Anta$/,/^Rua 26$/,5,6]/* Ponte de Anta */,
-  [/^Bombas Carvalhos$/,/^vng:331$/,10,12]/* Carvalhos */];
+  [/^Bombas Carvalhos$/,/^vng:331$/,10,12]/* Carvalhos */,[/^Lijó de Baixo$/,/^Pinhais Bastos$/,8,10],[/^vng:(175|983)$/,/^Pinhais Bastos$/,6,8]/* Parque Biológico (Aldeia Nova vng:175/983) */];
 function hotPk(m,t,o){o=o||{};if(o.esc&&t!=='escolar')return 0;const h=(m%1440)/60,r=o.r||.5,w=(a,b)=>h>=a&&h<=b?1:h>=a-r&&h<a?(h-a+r)/r:h>b&&h<=b+r?(b+r-h)/r:0;
   return Math.max(0,...(o.w||[[7.25,9.75],[17,19.75]]).map(x=>w(x[0],x[1])))*({sabado:.3,domingo:0,balnear:.8}[t]??1)}
 function hotLegs(h,R,rt){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const nm=i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?s.n:''};
