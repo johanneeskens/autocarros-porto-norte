@@ -2776,7 +2776,10 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   [[41.07007,-8.577802],[41.072641,-8.578771],[[41.07330,-8.57880,345]]],
   // (Daniel, 21 dez) 6309: Ferreiros vnf:22 > Via Norte mat:791 pela Variante à EN14 (Trofa, Muro, Maia), sem paragens; volta mat:423 > vnf:24 ao contrário (o OSRM mandava pela A3)
   [[41.359583,-8.548675],[41.180395,-8.622302],[[41.33997,-8.54984],[41.31442,-8.55936],[41.29509,-8.58008],[41.28058,-8.59121]]],
-  [[41.180562,-8.622236],[41.360012,-8.548474],[[41.28058,-8.59121],[41.31442,-8.55936]]]];
+  [[41.180562,-8.622236],[41.360012,-8.548474],[[41.28058,-8.59121],[41.31442,-8.55936]]],
+  // (Daniel, 21 dez) 208: depois do C. Saúde de Aldoar (CSA3) dá a volta à Rotunda Acácio da Silva Gomes, nos dois sentidos (o traçado fazia inversão de marcha na rua)
+  [[41.175976,-8.666497],[41.177329,-8.663542],[[41.175436,-8.667219]]],
+  [[41.175976,-8.666497],[41.176386,-8.664087],[[41.175436,-8.667219]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W]of VIAS){const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B))o.push(...W.map(V));else if(eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
