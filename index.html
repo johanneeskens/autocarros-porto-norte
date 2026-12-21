@@ -1533,7 +1533,7 @@ function hotLegs(h,R,rt){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[])
       let W=0;for(let q=q1+1;q<=q2;q++)W+=rt&&rt[q]?rt[q][1]:1;for(let q=q1+1;q<=q2;q++){const f=(rt&&rt[q]?rt[q][1]:1)/W;(o[q]=o[q]||[]).push([lo*f,hi*f,op])}q1=q2-1;break}}
   return o}
 /* (Daniel, 21 dez) faixas BUS: entre estas paragens o autocarro não apanha trânsito (nem TomTom nem estimativa por zona); nomes sem acentos, em maiúsculas.
-   Terceiro valor 1 = só no sentido A > B; sem ele, nos dois sentidos. Os pontos crónicos (HOT) continuam a contar. */
+   Terceiro valor 1 = só no sentido A > B; sem ele, nos dois sentidos. Quarto valor = parte do troço com faixa (sem ele, o troço todo). Os pontos crónicos (HOT) continuam a contar. */
 const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
   [/^CAMPO 24 (DE )?AGOSTO$/,/^BARROS LIMA$/,1]/* Fernao Magalhaes */,
   [/^R(UA|\.) ?CONTUMIL$/,/^ROT(UNDA|\.) DA AREOSA$/,1]/* Fernao Magalhaes */,
@@ -1552,13 +1552,13 @@ const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
   [/^SERPA PINTO$/,/^MARQUES$/]/* Damiao de Gois */,
   [/^ESC\. AURELIA (DE )?SOUSA$/,/^MARQUES$/]/* Constituicao */,
   [/^PRADO (DO )?REPOUSO$/,/^S\. ?LAZARO$/]/* Rodrigues de Freitas */,
-  [/^LARGO DO PADRAO$/,/^COLISEU( DO PORTO)?$/,1]/* Passos Manuel (302; só a Coliseu tem faixa BUS) */,
+  [/^LARGO DO PADRAO$/,/^COLISEU( DO PORTO)?$/,1,.7],[/^COLISEU( DO PORTO)?$/,/^PR\. D\. JOAO I$/,1,.35]/* Passos Manuel (302): faixa BUS só da Pr. dos Poveiros ao cruzamento com Santa Catarina; 4.º valor = parte do troço com faixa */,
   [/^(ALTO DA )?AREOSA$/,/^MARQUES$/]/* Costa Cabral */,
   [/^LAPA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTA|S\.?TA\.?) MARIA$/]/* Lapa */];
 const busN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-function busLegs(h,R){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>false);
-  for(const [A,B,d] of BUSL)for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
-    for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=true;q1=q2-1;break}}
+function busLegs(h,R){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>0);
+  for(const [A,B,d,f] of BUSL)for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
+    for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=Math.max(o[q],f||1);q1=q2-1;break}}
   return o}
 function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
@@ -1639,7 +1639,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel) causas do atraso, para o centro de comando
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
-    const dens=SG[q][0],rr=BL[q]?1/* faixa BUS */:SG[q][1];const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2]),0):0;
+    const dens=SG[q][0],rr=BL[q]>=1?1/* faixa BUS */:BL[q]&&SG[q][1]!=null?1+(SG[q][1]-1)*(1-BL[q])/* faixa BUS em parte do troço */:SG[q][1];const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2]),0):0;
     const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens;const u=rnd();
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
