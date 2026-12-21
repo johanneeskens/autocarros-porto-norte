@@ -1499,8 +1499,13 @@ async function realFetch(pts){
 const REALH=new WeakMap();
 function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.now()-last<300000)return;REALH.set(h,Date.now());
   const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
-  const P=[];h.k.forEach((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;if(s&&s.g)P.push(s.g)});
-  const N=24,pick=P.length<=N?P:Array.from({length:N},(_,i)=>P[Math.round(i*(P.length-1)/(N-1))]);realFetch(pick)}
+  // (Daniel, 21 dez) o simulador lê o trânsito no meio de cada troço (a 300 m): pede-se a TomTom aí, e não nas paragens,
+  // para os troços compridos sem paragens (Ponte da Arrábida, VCI, A1, A44...) terem trânsito real. Primeiro os troços mais compridos.
+  const P=[];h.k.forEach(c=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;P.push(s&&s.g?s.g:null)});
+  const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;M.push([d,[(a[0]+b[0])/2,(a[1]+b[1])/2]])}
+  M.sort((x,y)=>y[0]-x[0]);const N=32,pick=[];
+  for(const [d,g] of M){if(pick.length>=N)break;if(pick.some(q=>Math.abs(q[0]-g[0])<.0015&&Math.abs(q[1]-g[1])<.002))continue;pick.push(g)}
+  realFetch(pick)}
 /* (Daniel, 20 dez) tempos de estrada entre paragens (data_legs.json: "paragem|paragem" -> [metros, segundos]) */
 let LEGS=null;try{fetch('data_legs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LEGS=j;if(typeof SIM!=='undefined'&&SIM.cache)SIM.cache=new Map()}}).catch(()=>{})}catch(e){}
 function simGrid(){if(D._sg){SIM.grid=D._sg;SIM.norm=D._sn;return}const g=new Map(),C=0.005;(D.stops||[]).forEach(s=>{if(!s.g)return;const k=Math.floor(s.g[0]/C)+'|'+Math.floor(s.g[1]/C);g.set(k,(g.get(k)||0)+1)});SIM.grid=g;
