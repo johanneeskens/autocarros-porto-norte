@@ -1,0 +1,51 @@
+{
+ "atualizado": "2026-12-21T16:28Z",
+ "fonte": "https://hagreve.pt/",
+ "greves": [
+  {
+   "op": "cp",
+   "de": "2026-12-21",
+   "ate": "2026-12-21",
+   "hi": "00:00",
+   "hf": "23:59",
+   "tit": "Greve - Atualização - 21-12-2026",
+   "sobre": "Greve de maquinistas da CP convocada pelo SMAQ – Sindicato dos Maquinistas.",
+   "impacto": "Nos Comboios Urbanos de Lisboa há fortes perturbações, com redução significativa do número de comboios e possíveis períodos prolongados sem serviço, sobretudo nas linhas de Sintra e do Sado.",
+   "minimos": "Não foram fixados serviços mínimos operacionais para este dia. Ficam garantidos os serviços de segurança e manutenção do equipamento e das instalações, os de emergência e a condução ao destino das composições já em marcha.",
+   "url": "https://www.cp.pt/pt/detalhe-aviso/greve-17dezembro-1janeiro",
+   "empresa": "CP — Comboios de Portugal",
+   "total": false,
+   "longo": [
+    "2026-12-19",
+    "2026-12-31",
+    "2027-01-01"
+   ],
+   "regional": [
+    "2026-12-19",
+    "2026-12-31"
+   ],
+   "porto": [
+    "2026-12-19",
+    "2026-12-31"
+   ],
+   "aviso": "Informamos que por motivo de greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios na segunda quinzena deste mês.\nEntre 19 e 23 de dezembro, preveem-se fortes perturbações na circulação dos Comboios Urbanos de Lisboa, com uma redução significativa do número de comboios em circulação e a possibilidade de períodos prolongados sem serviço ferroviário, sobretudo nas linhas de Sintra e do Sado.\nPreveem-se, ainda, impactos relevantes na circulação de comboios nos seguintes dias/serviços:\n• Alfa Pendular e Intercidades: 19 e 31 de dezembro e 1 de janeiro;\n• Regional e InterRegional: 19 e 31 de dezembro;\n• Urbanos do Porto: 19 e 31 de dezembro;\n• Urbanos de Coimbra: 19 e 31 de dezembro.\nRecomendamos aos Clientes que acompanhem o estado da circulação de comboios antes de viajar através da funcionalidade “Comboios” disponível na app CP ou “Próximos comboios” no site CP.\nReembolsos e Trocas\nAos clientes que já tenham bilhetes adquiridos para viajar em comboios dos serviços Alfa Pendular, Intercidades, Internacional, InterRegional e Regional, a CP permitirá o reembolso, no valor total do bilhete adquirido, ou a sua troca gratuita para outro comboio da mesma categoria e na mesma classe.\nPara obter o reembolso ou troca de forma automática, recomendamos:"
+  },
+  {
+   "op": "metro",
+   "de": "2026-12-31",
+   "ate": "2027-01-02",
+   "hi": "00:00",
+   "hf": "23:59",
+   "tit": "Metro do Porto para na passagem de ano: maquinistas em greve total de 31 de dezembro a 2 de janeiro - Observador",
+   "sobre": "Os maquinistas do Metro do Porto fazem greve total.",
+   "impacto": "",
+   "minimos": "",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPS29Ub19aUUlQUkhyMW1QdHA1OU1XVlQ2aTFPcU1qbGhSa2wzVUxDaUo3d3ZYcHc4ZlNSZGF2NkRadWNmVXBrbXVYLTRrU1FhNThiakRJQktPMnFJMWxKMDZmaDBPUmJ0RHdMZnp4Smx6TW16LVFYakl1dHdtM2lUbWVSYmFYUVJvSzQ0S2xJQmRIeTZzZkxzMkt2UUZRS1VhNm9oZjRwcTZjMml0N3lQM2V4RWtUenh0VThXSHF6ZHhxcVZKOERHX0VTUEg?oc=5",
+   "empresa": "Metro do Porto",
+   "total": true
+  }
+ ],
+ "reforco_9058_9092": [
+  "2026-12-31"
+ ]
+}
