@@ -1556,12 +1556,13 @@ const BUSL=[[/^ARCOS DO SARDAO$/,/^D\. ?JOAO II$/]/* N222 */,
   [/^(ALTO DA )?AREOSA$/,/^MARQUES$/]/* Costa Cabral */,
   [/^AREOSA$/,/^AREOSA \(MERCADO\)$/,1,.6],[/^AREOSA \(MERCADO\)$/,/^AREOSA \(FEIRA\)$/,1]/* R. D. Afonso Henriques: da Circunvalação à Areosa (Feira) */,
   [/^S\. ?ROQUE$/,/^S\. ?ROQUE ?(\(GAMA BARROS\)|G\. ?BARROS)$/]/* R. S. Roque da Lameira */,
+  [/^L(GO?)?\. ESTEVAO TORRES$/,/^C\. SAUDE S\. REIS$/,1,1,['907']],[/^C\. SAUDE S\. REIS$/,/^SOARES DOS REIS$/,1,1,['907']]/* faixa BUS Largo Estevão Torres → Soares dos Reis, só a 907 (Daniel, 21 dez); 5.º valor = só estas linhas */,
   [/^S\. ?ROQUE ?(\(GAMA BARROS\)|G\. ?BARROS)$/,/^ILHEU$/,1,.25]/* faixa BUS estendida no cruzamento (Daniel, 21 dez) */,
   [/^LAPA$/,/^HOSP(ITAL|\.) ?(DE )?(SANTA|S\.?TA\.?) MARIA$/]/* Lapa */];
 const busN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-function busLegs(h,R){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>0);
-  for(const [A,B,d,f] of BUSL)for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
-    for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=Math.max(o[q],f||1);q1=q2-1;break}}
+function busLegs(h,R,ln){const LN=String(ln&&ln.l!=null?ln.l:ln||'');const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const N=R.map(i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?busN(s.n):''}),o=R.map(()=>0);
+  for(const [A,B,d,f,L] of BUSL){if(L&&!L.includes(LN))continue;for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
+    for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=Math.max(o[q],f||1);q1=q2-1;break}}}
   return o}
 function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
@@ -1631,7 +1632,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const LG=LEGS;if(LG&&(c._rtL!==LG||c._rtD!==D||c._rtR!==R.length)){c._rtL=LG;c._rtD=D;c._rtR=R.length;c._rt=R.map((b,q)=>{if(!q)return null;const a=R[q-1];let s=0,m=0;for(let i=a;i<b;i++){const l=h.k&&LG[h.k[i]+'|'+h.k[i+1]];if(!l)return null;s+=l[1];m+=l[0]}return [s/60*1.15,m]})}
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
-  if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R)}const BL=c._bl;
+  if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R,ln)}const BL=c._bl;
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
@@ -2791,6 +2792,8 @@ const CORR=[
   {d:20,e:0,o:1,p:[[41.148155,-8.611358],[41.147905,-8.611307],[41.147703,-8.611436],[41.147379,-8.6115],[41.146854,-8.611554],[41.14641,-8.611597],[41.146087,-8.611618],[41.146054,-8.611221],[41.146022,-8.610899],[41.145764,-8.610916],[41.145521,-8.610964],[41.145393,-8.611004]]},
   // (Daniel, 21 dez) 902 sentido Lavadores: Machado dos Santos → Rua do Major Pala → Major Pála (MJP2) → Av. Padre Alves Correia → Tv. Fonte Lodosa, sem a volta pelas ruas de cima; só neste sentido
   {d:20,e:0,o:1,p:[[41.130395,-8.630094],[41.130391,-8.630683],[41.130391,-8.631209],[41.13064,-8.63113],[41.131602,-8.630966],[41.131655,-8.630955],[41.131679,-8.631149],[41.131746,-8.631768],[41.131792,-8.632295],[41.131828,-8.632912],[41.1318,-8.632996]]},
+  // (Daniel, 21 dez) 907 (e 905, 12M) sentido Porto: Rua Soares dos Reis → Rua Marquês Sá da Bandeira a direito até à paragem Soares dos Reis (SRRS2), por cima da VCI, sem ir pela Via de Cintura Interna; segue até à Barrosa; só neste sentido
+  {d:20,o:1,p:[[41.12058,-8.609825],[41.120737,-8.609941],[41.120801,-8.60999],[41.12084,-8.610023],[41.121735,-8.610696],[41.122226,-8.611134],[41.122504,-8.611379],[41.122536,-8.611401],[41.12263,-8.611462],[41.122782,-8.611511],[41.122984,-8.611608],[41.123146,-8.611672],[41.123399,-8.611721],[41.123671,-8.611833],[41.123914,-8.611967],[41.124096,-8.612074],[41.124277,-8.612144],[41.12456,-8.612112],[41.124843,-8.612005]]},
   // (Daniel, 13 dez) Rua Formosa (só autocarros junto ao Bolhão), Sá da Bandeira → Santa Catarina → Largo do Padrão (no fim: os eixos de 21 dez têm prioridade)
   [[41.14845,-8.6085],[41.14818,-8.6058],[41.14738,-8.6029]]];
 function corrProj(C,p){const kx=84000,ky=111000;let best=null,acc=0;
@@ -2850,9 +2853,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd34:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd34:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-3]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd35:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd35:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-4]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
