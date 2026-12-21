@@ -2579,6 +2579,32 @@
   ],
   "unir": [
    {
+    "tit": "Nova linha 6309 Famalicão (Terminal) – Porto (Pólo Universitário), a partir de 1 de janeiro: sentido Porto pelo percurso da 6313 até Ferreiros, depois pela Variante à N14 até Via Norte (Circunvalação) e daí pelo percurso da 5002 até ao Pólo Universitário; no sentido inverso, o contrário. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro.",
+    "linhas": [
+     "6309",
+     "6313",
+     "6316"
+    ],
+    "quando": "a partir de 1 de janeiro de 2027",
+    "geo": [
+     {
+      "l": [
+       "6309"
+      ],
+      "ate": "2026-12-31",
+      "sup": true
+     },
+     {
+      "l": [
+       "6313",
+       "6316"
+      ],
+      "de": "2027-01-01",
+      "sup": true
+     }
+    ]
+   },
+   {
     "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço; a 9091 (sentido S. Félix) faz desvio por Coimbrões, com paragem provisória B.V. Coimbrões (do lado oposto à das 9016 e 9017), e não passa na Rotunda Eng. Edgar Cardoso (desativada por obras)",
     "linhas": [
      "9088",
