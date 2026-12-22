@@ -542,8 +542,8 @@ body.pjon{overflow:hidden}
 <footer class="foot">Dados lidos das folhas de cálculo da pasta do Google Drive (só leitura). Os horários estão incompletos e vão sendo introduzidos.</footer>
 <script>
 {
-// (Daniel, 14 dez) fora da Unir e da STCP, o horário de verão chama-se «férias escolares»
-const FERNET=()=>typeof ISNET==='function'&&ISNET()&&OP!=='stcp';
+// (Daniel, 14 dez) fora da Unir, o horário de verão chama-se «férias escolares» (STCP incluída desde 22 dez: tem o horário oficial de férias escolares)
+const FERNET=()=>typeof ISNET==='function'&&ISNET();
 const TYPESX=()=>{if(INI())return [['escolar','Dias úteis'],TYPES[2],TYPES[3]];const b=(FERNET()||(typeof DU!=='undefined'&&D===DU&&FERLOT.has(st.lote)))?TYPES.map(x=>x[0]==='balnear'?['balnear','Dias úteis · férias escolares']:x):TYPES;/* (Daniel, 14 dez) São João: separador próprio, só na Unir */if(typeof DU!=='undefined'&&D===DU&&typeof sjDay==='function'&&(sjDay()||(nyDay()&&st.lote==='4N'))){SJTYPE[1]='Serviço especial '+SJEV[sjEvt()];return [SJTYPE]}/* (Daniel, 14 dez) nos dias 23 e 24 de junho só fica o separador do São João */return b};
 const SJTYPE=['sjoao','Serviço especial São João'];const TTL=t=>INI()&&t==='escolar'?'Dias úteis':(SJTYPE[1]='Serviço especial '+(typeof sjEvt==='function'&&sjEvt()==='ny'?'Passagem de Ano':'São João'),TYPESX().find(x=>x[0]===t)||(t==='sjoao'?SJTYPE:TYPES.find(x=>x[0]===t)||[t,t]))[1];
 const TYPES=[['balnear','Dias úteis · época balnear'],['escolar','Dias úteis · época escolar'],['sabado','Sábados'],['domingo','Domingos e feriados']];
@@ -594,7 +594,9 @@ function autoType(d,k=(st.view==='par'?null:st.lote)){
   {const fe=ferEsc(d);if(fe&&k!=null&&/^\d/.test(k)&&!(m>=6&&m<=9)&&typeof DU!=='undefined'&&D===DU)return {t:FERLOT.has(k)?'balnear':'escolar',why:'Férias escolares ('+fe+')'}}
   // (Daniel, 14 dez) Busway: férias escolares de 16 dez a 3 jan com o horário de férias (aviso da Busway)
   if(k==='BUSWAY'){const md=m*100+d.getDate();if(md>=1216||md<=103)return {t:'balnear',why:'Férias escolares'}}
-  return (m>=6&&m<=9)?{t:'balnear',why:(k&&k!=='STCP'&&!/^\d/.test(k))?'Férias escolares':'Época balnear'}:{t:'escolar',why:'Época escolar'};
+  // (Daniel, 22 dez) STCP: férias escolares de 16 dez a 4 jan (aviso da STCP), Carnaval e Páscoa, com o horário oficial de férias
+  if(k==='STCP'){const fe=localISO(d)==='2027-01-04'?'Natal':ferEsc(d);if(fe)return {t:'balnear',why:'Férias escolares ('+fe+')'}}
+  return (m>=6&&m<=9)?{t:'balnear',why:(k&&!/^\d/.test(k))?'Férias escolares':'Época balnear'}:{t:'escolar',why:'Época escolar'};
 }
 const isToday=()=>st.date===localISO(new Date());
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -627,7 +629,7 @@ const liveX=f=>function(...a){LIVEX++;try{return f.apply(this,a)}finally{LIVEX--
 const passX=f=>function(...a){PASSX++;try{return f.apply(this,a)}finally{PASSX--}};
 // (Daniel, 14 dez) dias de feira (Terras): c.mk = {d: dias do mês, w: dias da semana, x: ['MM-DD']}, c.mo = só nesses dias, c.mx = exceto nesses dias
 // (Daniel, 14 dez) viagens só em certos dias (CIRCULA: «só às quartas», «exceto agosto», 24 e 31 de dezembro): c.w = dias da semana (0=domingo), c.xm = meses sem viagem, c.xd = ['MM-DD'] sem viagem; com um dia escolhido, as outras não aparecem
-function tripDays(j){for(const k in j.lotes)for(const l of j.lotes[k])for(const t in l.h)for(const x of l.h[t]){if(!x.c||!x.c.some(c=>c.w||c.xm||c.xd||c.mk||c.gv)||x._c)continue;const all=x.c;x._c=all;Object.defineProperty(x,'c',{configurable:true,enumerable:true,get(){if(!LIVEX&&(st.manual||!st.date))return all;try{const d=xDate(k),wd=d.getDay(),m=d.getMonth()+1,md=String(m).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return all.filter(c=>(!c.gv||gvOK(c.gv,d,t))&&(!c.w||c.w.includes(wd))&&(!c.xm||!c.xm.includes(m))&&(!c.xd||!c.xd.includes(md))&&(!c.mk||(()=>{const f=(c.mk.d||[]).includes(d.getDate())||(c.mk.w||[]).includes(wd)||(c.mk.x||[]).includes(md);return c.mo?f:!f})()))}catch(e){return all}}})}}
+function tripDays(j){for(const k in j.lotes)for(const l of j.lotes[k])for(const t in l.h)for(const x of l.h[t]){if(!x.c||!x.c.some(c=>c.w||c.xm||c.xd||c.so||c.mk||c.gv)||x._c)continue;const all=x.c,geral=all.some(c=>c.so)?all.filter(c=>!c.so):all;/* (22 dez) c.so = ['MM-DD']: viagens só desses dias (STCP, 24 e 25 de dezembro); fora deles não aparecem */x._c=all;Object.defineProperty(x,'c',{configurable:true,enumerable:true,get(){if(!LIVEX&&(st.manual||!st.date))return geral;try{const d=xDate(k),wd=d.getDay(),m=d.getMonth()+1,md=String(m).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return all.filter(c=>(!c.gv||gvOK(c.gv,d,t))&&(!c.w||c.w.includes(wd))&&(!c.xm||!c.xm.includes(m))&&(!c.xd||!c.xd.includes(md))&&(!c.so||c.so.includes(md))&&(!c.mk||(()=>{const f=(c.mk.d||[]).includes(d.getDate())||(c.mk.w||[]).includes(wd)||(c.mk.x||[]).includes(md);return c.mo?f:!f})()))}catch(e){return geral}}})}}
 // (Daniel, 19 dez) linhas com bw=1 (9045): o horário 'balnear' é o dos sábados e domingos de 1 de junho a 30 de setembro (Miramar); nos dias úteis de verão usa o escolar (fica em Valadares). Com tipo de dia escolhido à mão mostra o que se escolheu.
 function bwWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.bw||l._bw)continue;l._bw=1;const H0=l.h;const ver=()=>{try{const d=xDate(k),m=d.getMonth()+1,w=d.getDay();return m>=6&&m<=9&&(w===0||w===6)}catch(e){return false}};l.h=new Proxy(H0,{get:(o,t)=>{if(typeof t==='string'&&o.balnear&&(LIVEX||!st.manual)){if((t==='sabado'||t==='domingo')&&ver())return o.balnear;if(t==='balnear'&&!ver()&&o.escolar)return o.escolar}return o[t]}})}}
 // (Daniel, 21 dez) feira dos Carvalhos: às quartas-feiras (dias úteis), as viagens que saem ou chegam aos Carvalhos entre as 07:00 e as 19:00 não vão à Interface.

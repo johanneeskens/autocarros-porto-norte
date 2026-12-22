@@ -674,7 +674,29 @@
      "5M"
     ],
     "quando": "a partir de 20 de novembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-alegria-porto"
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-obras-r-alegria-porto",
+    "geo": [
+     {
+      "l": [
+       "701",
+       "702",
+       "703",
+       "806",
+       "5M"
+      ],
+      "de": "2026-11-20",
+      "sai": [
+       "LIMA2",
+       "LIMA2"
+      ],
+      "via": [
+       "TXP1"
+      ],
+      "ps": [
+       "LIMA2"
+      ]
+     }
+    ]
    },
    {
     "tit": "Alteração de percurso (Av. dos Aliados, Porto)",
@@ -772,10 +794,16 @@
       ],
       "de": "2026-11-12",
       "sai": [
-       "AMRQ1",
+       "ANTZ1",
        "AMRQ1"
       ],
+      "via": [
+       "1ATZ1",
+       "1NAL1"
+      ],
       "ps": [
+       "ANTZ1",
+       "PLC1",
        "AMRQ1"
       ]
      },
@@ -786,11 +814,18 @@
       "de": "2026-11-12",
       "sai": [
        "ALT2",
-       "AMRQ2"
+       "ANTZ2"
+      ],
+      "via": [
+       "1ALT2",
+       "1NAL2",
+       "1ATZ2"
       ],
       "ps": [
        "ALT2",
-       "AMRQ2"
+       "AMRQ2",
+       "PLC2",
+       "ANTZ2"
       ]
      }
     ]
