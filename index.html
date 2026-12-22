@@ -637,6 +637,13 @@ function bwWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.bw||l
 const QFA=[['vng:2076',3],['vng:1568',1],['vng:1311',1],['vng:1550',.7]],QFR=[['vng:1550',.8]],QFP=[['vng:1550',.9],['vng:722',.9]],QFU=[['vng:1550',2.1]];
 const QFE=[...QFP,['vng:711',1.2],['vng:331',1.1]],QFD=[...QFP,['vng:711',1.3]],QF3=[...QFP,['vng:711',1.2],['vng:331',.4],['vng:702',.7]];
 const QF={'9023':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9043':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9053':{p:[QF3,'vng:1993'],c:['vng:732',QFA]},'9054':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9055':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9056':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9057':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9060':{p:[QFE,'vng:1370'],c:['vng:331',QFA]},'9062':{p:[QFD,'vng:1774'],c:['vng:331',QFA]},'9064':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9065':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9510':{p:[QF3,'vng:1891'],c:['vng:732',QFA]}};
+// (Daniel, 22 dez) 2026: as viagens que acabam ou começam em D. João II fazem-no no terminal (vng:1756); as do Porto passam na vng:2072/vng:255. Dois sentidos à parte, para cada um ter o seu percurso no mapa
+function termWrap(j){const K='vng:1756',L=Object.values(j.lotes).flat().find(l=>l.l==='2026');if(!L||L._tw)return;L._tw=1;
+  const cut=(h,C,ks)=>{const q=Object.assign({},h,{c:C.map(c=>Object.assign({},c,{t:ks.map(i=>c.t[i])}))});for(const p of ['k','s','e'])if(h[p])q[p]=ks.map(i=>h[p][i]);return q};
+  for(const t in L.h)L.h[t]=L.h[t].flatMap(h=>{const i=(h.k||[]).indexOf(K),n=h.k?h.k.length-1:0;if(i<=0||i===n)return [h];const all=h.k.map((_,q)=>q),B=h.c.filter(c=>c.t[i]!=null),A=h.c.filter(c=>c.t[i]==null);if(!B.length)return [cut(h,A,all.filter(q=>q!==i))];
+    const fim=B[0].t.slice(0,i).some(v=>v!=null),P=h.d.split(' - '),via=(/ VIA .*$/.exec(h.d)||[''])[0],lb=fim?P[0]+' - '+h.s[i]+via:h.s[i]+' - '+P[1];
+    const q=cut(h,B,all.filter(q=>fim?q<=i&&h.k[q]!=='vng:2072':q>=i));q.lb=lb;for(const c of q.c)if(!c.d)c.d=lb;if(!fim)q.e=(q.e||q.k.map(()=>0)).map((v,x)=>x===1?1:v);
+    return A.length?[cut(h,A,all.filter(q=>q!==i)),q]:[q]})}
 function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:2075',in7=v=>{const m=((v%1440)+1440)%1440;return m>=420&&m<1140};
   const on=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{return xDate(k).getDay()===3}catch(e){return false}};
   const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];
@@ -924,7 +931,7 @@ function renderView(){
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
   if(!ARQ(D))html+=avBanner(avLineNotes(OP,line.l,xDate(st.lote)).map(x=>({a:x.a,txt:x.full?'A linha não tem serviço neste dia.':x.rf?'Neste dia a linha tem viagens de reforço, marcadas com <b class="rfm">R</b> no horário, nas paragens, nas próximas passagens, no mapa ao vivo e no centro de comando.':x.on?'Os horários deste dia já seguem esta alteração: as paragens por onde a linha passa provisoriamente aparecem com «(provisória)» e as que ficam sem serviço deixam de ter hora.':''})));
   if(!hs.length){v.innerHTML=html+`<div class="none" style="margin-top:16px">${INI()&&t==='domingo'?'Os horários de domingos e feriados desta fase ainda não estão feitos. Escolhe um dia útil ou um sábado.':`Sem horários de ${esc(ttl.toLowerCase())} para esta linha.`}</div>`;return}
-  /* (Daniel, 19 dez) muitos sentidos (ex.: lista de vadios): menu suspenso em vez de botões */if(hs.length>8)html+=`<label class="dsel">Sentido <select id="dsel">${hs.map((h,i)=>`<option value="${i}"${i===st.dir?' selected':''}>${esc(h.d)} (${h.c.length} ${h.c.length===1?'viagem':'viagens'})</option>`).join('')}</select></label>`;else html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.d)}${h.qf?'<small>Percurso da feira dos Carvalhos (07:00–19:00)</small>':''}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
+  /* (Daniel, 19 dez) muitos sentidos (ex.: lista de vadios): menu suspenso em vez de botões */if(hs.length>8)html+=`<label class="dsel">Sentido <select id="dsel">${hs.map((h,i)=>`<option value="${i}"${i===st.dir?' selected':''}>${esc(h.lb||h.d)} (${h.c.length} ${h.c.length===1?'viagem':'viagens'})</option>`).join('')}</select></label>`;else html+=`<div class="dirs" role="group" aria-label="Sentido">${hs.map((h,i)=>`<button class="dir" data-d="${i}" aria-pressed="${i===st.dir}">${esc(h.lb||h.d)}${h.qf?'<small>Percurso da feira dos Carvalhos (07:00–19:00)</small>':''}<small>${h.c.length} ${h.c.length===1?'viagem':'viagens'}</small></button>`).join('')}</div>`;
   const h=hs[st.dir];CO=t==='sjoao'&&!h._sjn?SJCO:MAD(st.lote,st.line)?0:180;
   const nx=nextIdx(h.c);const TR=st.trip&&st.trip.k===st.lote+'|'+st.line+'|'+st.dir+'|'+t?st.trip:null;const bc=i=>TR&&i===TR.i?' busc':'';
   if(MX){const N=new Map();h.c.forEach(c=>{const n=iniOf(h,c),q=n+'|'+(c.o==null?h.d:h.ol[c.o][1]);N.set(q,(N.get(q)||0)+1)});
@@ -1581,9 +1588,10 @@ function simGrid(){if(D._sg){SIM.grid=D._sg;SIM.norm=D._sn;return}const g=new Ma
 function simCount(la,lo){const C=0.005,a=Math.floor(la/C),b=Math.floor(lo/C);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=SIM.grid.get((a+i)+'|'+(b+j))||0;return n}
 function simDens(la,lo){simGrid();return Math.min(1,simCount(la,lo)/SIM.norm)}
 /* (Daniel, 21 dez) pontos crónicos de trânsito em hora de ponta (além da TomTom; conta o que for maior): minutos a mais entre duas paragens (nome ou código).
-   Opções: d = só no sentido A > B; w = janelas próprias [início, fim] em horas; r = rampa (h); esc = só em dias de aulas; mx = não passa disto, mesmo com a TomTom a vermelho */
+   Opções: d = só no sentido A > B; w = janelas próprias [início, fim] em horas; r = rampa (h); esc = só em dias de aulas; mx = não passa disto, mesmo com a TomTom a vermelho; j = só entre paragens seguidas */
+const LEGMX={'vng:1756|vng:255':[5,6]};/* (Daniel, 22 dez) tempo máximo entre duas paragens (min), com embarque incluído */
 const HOT=[[/^Chãs$/,/^Gonçalo Sampaio$/,15,20,{d:1}],[/^Gonçalo Sampaio$/,/^Chãs$/,15,20,{d:1,w:[[17,19.75]]}]/* Ponte da Arrábida; de manhã, no sentido Porto > Gaia, anda-se bem (Daniel, 22 dez) */,[/D\. Pedro V$/,/^(Parque República|Cemitério de Mafamude)$/,4,6]/* R. D. Pedro V (minutos por confirmar) */,
-  [/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,7,8],[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12,{d:1}],[/^D\. João II \(Metro\)$/,/^D\. João II$/,2,3,{d:1,mx:1}]/* Av. D. João II; a sair do Metro perdem-se só 2-3 min (Daniel, 22 dez) */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7]/* Via Eng. Edgar Cardoso */,
+  [/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,7,8,{d:1}],[/^vng:1756$/,/^vng:255$/,4,5,{d:1,j:1}],[/^vng:255$/,/^Santo Ovídio$/,2,3,{d:1,j:1}],[/^vng:1756$/,/^Santo Ovídio$/,7,8,{d:1,j:1}]/* sair do terminal (vng:1756) até à vng:255: no máximo 5-6 min (LEGMX); quem começa na vng:255 (9025, 9066) não apanha a saída do terminal (Daniel, 22 dez) */,[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12,{d:1}],[/^D\. João II \(Metro\)$/,/^D\. João II$/,2,3,{d:1,mx:1}]/* Av. D. João II; a sair do Metro perdem-se só 2-3 min (Daniel, 22 dez) */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7]/* Via Eng. Edgar Cardoso */,
   [/^(EDP|Freixo \(Rotunda\))$/,/^(CAMPANHÃ|Campanhã( Estação)?)$/,7,8,{d:1}]/* R. do Freixo, sentido Freixo > Campanhã */,[/^Preciosa$/,/^Sr\.?ª (da )?Penha$/,5,6]/* Rotunda AEP */,
   [/^Corvo \(Escolas\)$/,/^Quinta da Camarinha$/,5,6,{w:[[13,13.25],[16,16.25],[18,18.25]],r:.25,esc:1}]/* Corvo, saída das escolas */,
   [/^Junta Freg\. Vilar Paraíso$/,/^Telheira do Meio$/,9,10,{w:[[7.5,9.5]]}]/* R. do Jardim, ponta da manhã */,[/^Bairro da Ponte de Anta$/,/^Rua 26$/,5,6]/* Ponte de Anta */,
@@ -1593,7 +1601,7 @@ function hotPk(m,t,o){o=o||{};if(o.esc&&t!=='escolar')return 0;const h=(m%1440)/
 function hotLegs(h,R,rt){const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));const nm=i=>{const c=h.k&&h.k[i],s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s?s.n:''};
   const N=R.map(i=>nm(i)),C=R.map(i=>h.k&&h.k[i]||''),T=(re,q)=>re.test(N[q])||re.test(C[q]),o=R.map(()=>null);
   for(const [A,B,lo,hi,op] of HOT)for(let q1=0;q1<R.length;q1++){const fa=T(A,q1),fb=!(op&&op.d)&&T(B,q1);if(!fa&&!fb)continue;
-    for(let q2=q1+1;q2<R.length&&q2-q1<=8;q2++){if(!T(fa?B:A,q2))continue;
+    for(let q2=q1+1;q2<R.length&&q2-q1<=(op&&op.j?1:8);q2++){if(!T(fa?B:A,q2))continue;
       let W=0;for(let q=q1+1;q<=q2;q++)W+=rt&&rt[q]?rt[q][1]:1;for(let q=q1+1;q<=q2;q++){const f=(rt&&rt[q]?rt[q][1]:1)/W;(o[q]=o[q]||[]).push([lo*f,hi*f,op])}q1=q2-1;break}}
   return o}
 /* (Daniel, 21 dez) faixas BUS: entre estas paragens o autocarro não apanha trânsito (nem TomTom nem estimativa por zona); nomes sem acentos, em maiúsculas.
@@ -1651,7 +1659,7 @@ function obraSeg(ga,gb,m,t){if(!ga||!gb||m==null)return 0;const d=new Date(Date.
    Paragens lentas indicadas pelo Daniel (valor típico na hora de ponta; «até X» conta como 0,8·X); nas outras, 12 s mais o que o trânsito/movimento da zona pedir.
    ls = só nessas linhas; esc = só em tempo de aulas; qua = só à quarta (dia de feira); fx = só nas linhas de maior fluxo. */
 const EMB=(()=>{const M={},A=(cs,v,o)=>cs.split(' ').forEach(c=>(M[c]=M[c]||[]).push(Object.assign({v},o||{})));
-  A('vng:255',4.0,{ls:['2026']});A('vng:255',3.5);
+  A('vng:1756',4.0,{ls:['2026']});A('vng:255',4.0,{ls:['2026']});A('vng:255',1.5,{ls:['9025','9066']});/* começam aqui, fora do terminal (Daniel, 22 dez) */A('vng:255',3.5);
   A('vng:546 vng:1222',3.5,{ls:['9013','9016','9058','9082']}); /* General Torres e Jardim do Morro, sentido periferia */
   A('vng:1203 vng:234 vng:778 esp:176',3);A('vng:899 vng:1239 vng:1322',3,{esc:1});A('vng:319',3,{qua:1});A('prt:98',3,{fx:1});A('vng:1397',3,{ls:['9076']});
   A('prt:11',4.8,{ls:['9514']});A('prt:11',4.0,{ls:['2026','9076']});A('prt:11',3.2); /* Camélias: embarque acima da média */
@@ -1725,8 +1733,9 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     const w=SG[q][2]||0;if(w>0){let x=(q<R.length-1?w*(.04+.08*u):0)+(rr==null?dt*w*(.03+.06*u):0);x=Math.min(x,1,6-CA.rain);if(x>0){dl+=x;CA.rain+=x;CA.wB[b]=x}}
     // (Daniel) paragem demorada: no máximo 4 min parado numa paragem e no máximo uma vez por viagem
     if(q<R.length-1&&!CA.inc&&rnd()<.35/R.length){const x=Math.min(4,1+rnd()*3);dl+=x;CA.inc+=x;CA.iB[b]=x}
+    let lmx=Infinity;{const M=LEGMX[(h.k&&h.k[a])+'|'+(h.k&&h.k[b])];if(M){const x=lmx=per[a]+M[0]+(M[1]-M[0])*u-dt;if(dl>x){CA.traffic=Math.max(0,CA.traffic-(dl-x));if(CA.tB[a])CA.tB[a]=Math.max(0,CA.tB[a]-(dl-x));dl=x}}}
     if(rb==null&&eT&&cong<(pp?.5:.2)&&w<.5)e=Math.max(pp?-6:-2.5,e-dt*(pp?.16:.06)*rnd());if(dl>.5)e=0;
-    const v0=rb!=null?dl:dl>.5?dl:dl<0?Math.min(dl,e):e,v1=hold(b,v0);if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
+    const v0=rb!=null?dl:dl>.5?dl:dl<0?Math.min(dl,e):e,v1=Math.min(hold(b,v0),Math.max(v0,lmx));if(v1!==v0){const qa=v1-Math.max(dl,v0);if(qa>0){CA.queue+=qa;CA.qB[b]=(CA.qB[b]||0)+qa}dl=Math.max(dl,v1);e=0}
     per[b]=v1}
   return per};
   if(fc){const N=8,runs=Array.from({length:N},(_,k)=>run(simRng(day+'|fc'+k+'|'+ln+'|'+h.d+'|'+c.t[R[0]])));per=runs[0].map((v,i)=>v==null?null:runs.reduce((s,r)=>s+r[i],0)/N)}
@@ -3211,7 +3220,7 @@ setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;cons
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
-  D=j;DU=j;sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
