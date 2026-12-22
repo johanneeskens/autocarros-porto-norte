@@ -2539,7 +2539,7 @@ function avApplyH(h,rules,SK,ln){
   const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_win:lab,_av:true});if(e)o.e=e;return o}
 /* (Daniel, 14 dez) mapa da linha nos dias de desvio: sem as paragens que o desvio deixa de servir; hoje, fora das horas do desvio, mostra o percurso normal */
 function avMapHide(h,i){if(!h._av)return false;const w=h._win&&h._win[i],sus=(h._sus||[]).includes(i),pv=(h._pv||[]).includes(i);if(!sus&&!pv)return false;
-  const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return sus&&!pv?!fora:pv&&!sus?fora:false}
+  const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return pv?fora:!fora}
 /* (Daniel, 15 dez) paragens temporariamente desativadas (campo "ob" da paragem: linhas que não param lá por causa de obras) saem do percurso
    dessas linhas em todas as vistas; a viagem segue para a paragem ativa seguinte. Corre depois dos desvios (que podem usar essas paragens como referência). */
 function obStrip(h,ob){const k=h.k||[];const drop=k.map(c=>!!(c&&ob.has(c)));if(!drop.some(Boolean))return h;const keep=(_,i)=>!drop[i];
@@ -2577,9 +2577,9 @@ function PVSET(s,op){const S=new Set();try{op=op||(D===DU?'unir':OP);const d=xDa
 const PVB='<span class="wq pvq">Paragem Provisória</span>';
 function avBanner(L){if(!L.length)return '';const seen=new Set();return L.filter(x=>{if(seen.has(x.a.tit))return false;seen.add(x.a.tit);return true}).map(x=>`<p class="obs avb">⚠️ <b>${esc(x.a.tit)}</b>${x.a.quando?' · '+esc(x.a.quando):''}${x.txt?'<br>'+x.txt:''}${x.a.url?` · <a href="${esc(x.a.url)}" target="_blank" rel="noopener">aviso do operador</a>`:''}</p>`).join('')}
 function avStopBan(s){if(D===DU||ARQ(D))return '';const d=xDate(Object.keys(D.lotes)[0]);const N=avStopNotes(OP,s,d);if(!N.length)return '';
-  const by=new Map();for(const x of N){const L=(x.L==='*'?[]:x.L).filter(ln=>s.l.some(y=>y[0]===ln));const o=by.get(x.a.tit)||{a:x.a,pv:new Set(),su:new Set(),h:''};L.forEach(ln=>(x.pv?o.pv:o.su).add(ln));if(!x.pv&&x.g.hi)o.h=' das '+x.g.hi+' às '+x.g.hf;by.set(x.a.tit,o)}
+  const by=new Map();for(const x of N){const L=(x.L==='*'?[]:x.L).filter(ln=>s.l.some(y=>y[0]===ln));const o=by.get(x.a.tit)||{a:x.a,pv:new Set(),su:new Set(),h:''};L.forEach(ln=>(x.pv?o.pv:o.su).add(ln));if(x.g.hi)o[x.pv?'hp':'h']=' das '+x.g.hi+' às '+x.g.hf;by.set(x.a.tit,o)}
   const fr=(S,a,b)=>{const L=[...S];if(!L.length)return '';const pl=L.length>1;return `Linha${pl?'s':''} ${esc(L.join(', '))} ${pl?b:a}`};
-  return avBanner([...by.values()].map(o=>({a:o.a,txt:[fr(o.pv,'passa aqui provisoriamente.','passam aqui provisoriamente.'),fr(o.su,'não passa nesta paragem'+esc(o.h)+'.','não passam nesta paragem'+esc(o.h)+'.')].filter(Boolean).join(' ')})))}
+  return avBanner([...by.values()].map(o=>({a:o.a,txt:[fr(o.pv,'passa aqui provisoriamente'+esc(o.hp||'')+'.','passam aqui provisoriamente'+esc(o.hp||'')+'.'),fr(o.su,'não passa nesta paragem'+esc(o.h)+'.','não passam nesta paragem'+esc(o.h)+'.')].filter(Boolean).join(' ')})))}
 
 const avCount=()=>{const n=avList().length;return n?n+(n===1?' aviso':' avisos'):'sem avisos'};
 function renderAV(){const v=$('avv');if(!v||v.hidden)return;const L=avList();const nm=(typeof NETS!=='undefined'&&NETS[OP])?NETS[OP][0]:OP;
