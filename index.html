@@ -1538,13 +1538,17 @@ const SIM={grid:null,norm:1,cache:new Map(),day:''};
 // r = velocidade livre / velocidade atual (1 = sem trânsito). Guardado 5 min no browser. Sem resposta, fica a simulação por zona.
 const TT_KEY='TDsMYS3N6WFf7l742lkvCeu0QtNEtshZ';
 const REAL=new Map(),REALQ=new Map();
-// (Daniel, 12 dez) as nossas 4 classes, pela velocidade atual / velocidade normal (s = 1/r):
-// verde s≥0,75 (normal, ×1) · laranja 0,5–0,75 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
-function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.5?1.6:s>=.25?3:8}
+// (Daniel, 12 e 22 dez) as nossas 5 classes, pela velocidade atual / velocidade normal (s = 1/r):
+// verde s≥0,75 (normal, ×1) · amarelo 0,65–0,75 (×1,3) · laranja 0,5–0,65 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
+function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.65?1.3:s>=.5?1.6:s>=.25?3:8}
+/* (Daniel, 22 dez) de manhã a Ponte da Arrábida anda bem no sentido Porto > Gaia; a TomTom não diz o sentido do ponto lido, por isso aí não conta a fila do sentido contrário */
+const ARRAB=[41.1425,-8.6470,41.1520,-8.6340];
+function realT(r,la,lo,livre){return livre&&r!=null&&la>=ARRAB[0]&&la<=ARRAB[2]&&lo>=ARRAB[1]&&lo<=ARRAB[3]?1:realF(r)}
+const arrLivre=(sul,m)=>!!sul&&m%1440>=300&&m%1440<720;
 function realKey(la,lo){return la.toFixed(3)+','+lo.toFixed(3)}
 /* (Daniel, 21 dez) troço todo: nos troços com mais de 1 km lê-se o trânsito a cada ~500 m ao longo do troço (e não só no meio); o tempo do troço soma o de cada bocado */
 function realPts(a,b){const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000,n=d>1000?Math.min(12,Math.ceil(d/500)):1,o=[];for(let i=0;i<n;i++){const f=(i+.5)/n;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return o}
-function realLeg(pts,rad){let s=0,n=0;for(const p of pts){const x=realF(realGet(p[0],p[1],rad));if(x!=null){s+=x;n++}}return n?s/n:null}
+function realLeg(pts,rad,sul){let s=0,n=0;for(const p of pts){const x=realT(realGet(p[0],p[1],rad),p[0],p[1],sul);if(x!=null){s+=x;n++}}return n?s/n:null}
 function realGet(la,lo,rad){let b=null,bd=rad||1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
 async function realFetch(pts){
   if(!GH||!TT_KEY)return;let got=0;
@@ -1577,9 +1581,9 @@ function simGrid(){if(D._sg){SIM.grid=D._sg;SIM.norm=D._sn;return}const g=new Ma
 function simCount(la,lo){const C=0.005,a=Math.floor(la/C),b=Math.floor(lo/C);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=SIM.grid.get((a+i)+'|'+(b+j))||0;return n}
 function simDens(la,lo){simGrid();return Math.min(1,simCount(la,lo)/SIM.norm)}
 /* (Daniel, 21 dez) pontos crónicos de trânsito em hora de ponta (além da TomTom; conta o que for maior): minutos a mais entre duas paragens (nome ou código).
-   Opções: d = só no sentido A > B; w = janelas próprias [início, fim] em horas; r = rampa (h); esc = só em dias de aulas */
-const HOT=[[/^Gonçalo Sampaio$/,/^Chãs$/,15,20]/* Ponte da Arrábida */,[/D\. Pedro V$/,/^(Parque República|Cemitério de Mafamude)$/,4,6]/* R. D. Pedro V (minutos por confirmar) */,
-  [/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,7,8],[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12]/* Av. D. João II */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7]/* Via Eng. Edgar Cardoso */,
+   Opções: d = só no sentido A > B; w = janelas próprias [início, fim] em horas; r = rampa (h); esc = só em dias de aulas; mx = não passa disto, mesmo com a TomTom a vermelho */
+const HOT=[[/^Chãs$/,/^Gonçalo Sampaio$/,15,20,{d:1}],[/^Gonçalo Sampaio$/,/^Chãs$/,15,20,{d:1,w:[[17,19.75]]}]/* Ponte da Arrábida; de manhã, no sentido Porto > Gaia, anda-se bem (Daniel, 22 dez) */,[/D\. Pedro V$/,/^(Parque República|Cemitério de Mafamude)$/,4,6]/* R. D. Pedro V (minutos por confirmar) */,
+  [/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,7,8],[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12,{d:1}],[/^D\. João II \(Metro\)$/,/^D\. João II$/,2,3,{d:1,mx:1}]/* Av. D. João II; a sair do Metro perdem-se só 2-3 min (Daniel, 22 dez) */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7]/* Via Eng. Edgar Cardoso */,
   [/^(EDP|Freixo \(Rotunda\))$/,/^(CAMPANHÃ|Campanhã( Estação)?)$/,7,8,{d:1}]/* R. do Freixo, sentido Freixo > Campanhã */,[/^Preciosa$/,/^Sr\.?ª (da )?Penha$/,5,6]/* Rotunda AEP */,
   [/^Corvo \(Escolas\)$/,/^Quinta da Camarinha$/,5,6,{w:[[13,13.25],[16,16.25],[18,18.25]],r:.25,esc:1}]/* Corvo, saída das escolas */,
   [/^Junta Freg\. Vilar Paraíso$/,/^Telheira do Meio$/,9,10,{w:[[7.5,9.5]]}]/* R. do Jardim, ponta da manhã */,[/^Bairro da Ponte de Anta$/,/^Rua 26$/,5,6]/* Ponte de Anta */,
@@ -1687,7 +1691,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   // (desempenho) densidade e trânsito de cada troço calculados uma vez (e não em cada uma das 8 simulações)
-  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null,ga&&gb?realPts(ga,gb):null]})}
+  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null,ga&&gb?realPts(ga,gb):null,!!(ga&&gb&&ga[0]>gb[0])]})}
   // (Daniel, 14 dez) trânsito real só a 300 m do troço (antes 1,5 km: um ponto lento na VCI pintava meia Gaia)
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
@@ -1696,7 +1700,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
   if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R,ln)}const BL=c._bl;
-  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
+  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300,arrLivre(x[3],c.t[R[q-1]])):realT(realGet(x[1][0],x[1][1],TRN?300:1500),x[1][0],x[1][1],arrLivre(x[3],c.t[R[q-1]]))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
@@ -1711,7 +1715,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
     const nx=c.t[a]%1440,NT=String(ln)==='5102'||(typeof LOTOF!=='undefined'&&LOTOF[ln]==='4N')||nx>=1290||nx<360/* (Daniel, 20 dez) noite e noturnas: anda ao ritmo de um carro e para pouco */,rb=LG&&c._rt&&c._rt[q]!=null?Math.max(c._rt[q][0]*(NT?.8:1),c._rt[q][1]/1000/(VM*.85)*60):null;
-    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,bad=(rb>2*dt+3||dt>4*rb+5),rt0=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),rt=hx>0?Math.max(rt0,(bad?dt:rb)*(.92+.16*u)+hx):rt0,d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.9*cong,bad=(rb>2*dt+3||dt>4*rb+5),rt0=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),mxh=hx>0&&HS[q].some(x=>x[2]&&x[2].mx),rt=hx>0?Math.max(mxh?0:rt0,(bad?dt:rb)*(.92+.16*u)+hx):rt0,d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
       /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,cong,rnd());if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl,lo=Math.min(0,dl)/* (Daniel, 20 dez) se já vem adiantado (velocidade real), não volta a ficar a horas num troço sem dados: segue adiantado até ao terminal */;dl=rr!=null?Math.max(lo,dl+add):Math.max(lo,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));if(hx>0)dl=Math.max(dl,d0+hx);
@@ -1950,10 +1954,21 @@ function gNetToggle(o){const S=gNet();if(S.has(o))S.delete(o);else S.add(o);gNet
   if(S.has(o)&&o!=='unir'&&!DN[o]){const c=document.getElementById('gcnt');if(c)c.textContent='A carregar '+(NETS[o]?NETS[o][0]:o)+'…';loadNet(o).then(()=>gTick()).catch(()=>gTick())}else gTick()}
 // caixa (sul, oeste, norte, este) das paragens de um sentido, para saber depressa se pode estar à vista
 function gHbb(h){let b=GHBB.get(h);if(b)return b;let s=90,w=180,n=-90,e=-180;for(const q of gStops(h)){if(q.la<s)s=q.la;if(q.la>n)n=q.la;if(q.lo<w)w=q.lo;if(q.lo>e)e=q.lo}b=[s,w,n,e];GHBB.set(h,b);return b}
+/* (Daniel, 22 dez) «os vadios saem logo dos terminais para os desocupar»: no mapa, o vadio parte assim que o autocarro acaba mesmo a viagem anterior (mais cedo ou mais tarde do que o horário) */
+let GTIX=null;
+// minuto (0-1439) a que o autocarro bi chega mesmo ao fim da viagem y da chapa, ou null se ela não está no mapa
+function frFimReal(bi,y,mn){if(!GTRIPS||!y||FRNC.test(String(y[4])))return null;if(!GTIX||GTIX.T!==GTRIPS.T){const m=new Map();for(const x of GTRIPS.T){if(x.op!=='unir')continue;const k=x.l.l+'|'+(x.dep+x.co)%1440;const a=m.get(k);if(a)a.push(x);else m.set(k,[x])}GTIX={T:GTRIPS.T,m}}
+  const nf=CHP.b[bi]&&CHP.b[bi][0];if(nf==null)return null;const co0=CO,D0=D;try{for(const x of GTIX.m.get(y[4]+'|'+y[0]%1440)||[]){CO=x.co;D=x.ds;const b=busOf(x.l.l,x.t,x.h,x.c,x.ds);if(!b||b.nf!==nf||b.ch!==y[5])continue;const p=gPlan(x,mn);if(p.T)return (p.T[p.T.length-1][1]+x.co)%1440}}finally{CO=co0;D=D0}return null}
+// minutos entre a hora marcada da deslocação x (vadio, FS, VAZIO ou RECOLHA) e a saída real: 0 se não vem logo a seguir a uma viagem
+function frDesv(bi,tr,x,mn){const i=tr.indexOf(x),y=i>0?tr[i-1]:null;if(!y||x[0]-y[1]>2||x[0]<y[1])return 0;const e=frFimReal(bi,y,mn);if(e==null)return 0;const v=((e-x[0]+720)%1440+1440)%1440-720;return v<-20||v>30?0:v}
+let GNFB=null;
+function vdDesvio(x,mn){if(!CHP||!CHP.v)return 0;const b=busOf(x.l.l,x.t,x.h,x.c,x.ds);if(!b||b.nf==null)return 0;if(!GNFB||GNFB.b!==CHP.b)GNFB={b:CHP.b,m:new Map(CHP.b.map((r,i)=>[r&&r[0],i]))};const bi=GNFB.m.get(b.nf);if(bi==null)return 0;const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);
+  const o=x.c.t[x.f]%1440,tr=frEOD(frV(frPer(d,CHP.b[bi][5])).get(bi))||[];const y=tr.find(z=>z[4]===x.l.l&&z[0]%1440===o);return y?frDesv(bi,tr,y,mn):0}
 // plano da viagem (atrasos simulados, horas por paragem, destino): calculado uma vez por minuto
 function gPlan(x,mn){let p=GPLAN.get(x.c);if(p&&p.mn===mn)return p;p={mn,T:null};GPLAN.set(x.c,p);
   const P=gStops(x.h);if(P.length<2)return p;const per=simDelays(x.l.l,x.h,x.c,x.t);const sv=new Set(servedR(x.l.l,x.h,x.c));const T=[];
   P.forEach((q,j)=>{const v=x.c.t[q.ri];if(v!=null&&sv.has(q.ri))T.push([j,K(v)+(per&&per[q.ri]!=null?per[q.ri]:0)])});if(T.length<2)return p;
+  if(x.op==='unir'&&/^VADIO/.test(x.l.l)){const v=vdDesvio(x,mn);if(v)T.forEach(q=>q[1]+=v)}
   const id=tripId(x.l.l,x.h,x.c),sh=ccHas()?ccLoad().short[id]:null;
   p.dst=sh!=null?x.h.s[sh]+' (encurtada)':(x.c.d?String(x.c.d):x.h.d).split(' - ').pop().replace(/\s+VIA\s.*$/i,'');
   p.P=P;p.T=T;p.per=per;return p}
@@ -1981,7 +1996,7 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
   const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;SGT0=performance.now();
   const VB=GMAP.getBounds().pad(.15),vs=VB.getSouth(),vw=VB.getWest(),vn=VB.getNorth(),ve=VB.getEast();const GBB=GMAP.getZoom()>=12?VB:null;GQ=GQ.filter(()=>false);
   const GDRAWN=new Set();
-  try{for(const x of GTRIPS.T){const kp=x.c===GSEL||x.c===GWANT;if(!kp&&!S.has(x.op))continue;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+40)continue;CO=x.co;D=x.ds;
+  try{for(const x of GTRIPS.T){const kp=x.c===GSEL||x.c===GWANT;if(!kp&&!S.has(x.op))continue;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-(/^VADIO/.test(x.l.l)?20:3)||tn>x.arr+40)continue;CO=x.co;D=x.ds;
     let p=GPLAN.get(x.c);if(p&&p.mn!==mn)p=null;
     // fora do ecrã: só conta (pelo plano, se já houver, senão pelo horário) e não mexe em nada
     if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr){n++;/* (Daniel, 17 dez) a viagem já saiu, mas fora do ecrã: o autocarro não pode ficar "à espera" no terminal */if(x.op==='unir'){const bb=busOf(x.l.l,x.t,x.h,x.c,x.ds);if(bb&&bb.nf!=null)GDRAWN.add(String(bb.nf))}}continue}}
@@ -2320,7 +2335,7 @@ function frPos(st,road){const s=st.s;if(s.k==='fs'&&s.p1){const f=Math.max(0,Mat
   if(road){const g=frRoad(s.p0,s.p1,true);if(g&&g.L>0)return frAt(g,f);if(g===undefined||!FRRD.has(s.p0.join(',')+'|'+s.p1.join(',')))return null/* ainda sem traçado: só aparece quando souber a estrada */}
   return [s.p0[0]+(s.p1[0]-s.p0[0])*f,s.p0[1]+(s.p1[1]-s.p0[1])*f]}return s.p0}
 const frNome=bi=>{const b=CHP.b[bi];return `Nº ${b[0]!=null?b[0]:'?'}${b[3]?' · '+b[3]:''}`};
-const frSt=(st)=>{const s=st.s;return s.k==='rec'?'🅿️ Parado na recolha':s.k==='fs'?`FS · a caminho ${s.to==='recolha'?'da recolha':s.to==='suporte'?'do '+(s.sn||FRSUP.n)+' (tempo de suporte)':'do terminal'}${s.l?' (linha '+esc(s.l)+')':''}`:s.k==='term'?`⏸ ${s.sup?'Tempo de suporte no '+(s.sn||FRSUP.n):'À espera no terminal'}${s.nx?' · próxima: '+esc(s.nx[4])+' às '+hm(s.nx[0]%1440):''}`:`🚌 Em serviço na linha ${esc(s.l)} (chapa ${esc(s.ch)})`};
+const frSt=(st)=>{const s=st.s;return s.k==='rec'?'🅿️ Parado na recolha':s.k==='fs'?`${esc(String(s.lt||'FS').replace(/\u200b/g,''))} · a caminho ${s.to==='recolha'?'da recolha':s.to==='suporte'?'do '+(s.sn||FRSUP.n)+' (tempo de suporte)':'do terminal'}${s.l?' (linha '+esc(s.l)+')':''}`:s.k==='term'?`⏸ ${s.sup?'Tempo de suporte no '+(s.sn||FRSUP.n):'À espera no terminal'}${s.nx?' · próxima: '+esc(s.nx[4])+' às '+hm(s.nx[0]%1440):''}`:`🚌 Em serviço na linha ${esc(s.l)} (chapa ${esc(s.ch)})`};
 // ---------- separador «Frota» ----------
 let FRF={d:null,op:'',rec:'',lote:'',est:'',q:''};
 function openFR(){if(ARQ(D))return;const B=document.body.classList;B.remove('mapa');B.remove('cc');B.remove('av');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;B.add('fr');renderLots();const v=$('frv');v.hidden=false;
@@ -2383,10 +2398,20 @@ function csTick(bounds){csLoad();const on=GMAP&&CSD&&gNet().has('unir');const se
 function frPill(t,cls){const w=Math.max(30,String(t).length*8+14);return L.divIcon({className:'busi',html:`<span class="busp ${cls}">${esc(t)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
 function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet().has('unir');const d=new Date(),tn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const seen=new Set();let n=0;const parked=new Map();
   if(on)CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const st=frState(bi,d,tn);const s=st.s;
-    if(s.k==='trip'){if(drawn.has(String(b[0])))return;/* viagem ainda não começou no mapa (atraso à partida): fica no terminal */st.s={k:'term',p0:s.p0,l:s.l,nx:s.tr}}else if(s.k!=='rec')n++
+    if(drawn.has(String(b[0])))return;/* já está desenhado em viagem (também quando a acaba depois da hora) */
+    if(s.k!=='trip'){/* deslocação em vazio que saiu mais tarde (a viagem anterior acabou atrasada): ainda vai a caminho */const tr=frEOD(frV(st.per).get(bi))||[];let y=null;for(const z of tr)if(z[1]<=st.t&&st.t-z[1]<30)y=z;
+      if(y&&FRNC.test(String(y[4]))){const v=frDesv(bi,tr,y,Math.floor(Date.now()/60000)),z=y[1]+v;if(v>0&&st.t<z){const [o,d]=frTO(y,st.per);if(o&&d)st.s={a:y[0]+v,b:z,k:'fs',p0:o,p1:d,to:/^RECOLHA/.test(y[4])?'recolha':'terminal',lt:y[4]}}}}
+    if(s.k==='trip'){const x=s.tr,vz=FRNC.test(String(x[4])),mn=Math.floor(Date.now()/60000);const P=[s.p0||s.p1,s.p1||s.p0];if(!P[0])return;
+      if(bounds&&!bounds.contains(P[0])&&!bounds.contains(P[1])){n++;return}
+      const tr=frEOD(frV(st.per).get(bi))||[],nx=tr[tr.indexOf(x)+1],perto=(z,m)=>st.t+((z-st.t%1440+720)%1440+1440)%1440-720+(m||0);
+      const anda=(y,a,p0,p1)=>{const z=a+Math.max(1,y[1]-y[0]);st.s=st.t<z?{a,b:z,k:'fs',p0,p1,to:/^RECOLHA/.test(y[4])?'recolha':'terminal',lt:y[4]}:{k:'term',p0:p1,l:(tr[tr.indexOf(y)+1]||y)[4],nx:tr[tr.indexOf(y)+1]}};
+      if(vz){/* (Daniel, 22 dez) FS, VAZIO e RECOLHA andam pela estrada; antes ficavam parados no terminal de origem até ao fim da deslocação */const a=x[0]+frDesv(bi,tr,x,mn);if(st.t>=a)anda(x,a,P[0],P[1]);else st.s={k:'term',p0:P[0],l:x[4],nx:x}}
+      else{const f=frFimReal(bi,x,mn),fe=f==null?null:perto(f);if(fe!=null&&st.t>=fe&&fe>x[0]){/* acabou mais cedo: está no destino, ou já saiu se a seguir vai em vazio */if(nx&&FRNC.test(String(nx[4]))&&nx[0]-x[1]<=2&&nx[0]>=x[1]){const [o,d]=frTO(nx,st.per);anda(nx,fe,o||P[1],d||o||P[1])}else st.s={k:'term',p0:P[1],l:nx?nx[4]:x[4],nx}}
+        else/* viagem ainda não começou no mapa (atraso à partida): fica no terminal */st.s={k:'term',p0:s.p0,l:s.l,nx:s.tr}}
+      n++}else if(st.s.k!=='rec')n++
     if(st.s.k==='rec'){const R=frRec(bi);if(R){const a=parked.get(R.n)||{R,l:[]};a.l.push(bi);parked.set(R.n,a)}return}
     let pos=frPos(st);if(!pos)return;if(bounds&&!bounds.contains(pos))return;if(st.s.k==='fs'){pos=frPos(st,true);if(!pos)return}const key='b'+bi;seen.add(key);
-    const fs=st.s.k==='fs',lab=fs?'FS':st.s.l||'⏸';let m=FRMK.get(key);
+    const fs=st.s.k==='fs',lab=fs?String(st.s.lt||'FS').split(/[ \u200b]/)[0]:st.s.l||'⏸';let m=FRMK.get(key);
     const tip=`<b>${frNome(bi)}</b> · ${esc(b[1]||'')}<br>${frSt(st)}`;if(!m||!m._pp){}
     if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;m.on('click',e=>{L.DomEvent.stopPropagation(e);frShowRoute(m);L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(`<div class="gpop"><b>${frNome(bi)}</b><br><small>${esc(b[1]||'')} · ${esc(b[2]||'')}</small><br><small>${frSt({s:m._st})}</small><br><small>Recolha: ${esc((frRec(bi)||{}).n||'—')}${fotoLn(b[1],b[3])}</small>${(()=>{const _n=new Date(),i=motBus(bi,frPer(_n,b[5]),_n.getHours()*60+_n.getMinutes());return i==null?'':`<br><small>👤 Operador: ${motA(i)} · ${motPerfil(i)}</small>`})()}</div>`).openOn(GMAP)});FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}
     m._st=st.s;if(FRSEL===m)frShowRoute(m,true)});
@@ -2576,7 +2601,7 @@ const TRLV=['Fluido','Moderado','Intenso','Muito intenso'];
 function ccTabs(){return `<div class="cctabs" role="tablist"><button type="button" role="tab" data-cctab="atr" aria-selected="${CCTAB!=='tr'}">⏱️ Atrasos</button><button type="button" role="tab" data-cctab="tr" aria-selected="${CCTAB==='tr'}">🚗 Trânsito</button></div>`}
 // nível de trânsito de um troço: o real da TomTom se houver (só no GitHub); senão a simulação por zona (hora do dia × densidade de paragens), como nos atrasos
 function trCong(dens,mid,tA,t){const rr=mid?realF(realGet(mid[0],mid[1],Date.now()>=TRN_FROM?300:1500)):null;
-  const w=mid?wxAt(mid[0],mid[1],tA):wxAt(null,null,tA);if(rr!=null)return {c:Math.min(1,(rr-1)/.8),lv:rr>=8?3:rr>=3?2:rr>=1.6?1:0,tt:1,w};/* (Daniel, 14 dez) com chuva o trânsito simulado fica mais pesado */const c=Math.min(1,simPeak(tA,t)*dens*(1+.4*w));return {c,lv:c>=.8?2:c>=.55?1:0,tt:0,w}} /* simulado: no máximo «Intenso»; «Muito intenso» (quase parado) só com a TomTom */
+  const w=mid?wxAt(mid[0],mid[1],tA):wxAt(null,null,tA);if(rr!=null)return {c:Math.min(1,(rr-1)/.8),lv:rr>=8?3:rr>=3?2:rr>=1.3?1:0,tt:1,w};/* (Daniel, 14 dez) com chuva o trânsito simulado fica mais pesado */const c=Math.min(1,simPeak(tA,t)*dens*(1+.4*w));return {c,lv:c>=.8?2:c>=.55?1:0,tt:0,w}} /* simulado: no máximo «Intenso»; «Muito intenso» (quase parado) só com a TomTom */
 // junta por rua/zona os troços que cada autocarro fez nos últimos 30 min (e o que está a fazer agora): nível, linhas e minutos perdidos no trânsito
 function trAgg(rows,now){const Z=new Map();const co0=CO,D0=D;const up=v=>v&&v===v.toUpperCase()?TC(v):v;
   try{for(const r of rows){const x=r.x,per=r.per,R=r.R;if(!per||!R)continue;CO=x.co;if(x.ds)D=x.ds;if(ELET(x.l.l))continue;const c=x.c,h=x.h;const tn=((now-x.co)%1440+1440)%1440;
