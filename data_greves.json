@@ -33,16 +33,30 @@
   {
    "op": "metro",
    "de": "2026-12-31",
-   "ate": "2027-01-02",
+   "ate": "2027-01-01",
    "hi": "00:00",
    "hf": "23:59",
    "tit": "Metro do Porto para na passagem de ano: maquinistas em greve total de 31 de dezembro a 2 de janeiro - Observador",
-   "sobre": "Os maquinistas do Metro do Porto fazem greve total.",
+   "sobre": "Greve total dos maquinistas do Metro do Porto, das 04:00 de 31 de dezembro às 04:00 de 2 de janeiro.",
    "impacto": "",
    "minimos": "",
    "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPS29Ub19aUUlQUkhyMW1QdHA1OU1XVlQ2aTFPcU1qbGhSa2wzVUxDaUo3d3ZYcHc4ZlNSZGF2NkRadWNmVXBrbXVYLTRrU1FhNThiakRJQktPMnFJMWxKMDZmaDBPUmJ0RHdMZnp4Smx6TW16LVFYakl1dHdtM2lUbWVSYmFYUVJvSzQ0S2xJQmRIeTZzZkxzMkt2UUZRS1VhNm9oZjRwcTZjMml0N3lQM2V4RWtUenh0VThXSHF6ZHhxcVZKOERHX0VTUEg?oc=5",
    "empresa": "Metro do Porto",
    "total": true
+  },
+  {
+   "op": "metro",
+   "de": "2027-01-02",
+   "ate": "2027-01-08",
+   "hi": "00:00",
+   "hf": "23:59",
+   "tit": "Greve parcial no Metro do Porto até 9 de janeiro",
+   "sobre": "Greve parcial dos maquinistas do Metro do Porto, das 04:00 de 2 de janeiro às 04:00 de 9 de janeiro. Pode haver menos metros.",
+   "impacto": "",
+   "minimos": "",
+   "url": "https://24noticias.sapo.pt/atualidade/artigos/metro-do-porto-tera-greve-total-na-passagem-de-ano-e-paralisacao-parcial-ate-9-de-janeiro",
+   "empresa": "Metro do Porto",
+   "total": false
   }
  ],
  "reforco_9058_9092": [
