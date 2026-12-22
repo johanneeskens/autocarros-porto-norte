@@ -2274,12 +2274,14 @@ const frPer=(d,lote)=>{let t=autoType(d,String(lote||4)).t;t=t==='sjoao'?'doming
 // plano do dia de um autocarro: lista de troços {a,b,k:'rec'|'fs'|'term'|'trip',p0,p1,l,ch,tr}
 // (Daniel, 20 dez) avisos com início/fim provisório (ini/fim, ex.: São Silvestre) também mudam os terminais das chapas no mapa: o autocarro espera, chega e parte da paragem do aviso
 let FRDD=null,FRSKG=null;
+/* (Daniel, 22 dez, caso UTC 36-JL-50 às 01:13 perto de Arrifana: o mesmo autocarro aparecia como VADIO e como FS) o vadio/FS depois da meia-noite que não leva a nenhuma viagem é o fim do dia anterior: no mapa passa para depois das 24:00 (+1440), como no csSpan */
+function frEOD(tr){if(!tr||!tr.some(x=>x[0]<180&&FRNC.test(String(x[4]))))return tr;const nc=x=>FRNC.test(String(x[4]))&&x[0]<180&&!tr.some(y=>!FRNC.test(String(y[4]))&&y[0]>=x[1]&&y[0]-x[1]<=60);return tr.map(x=>nc(x)?[x[0]+1440,x[1]+1440,...x.slice(2)]:x).sort((a,b)=>a[0]-b[0])}
 function frDir(pt,x){if(!CHP.p)return null;if(!FRDD)FRDD={};let m=FRDD[pt];if(!m){m=new Map();const P=CHP.p[pt]||{};for(const ln in P)for(const dd in P[ln])for(const t in P[ln][dd]){const e=P[ln][dd][t];m.set(ln+'|'+t+'|'+(e&&e[0]),dd)}FRDD[pt]=m}return m.get(x[4]+'|'+x[0]+'|'+x[5])||null}
 function frTO(x,per){let o=frTm(x[2]),d=frTm(x[3])||o;try{if(typeof avRulesOf!=='function'||typeof DU==='undefined'||!DU)return [o,d];const [base,dq]=String(per).split('#');const pt=base.split('@')[0],iso=dq||base.split('@')[1];if(!iso)return [o,d];
   const dt=parseDate(iso);const G=avRulesOf('unir').filter(g=>(g.ini||g.fim)&&(g.l||g.av.linhas||[]).includes(x[4])&&avOnDay(g,dt)&&avInWin(g,x[0]));if(!G.length)return [o,d];
   const dd=frDir(pt,x);if(!dd)return [o,d];if(!FRSKG)FRSKG=new Map((DU.stops||[]).map(s=>[s.c,s.g]));
   for(const g of G){if(g.d&&!new RegExp(g.d,'i').test(dd))continue;if(g.ini&&FRSKG.get(g.ini))o=FRSKG.get(g.ini);if(g.fim&&FRSKG.get(g.fim))d=FRSKG.get(g.fim)}}catch(e){}return [o,d]}
-function frPlan(bi,per){const tr=frV(per).get(bi),R=frRec(bi);const out=[];if(!R)return out;if(!tr||!tr.length){out.push({a:-1e9,b:1e9,k:'rec',p0:R.g});return out}
+function frPlan(bi,per){const tr=frEOD(frV(per).get(bi)),R=frRec(bi);const out=[];if(!R)return out;if(!tr||!tr.length){out.push({a:-1e9,b:1e9,k:'rec',p0:R.g});return out}
   const s0=tr[0][0],o0=frTO(tr[0],per)[0]||R.g,t0=FRTT(R.g,o0);out.push({a:-1e9,b:s0-t0-5,k:'rec',p0:R.g});out.push({a:s0-t0-5,b:s0-5,k:'fs',p0:R.g,p1:o0,to:'terminal',l:tr[0][4]});out.push({a:s0-5,b:s0,k:'term',p0:o0,l:tr[0][4],nx:tr[0]});
   for(let i=0;i<tr.length;i++){const x=tr[i],[o,d]=frTO(x,per);out.push({a:x[0],b:x[1],k:'trip',p0:o,p1:d,l:x[4],ch:x[5],tr:x});
     const y=tr[i+1];if(!y){const t=FRTT(d,R.g);out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+t,b:1e9,k:'rec',p0:R.g});break}
