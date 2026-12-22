@@ -3268,7 +3268,7 @@ setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;cons
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
-  D=j;DU=j;hjWrap(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;tripDays(j);/* (Daniel, 22 dez) também na Unir: os vadios marcados (c.gv, ex.: «T» = só na véspera de uma madrugada com GATO) só aparecem nos dias certos */hjWrap(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
