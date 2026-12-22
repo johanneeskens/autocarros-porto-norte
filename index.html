@@ -1626,7 +1626,8 @@ function busLegs(h,R,ln){const LN=String(ln&&ln.l!=null?ln.l:ln||'');const SK=D.
   for(const [A,B,d,f,L] of BUSL){if(L&&!L.includes(LN))continue;for(let q1=0;q1<R.length;q1++){const fa=A.test(N[q1]),fb=!d&&B.test(N[q1]);if(!fa&&!fb)continue;
     for(let q2=q1+1;q2<R.length&&q2-q1<=12;q2++){if(!(fa?B:A).test(N[q2]))continue;for(let q=q1+1;q<=q2;q++)o[q]=Math.max(o[q],f||1);q1=q2-1;break}}}
   return o}
-function simPeak(m,t){const h=(m%1440)/60;if(h<6)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
+/* (Daniel, 22 dez) a ponta da manhã (e os atrasos) só começa às 07:30; antes disso o trânsito é o da noite */
+function simPeak(m,t){const h=(m%1440)/60;if(h<7.5)return .03;const g=(c,w)=>Math.exp(-(((h-c)/w)**2));let p=Math.max(g(8.25,.9),g(18.4,1.1),.45*g(13,1.2),.18);if(h>=21.5)p=.08;return p*({sabado:.55,domingo:.4,balnear:.8}[t]||1)}
 function simRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 function simDay(){const d=new Date(Date.now()-180*60000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 // fc=true: PREVISÃO para viagens ainda por partir (sem sorteio nem incidentes: só o trânsito esperado; o real da TomTom se partir na próxima hora)
