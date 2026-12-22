@@ -3,6 +3,559 @@
  "redes": {
   "stcp": [
    {
+    "tit": "Alteração de percurso (obras na Av. Dr. António Macedo, Matosinhos): nos dois sentidos segue pela Av. Antunes Guimarães, Av. Dr. Fernando Aroso e R. Veloso Salgado; as paragens da Av. Dr. António Macedo ficam sem serviço e há paragens provisórias na Av. Dr. Fernando Aroso",
+    "linhas": [
+     "601"
+    ],
+    "quando": "a partir de 23 de dezembro",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-dr-antonio-macedo-matosinhos"
+   },
+   {
+    "tit": "Alteração de percurso no sentido ida, durante a manhã e sempre que a sinalização o indique (obras na Av. O Comércio de Leixões, Matosinhos): pela Av. Eng. Duarte Pacheco, Pr. Guilhermina Suggia, R. Silva Cunha, R. da Misericórdia, R. Sendim e Av. O Comércio de Leixões",
+    "linhas": [
+     "507"
+    ],
+    "quando": "22 a 24 de dezembro, de manhã",
+    "fim": "2026-12-24",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-o-comercio-leixoes-matosinhos"
+   },
+   {
+    "tit": "Alteração de percurso noturna (obras na R. do Campo Alegre e R. de Gonçalo Sampaio, Porto): desvio pela Rotunda da Boavista, Av. da Boavista e R. de António Cardoso (ida) ou R. de Guerra Junqueiro (volta). A 503 começa e acaba no Terminal do Bom Sucesso; a 902, a 903 e a 12M no sentido Porto saem da VCI em Bessa Leite",
+    "linhas": [
+     "200",
+     "204",
+     "503",
+     "902",
+     "903",
+     "1M",
+     "12M"
+    ],
+    "quando": "22 de dezembro, das 22:00 às 06:00 do dia seguinte",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-campo-alegre-porto-1",
+    "geo": [
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^BOLH",
+      "sai": [
+       "JMAS1",
+       "FCUP1"
+      ],
+      "via": [
+       "CALE1",
+       "BBS3",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 4
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^BOLH",
+      "sai": [
+       "JMAS1",
+       "FCUP1"
+      ],
+      "via": [
+       "CALE1",
+       "BBS3",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 4
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^CASTELO",
+      "sai": [
+       "PLNT2",
+       "GGT2"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 2
+     },
+     {
+      "l": [
+       "200"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^CASTELO",
+      "sai": [
+       "PLNT2",
+       "GGT2"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 2
+     },
+     {
+      "l": [
+       "1M"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^AV",
+      "sai": [
+       "JMAS1",
+       "FCUP1"
+      ],
+      "via": [
+       "CALE1",
+       "BBS3",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 4
+     },
+     {
+      "l": [
+       "1M"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^AV",
+      "sai": [
+       "JMAS1",
+       "FCUP1"
+      ],
+      "via": [
+       "CALE1",
+       "BBS3",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 4
+     },
+     {
+      "l": [
+       "1M"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^MATOSINHOS",
+      "sai": [
+       "PLNT2",
+       "GGT2"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 2
+     },
+     {
+      "l": [
+       "1M"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^MATOSINHOS",
+      "sai": [
+       "PLNT2",
+       "GGT2"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 2
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^HOSP",
+      "sai": [
+       "BSUC1",
+       "FCUP1"
+      ],
+      "via": [
+       "BBS4",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 3
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^HOSP",
+      "sai": [
+       "BSUC1",
+       "FCUP1"
+      ],
+      "via": [
+       "BBS4",
+       "BCM1",
+       "AGM1",
+       "ACRD1",
+       "CART1"
+      ],
+      "mais": 3
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^FOZ",
+      "sai": [
+       "PLNT2",
+       "PRG1"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 1
+     },
+     {
+      "l": [
+       "204"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^FOZ",
+      "sai": [
+       "PLNT2",
+       "PRG1"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 1
+     },
+     {
+      "l": [
+       "503"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^BOAVISTA",
+      "sai": [
+       "GONS1",
+       "APT1"
+      ],
+      "via": [
+       "BCM1",
+       "AGM1",
+       "ACRD1"
+      ]
+     },
+     {
+      "l": [
+       "503"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^BOAVISTA",
+      "sai": [
+       "GONS1",
+       "APT1"
+      ],
+      "via": [
+       "BCM1",
+       "AGM1",
+       "ACRD1"
+      ]
+     },
+     {
+      "l": [
+       "503"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "tp": [
+       "21:50"
+      ],
+      "d": "^GAT",
+      "sai": [
+       "PLNT2",
+       "CALE1"
+      ],
+      "via": [
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ]
+     },
+     {
+      "l": [
+       "503"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "tp": [
+       "23:25"
+      ],
+      "d": "^GAT",
+      "sai": [
+       "PLNT2",
+       "CALE1"
+      ]
+     },
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^CASA DA M",
+      "sai": [
+       "GGT3",
+       "GGT3"
+      ]
+     },
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^CASA DA M",
+      "sai": [
+       "GGT3",
+       "GGT3"
+      ]
+     },
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^LA",
+      "sai": [
+       "GONS2",
+       "GONS2"
+      ],
+      "via": [
+       "VENZ2",
+       "CART1",
+       "FCUP2",
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 3
+     },
+     {
+      "l": [
+       "902",
+       "903"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^LA",
+      "sai": [
+       "GONS2",
+       "GONS2"
+      ],
+      "via": [
+       "VENZ2",
+       "CART1",
+       "FCUP2",
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 3
+     },
+     {
+      "l": [
+       "12M"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^AV",
+      "sai": [
+       "JMAS1",
+       "GGT3"
+      ]
+     },
+     {
+      "l": [
+       "12M"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^AV",
+      "sai": [
+       "JMAS1",
+       "GGT3"
+      ]
+     },
+     {
+      "l": [
+       "12M"
+      ],
+      "dias": [
+       "2026-12-22"
+      ],
+      "hi": "22:00",
+      "hf": "03:00",
+      "d": "^STO",
+      "entre": [
+       "NOC1",
+       "JMAS2"
+      ],
+      "via": [
+       "VENZ2",
+       "CART1",
+       "FCUP2",
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 4
+     },
+     {
+      "l": [
+       "12M"
+      ],
+      "dias": [
+       "2026-12-23"
+      ],
+      "hi": "03:00",
+      "hf": "06:00",
+      "d": "^STO",
+      "entre": [
+       "NOC1",
+       "JMAS2"
+      ],
+      "via": [
+       "VENZ2",
+       "CART1",
+       "FCUP2",
+       "GRJ1",
+       "AGM2",
+       "BVCM3",
+       "RBVM1"
+      ],
+      "mais": 4
+     }
+    ]
+   },
+   {
     "tit": "Alteração de percurso (obras na R. do Breiner, Porto): do Largo do Priorado segue pela R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro. Paragens Cedofeita (CDF1), ISCET (TRH3) e Maternidade (MATR2) sem serviço; para na Torrinha (TRH2) e na Maternidade (MATR3)",
     "linhas": [
      "301"
@@ -23,38 +576,6 @@
        "TRH2",
        "MATR3"
       ]
-     }
-    ]
-   },
-   {
-    "tit": "Alteração de percurso (obras na R. da Bélgica, V. N. Gaia): no sentido Lavadores termina na R. de Jorge Dias; no sentido Casa da Música começa na R. de Jorge Dias e segue pela R. do Calisto e R. da Bélgica",
-    "linhas": [
-     "902"
-    ],
-    "quando": "21 e 22 de dezembro, das 09:00 às 17:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
-    "geo": [
-     {
-      "l": [
-       "902"
-      ],
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00",
-      "d": "LAVADORES \\(PRAIA\\)$",
-      "fim": "JGD1"
-     },
-     {
-      "l": [
-       "902"
-      ],
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00",
-      "d": "^LAVADORES",
-      "ini": "JGD2"
      }
     ]
    },
@@ -2617,7 +3138,16 @@
       "de": "2027-01-01",
       "sup": true
      }
-    ]
+    ],
+    "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
+   },
+   {
+    "tit": "Reforço da oferta entre a Trofa e o Porto: mais viagens todos os dias na 6305. O novo horário ainda não está aplicado no site",
+    "linhas": [
+     "6305"
+    ],
+    "quando": "a partir de 1 de janeiro de 2027",
+    "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
    },
    {
     "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço; a 9091 (sentido S. Félix) faz desvio por Coimbrões, com paragem provisória B.V. Coimbrões (do lado oposto à das 9016 e 9017), e não passa na Rotunda Eng. Edgar Cardoso (desativada por obras)",
@@ -2662,118 +3192,6 @@
        "vng:2512"
       ],
       "de": "2026-12-20"
-     }
-    ]
-   },
-   {
-    "tit": "Obras na R. da Bélgica (Lavadores, Gaia): a paragem Lavadores (Praia) fica sem serviço; as linhas que lá terminam (9012, 9013, 9014, 9052, 9078 e 9079) acabam na paragem Jorge Dias do sentido Lavadores e começam na paragem Jorge Dias do lado oposto (sentido Porto); a 9021, a 9092 e a 9202 seguem o percurso sem parar em Lavadores (Praia)",
-    "linhas": [
-     "9012",
-     "9013",
-     "9014",
-     "9021",
-     "9052",
-     "9078",
-     "9079",
-     "9092",
-     "9202"
-    ],
-    "quando": "21 e 22 de dezembro, das 09:00 às 17:00",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso---obras---r-da-belgica---gaia",
-    "geo": [
-     {
-      "l": [
-       "9012",
-       "9013",
-       "9014",
-       "9052",
-       "9021",
-       "9078",
-       "9079",
-       "9092",
-       "9202"
-      ],
-      "sai": [
-       "vng:662",
-       "vng:662"
-      ],
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00"
-     },
-     {
-      "l": [
-       "9012",
-       "9013",
-       "9014",
-       "9052",
-       "9078"
-      ],
-      "sai": [
-       "vng:1234",
-       "vng:1234"
-      ],
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00"
-     },
-     {
-      "l": [
-       "9012",
-       "9013",
-       "9014",
-       "9052"
-      ],
-      "d": "- LAVADORES",
-      "fim": "vng:762",
-      "nova": true,
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00",
-      "nopv": [
-       "vng:762"
-      ]
-     },
-     {
-      "l": [
-       "9078"
-      ],
-      "fim": "vng:762",
-      "nova": true,
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00",
-      "nopv": [
-       "vng:762"
-      ]
-     },
-     {
-      "l": [
-       "9078"
-      ],
-      "ini": "vng:605",
-      "nova": true,
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00",
-      "nopv": [
-       "vng:605"
-      ]
-     },
-     {
-      "l": [
-       "9079"
-      ],
-      "fim": "vng:762",
-      "de": "2026-12-21",
-      "ate": "2026-12-22",
-      "hi": "09:00",
-      "hf": "17:00"
      }
     ]
    },
@@ -7478,6 +7896,44 @@
   ],
   "tuviana": [],
   "tub": [
+   {
+    "tit": "Corrida de São Silvestre de Braga: alterações temporárias de percurso em 30 linhas entre as 18:00 e as 22:00 (os desvios de cada linha estão no aviso dos TUB)",
+    "linhas": [
+     "2",
+     "3",
+     "5",
+     "7",
+     "8",
+     "18",
+     "20",
+     "23",
+     "32",
+     "40",
+     "41",
+     "45",
+     "58",
+     "59",
+     "66",
+     "73",
+     "74",
+     "83",
+     "87",
+     "89",
+     "90",
+     "91",
+     "93",
+     "95",
+     "96",
+     "900",
+     "907",
+     "914",
+     "920",
+     "943"
+    ],
+    "quando": "27 de dezembro, das 18:00 às 22:00",
+    "fim": "2026-12-27 22:00",
+    "url": "https://tub.pt/noticia/1793/"
+   },
    {
     "tit": "Alteração temporária de percurso (obras na R. Jaime Sotto Mayor): voltam os desvios da 1.ª fase. 40, 85 e 96 pela R. de Baixo, R. Prof. Machado Vilela e Av. 31 de Janeiro; 41 e 5 pela Av. Frei Bartolomeu dos Mártires e R. Jaime Sotto Mayor; 85 (sentido Ferreiros–Fraião) pela R. José António Cruz. Paragem Bernardo Sequeira (0150) sem serviço, substituída pela Machado Vilela II",
     "linhas": [
