@@ -2539,7 +2539,7 @@ function avApplyH(h,rules,SK,ln){
   const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_win:lab,_av:true});if(e)o.e=e;return o}
 /* (Daniel, 14 dez) mapa da linha nos dias de desvio: sem as paragens que o desvio deixa de servir; hoje, fora das horas do desvio, mostra o percurso normal */
 function avMapHide(h,i){if(!h._av)return false;const w=h._win&&h._win[i],sus=(h._sus||[]).includes(i),pv=(h._pv||[]).includes(i);if(!sus&&!pv)return false;
-  const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return sus&&!pv?!fora:pv&&!sus?fora:false}
+  const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return pv?fora:!fora}
 /* (Daniel, 15 dez) paragens temporariamente desativadas (campo "ob" da paragem: linhas que não param lá por causa de obras) saem do percurso
    dessas linhas em todas as vistas; a viagem segue para a paragem ativa seguinte. Corre depois dos desvios (que podem usar essas paragens como referência). */
 function obStrip(h,ob){const k=h.k||[];const drop=k.map(c=>!!(c&&ob.has(c)));if(!drop.some(Boolean))return h;const keep=(_,i)=>!drop[i];
@@ -2558,10 +2558,13 @@ function avHx(v,act,t){const HXS=act.filter(g=>g.hx&&g.hx.tt===t);if(!HXS.length
     if(!h){out.push({d:x.d,k:x.k.slice(),s:x.s.slice(),e:x.e.slice(),co:180,c:N});continue}
     const co=h.co!=null?h.co:180,KD=c=>((c.t.find(y=>y!=null)-co)%1440+1440)%1440;out[i]=Object.assign({},h,{c:[...h.c,...N].sort((a,b)=>KD(a)-KD(b))})}
   return out}
+/* desvios só de alguns dias (ex.: corrida de São Silvestre): a linha só aparece na paragem provisória nesses dias, conforme o dia escolhido no site */
+function avDiaL(st,k){if(st._avd)return st._avd;const X=st._avd=[];let base=st.l,key='',val=base;
+  Object.defineProperty(st,'l',{enumerable:true,configurable:true,set:v=>{base=v;key=''},get:()=>{const d=xDate(k),y=avYmd(d)+base.length;if(y!==key){key=y;const A=[];for(const [g,ln,dst] of X)if(avOnDay(g,d)&&!base.some(x=>x[0]===ln)&&!A.some(x=>x[0]===ln))A.push([ln,dst]);val=A.length?[...base,...A]:base}return val}});return X}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
     // as paragens por onde a linha passa provisoriamente passam a mostrar a linha
-    for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(st&&!st.l.some(x=>x[0]===l.l)){const dst=(l.ds&&l.ds[0]||'').split(' - ').pop();st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
+    for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(st&&!st.l.some(x=>x[0]===l.l)){const dst=(l.ds&&l.ds[0]||'').split(' - ').pop();if(g.dias){avDiaL(st,k).push([g,l.l,dst]);continue}st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
     const H0=l.h,cache=new Map();
     const val=(o,t)=>{const v=o[t];if(!Array.isArray(v)||(!st.date&&!LIVEX))return v;const d=xDate(k);const act=LR.filter(g=>avOnDay(g,d));if(!act.length)return v;
       const key=avYmd(d)+'|'+t+'|'+(st.manual?1:0)+(LIVEX?1:0)+(PASSX?1:0);if(cache.size>40)cache.clear();
@@ -2577,9 +2580,9 @@ function PVSET(s,op){const S=new Set();try{op=op||(D===DU?'unir':OP);const d=xDa
 const PVB='<span class="wq pvq">Paragem Provisória</span>';
 function avBanner(L){if(!L.length)return '';const seen=new Set();return L.filter(x=>{if(seen.has(x.a.tit))return false;seen.add(x.a.tit);return true}).map(x=>`<p class="obs avb">⚠️ <b>${esc(x.a.tit)}</b>${x.a.quando?' · '+esc(x.a.quando):''}${x.txt?'<br>'+x.txt:''}${x.a.url?` · <a href="${esc(x.a.url)}" target="_blank" rel="noopener">aviso do operador</a>`:''}</p>`).join('')}
 function avStopBan(s){if(D===DU||ARQ(D))return '';const d=xDate(Object.keys(D.lotes)[0]);const N=avStopNotes(OP,s,d);if(!N.length)return '';
-  const by=new Map();for(const x of N){const L=(x.L==='*'?[]:x.L).filter(ln=>s.l.some(y=>y[0]===ln));const o=by.get(x.a.tit)||{a:x.a,pv:new Set(),su:new Set(),h:''};L.forEach(ln=>(x.pv?o.pv:o.su).add(ln));if(!x.pv&&x.g.hi)o.h=' das '+x.g.hi+' às '+x.g.hf;by.set(x.a.tit,o)}
+  const by=new Map();for(const x of N){const L=(x.L==='*'?[]:x.L).filter(ln=>s.l.some(y=>y[0]===ln));const o=by.get(x.a.tit)||{a:x.a,pv:new Set(),su:new Set(),h:''};L.forEach(ln=>(x.pv?o.pv:o.su).add(ln));if(x.g.hi)o[x.pv?'hp':'h']=' das '+x.g.hi+' às '+x.g.hf;by.set(x.a.tit,o)}
   const fr=(S,a,b)=>{const L=[...S];if(!L.length)return '';const pl=L.length>1;return `Linha${pl?'s':''} ${esc(L.join(', '))} ${pl?b:a}`};
-  return avBanner([...by.values()].map(o=>({a:o.a,txt:[fr(o.pv,'passa aqui provisoriamente.','passam aqui provisoriamente.'),fr(o.su,'não passa nesta paragem'+esc(o.h)+'.','não passam nesta paragem'+esc(o.h)+'.')].filter(Boolean).join(' ')})))}
+  return avBanner([...by.values()].map(o=>({a:o.a,txt:[fr(o.pv,'passa aqui provisoriamente'+esc(o.hp||'')+'.','passam aqui provisoriamente'+esc(o.hp||'')+'.'),fr(o.su,'não passa nesta paragem'+esc(o.h)+'.','não passam nesta paragem'+esc(o.h)+'.')].filter(Boolean).join(' ')})))}
 
 const avCount=()=>{const n=avList().length;return n?n+(n===1?' aviso':' avisos'):'sem avisos'};
 function renderAV(){const v=$('avv');if(!v||v.hidden)return;const L=avList();const nm=(typeof NETS!=='undefined'&&NETS[OP])?NETS[OP][0]:OP;
