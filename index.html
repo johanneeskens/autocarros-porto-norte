@@ -2875,6 +2875,8 @@ const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 // (Daniel, 13 dez) avenidas com corredor bus: o OSRM (carros) manda os autocarros às voltas pelas ruas ao lado; entre duas paragens
 // seguidas encostadas à avenida (≤45 m) o traçado segue a direito pelo eixo da avenida. Vale para todas as redes.
 const CORR=[
+  // (Daniel, 22 dez) 151 MGC (Início da Operação): sobe a Rua Soares dos Reis até Santo Ovídio, faixa BUS no sentido contrário ao dos carros, como o 907 fazia
+  {o:1,p:[[41.122175,-8.612585],[41.12235,-8.61218],[41.12258,-8.61159],[41.12263,-8.61146],[41.12254,-8.6114],[41.12223,-8.61113],[41.12173,-8.6107],[41.12084,-8.61002],[41.12074,-8.60994],[41.11988,-8.6093],[41.11931,-8.60901],[41.11884,-8.60879],[41.11814,-8.60845],[41.11784,-8.60831],[41.11746,-8.60812],[41.117,-8.6079],[41.11676,-8.60779],[41.11643,-8.60755],[41.11615,-8.60728],[41.11598,-8.60713]]},
   // (Daniel, 21 dez) Rua de S. Roque da Lameira, Meiral → S. Roque → S. Roque (Gama Barros): faixa BUS, a direito nos dois sentidos (o OSRM mandava pela Circunvalação); STCP e Unir
   [[41.167775,-8.562784],[41.167717,-8.562926],[41.167617,-8.563186],[41.16729,-8.564076],[41.167161,-8.564413],[41.166476,-8.566459],[41.166388,-8.56673],[41.166364,-8.566875],[41.166318,-8.568025],[41.16632,-8.568198],[41.166309,-8.568691],[41.166304,-8.56885],[41.166283,-8.569025],[41.166156,-8.569608],[41.166013,-8.570308]],
   // (Daniel, 21 dez) 704 em Alfena: de Alfena (ALFN2) segue em frente até Alex. Herculano (o OSRM dava a volta pela Rua Nova de Alfena)
@@ -3029,15 +3031,18 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   // (Daniel, 21 dez) Aguda vng:144: a 9080 (vem da Quinta de Forbes vng:1616) dá a volta à rotunda antes da paragem, senão entrava em contramão
   [[41.040359,-8.645541],[41.049437,-8.652657],[[41.049516,-8.653199,180]],1],
   // (Daniel, 21 dez) 9078 e 9079: do Fojo vng:1481 à Lavouras vng:1874 pela Rua do Comércio do Porto, Av. dos Aliados e Rua Machado dos Santos. 5.º valor = paragem seguinte (Fojo vng:1846), para não mexer nos vadios
-  [[41.126007,-8.634257],[41.125761,-8.631985],[[41.12481,-8.63261]],1,[41.126261,-8.633474]]];
+  [[41.126007,-8.634257],[41.125761,-8.631985],[[41.12481,-8.63261]],1,[41.126261,-8.633474]],
+  // (Daniel, 22 dez) 151 MGC (Início da Operação): pela Escola Almeida Garrett (Rua Estado da Índia), como a 9090, entre 14 de Outubro e a Biblioteca de Gaia / D. João II
+  [[41.125005,-8.600555],[41.122425,-8.606101],[[41.12345,-8.60097]],1],
+  [[41.120081,-8.605588],[41.125006,-8.600459],[[41.12345,-8.60097]],1]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W,O1,NX]of VIAS){if(NX&&!(pts[i+1]&&eq(pts[i+1],NX)))continue;const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B)){if(!(o.length>1&&o[o.length-2].via&&eq(o[o.length-2],W[0])))o.push(...W.map(V))/* a mesma volta não se faz duas vezes seguidas */}else if(!O1&&eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd50:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd50:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-8]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd51:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd51:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|50):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
