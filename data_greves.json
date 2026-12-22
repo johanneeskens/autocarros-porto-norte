@@ -1,17 +1,17 @@
 {
- "atualizado": "2026-12-21T16:28Z",
+ "atualizado": "2026-12-22T10:12Z",
  "fonte": "https://hagreve.pt/",
  "greves": [
   {
    "op": "cp",
-   "de": "2026-12-21",
-   "ate": "2026-12-21",
+   "de": "2026-12-19",
+   "ate": "2026-12-23",
    "hi": "00:00",
    "hf": "23:59",
    "tit": "Greve - Atualização - 21-12-2026",
-   "sobre": "Greve de maquinistas da CP convocada pelo SMAQ – Sindicato dos Maquinistas.",
-   "impacto": "Nos Comboios Urbanos de Lisboa há fortes perturbações, com redução significativa do número de comboios e possíveis períodos prolongados sem serviço, sobretudo nas linhas de Sintra e do Sado.",
-   "minimos": "Não foram fixados serviços mínimos operacionais para este dia. Ficam garantidos os serviços de segurança e manutenção do equipamento e das instalações, os de emergência e a condução ao destino das composições já em marcha.",
+   "sobre": "Greve dos maquinistas da CP, convocada pelo SMAQ – Sindicato dos Maquinistas.",
+   "impacto": "Greve de maquinistas: fortes perturbações nos urbanos de Lisboa, sobretudo nas linhas de Sintra e do Sado, com possíveis períodos sem comboios. No primeiro dia, também nos Alfa Pendular, Intercidades, regionais e urbanos do Porto e Coimbra.",
+   "minimos": "Não foram fixados serviços mínimos de circulação para estes dias. Ficam assegurados os serviços de segurança, manutenção e emergência, e os comboios já em marcha são conduzidos ao destino e estacionados em segurança.",
    "url": "https://www.cp.pt/pt/detalhe-aviso/greve-17dezembro-1janeiro",
    "empresa": "CP — Comboios de Portugal",
    "total": false,
@@ -28,7 +28,7 @@
     "2026-12-19",
     "2026-12-31"
    ],
-   "aviso": "Informamos que por motivo de greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios na segunda quinzena deste mês.\nEntre 19 e 23 de dezembro, preveem-se fortes perturbações na circulação dos Comboios Urbanos de Lisboa, com uma redução significativa do número de comboios em circulação e a possibilidade de períodos prolongados sem serviço ferroviário, sobretudo nas linhas de Sintra e do Sado.\nPreveem-se, ainda, impactos relevantes na circulação de comboios nos seguintes dias/serviços:\n• Alfa Pendular e Intercidades: 19 e 31 de dezembro e 1 de janeiro;\n• Regional e InterRegional: 19 e 31 de dezembro;\n• Urbanos do Porto: 19 e 31 de dezembro;\n• Urbanos de Coimbra: 19 e 31 de dezembro.\nRecomendamos aos Clientes que acompanhem o estado da circulação de comboios antes de viajar através da funcionalidade “Comboios” disponível na app CP ou “Próximos comboios” no site CP.\nReembolsos e Trocas\nAos clientes que já tenham bilhetes adquiridos para viajar em comboios dos serviços Alfa Pendular, Intercidades, Internacional, InterRegional e Regional, a CP permitirá o reembolso, no valor total do bilhete adquirido, ou a sua troca gratuita para outro comboio da mesma categoria e na mesma classe.\nPara obter o reembolso ou troca de forma automática, recomendamos:"
+   "aviso": "Informamos que por motivo de greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios na segunda quinzena deste mês.\nEntre 19 e 23 de dezembro, preveem-se fortes perturbações na circulação dos Comboios Urbanos de Lisboa, com uma redução significativa do número de comboios em circulação e a possibilidade de períodos prolongados sem serviço ferroviário, sobretudo nas linhas de Sintra e do Sado.\nPreveem-se, ainda, impactos relevantes na circulação de comboios nos seguintes dias/serviços:\n• Alfa Pendular e Intercidades: 19 e 31 de dezembro e 1 de janeiro;\n• Regional e InterRegional: 19 e 31 de dezembro;\n• Urbanos do Porto: 19 e 31 de dezembro;\n• Urbanos de Coimbra: 19 e 31 de dezembro.\nRecomendamos aos Clientes que, antes de iniciarem as suas viagens, consultem a informação atualizada através da funcionalidade “Comboios” disponível na app CP ou “Próximos comboios” no site CP.\nReembolsos e Trocas\nAos clientes que já tenham bilhetes adquiridos para viajar em comboios dos serviços Alfa Pendular, Intercidades, Internacional, InterRegional e Regional, a CP permitirá o reembolso, no valor total do bilhete adquirido, ou a sua troca gratuita para outro comboio da mesma categoria e na mesma classe.\nPara obter o reembolso ou troca de forma automática, recomendamos:"
   },
   {
    "op": "metro",
