@@ -670,6 +670,7 @@ function ferWrap(j){const ferOn=k=>{if(!LIVEX&&(st.manual||!st.date))return fals
 // (Daniel, 21 dez) «Unir - Início da Operação» (1/11/2023 a 1/9/2024): dados em data_inicio.json
 // l.de = dia em que a linha começa; l.ate = {tipo: dia em que deixa de andar}; as carreiras de período escolar (FERNO) param nas férias escolares e a partir de 15/6/2024
 const INI=()=>typeof DI!=='undefined'&&!!DI&&D===DI;
+const iniFer=()=>!!st.date&&!st.manual&&!!(ferEsc(parseDate(st.date))||st.date>='2024-06-15');
 function iniWrap(j){
   /* grelhas mescladas: as viagens vêm das linhas de origem (h.mi = sentido da grelha junta, h.mr = linha dela onde fica cada paragem); c.z = paragens em que a hora desta viagem é estimada */
   const by={};for(const k in j.lotes)for(const l of j.lotes[k])by[l.l]=l;
@@ -677,13 +678,16 @@ function iniWrap(j){
   for(const l of j.lotes['4'])for(const t in l.m||{})l.m[t].forEach((M,mi)=>{M.c=[];for(const x of [l,...(l.mo||[]).map(n=>by[n])])for(const h of x.h[t]||[]){if(h.mi!==mi)continue;const o=x===l?-1:M.ol.findIndex(q=>q[0]===x.l&&q[1]===h.d);
     for(const c of h.c){const T=Array(M.s.length).fill(null),Z=[];c.t.forEach((v,i)=>{if(v==null)return;const r=h.mr[i];T[r]=v;if(!M.e[r]&&(h.e[i]||c.z&&c.z.includes(i)))Z.push(r)});const q={...c,t:T};delete q.z;if(Z.length)q.z=Z;if(o>=0)q.o=o;M.c.push(q)}}
     const f=c=>(c.t.find(v=>v!=null)+1260)%1440;M.c.sort((a,b)=>f(a)-f(b))});
+  /* c.es = viagem escolar (1001 UTC pelo Bairro de São Félix): não anda nas férias escolares, como as carreiras FERNO */
+  for(const k in j.lotes)for(const l of j.lotes[k]){const H=(l.h.escolar||[]);if(!H.some(h=>h.c.some(c=>c.es)))continue;const F=H.map(h=>h.c.some(c=>c.es)?{...h,c:h.c.filter(c=>!c.es)}:h);
+  l.h=new Proxy(l.h,{get:(o,t)=>t==='escolar'&&iniFer()?F:o[t]})}
   for(const k in j.lotes)for(const l of j.lotes[k]){const esco=k==='4'&&FERNO['4'].includes(l.l);if(!l.de&&!l.ate&&!esco)continue;
   const hid=t=>{if(typeof t!=='string'||!st.date)return false;const y=st.date;return !!(l.de&&y<l.de||l.ate&&l.ate[t]&&y>=l.ate[t]||esco&&!st.manual&&t==='escolar'&&(ferEsc(parseDate(y))||y>='2024-06-15'))};
   l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
 // horário mesclado: a linha da Unir e as linhas antigas a que sucedeu, na mesma grelha; c.o = posição em ol [[linha antiga, sentido dela]], sem c.o = Unir
 const iniU=l=>l.mg?DI.lotes['4'].find(x=>x.l===l.mg):l;
 function iniMix(line,t){const u=iniU(line),M=u&&u.m&&u.m[t];if(!M)return null;const ok={},on=n=>n in ok?ok[n]:(ok[n]=!!((n===u.l?u:lineObj(n)).h[t]));
-  const R=M.map((h,i)=>({...h,_i:i,u:u.l,c:h.c.filter(c=>on(c.o==null?u.l:h.ol[c.o][0]))})).filter(h=>h.c.length);return R.length&&R.some(h=>h.c.some(c=>c.o!=null))?R:null}
+  const R=M.map((h,i)=>({...h,_i:i,u:u.l,c:h.c.filter(c=>on(c.o==null?u.l:h.ol[c.o][0])&&!(c.es&&t==='escolar'&&iniFer()))})).filter(h=>h.c.length);return R.length&&R.some(h=>h.c.some(c=>c.o!=null))?R:null}
 const iniOf=(h,c)=>c.o==null?h.u:h.ol[c.o][0];
 const iniChip=(n,x)=>{const l=lineObj(n),m=/^(\S+) (.+)$/.exec(n);return `<span class="mxc" style="--lc:${LC(LOTOF[n],l)};--lt:${LT(LOTOF[n],l)}" title="Linha ${esc(n)}">${m?esc(m[1])+`<small>${esc(m[2])}</small>`:esc(n)}${x||''}</span>`};
 function dayOnly(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.wd||l._wd)continue;const W=l.wd;l._wd=1;const hid=t=>{if(typeof t!=='string'||!W[t]||(!LIVEX&&(st.manual||!st.date)))return false;try{const d=xDate(k);return !(W[t].includes(d.getDay())||(W[t].includes('F')&&!!holiday(d)))}catch(e){return false}};l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}}
