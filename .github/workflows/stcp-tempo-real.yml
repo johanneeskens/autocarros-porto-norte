@@ -1,0 +1,60 @@
+# (Daniel, 22 dez) posições reais da STCP de minuto a minuto (ver scripts/stcp-tempo-real.mjs).
+# Escreve só no ramo de dados «dados-stcp», sempre num único commit (o anterior é substituído), para o repositório não crescer.
+# Tal como nos avisos de atraso, cada execução dura ~5 h 40 min e lança a seguinte; o cron é a rede de segurança.
+name: STCP em tempo real
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stcp-tempo-real.yml', 'scripts/stcp-tempo-real.mjs']
+concurrency:
+  group: stcp-tempo-real
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  posicoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Horas de partida já conhecidas
+        run: |
+          mkdir -p dados
+          curl -sf -m 20 -o dados/horas.json "https://raw.githubusercontent.com/${{ github.repository }}/dados-stcp/horas.json" || rm -f dados/horas.json
+      - name: Ler as posições de minuto a minuto (≈ 5 h 40 min)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dados
+          git init -q -b dados-stcp
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config gc.auto 200
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          fim=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$fim" ]; do
+            inicio=$(date +%s)
+            if timeout 55 node ../scripts/stcp-tempo-real.mjs .; then
+              git add -A
+              git update-ref -d HEAD 2>/dev/null || true
+              git commit -q -m 'Posições da STCP (automático)' && timeout 30 git push -q -f origin dados-stcp || echo "::warning::envio falhou às $(TZ=Europe/Lisbon date +%H:%M)"
+            else
+              echo "::warning::leitura falhou às $(TZ=Europe/Lisbon date +%H:%M)"
+            fi
+            espera=$(( 60 - ($(date +%s) - inicio) ))
+            [ "$espera" -gt 0 ] && sleep "$espera"
+          done
+      - name: Lançar a execução seguinte
+        if: success() || failure()  # se cancelares à mão, a cadeia para
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run stcp-tempo-real.yml --repo "${{ github.repository }}" --ref main
