@@ -1546,16 +1546,21 @@ const SIM={grid:null,norm:1,cache:new Map(),day:''};
 const TT_KEY='TDsMYS3N6WFf7l742lkvCeu0QtNEtshZ';
 const REAL=new Map(),REALQ=new Map();
 // (Daniel, 12 e 22 dez) as nossas 5 classes, pela velocidade atual / velocidade normal (s = 1/r):
-// verde s≥0,75 (normal, ×1) · amarelo 0,65–0,75 (×1,3) · laranja 0,5–0,65 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
-function realF(r){if(r==null)return null;const s=1/r;return s>=.75?1:s>=.65?1.3:s>=.5?1.6:s>=.25?3:8}
-/* (Daniel, 22 dez) de manhã a Ponte da Arrábida anda bem no sentido Porto > Gaia; a TomTom não diz o sentido do ponto lido, por isso aí não conta a fila do sentido contrário */
-const ARRAB=[41.1425,-8.6470,41.1520,-8.6340];
-function realT(r,la,lo,livre){return livre&&r!=null&&la>=ARRAB[0]&&la<=ARRAB[2]&&lo>=ARRAB[1]&&lo<=ARRAB[3]?1:realF(r)}
-const arrLivre=(sul,m)=>!!sul&&m%1440>=300&&m%1440<720;
+// verde s≥0,75 (livre, ×0,6) · amarelo 0,65–0,75 (×1,3) · laranja 0,5–0,65 (mais lento, ×1,6) · vermelho 0,25–0,5 (fila, ×3) · vermelho escuro <0,25 (parado/demasiado lento, ×8)
+function realF(r){if(r==null)return null;const s=1/r;return s>=.75?.6/* verde: menos 0,4 (Daniel, 22 dez) */:s>=.65?1.3:s>=.5?1.6:s>=.25?3:8}
 function realKey(la,lo){return la.toFixed(3)+','+lo.toFixed(3)}
 /* (Daniel, 21 dez) troço todo: nos troços com mais de 1 km lê-se o trânsito a cada ~500 m ao longo do troço (e não só no meio); o tempo do troço soma o de cada bocado */
 function realPts(a,b){const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000,n=d>1000?Math.min(12,Math.ceil(d/500)):1,o=[];for(let i=0;i<n;i++){const f=(i+.5)/n;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return o}
-function realLeg(pts,rad,sul){let s=0,n=0;for(const p of pts){const x=realT(realGet(p[0],p[1],rad),p[0],p[1],sul);if(x!=null){s+=x;n++}}return n?s/n:null}
+/* (Daniel, 22 dez) Via Panorâmica: quem sai de Gonçalo Sampaio para a Ponte da Arrábida passa por lá; lê-se a TomTom na própria rua e na ponte
+   (antes só em linha reta entre as paragens) e a pior cor da Via Panorâmica manda nesse bocado do troço (os primeiros ~2,9 km) */
+const VPAN=[[41.1500,-8.6390],[41.1493,-8.6420],[41.1505,-8.6443]],VPONTE=[[41.1474,-8.6404]];
+const viaPan=(a,b)=>Math.abs(a[0]-41.15414)<.0006&&Math.abs(a[1]+8.63164)<.0008&&b[0]<41.147;
+const legPts=(a,b)=>{const o=realPts(a,b);if(viaPan(a,b)){const d=Math.hypot((b[1]-a[1])*.753,b[0]-a[0])*111195;o.vp=Math.min(1,2900/Math.max(2900,d*1.25))}return o};
+/* a Ponte da Arrábida lê-se como o resto, também de manhã para Gaia (Daniel, 22 dez: nem sempre está livre) */
+function realLeg(pts,rad){
+  if(pts.vp){const f=L=>L.map(p=>realF(realGet(p[0],p[1],200))).filter(x=>x!=null),v=f(VPAN),w=f(VPONTE);
+    if(v.length){const q=Math.max(...v),z=q>1?Math.max(q,...w):w.length?(q+w[0])/2:q,m=pts.vp<1?realLeg(pts.slice(),rad):null;return m==null?z:z*pts.vp+m*(1-pts.vp)}}
+  let s=0,n=0;for(const p of pts){const x=realF(realGet(p[0],p[1],rad));if(x!=null){s+=x;n++}}return n?s/n:null}
 function realGet(la,lo,rad){let b=null,bd=rad||1500;const R=Math.PI/180;for(const [k,v] of REAL){if(Date.now()-v.ts>600000)continue;const d=Math.hypot((v.lo-lo)*R*Math.cos(la*R),(v.la-la)*R)*6371000;if(d<bd){bd=d;b=v}}return b?b.r:null}
 async function realFetch(pts){
   if(!GH||!TT_KEY)return;let got=0;
@@ -1577,7 +1582,7 @@ function realFor(h){if(!GH||!h.k)return;const last=REALH.get(h);if(last&&Date.no
   // para os troços compridos sem paragens (Ponte da Arrábida, VCI, A1, A44...) terem trânsito real. Primeiro os troços mais compridos.
   const P=[];h.k.forEach(c=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;P.push(s&&s.g?s.g:null)});
   // (Daniel, 21 dez) troços com mais de 1 km: um ponto a cada ~500 m ao longo do troço; até 64 pedidos por viagem
-  const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;M.push([d,realPts(a,b)])}
+  const M=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b)continue;const R=Math.PI/180,d=Math.hypot((b[1]-a[1])*R*Math.cos(a[0]*R),(b[0]-a[0])*R)*6371000;if(viaPan(a,b))M.push([1e9,VPAN.concat(VPONTE)]);M.push([d,realPts(a,b)])}
   M.sort((x,y)=>y[0]-x[0]);const N=64,pick=[];
   for(const [d,gs] of M)for(const g of gs){if(pick.length>=N)break;if(pick.some(q=>Math.abs(q[0]-g[0])<.0015&&Math.abs(q[1]-g[1])<.002))continue;pick.push(g)}
   realFetch(pick)}
@@ -1590,8 +1595,8 @@ function simDens(la,lo){simGrid();return Math.min(1,simCount(la,lo)/SIM.norm)}
 /* (Daniel, 21 dez) pontos crónicos de trânsito em hora de ponta (além da TomTom; conta o que for maior): minutos a mais entre duas paragens (nome ou código).
    Opções: d = só no sentido A > B; w = janelas próprias [início, fim] em horas; r = rampa (h); esc = só em dias de aulas; mx = não passa disto, mesmo com a TomTom a vermelho; j = só entre paragens seguidas */
 const LEGMX={'vng:1756|vng:255':[5,6]};/* (Daniel, 22 dez) tempo máximo entre duas paragens (min), com embarque incluído */
-const HOT=[[/^Chãs$/,/^Gonçalo Sampaio$/,15,20,{d:1}],[/^Gonçalo Sampaio$/,/^Chãs$/,15,20,{d:1,w:[[17,19.75]]}]/* Ponte da Arrábida; de manhã, no sentido Porto > Gaia, anda-se bem (Daniel, 22 dez) */,[/D\. Pedro V$/,/^(Parque República|Cemitério de Mafamude)$/,4,6]/* R. D. Pedro V (minutos por confirmar) */,
-  [/^vng:1920$/,/^(Santo Ovídio|D\. João II \(Metro\))$/,6,7,{d:1}]/* Cravel > Santo Ovídio, só neste sentido (Daniel, 22 dez) */,[/^vng:1561$/,/^vng:939$/,8,10,{d:1,j:1,w:[[7.25,9.75]]}]/* nó de Santo Ovídio (A1) > Santo Ovídio, ponta da manhã: 9030, 9031, 9050 (Daniel, 22 dez) */,[/^(?:(?:esp|ovr|smf|oaz|sjm|vcm|aro):\d+|vng:(?:1561|50|1397)|)$/,/^vng:(1756|2072|549)$/,4,5,{d:1,j:1,w:[[7.25,9.75]]}]/* quem vem da autoestrada direto a D. João II (túnel) perde metade: 1004, 1220, 1223, 1614, 2026, 9011, 9064, 9076, 9514, 9515… (Daniel, 22 dez) */,[/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,7,8,{d:1}],[/^vng:1756$/,/^vng:255$/,4,5,{d:1,j:1}],[/^vng:255$/,/^Santo Ovídio$/,2,3,{d:1,j:1}],[/^vng:1756$/,/^Santo Ovídio$/,7,8,{d:1,j:1}]/* sair do terminal (vng:1756) até à vng:255: no máximo 5-6 min (LEGMX); quem começa na vng:255 (9025, 9066) não apanha a saída do terminal (Daniel, 22 dez) */,[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12,{d:1}],[/^D\. João II \(Metro\)$/,/^D\. João II$/,2,3,{d:1,mx:1}]/* Av. D. João II; a sair do Metro perdem-se só 2-3 min (Daniel, 22 dez) */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7,{d:1,w:[[17,19.75]]}]/* Via Eng. Edgar Cardoso: só neste sentido e na ponta da tarde (Daniel, 22 dez) */,
+const HOT=[[/^Chãs$/,/^Gonçalo Sampaio$/,15,20,{d:1}],[/^Gonçalo Sampaio$/,/^Chãs$/,15,20,{d:1,w:[[17,19.75]]}]/* Ponte da Arrábida; de manhã, no sentido Porto > Gaia, só conta a TomTom (Daniel, 22 dez) */,[/D\. Pedro V$/,/^(Parque República|Cemitério de Mafamude)$/,4,6]/* R. D. Pedro V (minutos por confirmar) */,
+  [/^vng:1920$/,/^(Santo Ovídio|D\. João II \(Metro\))$/,3.5,4.5,{d:1}]/* Cravel > Santo Ovídio, só neste sentido; aqui e em Santo Ovídio > D. João II (Metro) menos 2-3 min do que ao princípio (Daniel, 22 dez) */,[/^vng:1561$/,/^vng:939$/,8,10,{d:1,j:1,w:[[7.25,9.75]]}]/* nó de Santo Ovídio (A1) > Santo Ovídio, ponta da manhã: 9030, 9031, 9050 (Daniel, 22 dez) */,[/^(?:(?:esp|ovr|smf|oaz|sjm|vcm|aro):\d+|vng:(?:1561|50|1397)|)$/,/^vng:(1756|2072|549)$/,4,5,{d:1,j:1,w:[[7.25,9.75]]}]/* quem vem da autoestrada direto a D. João II (túnel) perde metade: 1004, 1220, 1223, 1614, 2026, 9011, 9064, 9076, 9514, 9515… (Daniel, 22 dez) */,[/^Santo Ovídio$/,/^D\. João II \(Metro\)$/,4.5,5.5,{d:1}],[/^vng:1756$/,/^vng:255$/,4,5,{d:1,j:1}],[/^vng:255$/,/^Santo Ovídio$/,2,3,{d:1,j:1}],[/^vng:1756$/,/^Santo Ovídio$/,7,8,{d:1,j:1}]/* sair do terminal (vng:1756) até à vng:255: no máximo 5-6 min (LEGMX); quem começa na vng:255 (9025, 9066) não apanha a saída do terminal (Daniel, 22 dez) */,[/^D\. João II$/,/^D\. João II \(Metro\)$/,10,12,{d:1}],[/^D\. João II \(Metro\)$/,/^D\. João II$/,2,3,{d:1,mx:1}]/* Av. D. João II; a sair do Metro perdem-se só 2-3 min (Daniel, 22 dez) */,[/^Alameda da Empresa$/,/^Castro Portugal$/,6,7,{d:1,w:[[17,19.75]]}]/* Via Eng. Edgar Cardoso: só neste sentido e na ponta da tarde (Daniel, 22 dez) */,
   [/^(EDP|Freixo \(Rotunda\))$/,/^(CAMPANHÃ|Campanhã( Estação)?)$/,7,8,{d:1}]/* R. do Freixo, sentido Freixo > Campanhã */,[/^Preciosa$/,/^Sr\.?ª (da )?Penha$/,5,6]/* Rotunda AEP */,
   [/^Corvo \(Escolas\)$/,/^Quinta da Camarinha$/,5,6,{w:[[13,13.25],[16,16.25],[18,18.25]],r:.25,esc:1}]/* Corvo, saída das escolas */,
   [/^Junta Freg\. Vilar Paraíso$/,/^Telheira do Meio$/,9,10,{w:[[7.5,9.5]]}]/* R. do Jardim, ponta da manhã */,[/^Bairro da Ponte de Anta$/,/^Rua 26$/,5,6,{d:1,w:[[17,19.75]]}]/* Ponte de Anta: só no sentido Espinho e na ponta da tarde (Daniel, 22 dez) */,
@@ -1704,7 +1709,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const G=i=>{const k=h.k&&h.k[i];const s=k&&SK[k]!=null?D.stops[SK[k]]:null;return s&&s.g?s.g:null};
   const nd=new Date(),soon=fc?((K(c.t[R[0]])-K(nd.getHours()*60+nd.getMinutes()))<=60):true;
   // (desempenho) densidade e trânsito de cada troço calculados uma vez (e não em cada uma das 8 simulações)
-  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null,ga&&gb?realPts(ga,gb):null,!!(ga&&gb&&ga[0]>gb[0])]})}
+  if(!c._dn||c._dnD!==D||c._dnR!==R.length){c._dnD=D;c._dnR=R.length;c._dn=R.map((b,q)=>{if(!q)return null;const a=R[q-1],ga=G(a),gb=G(b);return [ga&&gb?simDens((ga[0]+gb[0])/2,(ga[1]+gb[1])/2):ga||gb?simDens(...(ga||gb)):.4,ga&&gb?[(ga[0]+gb[0])/2,(ga[1]+gb[1])/2]:null,ga&&gb?legPts(ga,gb):null]})}
   // (Daniel, 14 dez) trânsito real só a 300 m do troço (antes 1,5 km: um ponto lento na VCI pintava meia Gaia)
   // (Daniel, 14 dez) hoje fica como estava («dia péssimo de trânsito»); a correção entra no dia de serviço de 15 dez (a partir das 03:00)
   const TRN=Date.now()>=TRN_FROM;
@@ -1713,7 +1718,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   /* (Daniel, 21 dez) limite de velocidade do autocarro: urbano 68 km/h, interurbano 75, médio curso 80, longo curso 90; em média o autocarro não passa de 85 % do limite no troço (arranques, rotundas, acessos) */
   const VM=vMaxOf(ln,t,h,c);
   if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R,ln)}const BL=c._bl;
-  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300,arrLivre(x[3],c.t[R[q-1]])):realT(realGet(x[1][0],x[1][1],TRN?300:1500),x[1][0],x[1][1],arrLivre(x[3],c.t[R[q-1]]))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
+  const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
   const TD=tripDir(G(R[0]),G(R[R.length-1]));
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
@@ -1724,12 +1729,12 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   // (Daniel) causas do atraso, para o centro de comando
   if(cr>=st0){const bk=cy&&cy.brk?Math.min(cr,cy.brk):0;CA.brk=bk;CA.carry=cr-bk}else CA.start=st0;if(dl>Math.max(st0,cr)){CA.queue+=dl-Math.max(st0,cr);CA.qB[R[0]]=dl-Math.max(st0,cr)}
   for(let q=1;q<R.length;q++){const a=R[q-1],b=R[q];const dt=Math.max(0,K(c.t[b])-K(c.t[a]));
-    const dens=SG[q][0],rr=BL[q]>=1?1/* faixa BUS */:BL[q]&&SG[q][1]!=null?1+(SG[q][1]-1)*(1-BL[q])/* faixa BUS em parte do troço */:SG[q][1];const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2])*(x[2]&&(x[2].d||x[2].esc)?1:dirF(TD,c.t[a],t,.5)),0):0;
-    const cong=rr!=null?Math.min(1,(rr-1)/.8):simPeak(c.t[a],t)*dens*dirF(TD,c.t[a],t,.4);const u=rnd();
+    const dens=SG[q][0],rr0=SG[q][1],rr=BL[q]>=1?Math.min(1,rr0??1)/* faixa BUS */:BL[q]&&rr0!=null?Math.min(1,rr0)*BL[q]+rr0*(1-BL[q])/* faixa BUS em parte do troço */:rr0;const hx=HS[q]?HS[q].reduce((z,x)=>z+(x[0]+(x[1]-x[0])*rnd())*hotPk(c.t[a],t,x[2])*(x[2]&&(x[2].d||x[2].esc)?1:dirF(TD,c.t[a],t,.5)),0):0;
+    const cong=rr!=null?Math.max(0,Math.min(1,(rr-1)/.8)):simPeak(c.t[a],t)*dens*dirF(TD,c.t[a],t,.4);const u=rnd();
     // (Daniel, 14 dez) com trânsito real: o horário já tem mais tempo na hora de ponta, por isso só conta o que passa disso (re = lentidão a mais);
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
     const nx=c.t[a]%1440,NT=String(ln)==='5102'||(typeof LOTOF!=='undefined'&&LOTOF[ln]==='4N')||nx>=1290||nx<360/* (Daniel, 20 dez) noite e noturnas: anda ao ritmo de um carro e para pouco */,rb=LG&&c._rt&&c._rt[q]!=null?Math.max(c._rt[q][0]*(NT?.8:1),c._rt[q][1]/1000/(VM*.85)*60):null;
-    if(rb!=null){const slow=rr!=null?Math.max(1,rr):1+.25*cong/* trânsito típico simulado: no máximo +25 % (era +90 %, exagerado: a 9088 passava das 2 h; Daniel, 22 dez) */,bad=(rb>2*dt+3||dt-Math.max(0,hx)>4*rb+5),rt0=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:rb*slow*(.92+.16*u),mxh=hx>0&&HS[q].some(x=>x[2]&&x[2].mx),rt=hx>0?Math.max(mxh?0:rt0,(bad?dt:rb)*(.92+.16*u)+hx):rt0,d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
+    if(rb!=null){const slow=rr!=null?rr:1+.25*cong/* trânsito típico simulado: no máximo +25 % (era +90 %, exagerado: a 9088 passava das 2 h; Daniel, 22 dez) */,bad=(rb>2*dt+3||dt-Math.max(0,hx)>4*rb+5),rt0=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:Math.max(slow<1?c._rt[q][1]/1000/(VM*.85)*60:0/* a verde nunca passa do limite do autocarro */,rb*slow*(.92+.16*u)),mxh=hx>0&&HS[q].some(x=>x[2]&&x[2].mx),rt=hx>0?Math.max(mxh?0:rt0,(bad?dt:rb)*(.92+.16*u)+hx):rt0,d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
       /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,cong,rnd());if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl,lo=Math.min(0,dl)/* (Daniel, 20 dez) se já vem adiantado (velocidade real), não volta a ficar a horas num troço sem dados: segue adiantado até ao terminal */;dl=rr!=null?Math.max(lo,dl+add):Math.max(lo,dl+dt*cong*(.04+.22*u)-dt*.1*(1-cong));if(hx>0)dl=Math.max(dl,d0+hx);
@@ -2627,7 +2632,7 @@ const TRLV=['Fluido','Moderado','Intenso','Muito intenso'];
 function ccTabs(){return `<div class="cctabs" role="tablist"><button type="button" role="tab" data-cctab="atr" aria-selected="${CCTAB!=='tr'}">⏱️ Atrasos</button><button type="button" role="tab" data-cctab="tr" aria-selected="${CCTAB==='tr'}">🚗 Trânsito</button></div>`}
 // nível de trânsito de um troço: o real da TomTom se houver (só no GitHub); senão a simulação por zona (hora do dia × densidade de paragens), como nos atrasos
 function trCong(dens,mid,tA,t){const rr=mid?realF(realGet(mid[0],mid[1],Date.now()>=TRN_FROM?300:1500)):null;
-  const w=mid?wxAt(mid[0],mid[1],tA):wxAt(null,null,tA);if(rr!=null)return {c:Math.min(1,(rr-1)/.8),lv:rr>=8?3:rr>=3?2:rr>=1.3?1:0,tt:1,w};/* (Daniel, 14 dez) com chuva o trânsito simulado fica mais pesado */const c=Math.min(1,simPeak(tA,t)*dens*(1+.4*w));return {c,lv:c>=.8?2:c>=.55?1:0,tt:0,w}} /* simulado: no máximo «Intenso»; «Muito intenso» (quase parado) só com a TomTom */
+  const w=mid?wxAt(mid[0],mid[1],tA):wxAt(null,null,tA);if(rr!=null)return {c:Math.max(0,Math.min(1,(rr-1)/.8)),lv:rr>=8?3:rr>=3?2:rr>=1.3?1:0,tt:1,w};/* (Daniel, 14 dez) com chuva o trânsito simulado fica mais pesado */const c=Math.min(1,simPeak(tA,t)*dens*(1+.4*w));return {c,lv:c>=.8?2:c>=.55?1:0,tt:0,w}} /* simulado: no máximo «Intenso»; «Muito intenso» (quase parado) só com a TomTom */
 // junta por rua/zona os troços que cada autocarro fez nos últimos 30 min (e o que está a fazer agora): nível, linhas e minutos perdidos no trânsito
 function trAgg(rows,now){const Z=new Map();const co0=CO,D0=D;const up=v=>v&&v===v.toUpperCase()?TC(v):v;
   try{for(const r of rows){const x=r.x,per=r.per,R=r.R;if(!per||!R)continue;CO=x.co;if(x.ds)D=x.ds;if(ELET(x.l.l))continue;const c=x.c,h=x.h;const tn=((now-x.co)%1440+1440)%1440;
