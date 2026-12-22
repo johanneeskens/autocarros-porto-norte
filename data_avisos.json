@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-21",
+ "atualizado": "2026-12-22",
  "redes": {
   "stcp": [
    {
@@ -6147,63 +6147,6 @@
   ],
   "tuviana": [],
   "tub": [
-   {
-    "tit": "Alteração temporária de percurso (obras na R. de Baixo, Merelim): nos dois sentidos, depois do Pingo Doce, pela R. Quinta do Carreiro, Variante do Cávado, Caminho Ponte Sobremoure e R. da Goja. Paragens Baixo I, Baixo II e Ramoa sem serviço; duas paragens provisórias (R. Quinta do Carreiro e R. da Goja)",
-    "linhas": [
-     "2",
-     "3",
-     "9",
-     "52",
-     "98",
-     "949"
-    ],
-    "quando": "16 a 21 de dezembro (percurso normal reposto a 22 de dezembro)",
-    "url": "https://tub.pt/noticia/1785/",
-    "geo": [
-     {
-      "l": [
-       "2",
-       "3",
-       "9",
-       "52",
-       "949"
-      ],
-      "de": "2026-12-16",
-      "sai": [
-       "92",
-       "36"
-      ],
-      "ate": "2026-12-21"
-     },
-     {
-      "l": [
-       "98"
-      ],
-      "de": "2026-12-16",
-      "sai": [
-       "64",
-       "36"
-      ],
-      "ate": "2026-12-21"
-     },
-     {
-      "l": [
-       "2",
-       "3",
-       "9",
-       "52",
-       "98",
-       "949"
-      ],
-      "de": "2026-12-16",
-      "sai": [
-       "24",
-       "26"
-      ],
-      "ate": "2026-12-21"
-     }
-    ]
-   },
    {
     "tit": "Alteração temporária de percurso (obras na R. Jaime Sotto Mayor): voltam os desvios da 1.ª fase. 40, 85 e 96 pela R. de Baixo, R. Prof. Machado Vilela e Av. 31 de Janeiro; 41 e 5 pela Av. Frei Bartolomeu dos Mártires e R. Jaime Sotto Mayor; 85 (sentido Ferreiros–Fraião) pela R. José António Cruz. Paragem Bernardo Sequeira (0150) sem serviço, substituída pela Machado Vilela II",
     "linhas": [
