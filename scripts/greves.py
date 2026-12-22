@@ -68,6 +68,20 @@ def dias(frase, ano0, mes0):
     return out
 
 
+# (Daniel, 22/12/2026) greve do Metro do Porto que o hagreve.pt só tem em parte: total das 04:00 de 31/12 às 04:00 de 2/1 e parcial daí às 04:00 de 9/1
+# (24 Notícias, Observador, Euronews). As datas são dias de serviço: a madrugada até às 04:00 conta para o dia anterior.
+def acertos(G):
+    tot = next((g for g in G if g['op'] == 'metro' and g['de'] == '2026-12-31'), None)
+    if not tot: return
+    if tot['ate'] in ('2027-01-02', '2027-01-09'): tot['ate'] = '2027-01-01'
+    tot['total'] = True
+    tot['sobre'] = 'Greve total dos maquinistas do Metro do Porto, das 04:00 de 31 de dezembro às 04:00 de 2 de janeiro.'
+    if any(g['op'] == 'metro' and g['de'] > '2026-12-31' and g['de'] <= '2027-01-09' for g in G): return
+    p = 'Greve parcial dos maquinistas do Metro do Porto, das 04:00 de 2 de janeiro às 04:00 de 9 de janeiro. Pode haver menos metros.'
+    G.append(dict(tot, de='2027-01-02', ate='2027-01-08', hi='00:00', hf='23:59', total=False, tit='Greve parcial no Metro do Porto até 9 de janeiro',
+                  sobre=p, impacto='', url='https://24noticias.sapo.pt/atualidade/artigos/metro-do-porto-tera-greve-total-na-passagem-de-ano-e-paralisacao-parcial-ate-9-de-janeiro'))
+
+
 def main(saida='data_greves.json'):
     req = urllib.request.Request(URL, headers={'User-Agent': 'autocarros-porto-norte (horarios ficticios; planeador)'})
     html = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
@@ -98,6 +112,7 @@ def main(saida='data_greves.json'):
                 elif 'alfa' in ll or 'intercidades' in ll: g['longo'] = dias(lin.split(':', 1)[-1], a0, m0)
             g['aviso'] = aviso[:1500]
         G.append(g)
+    acertos(G)
     G.sort(key=lambda g: (g['de'], g['op']))
     hoje = dt.date.today().isoformat()
     ref = sorted({d for g in G if g['op'] == 'cp' for d in g.get('porto', []) if d >= hoje})
