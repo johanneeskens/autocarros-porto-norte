@@ -644,6 +644,13 @@ function termWrap(j){const K='vng:1756',L=Object.values(j.lotes).flat().find(l=>
     const fim=B[0].t.slice(0,i).some(v=>v!=null),P=h.d.split(' - '),via=(/ VIA .*$/.exec(h.d)||[''])[0],lb=fim?P[0]+' - '+h.s[i]+via:h.s[i]+' - '+P[1];
     const q=cut(h,B,all.filter(q=>fim?q<=i&&h.k[q]!=='vng:2072':q>=i));q.lb=lb;for(const c of q.c)if(!c.d)c.d=lb;if(!fim)q.e=(q.e||q.k.map(()=>0)).map((v,x)=>x===1?1:v);
     return A.length?[cut(h,A,all.filter(q=>q!==i)),q]:[q]})}
+// (Daniel, 22 dez) horários que mudam numa data (6305 e 6310 a partir de 1/1/2027): l.hj = {desde, ds, h}; até à véspera vale l.h, a partir desse dia l.hj.h, também com o tipo de dia escolhido à mão
+//  viagens com c.de / c.ate (vadios): só a partir desse dia / só até esse dia
+function hjWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(l._hj)continue;
+  const dia=()=>{try{return localISO(xDate(k))}catch(e){return localISO(new Date())}};
+  if(l.hj){l._hj=1;const N=l.hj,H0=l.h,D0=l.ds,novo=()=>dia()>=N.desde;l.h=new Proxy(H0,{get:(o,t)=>typeof t==='string'&&N.h[t]&&novo()?N.h[t]:o[t]});Object.defineProperty(l,'ds',{configurable:true,enumerable:true,get:()=>novo()?N.ds:D0})}
+  if(l.hj&&l.hj.pl)for(const s of j.stops||[])for(const p of s.l||[]){const a=p[1],b=p[0]===l.l&&l.hj.pl[a];if(b)Object.defineProperty(p,1,{configurable:true,enumerable:true,get:()=>dia()>=l.hj.desde?b:a})} // postaletes: destino novo a partir dessa data
+  for(const t in l.h)for(const x of l.h[t]){if(!x.c||!x.c.some(c=>c.de||c.ate))continue;const d=Object.getOwnPropertyDescriptor(x,'c'),get=d.get||(()=>d.value);let M=new Map(),A=null;Object.defineProperty(x,'c',{configurable:true,enumerable:true,get(){const a=get(),i=dia();if(a!==A){A=a;M=new Map()}let r=M.get(i);if(!r){if(M.size>20)M.clear();r=a.filter(c=>(!c.de||i>=c.de)&&(!c.ate||i<=c.ate));M.set(i,r)}return r}})}}}
 function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:2075',in7=v=>{const m=((v%1440)+1440)%1440;return m>=420&&m<1140};
   const on=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{return xDate(k).getDay()===3}catch(e){return false}};
   const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];
@@ -2116,7 +2123,9 @@ function chpGato(j){if(!j||!j.v||j._g)return;j._g=1;const O={p:j.p||{},v:j.v,vd:
  const sel=(kind,tt)=>{const iso=CHD||localISO(new Date());const ck=kind+'|'+tt+'|'+iso;if(K.has(ck))return K.get(ck);let r=O[kind][tt];
   try{const d=parseDate(iso),n=new Date(d);n.setDate(n.getDate()+1);const am=gRuns(n);let nm=chVarName(iso,tt);if(nm&&!(j[nm]&&j[nm][tt]))nm=null;
    if(nm){const X=j[nm][tt][kind]||{};if(kind==='v'||kind==='vd'){const m=new Map(r||[]);for(const b in X){if(X[b]&&X[b].length)m.set(+b,X[b]);else m.delete(+b)}r=[...m]}else{r=Object.assign({},r||{});for(const k in X){if(X[k]==null)delete r[k];else r[k]=X[k]}}}
-   const noG=nm==='ng'||nm==='fn';const G=j.gf&&j.gf[tt];
+   /* (Daniel, 22 dez) chapas do Lote 1 a partir de 1/1/2027 (6305, 6309 e 6310 com horário novo): diferenças por autocarro em "jn" */
+  if(j.jn&&iso>=j.jn.desde&&j.jn.d[tt]){const X=j.jn.d[tt][kind]||{};if(kind==='v'||kind==='vd'){const m=new Map(r||[]);for(const b in X){if(X[b]&&X[b].length)m.set(+b,X[b]);else m.delete(+b)}r=[...m]}else{r=Object.assign({},r||{});for(const k in X){if(X[k]==null)delete r[k];else r[k]=X[k]}}}
+  const noG=nm==='ng'||nm==='fn';const G=j.gf&&j.gf[tt];
    if(G&&(kind==='vd'||kind==='cs')&&(noG?am:!am)){
     if(kind==='vd'){const m=new Map((r||[]).map(([bi,tr])=>[bi,tr.slice()]));for(const ch in G)for(const [bi,x] of G[ch].vd){const a=m.get(bi)||[];if(noG){if(!a.some(y=>y[0]===x[0]&&y[5]===x[5]))a.push(x)}else{const i=a.findIndex(y=>y[0]===x[0]&&y[5]===x[5]);if(i>=0)a.splice(i,1)}m.set(bi,a.sort((p,q)=>p[0]-q[0]))}r=[...m].filter(e=>e[1].length)}
     else{r=Object.assign({},r||{});for(const ch in G){const cs=G[ch].cs||[];if(noG){if(cs.length)r[ch]=[...(r[ch]||[]),...cs].sort((p,q)=>p[0]-q[0])}else if(r[ch]){const S=new Set(cs.map(c=>c[0]));r[ch]=r[ch].filter(c=>!S.has(c[0]))}}}}
@@ -2976,9 +2985,12 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   // (Daniel, 15 dez) vng:50 (Carvalhos, Bombeiros) fica na faixa da Av. Dr. Moreira de Sousa que desce: vindo da vng:1561, sobe pela faixa
   // de sentido único do lado nascente, inverte a marcha onde as faixas se juntam e desce até à paragem (9064 e 9030)
   [[41.07007,-8.577802],[41.072641,-8.578771],[[41.07330,-8.57880,345]],1],/* só a chegar (Daniel, 21 dez): a sair da vng:50 desce logo à rotunda */
-  // (Daniel, 21 dez) 6309: Ferreiros vnf:22 > Via Norte mat:791 pela Variante à EN14 (Trofa, Muro, Maia), sem paragens; volta mat:423 > vnf:24 ao contrário (o OSRM mandava pela A3)
-  [[41.359583,-8.548675],[41.180395,-8.622302],[[41.33997,-8.54984],[41.31442,-8.55936],[41.29509,-8.58008],[41.28058,-8.59121]]],
-  [[41.180562,-8.622236],[41.360012,-8.548474],[[41.28058,-8.59121],[41.31442,-8.55936]]],
+  // (Daniel, 22 dez) 6309, percurso oficial: Ferreiros vnf:22 > Continental > Circulação > Cavadas > Bela Vista > Rosas > Adelino Leitão > ITA > Hospital trf:343 > Vinha > EB 2/3 Napoleão trf:198, e ao contrário (vnf:24, trf:256, trf:294).
+  //  As paragens de Lousado e a Vinha ainda não têm código (o Daniel vai mandá-los): o traçado passa por estes pontos aproximados
+  [[41.359583,-8.548675],[41.344387,-8.549048],[[41.35851,-8.54142],[41.35774,-8.5394],[41.35662,-8.53568],[41.35274,-8.53626],[41.3525,-8.53778],[41.35191,-8.5414],[41.3497,-8.5468]]],
+  [[41.344065,-8.549503],[41.360012,-8.548474],[[41.3497,-8.5468],[41.35191,-8.5414],[41.3525,-8.53778],[41.35274,-8.53626],[41.35662,-8.53568],[41.35774,-8.5394],[41.35851,-8.54142]]],
+  [[41.344387,-8.549048],[41.339289,-8.550411],[[41.33799,-8.5583]]],
+  [[41.33916,-8.551134],[41.344065,-8.549503],[[41.33799,-8.5583]]],
   // (Daniel, 21 dez) 9056: dá a volta na rotunda da Rua Nova da Portela nos dois sentidos (já não para na Pereirinho); Areias → Ribeira Grande pela Rua da Aldeia
   [[41.081157,-8.626801],[41.078277,-8.627817],[[41.08222,-8.62797]],1],
   [[41.078717,-8.627454],[41.081169,-8.626814],[[41.08222,-8.62797]],1],
@@ -3020,8 +3032,8 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd49:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd49:'+hk+':'+pts.length}}
+  const key='rd50:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd50:'+hk+':'+pts.length}}
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-8]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 function roadCached(ll){const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
@@ -3246,7 +3258,7 @@ setInterval(()=>{if(document.hidden||!D||!isToday()||st.view!=='par')return;cons
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
-  D=j;DU=j;termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;hjWrap(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}

@@ -3115,7 +3115,7 @@
   ],
   "unir": [
    {
-    "tit": "Nova linha 6309 Famalicão (Terminal) – Porto (Pólo Universitário), a partir de 1 de janeiro: sentido Porto pelo percurso da 6313 até Ferreiros, depois pela Variante à N14 até Via Norte (Circunvalação) e daí pelo percurso da 5002 até ao Pólo Universitário; no sentido inverso, o contrário. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro.",
+    "tit": "Nova linha 6309 Famalicão (CCT) – Pólo Universitário via Variante N14, a partir de 1 de janeiro, só nos dias úteis: por Ferreiros, Continental, Lousado, Hospital da Trofa, Interface Trofa, Soeiro (Z. Ind.), Maia (Fórum) e Via Norte. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro",
     "linhas": [
      "6309",
      "6313",
@@ -3142,9 +3142,17 @@
     "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
    },
    {
-    "tit": "Reforço da oferta entre a Trofa e o Porto: mais viagens todos os dias na 6305. O novo horário ainda não está aplicado no site",
+    "tit": "Novo horário da 6305 Trofa (Interface) – Pólo Universitário via N14, com mais viagens todos os dias. As viagens Trofa – ISMAI que passavam quase à mesma hora dão lugar às do Pólo Universitário",
     "linhas": [
      "6305"
+    ],
+    "quando": "a partir de 1 de janeiro de 2027",
+    "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
+   },
+   {
+    "tit": "Novo horário da 6310 Trofa (Interface) – S. Romão (EB 2/3): a viagem de volta passa a acabar na Interface da Trofa, por Pateiras e Sra. das Dores",
+    "linhas": [
+     "6310"
     ],
     "quando": "a partir de 1 de janeiro de 2027",
     "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
