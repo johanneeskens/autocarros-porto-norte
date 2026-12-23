@@ -1534,7 +1534,7 @@ function tripPanel(ln,h,t){
   if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl'+(sel.sup?' supl':'')+'">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k>=past&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
   // (Daniel, 14 dez) linha muito atrasada (+20 min): os botões do centro de comando aparecem logo aqui na viagem
   {let A='';const id=tripId(ln,h,sel.c),x={l:lineObj(ln),h,c:sel.c,co:CO};const C0=ccLoad();
     if(x.l&&!TRIPIGN.has(id)&&C0.short[id]==null){
@@ -1551,9 +1551,9 @@ function tripPanel(ln,h,t){
   {const cy=sel.sup?null:simCarry(ln,h,sel.c,t);if(cy&&cy.v>=1&&sel.R.some(i=>sel.pt(i)>=nf)){const pr=cy.p;if(cy.brk>=1)o+=`<p class="sub2 carry">☕ O motorista faz a pausa obrigatória de 5 min (2 h a conduzir) antes desta viagem.</p>`;o+=`<p class="sub2 carry">🔁 Este autocarro vem da viagem das ${hm(pr.c.t[pr.c.t.findIndex(v=>v!=null)]%1440)}, que ${cy.ra<=nf?'chegou':'chega'} a ${esc(pr.h.s[pr.l])} às ${hm((Math.round(cy.ra)+CO)%1440)}, com atraso. Por isso esta viagem parte ${Math.round(cy.v)} min depois do horário.</p>`}}
   o+=`<p class="sub2">${sel.started?'Viagem a circular. ':sel.fc?('Viagem ainda por partir: previsão pelo trânsito esperado'+(wxAt(null,null,sel.c.t[sel.R[0]])>=.2?' e pela chuva':'')+'. '):'Viagem ainda por partir: horas do horário. '}${sel.per&&sel.per.rt?rtTxt(sel.per)+'.':rtOn(ln)?'Esta viagem ainda não tem autocarro na rua.':GH&&TT_KEY?'Atrasos estimados com o trânsito real da TomTom (os autocarros são simulados, não é GPS).':'Tempo real simulado (não é GPS).'}${sel.per&&sel.per.ca&&sel.per.ca.rain>=.5?` 🌧️ Com ${wxName(wxNow())} os autocarros demoram mais nas paragens: +${Math.round(sel.per.ca.rain)} min nesta viagem.`:''}</p></section>`;
   return o}
-// (Daniel, 23 dez) «Outras passagens»: por baixo de cada paragem da viagem, primeiro as ligações a outras redes, só com o logótipo e sempre por esta ordem: CP, Metro do Porto, STCP e as restantes;
+// (Daniel, 23 dez) «Outras passagens»: só na paragem onde o autocarro está «A passar…» (ou «A partir…» / «A chegar…»), primeiro as ligações a outras redes, só com o logótipo e sempre por esta ordem: CP, Metro do Porto, STCP e as restantes;
 // depois as outras linhas da mesma rede que lá passam e quanto falta (a partir de agora) para a próxima de cada uma. O «+N» mostra todas.
-// As contas fazem-se só para as paragens à vista, uma linha de cada vez, para não prender o ecrã; ficam guardadas por minuto.
+// As contas fazem-se uma linha de cada vez, para não prender o ecrã; ficam guardadas por minuto.
 const OXC=new Map(),OXMAX=6,OXALL=new Set();let OXT=null,OXJ=null;
 const oxKey=(c,ln)=>OP+'|'+ln+'|'+c;
 const oxSoon=ms=>{if(!OXT)OXT=setTimeout(oxRun,ms)};
@@ -1592,8 +1592,8 @@ function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'p
   return '<small>Outras passagens</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+A.slice(0,n).map(p=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="background:${LC(p.k,lineObj(p.ln))};color:${LT(p.k,lineObj(p.ln))}">${esc(p.ln)}</b><i>${oxTime(p.dl)}</i></span>`).join('')+(A.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${A.length-n} linhas">+${A.length-n}</button>`:'')}
 function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||document.hidden||!TRIPLN||!D)return;
   if(!LIG){loadLig().then(()=>oxSoon(0));return}
-  const bx=el.querySelector('.trl');if(!bx)return;const B=bx.getBoundingClientRect(),y0=Math.max(B.top,0)-150,y1=Math.min(B.bottom,innerHeight)+300,mn=Math.floor(Date.now()/60000),t0=performance.now();
-  for(const x of bx.querySelectorAll('[data-ox]')){const r=x.parentNode.getBoundingClientRect();if(r.bottom<y0||r.top>y1)continue;
+  const mn=Math.floor(Date.now()/60000),t0=performance.now();
+  for(const x of el.querySelectorAll('[data-ox]')){
     const c=x.dataset.ox,q=oxKey(c,TRIPLN);let v=OXC.get(q);
     if(!v||v.mn!==mn){
       if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?s.l:[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
@@ -1601,7 +1601,6 @@ function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||docum
       if(OXC.size>600)OXC.clear();v={mn,o:J.s?oxHtml(J.s,J.P):''};v.s=J.s;v.P=J.P;OXC.set(q,v);OXJ=null}
     if(x._ox!==v.o){x._ox=v.o;x.innerHTML=v.o}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-oxm]');if(!b)return;OXALL.add(b.dataset.oxm);for(const v of OXC.values())if(v.s&&v.s.c===b.dataset.oxm)v.o=oxHtml(v.s,v.P);oxSoon(0)});
-document.addEventListener('scroll',()=>{if(document.getElementById('trip'))oxSoon(150)},{capture:true,passive:true});
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh(true)}
 // (Daniel) ao atualizar, a lista e os separadores mantêm a posição do scroll (só volta ao topo ao mudar de viagem)
 function tripRefresh(top){const el=document.getElementById('trip');if(!el||!TRIPH)return;const l=el.querySelector('.trl'),tb=el.querySelector('.trt');const st=l?l.scrollTop:0,sl=tb?tb.scrollLeft:0;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(!n){el.remove();return}el.outerHTML=n;const e2=document.getElementById('trip');if(!e2)return;const l2=e2.querySelector('.trl'),t2=e2.querySelector('.trt');if(t2)t2.scrollLeft=sl;if(l2&&top!==true)l2.scrollTop=st}
