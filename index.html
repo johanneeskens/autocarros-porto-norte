@@ -1573,8 +1573,21 @@ const OXNM={cp:'CP',metro:'Metro do Porto'};
 const oxLogo=n=>{const nm=OXNM[n]||(NETS[n]||[n])[0],src=n==='unir'?'logos/unir.png':n==='cp'||n==='metro'||n==='stcp'||n==='busway'||NLOGO.has(n)?`logos/net/${n}.png`:'';
   return `<span class="oxl" title="Ligação: ${esc(nm)}">${src?`<img src="${src}" alt="${esc(nm)}">`:esc(nm)}</span>`};
 // uma linha: a próxima passagem dela nesta paragem
-function oxLine(s,l){const co=CO,ti=TMHIDE.ini,tf=TMHIDE.fim;TMHIDE.ini=TMHIDE.fim=false;/* os botões «Suprimir» são só da página da paragem */
-  try{return nextPass(Object.assign({},s,{l}),60,1).find(p=>!p.sup&&p.tm!=='fim'&&p.dl>=0&&p.ph!=='dep')}finally{TMHIDE.ini=ti;TMHIDE.fim=tf;CO=co}}
+// (Daniel, 23 dez) as linhas da madrugada (92XX, GATO, 1M a 13M) só entram a partir das 23h, já com as viagens da madrugada seguinte; antes disso não se mostram, nem as viagens de dia que servem para levar o autocarro
+const OXMAD0=1380,OXMAD1=480;
+function oxLine(s,l){const ln=l[0][0],k=LOTOF[ln];if(!k)return null;
+  if(!MAD(k,ln))return oxNext(s,l,()=>true);const n=nowMin();
+  if(n<OXMAD1)return oxNext(s,l,p=>p.x%1440<OXMAD1);
+  return n<OXMAD0?null:oxMad(s,l,ln,k,n)}
+// das 23h às 24h: a primeira passagem do dia seguinte (o dia da madrugada começa às 00h)
+function oxMad(s,l,ln,k,n){const D0=st.date,M0=st.manual,d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);let b=null;PASSX++;st.date=localISO(d);st.manual=false;
+  try{const t=autoType(d,k).t;for(const [,dst] of l){const r=stopDeps(s,ln,dst,t,true);if(!r)continue;
+      for(const e of r.dirs)e.times.forEach((x,q)=>{const c=e.cols[q],y=x%1440;if(y>=OXMAD1||b&&y>=b.x||!servedR(ln,e.h,c).includes(e.ri))return;
+        let z=-1;c.t.forEach((v,i)=>{if(v!=null)z=i});if(z===e.ri)return;b={ln,k,x:y,dl:1440-n+y,show:tripDest(ln,e.d,e.ends[q],dst)}})}}
+  finally{st.date=D0;st.manual=M0;PASSX--}
+  return b}
+function oxNext(s,l,ok){const co=CO,ti=TMHIDE.ini,tf=TMHIDE.fim;TMHIDE.ini=TMHIDE.fim=false;/* os botões «Suprimir» são só da página da paragem */
+  try{return nextPass(Object.assign({},s,{l}),60,1).find(p=>ok(p)&&!p.sup&&p.tm!=='fim'&&p.dl>=0&&p.ph!=='dep')}finally{TMHIDE.ini=ti;TMHIDE.fim=tf;CO=co}}
 function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true})),G=oxLig(s),n=OXALL.has(s.c)?A.length:OXMAX;if(!A.length&&!G.length)return '';
   return '<small>Outras passagens</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+A.slice(0,n).map(p=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="background:${LC(p.k,lineObj(p.ln))};color:${LT(p.k,lineObj(p.ln))}">${esc(p.ln)}</b><i>${oxTime(p.dl)}</i></span>`).join('')+(A.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${A.length-n} linhas">+${A.length-n}</button>`:'')}
 function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||document.hidden||!TRIPLN||!D)return;
