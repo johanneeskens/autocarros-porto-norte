@@ -597,6 +597,8 @@ function autoType(d,k=(st.view==='par'?null:st.lote)){
   {const fe=ferEsc(d);if(fe&&k!=null&&/^\d/.test(k)&&!(m>=6&&m<=9)&&typeof DU!=='undefined'&&D===DU)return {t:FERLOT.has(k)?'balnear':'escolar',why:'Férias escolares ('+fe+')'}}
   // (Daniel, 14 dez) Busway: férias escolares de 16 dez a 3 jan com o horário de férias (aviso da Busway)
   if(k==='BUSWAY'){const md=m*100+d.getDate();if(md>=1216||md<=103)return {t:'balnear',why:'Férias escolares'}}
+  // TUB: a 24 e 31 de dezembro de 2026 fazem-se os horários de sábado (aviso 1797 dos TUB, 23 dez)
+  if(k==='TUB'){const x=localISO(d);if(x==='2026-12-24'||x==='2026-12-31')return {t:'sabado',why:x==='2026-12-24'?'Véspera de Natal':'Véspera de Ano Novo'}}
   // (Daniel, 22 dez) STCP: férias escolares de 16 dez a 4 jan (aviso da STCP), Carnaval e Páscoa, com o horário oficial de férias
   if(k==='STCP'){const fe=localISO(d)==='2027-01-04'?'Natal':ferEsc(d);if(fe)return {t:'balnear',why:'Férias escolares ('+fe+')'}}
   return (m>=6&&m<=9)?{t:'balnear',why:(k&&!/^\d/.test(k))?'Férias escolares':'Época balnear'}:{t:'escolar',why:'Época escolar'};
