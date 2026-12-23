@@ -1559,18 +1559,21 @@ const oxKey=(c,ln)=>OP+'|'+ln+'|'+c;
 const oxSoon=ms=>{if(!OXT)OXT=setTimeout(oxRun,ms)};
 function oxGet(c,ln){const x=OXC.get(oxKey(c,ln));oxSoon(30);return x?x.o:''}
 const oxTime=m=>m<1?'agora':m<60?m+' min.':Math.round(m/60)+' h';
-// onde param as outras redes (data_ligacoes.json, feito pelo ligacoes.py): CP e Metro até 200 m, ou até 300 m se a paragem tiver o nome da estação; autocarros até 100 m
+// onde param as outras redes (data_ligacoes.json, feito pelo ligacoes.py): CP e Metro até 200 m, até 300 m se a paragem tiver o nome da estação, ou até 450 m se também disser «Metro», «Estação» ou «Apeadeiro»; autocarros até 100 m
 let LIG=null,LIGP=null;
 const loadLig=()=>LIGP||(LIGP=fetch('data_ligacoes.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{LIG=j}));
-const ligN=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(sao|santo|santa)\b/g,'s').replace(/[^a-z0-9]+/g,' ').trim();
+const ligN=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(sao|santo|santa)\b/g,'s').replace(/\b(d[aeo]s?)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+// a paragem é desta estação? O nome dela (ou uma parte, em «Águas Santas - Palmilheira») aparece no da paragem: 2 = e diz «Metro», «Estação» ou «Apeadeiro»; 1 = só o nome (sem contar o que está entre parênteses, que costuma ser a freguesia, menos em «Porto (IPO)»)
+const LIGW={cp:/ (estacao|est|apeadeiro|apead|cp) /,metro:/ metro /};
+const ligSt=(n,t,s)=>{const x=` ${ligN(s)} `,w=LIGW[n].test(x),z=/^porto\b/i.test(s)?x:` ${ligN(String(s).replace(/\([^)]*\)/g,' '))} `,T=[t,...String(t).split(' - ')].map(y=>` ${ligN(y)} `);return w&&!/ antiga /.test(x)&&T.some(y=>x.includes(y))?2:T.some(y=>z.includes(y))?1:0};
 function oxLig(s){if(!s.g||!LIG)return [];const [a,b]=s.g,R=[],me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());
   const d=(x,y)=>Math.abs(x/1e5-a)>.004?1e9:GDIST(a,b,x/1e5,y/1e5);
   for(const n in LIG){if(n===me)continue;const L=LIG[n];
-    if(n==='cp'||n==='metro'){if(L.some(([x,y,t])=>{const m=d(x,y);return m<=200||m<=300&&ligN(s.n).startsWith(ligN(t))}))R.push(n)}
+    if(n==='cp'||n==='metro'){if(L.some(([x,y,t])=>{const m=d(x,y);return m<=200||m<=450&&(q=>q&&m<=(q===2?450:300))(ligSt(n,t,s.n))}))R.push(n)}
     else for(let i=0;i<L.length;i+=2)if(d(L[i],L[i+1])<=100){R.push(n);break}}
   const O=['cp','metro','stcp'],q=n=>{const i=O.indexOf(n);return i<0?O.length+Object.keys(NETS).indexOf(n):i};return R.sort((x,y)=>q(x)-q(y))}
 const OXNM={cp:'CP',metro:'Metro do Porto'};
-const oxLogo=n=>{const nm=OXNM[n]||(NETS[n]||[n])[0],src=n==='unir'?'logos/unir.png':n==='cp'||n==='metro'||n==='stcp'||n==='busway'||NLOGO.has(n)?`logos/net/${n}.png`:'';
+const oxLogo=n=>{const nm=OXNM[n]||(NETS[n]||[n])[0],src=n==='unir'?'logos/net/unir.png':n==='cp'||n==='metro'||n==='stcp'||n==='busway'||NLOGO.has(n)?`logos/net/${n}.png`:'';
   return `<span class="oxl" title="Ligação: ${esc(nm)}">${src?`<img src="${src}" alt="${esc(nm)}">`:esc(nm)}</span>`};
 // uma linha: a próxima passagem dela nesta paragem
 // (Daniel, 23 dez) as linhas da madrugada (92XX, GATO, 1M a 13M) só entram a partir das 23h, já com as viagens da madrugada seguinte; antes disso não se mostram, nem as viagens de dia que servem para levar o autocarro
