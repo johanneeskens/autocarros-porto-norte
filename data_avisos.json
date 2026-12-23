@@ -646,13 +646,50 @@
        "HGAI1",
        "CAMO1"
       ],
-      "nosus": [
-       "HGAI1"
+      "via": [
+       "TRBG1",
+       "CHP2",
+       "GENT5"
+      ],
+      "ps": [
+       "GENT1",
+       "CAMO1"
+      ]
+     },
+     {
+      "l": [
+       "11M"
+      ],
+      "de": "2026-12-04",
+      "sai": [
+       "TRBG1",
+       "DISP1"
+      ],
+      "via": [
+       "TCVC1"
+      ],
+      "ps": [
+       "DISP1"
+      ]
+     },
+     {
+      "l": [
+       "11M"
+      ],
+      "de": "2026-12-04",
+      "sai": [
+       "HGAI1",
+       "CAMO1"
       ],
       "via": [
        "TRBG1",
        "CHP2",
        "GENT5"
+      ],
+      "ps": [
+       "HGAI1",
+       "GENT1",
+       "CAMO1"
       ]
      }
     ]
