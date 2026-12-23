@@ -3084,7 +3084,7 @@ const VIAS=[[[40.922723,-8.564071],[41.007282,-8.604413],[[40.9425,-8.6050]]],
   // (Daniel, 21 dez) 9044: de Cruz de Carrais (Escola) vng:1550 dá a volta à rotunda do Casal antes da União dos Transportes dos Carvalhos vng:722
   [[41.068471,-8.572648],[41.071038,-8.570172],[[41.07122,-8.56922,0]],1],
   // (Daniel, 21 dez) feira de quarta: 9023 e 9043 sentido Carvalhos, da União vng:722 vão à rotunda da N1 e voltam à Cruz de Carrais (Escola) vng:1550
-  [[41.071038,-8.570172],[41.068471,-8.572648],[[41.067763,-8.575375]],1],
+  [[41.071038,-8.570172],[41.068471,-8.572648],[[41.06747,-8.57630]],1],/* ponto na própria rotunda (Daniel, 23 dez); antes era a vng:793 e a volta ficava cortada antes da rotunda */
   // (Daniel, 21 dez) Aguda vng:144: a 9080 (vem da Quinta de Forbes vng:1616) dá a volta à rotunda antes da paragem, senão entrava em contramão
   [[41.040359,-8.645541],[41.049437,-8.652657],[[41.049516,-8.653199,180]],1],
   // (Daniel, 21 dez) 9078 e 9079: do Fojo vng:1481 à Lavouras vng:1874 pela Rua do Comércio do Porto, Av. dos Aliados e Rua Machado dos Santos. 5.º valor = paragem seguinte (Fojo vng:1846), para não mexer nos vadios
@@ -3097,9 +3097,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd51:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd51:'+hk+':'+pts.length}}
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|50):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
+  const key='rd52:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd52:'+hk+':'+pts.length}}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[01]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 // (Daniel, 22 dez) carreiras de bairro sem voltas a mais: o traçado de cada troço já vem feito no data_stcp.json (rdx) e não se pede ao OSRM
 function rdxPath(ll){const f=p=>(+p[0]).toFixed(5)+','+(+p[1]).toFixed(5),o=[];if(ll.length<2)return null;for(let i=1;i<ll.length;i++){const a=f(ll[i-1]),b=f(ll[i]);if(a===b)continue;const g=RDX[a+'|'+b];if(!g)return null;o.push(...g)}return o.length>1?o:null}
 function roadCached(ll){const x=rdxPath(ll);if(x)return x;const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
