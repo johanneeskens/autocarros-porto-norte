@@ -654,7 +654,8 @@ function hjWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(l._hj)co
   if(l.hj&&l.hj.pl)for(const s of j.stops||[])for(const p of s.l||[]){const a=p[1],b=p[0]===l.l&&l.hj.pl[a];if(b)Object.defineProperty(p,1,{configurable:true,enumerable:true,get:()=>dia()>=l.hj.desde?b:a})} // postaletes: destino novo a partir dessa data
   for(const t in l.h)for(const x of l.h[t]){if(!x.c||!x.c.some(c=>c.de||c.ate))continue;const d=Object.getOwnPropertyDescriptor(x,'c'),get=d.get||(()=>d.value);let M=new Map(),A=null;Object.defineProperty(x,'c',{configurable:true,enumerable:true,get(){const a=get(),i=dia();if(a!==A){A=a;M=new Map()}let r=M.get(i);if(!r){if(M.size>20)M.clear();r=a.filter(c=>(!c.de||i>=c.de)&&(!c.ate||i<=c.ate));M.set(i,r)}return r}})}}}
 function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:2075',in7=v=>{const m=((v%1440)+1440)%1440;return m>=420&&m<1140};
-  const on=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{return xDate(k).getDay()===3}catch(e){return false}};
+  /* (Daniel, 23 dez) também com o tipo de dia escolhido à mão: conta o dia da semana do dia selecionado */
+  const on=k=>{try{return xDate(k).getDay()===3}catch(e){return false}};
   const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];
     const V=dep?Q.p[0]:Q.c[1],x=dep?k.indexOf(Q.p[1]):k.lastIndexOf(Q.c[0]);if(x<0)return [h];const tot=V.reduce((a,v)=>a+v[1],0);
     const tx=c=>{if(c.t[x]!=null)return c.t[x];let a=x,b=x;while(a>=0&&c.t[a]==null)a--;while(b<=n&&c.t[b]==null)b++;return a<0||b>n?null:Math.round(c.t[a]+(c.t[b]-c.t[a])*(x-a)/(b-a))};/* hora em falta na paragem: a meio das vizinhas */
@@ -664,7 +665,7 @@ function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:207
     const horas=c=>{let ac=0;if(dep){const a=c.t[0],g=tx(c)-a;return V.map(v=>{const r=Math.round(a+g*ac/tot);ac+=v[1];return r})}
       const a=tx(c),g=Math.max(c.t[n]-a,Math.ceil(tot-.3));return V.map(v=>{ac+=v[1];return Math.round(a+g*ac/tot)})};
     const q=Object.assign({},h,{qf:1,k:mix(k,vk),s:mix(h.s,vs),c:F.map(c=>Object.assign({},c,{t:mix(c.t,horas(c)),_rt:null,_rtL:null}))});if(h.e)q.e=mix(h.e,ve);
-    const R=h.c.filter(c=>!vai(c));return R.length?[Object.assign({},h,{c:R}),q]:[q]};
+    const R=h.c.filter(c=>!vai(c));return R.length?[q,Object.assign({},h,{c:R})]:[q]};/* o percurso da feira aparece primeiro */
   for(const l of (j.lotes['4']||[])){const Q=QF[l.l];if(!Q||l._qf)continue;l._qf=1;const cache=new WeakMap();
     l.h=new Proxy(l.h,{get:(o,t)=>{const v=o[t];if((t!=='escolar'&&t!=='balnear')||!Array.isArray(v)||!on('4'))return v;if(!cache.has(v))cache.set(v,v.flatMap(h=>feira(h,Q)));return cache.get(v)}})}}
 // (Daniel, 21 dez) calendário das férias escolares (ano letivo 2026/2027); noutros anos, só o Natal (16 dez a 3 jan)
