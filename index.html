@@ -2611,10 +2611,14 @@ function avHx(v,act,t){const HXS=act.filter(g=>g.hx&&g.hx.tt===t);if(!HXS.length
 /* desvios só de alguns dias (ex.: corrida de São Silvestre): a linha só aparece na paragem provisória nesses dias, conforme o dia escolhido no site */
 function avDiaL(st,k){if(st._avd)return st._avd;const X=st._avd=[];let base=st.l,key='',val=base;
   Object.defineProperty(st,'l',{enumerable:true,configurable:true,set:v=>{base=v;key=''},get:()=>{const d=xDate(k),y=avYmd(d)+base.length;if(y!==key){key=y;const A=[];for(const [g,ln,dst] of X)if(avOnDay(g,d)&&!base.some(x=>x[0]===ln)&&!A.some(x=>x[0]===ln))A.push([ln,dst]);val=A.length?[...base,...A]:base}return val}});return X}
+/* destino da linha numa paragem provisória: o do sentido em que o desvio se faz */
+function avDst(l,H,g){const ds=l.ds||[],fim=x=>(x||'').split(' - ').pop(),A=g.sai||g.entre;
+  if(A)for(const t of Object.keys(H||{}))for(const h of H[t]||[]){if(g.d&&!new RegExp(g.d,'i').test(h.d))continue;const a=(h.k||[]).indexOf(A[0]);if(a>=0&&h.k.indexOf(A[1]||A[0],a)>=0)return fim(h.d)}
+  return fim(ds[0])}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
-  for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;
+  for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const LR=R.filter(g=>g.l==='*'||(g.l||g.av.linhas||[]).includes(l.l));if(!LR.length||l._avw)continue;l._avw=1;const H00=l.h;
     // as paragens por onde a linha passa provisoriamente passam a mostrar a linha
-    for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(st&&!st.l.some(x=>x[0]===l.l)){const dst=(l.ds&&l.ds[0]||'').split(' - ').pop();if(g.dias){avDiaL(st,k).push([g,l.l,dst]);continue}st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
+    for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(st&&!st.l.some(x=>x[0]===l.l)){const dst=avDst(l,H00,g);if(g.dias){avDiaL(st,k).push([g,l.l,dst]);continue}st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
     const H0=l.h,cache=new Map();
     const val=(o,t)=>{const v=o[t];if(!Array.isArray(v)||(!st.date&&!LIVEX))return v;const d=xDate(k);const act=LR.filter(g=>avOnDay(g,d));if(!act.length)return v;
       const key=avYmd(d)+'|'+t+'|'+(st.manual?1:0)+(LIVEX?1:0)+(PASSX?1:0);if(cache.size>40)cache.clear();
@@ -2623,7 +2627,7 @@ function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map
 // avisos em vigor que tocam numa linha ou numa paragem, para as faixas de aviso
 function avLineNotes(op,ln,d){return ((AVD&&AVD.redes&&AVD.redes[op])||[]).filter(a=>(a.linhas||[]).includes(ln)||(a.geo||[]).some(g=>g.l==='*')).map(a=>{const G=(a.geo||[]).filter(g=>g.l==='*'||(g.l||a.linhas).includes(ln));return {a,on:G.some(g=>avOnDay(g,d)),rf:G.some(g=>avOnDay(g,d)&&g.rf),full:G.some(g=>avOnDay(g,d)&&g.sup&&!g.tp&&!g.hi),geo:G.length>0}})}
 function avStopNotes(op,s,d){const out=[];for(const a of ((AVD&&AVD.redes&&AVD.redes[op])||[]))for(const g of (a.geo||[])){if(!avOnDay(g,d))continue;const L=g.l||a.linhas||[];
-  const sus=(g.ps||g.sai||[]).includes(s.c),pv=((g.via||[]).includes(s.c)&&!(g.nopv||[]).includes(s.c))||g.ini===s.c||g.fim===s.c;
+  const sus=(g.ps||g.sai||[]).includes(s.c)&&!(g.nosus||[]).includes(s.c)/* a linha deixa a paragem num sentido mas continua a servi-la no outro */,pv=((g.via||[]).includes(s.c)&&!(g.nopv||[]).includes(s.c))||g.ini===s.c||g.fim===s.c;
   if(sus||pv)out.push({a,g,L,pv})}return out}
 // (Daniel, 15 dez) linhas que passam provisoriamente nesta paragem (desvios dos avisos): faixa amarela «Paragem Provisória» por baixo da linha, como nas placas da STCP
 function PVSET(s,op){const S=new Set();try{op=op||(D===DU?'unir':OP);const d=xDate(Object.keys(D.lotes)[0]);for(const x of avStopNotes(op,s,d))if(x.pv)(x.L==='*'?[]:x.L).forEach(l=>S.add(l))}catch(e){}return S}
