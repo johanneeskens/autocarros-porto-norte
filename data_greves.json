@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-23T01:24Z",
+ "atualizado": "2026-12-24T01:28Z",
  "fonte": "https://hagreve.pt/",
  "greves": [
   {
@@ -8,27 +8,13 @@
    "ate": "2027-01-01",
    "hi": "00:00",
    "hf": "23:59",
-   "tit": "Greve - Atualização",
-   "sobre": "Os maquinistas da CP estão abrangidos por uma greve convocada pelo SMAQ – Sindicato dos Maquinistas.",
-   "impacto": "Maquinistas: fortes perturbações nos urbanos de Lisboa de 19 a 23/12, sobretudo nas linhas de Sintra e Sado. Afetados Alfa Pendular e Intercidades (19/12, 31/12 e 1/1) e Regional, InterRegional e urbanos do Porto e Coimbra (19 e 31/12).",
-   "minimos": "A 18 de dezembro, circulam cerca de 25% dos comboios urbanos previstos, sobretudo nas horas de ponta. Nos restantes dias não há serviços mínimos de circulação. São assegurados a segurança, a manutenção e as emergências, e os comboios já em marcha seguem até ao destino.",
-   "url": "https://www.cp.pt/pt/detalhe-aviso/greve-17dezembro-1janeiro",
+   "tit": "Greve (CP – Comboios de Portugal, E.P.E · SMAQ)",
+   "sobre": "Greve parcial na CP — Comboios de Portugal, declarada pelo sindicato SMAQ.",
+   "impacto": "",
+   "minimos": "A 18 de dezembro, cerca de 25% da circulação habitual prevista dos comboios urbanos, sobretudo nas horas de ponta. Nos restantes dias não há serviços mínimos de circulação. Os comboios que já tenham iniciado a marcha seguem até ao destino.",
+   "url": "https://ces.pt/2026/12/14/decisao-de-servicos-minimos-para-greve-na-cp-comboios-de-portugal-e-p-e-smaq-3/",
    "empresa": "CP — Comboios de Portugal",
-   "total": false,
-   "longo": [
-    "2026-12-19",
-    "2026-12-31",
-    "2027-01-01"
-   ],
-   "regional": [
-    "2026-12-19",
-    "2026-12-31"
-   ],
-   "porto": [
-    "2026-12-19",
-    "2026-12-31"
-   ],
-   "aviso": "Informamos que por motivo de greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios na segunda quinzena deste mês.\nEntre 19 e 23 de dezembro, preveem-se fortes perturbações na circulação dos Comboios Urbanos de Lisboa, com uma redução significativa do número de comboios em circulação e a possibilidade de períodos prolongados sem serviço ferroviário, sobretudo nas linhas de Sintra e do Sado.\nPreveem-se, ainda, impactos relevantes na circulação de comboios nos seguintes dias/serviços:\n• Alfa Pendular e Intercidades: 19 e 31 de dezembro e 1 de janeiro;\n• Regional e InterRegional: 19 e 31 de dezembro;\n• Urbanos do Porto: 19 e 31 de dezembro;\n• Urbanos de Coimbra: 19 e 31 de dezembro.\nRecomendamos aos Clientes que, antes de iniciarem as suas viagens, consultem a informação atualizada através da funcionalidade “Comboios” disponível na app CP ou “Próximos comboios” no site CP.\nReembolsos e Trocas\nAos clientes que já tenham bilhetes adquiridos para viajar em comboios dos serviços Alfa Pendular, Intercidades, Internacional, InterRegional e Regional, a CP permitirá o reembolso, no valor total do bilhete adquirido, ou a sua troca gratuita para outro comboio da mesma categoria e na mesma classe.\nPara obter o reembolso ou troca de forma automática, recomendamos:"
+   "total": false
   },
   {
    "op": "metro",
@@ -59,7 +45,5 @@
    "total": false
   }
  ],
- "reforco_9058_9092": [
-  "2026-12-31"
- ]
+ "reforco_9058_9092": []
 }
