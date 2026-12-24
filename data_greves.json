@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-24T01:28Z",
+ "atualizado": "2026-12-24T04:41Z",
  "fonte": "https://hagreve.pt/",
  "greves": [
   {
@@ -8,13 +8,29 @@
    "ate": "2027-01-01",
    "hi": "00:00",
    "hf": "23:59",
-   "tit": "Greve (CP – Comboios de Portugal, E.P.E · SMAQ)",
-   "sobre": "Greve parcial na CP — Comboios de Portugal, declarada pelo sindicato SMAQ.",
+   "tit": "Greve - Atualização - 23-12-2026",
+   "sobre": "Na sequência da greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios nos dias 31 de dezembro e 1 de janeiro, com prováveis impactos na véspera e dia seguinte, em todos os serviços da CP.",
    "impacto": "",
    "minimos": "A 18 de dezembro, cerca de 25% da circulação habitual prevista dos comboios urbanos, sobretudo nas horas de ponta. Nos restantes dias não há serviços mínimos de circulação. Os comboios que já tenham iniciado a marcha seguem até ao destino.",
-   "url": "https://ces.pt/2026/12/14/decisao-de-servicos-minimos-para-greve-na-cp-comboios-de-portugal-e-p-e-smaq-3/",
+   "url": "https://www.cp.pt/pt/detalhe-aviso/greve-17dezembro-1janeiro",
    "empresa": "CP — Comboios de Portugal",
-   "total": false
+   "total": false,
+   "porto": [
+    "2026-12-19",
+    "2026-12-31",
+    "2027-01-01"
+   ],
+   "regional": [
+    "2026-12-19",
+    "2026-12-31",
+    "2027-01-01"
+   ],
+   "longo": [
+    "2026-12-19",
+    "2026-12-31",
+    "2027-01-01"
+   ],
+   "aviso": "Na sequência da greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios nos dias 31 de dezembro e 1 de janeiro, com prováveis impactos na véspera e dia seguinte, em todos os serviços da CP."
   },
   {
    "op": "metro",
@@ -45,5 +61,8 @@
    "total": false
   }
  ],
- "reforco_9058_9092": []
+ "reforco_9058_9092": [
+  "2026-12-31",
+  "2027-01-01"
+ ]
 }
