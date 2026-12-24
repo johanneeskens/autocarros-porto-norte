@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-23",
+ "atualizado": "2026-12-24",
  "redes": {
   "stcp": [
    {
@@ -2703,57 +2703,6 @@
       ],
       "sup": true,
       "o": "Vila Verde"
-     }
-    ]
-   },
-   {
-    "tit": "Desvio por obras na EN201 em Frossos (paragens Frossos Igreja, Frossos Lameira e Merelim S. Pedro Cortinhas suspensas)",
-    "linhas": [
-     "105",
-     "206",
-     "207",
-     "213"
-    ],
-    "quando": "16 a 23 de dezembro",
-    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Obras-EN201-Frossos-Braga.pdf",
-    "geo": [
-     {
-      "l": [
-       "105",
-       "206",
-       "207",
-       "213"
-      ],
-      "de": "2026-12-16",
-      "ate": "2026-12-23",
-      "sai": [
-       "brg_191-1",
-       "brg_189-1"
-      ],
-      "ps": [
-       "brg_189-1",
-       "brg_190-1",
-       "brg_191-1"
-      ]
-     },
-     {
-      "l": [
-       "105",
-       "206",
-       "207",
-       "213"
-      ],
-      "de": "2026-12-16",
-      "ate": "2026-12-23",
-      "sai": [
-       "brg_189",
-       "brg_1084"
-      ],
-      "ps": [
-       "brg_1083",
-       "brg_1084",
-       "brg_189"
-      ]
      }
     ]
    },
@@ -5539,26 +5488,6 @@
     ],
     "quando": "a partir de 17 de dezembro",
     "url": "https://vianorbus.eu/2026/12/17/alteracao-temporaria-de-percurso-6009/"
-   },
-   {
-    "tit": "Alteração temporária de percurso (corte parcial na Av. Eng. Duarte Pacheco, Matosinhos): desvio no sentido Poente–Nascente e, na 5018, no sentido Senhora da Hora–Angeiras",
-    "linhas": [
-     "5001",
-     "5002",
-     "5003",
-     "5012",
-     "5013",
-     "5014",
-     "5016",
-     "5017",
-     "5018",
-     "5101",
-     "5102",
-     "5103"
-    ],
-    "quando": "21 a 23 de dezembro",
-    "url": "https://vianorbus.eu/2026/12/16/alteracao-temporaria-de-percurso-5001-5002-5003-5012-5013-5014-5016-5017-5018-5101-5102-e-5103/",
-    "fim": "2026-12-23"
    },
    {
     "tit": "Alteração temporária de percurso entre Dispensário e Arco do Prado (pelo percurso da 904: Mouzinho de Albuquerque, José Fontana e Dr. Costa Matos)",
