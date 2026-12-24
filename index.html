@@ -2510,7 +2510,7 @@ function frCheio(per){const iso=String(per).split('#')[1]||'';if(FRCHEIO.v!==FRV
   if(FRCHEIO.size>8)FRCHEIO.clear();FRCHEIO.set(iso,S);FRCHEIO.v=FRV;return S}
 function frParque(bi,d,o1,gap,ini,per){if(!FROPR||FROPR.b!==CHP.b){const m=new Map();for(const b of CHP.b)if(b[4]!=null){if(!m.has(b[2]))m.set(b[2],new Set());m.get(b[2]).add(b[4])}FROPR={b:CHP.b,m}}
   const b=CHP.b[bi],R=frRec(bi),c=g=>FRTT(d,g)+FRTT(g,o1);let q=null,k=c(R.g);const cheio=!FRSEMCAP&&frCheio(per).has(bi+'|'+ini);
-  const W=FRSUPS.filter(x=>!(cheio&&FRCAP[x.n])).map(x=>({g:x.g,n:x.n,r:x.n})),L=[];for(const i of FROPR.m.get(b[2])||[]){const r=CHP.r[i];if(r&&i!==b[4])L.push({g:[r[1],r[2]],r:r[0],n:'parque de '+r[0].replace(/ \(terminal\)$/,'')})}
+  const W=FRSUPS.filter(x=>!(cheio&&FRCAP[x.n])&&(x===FRSUP||x.hubs.some(h=>FRKM(h,d)<0.4)))/* (Daniel, 24 dez) Praça das Flores só para quem está em Campanhã ou no Estádio do Dragão; Norton de Matos só para a Casa da Música */.map(x=>({g:x.g,n:x.n,r:x.n})),L=[];for(const i of FROPR.m.get(b[2])||[]){const r=CHP.r[i];if(r&&i!==b[4])L.push({g:[r[1],r[2]],r:r[0],n:'parque de '+r[0].replace(/ \(terminal\)$/,'')})}
   const melhor=A=>{for(const x of A){const z=c(x.g);if(z<k-2&&gap>=z+10){k=z;q=x}}};
   melhor(L);/* mais de 2 h: só recolhas da operadora; os parques de espera são para menos tempo (Daniel, 24 dez), a não ser que não dê para ir a nenhuma recolha */
   if(gap<=120||(!q&&gap<k+10)){if(!q&&gap<k+10)k=1e9;melhor(W)}return q}
