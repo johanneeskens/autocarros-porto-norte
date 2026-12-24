@@ -2494,7 +2494,9 @@ function frPlan(bi,per){const tr=frEOD(frV(per).get(bi)),R=frRec(bi);const out=[
 //  Camélias e Jardim do Morro: parque de Gaia (49QX+892); Campanhã e Estádio do Dragão: Praça das Flores (5C47+58); Casa da Música: Rua General Norton de Matos (5969+QV)
 const FRSUPS=[{g:[41.1382625,-8.6016094],n:'parque de Gaia',hubs:[[41.1438,-8.6074],[41.13571,-8.60808]]},
   {g:[41.1554,-8.5867],n:'parque da Praça das Flores',hubs:[[41.14944,-8.58608],[41.16231,-8.582]]},
-  {g:[41.1619,-8.6303],n:'parque da Rua General Norton de Matos',hubs:[[41.15948,-8.6287],[41.16135,-8.63002]]}];
+  {g:[41.1619,-8.6303],n:'parque da Rua General Norton de Matos',hubs:[[41.15948,-8.6287],[41.16135,-8.63002]]},
+  /* (Daniel, 24 dez) Carvalhos: Rua Padre Tomás Aquino, junto à feira (paragem vng:2076); para a interface, o centro, a escola e os Bombeiros */
+  {g:[41.06368,-8.56667],n:'parque da Rua Padre Tomás Aquino',hubs:[[41.06401,-8.56899],[41.0664,-8.5751],[41.0683,-8.5742],[41.07264,-8.57877]]}];
 const FRSUP=FRSUPS[0];
 function frEspera(out,a,b,p,l,nx){const S=FRSUPS.find(x=>x.hubs.some(h=>FRKM(h,p)<0.4));const t=S?FRTT(p,S.g):0;
   if(!S||b-a<20||b-a>60||b-a<2*t+8){out.push({a,b,k:'term',p0:p,l,nx});return}
