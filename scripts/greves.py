@@ -68,6 +68,30 @@ def dias(frase, ano0, mes0):
     return out
 
 
+# (24/12/2026) o hagreve.pt pode trocar a entrada de uma greve por outra sem o aviso da empresa (aconteceu à CP a 24/12): fica o aviso já lido
+# da mesma greve, senão perdiam-se os dias dos Urbanos do Porto. Só se a greve continuar no hagreve.pt e sem aviso novo.
+def manter_aviso(G, antigas):
+    for g in G:
+        if g.get('aviso'): continue
+        a = next((a for a in antigas if a.get('aviso') and all(a.get(k) == g[k] for k in ('op', 'de', 'ate'))), None)
+        if a: g.update({k: a[k] for k in ('tit', 'sobre', 'impacto', 'url', 'porto', 'regional', 'longo', 'aviso') if k in a})
+
+
+# (24/12/2026) aviso da CP de 23/12, que o hagreve.pt não tem: perturbações a 31/12 e 1/1 em todos os serviços (antes, no Porto, só a 31/12).
+CP_URL = 'https://www.cp.pt/pt/detalhe-aviso/greve-17dezembro-1janeiro'
+CP_AVISO = ('Na sequência da greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios nos dias '
+            '31 de dezembro e 1 de janeiro, com prováveis impactos na véspera e dia seguinte, em todos os serviços da CP.')
+
+
+def acerto_cp(G):
+    for g in G:
+        if (g['op'], g['de'], g['ate']) != ('cp', '2026-12-17', '2027-01-01'): continue
+        if re.search(r'desconvoca|cancelad|suspens', (g['tit'] + ' ' + g.get('aviso', '')).lower()): continue
+        for k in ('porto', 'regional', 'longo'):
+            g[k] = sorted(set(g.get(k, ['2026-12-19'])) | {'2026-12-31', '2027-01-01'})
+        g.update(tit='Greve - Atualização - 23-12-2026', sobre=CP_AVISO, impacto='', url=CP_URL, aviso=CP_AVISO)
+
+
 # (Daniel, 22/12/2026) greve do Metro do Porto que o hagreve.pt só tem em parte: total das 04:00 de 31/12 às 04:00 de 2/1 e parcial daí às 04:00 de 9/1
 # (24 Notícias, Observador, Euronews). As datas são dias de serviço: a madrugada até às 04:00 conta para o dia anterior.
 def acertos(G):
@@ -112,18 +136,21 @@ def main(saida='data_greves.json'):
                 elif 'alfa' in ll or 'intercidades' in ll: g['longo'] = dias(lin.split(':', 1)[-1], a0, m0)
             g['aviso'] = aviso[:1500]
         G.append(g)
+    try:
+        old = json.load(open(saida))
+    except Exception:
+        old = {}
+    manter_aviso(G, old.get('greves') or [])
+    acerto_cp(G)
     acertos(G)
     G.sort(key=lambda g: (g['de'], g['op']))
     hoje = dt.date.today().isoformat()
     ref = sorted({d for g in G if g['op'] == 'cp' for d in g.get('porto', []) if d >= hoje})
     out = {'atualizado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'fonte': URL, 'greves': G,
            'reforco_9058_9092': ref}
-    try:  # sem mudanças (fora a hora), não reescreve: o robô só faz commit quando há greves novas
-        old = json.load(open(saida))
-        if old.get('greves') == G and old.get('reforco_9058_9092') == ref:
-            print('sem mudanças'); return
-    except Exception:
-        pass
+    # sem mudanças (fora a hora), não reescreve: o robô só faz commit quando há greves novas
+    if old.get('greves') == G and old.get('reforco_9058_9092') == ref:
+        print('sem mudanças'); return
     json.dump(out, open(saida, 'w'), ensure_ascii=False, indent=1)
     print(len(G), 'greves;', 'reforço 9058/9092:', ref)
 
