@@ -3,6 +3,258 @@
  "redes": {
   "stcp": [
    {
+    "tit": "Concertos de Natal nos Aliados: desvios e términos encurtados das 17:00 às 20:00",
+    "linhas": [
+     "200",
+     "201",
+     "202",
+     "208",
+     "304",
+     "400",
+     "501",
+     "600",
+     "703",
+     "901",
+     "904",
+     "905",
+     "906"
+    ],
+    "quando": "3 de janeiro, das 17:00 às 20:00 (substitui a data de 19 de dezembro)",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/varias-linhas-alteracao-de-percurso-concertos-de-natal---porto",
+    "geo": [
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "200"
+      ],
+      "d": "BOLH[AÃ]O$",
+      "sai": [
+       "AAL8",
+       "JNOT2"
+      ],
+      "via": [
+       "SDB5"
+      ],
+      "ps": [
+       "AAL8",
+       "JNOT2",
+       "TRD1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "ALIADOS$",
+      "fim": "CORD7"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "^AV",
+      "ini": "CMO1"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "202"
+      ],
+      "d": "^AV",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "304",
+       "600"
+      ],
+      "d": "^AV",
+      "ini": "TRD1"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "202",
+       "304",
+       "600"
+      ],
+      "d": "ALIADOS$",
+      "fim": "TRD5"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "400"
+      ],
+      "d": "^TRINDADE",
+      "ini": "ALXH3",
+      "nova": true,
+      "ate_c": "SLZ1",
+      "nopv": [
+       "ALXH3"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "400"
+      ],
+      "d": "TRINDADE$",
+      "fim": "ALXH3"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "703"
+      ],
+      "d": "^CORDOARIA",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "703"
+      ],
+      "d": "CORDOARIA$",
+      "fim": "TRD5"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "^TRINDADE",
+      "ini": "SBNT4"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "TRINDADE$",
+      "fim": "SBNT3"
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "^TRINDADE",
+      "sai": [
+       "AAL10",
+       "LPDZ1"
+      ],
+      "ps": [
+       "AAL10",
+       "SBNT2",
+       "LPDZ1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "TRINDADE$",
+      "sai": [
+       "AAL5",
+       "AAL5"
+      ],
+      "ps": [
+       "AAL5"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-03"
+      ],
+      "hi": "17:00",
+      "hf": "20:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "TRINDADE$",
+      "sai": [
+       "DQL1",
+       "BTLH1"
+      ],
+      "ps": [
+       "DQL1",
+       "ALXH3",
+       "BTLH1"
+      ]
+     }
+    ]
+   },
+   {
     "tit": "Passagem de Ano no centro da Maia, das 21:00 às 03:00: a 600 e a 4M acabam e começam na Igreja da Maia (IMAI1); a 603, a 604 e a 605 contornam o centro (603 e 604 pela R. do Picoto, R. da Cavada e Fórum no sentido ida; 605 pela R. do Picoto e R. Eng. Duarte Pacheco)",
     "linhas": [
      "600",
@@ -166,15 +418,6 @@
     ],
     "quando": "a partir de 23 de dezembro",
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-dr-antonio-macedo-matosinhos"
-   },
-   {
-    "tit": "Alteração de percurso no sentido ida, durante a manhã e sempre que a sinalização o indique (obras na Av. O Comércio de Leixões, Matosinhos): pela Av. Eng. Duarte Pacheco, Pr. Guilhermina Suggia, R. Silva Cunha, R. da Misericórdia, R. Sendim e Av. O Comércio de Leixões",
-    "linhas": [
-     "507"
-    ],
-    "quando": "22 a 24 de dezembro, de manhã",
-    "fim": "2026-12-24",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-o-comercio-leixoes-matosinhos"
    },
    {
     "tit": "Alteração de percurso (obras na R. do Breiner, Porto): do Largo do Priorado segue pela R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro. Paragens Cedofeita (CDF1), ISCET (TRH3) e Maternidade (MATR2) sem serviço; para na Torrinha (TRH2) e na Maternidade (MATR3)",
@@ -5810,386 +6053,6 @@
        "18:33",
        "19:03",
        "19:33"
-      ]
-     }
-    ]
-   },
-   {
-    "tit": "Véspera de Natal: reforço de viagens até às 16h nas linhas que servem o GaiaShopping (9003, 9005, 9019, 9052, 9066, 9088, 9089, 9091)",
-    "linhas": [
-     "9003",
-     "9005",
-     "9019",
-     "9052",
-     "9066",
-     "9088",
-     "9089",
-     "9091"
-    ],
-    "quando": "quinta-feira, 24 de dezembro, até às 16h",
-    "geo": [
-     {
-      "l": [
-       "9003"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^AREINHO - GAIASHOPPING$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:05",
-       "09:15",
-       "10:05",
-       "10:52",
-       "11:55",
-       "12:42",
-       "13:15",
-       "14:17",
-       "15:00",
-       "15:50"
-      ]
-     },
-     {
-      "l": [
-       "9003"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^GAIASHOPPING - AREINHO$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:45",
-       "09:55",
-       "10:45",
-       "11:30",
-       "12:30",
-       "13:20",
-       "13:55",
-       "14:25",
-       "14:55",
-       "15:40"
-      ]
-     },
-     {
-      "l": [
-       "9005"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^FRANCELOS - JOÃO DE DEUS$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:10",
-       "08:32",
-       "09:15",
-       "10:00",
-       "10:52",
-       "12:00",
-       "12:45",
-       "13:30",
-       "14:30",
-       "15:30"
-      ]
-     },
-     {
-      "l": [
-       "9005"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^JOÃO DE DEUS - FRANCELOS$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:37",
-       "10:15",
-       "11:15",
-       "11:52",
-       "12:45",
-       "14:00",
-       "15:15"
-      ]
-     },
-     {
-      "l": [
-       "9019"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^SANTO OVÍDIO - PRAIA SALGUEIROS$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:08",
-       "09:10",
-       "10:20",
-       "13:40",
-       "14:37"
-      ]
-     },
-     {
-      "l": [
-       "9019"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^PRAIA SALGUEIROS - SANTO OVÍDIO$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:15",
-       "09:12",
-       "09:50",
-       "10:50",
-       "11:18",
-       "11:46",
-       "12:13",
-       "12:41",
-       "13:11",
-       "14:09",
-       "15:04",
-       "15:32"
-      ]
-     },
-     {
-      "l": [
-       "9052"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^LAVADORES - PORTO \\(CAMÉLIAS\\) VIA GAIASHOP\\.$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:20",
-       "09:55",
-       "10:17",
-       "10:40",
-       "11:02",
-       "11:25",
-       "11:47",
-       "12:29",
-       "13:40",
-       "14:25",
-       "14:47",
-       "15:40"
-      ]
-     },
-     {
-      "l": [
-       "9052"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^PORTO \\(CAMÉLIAS\\) - LAVADORES VIA GAIASHOP\\.$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:40",
-       "09:42",
-       "10:05",
-       "10:40",
-       "11:45",
-       "12:05",
-       "12:40",
-       "13:17",
-       "14:02",
-       "14:36",
-       "15:25"
-      ]
-     },
-     {
-      "l": [
-       "9066"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^LARGO ALHEIRA - GAIASHOPPING$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "10:22",
-       "12:15",
-       "14:35",
-       "15:50"
-      ]
-     },
-     {
-      "l": [
-       "9066"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^GAIASHOPPING - LARGO ALHEIRA$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "11:12",
-       "13:10",
-       "15:30"
-      ]
-     },
-     {
-      "l": [
-       "9088"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^SERZEDO - PORTO \\(CAMÉLIAS\\) VIA VALADARES$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:00",
-       "08:20",
-       "09:15",
-       "09:52",
-       "10:17",
-       "10:55",
-       "11:37",
-       "13:07",
-       "13:40",
-       "14:05",
-       "14:55",
-       "15:35"
-      ]
-     },
-     {
-      "l": [
-       "9088"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^PORTO \\(CAMÉLIAS\\) - SERZEDO VIA VALADARES$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:10",
-       "09:05",
-       "09:42",
-       "10:27",
-       "11:27",
-       "11:50",
-       "12:22",
-       "13:00",
-       "13:47",
-       "14:25",
-       "14:57",
-       "15:25",
-       "15:50"
-      ]
-     },
-     {
-      "l": [
-       "9089"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^CORVO \\(ESCOLAS\\) - PORTO \\(CAMÉLIAS\\)$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:15",
-       "08:38",
-       "09:13",
-       "09:33",
-       "10:03",
-       "10:40",
-       "11:20",
-       "11:55",
-       "12:18",
-       "12:50",
-       "13:30",
-       "14:06",
-       "14:43",
-       "15:23"
-      ]
-     },
-     {
-      "l": [
-       "9089"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^PORTO \\(CAMÉLIAS\\) - CORVO \\(ESCOLAS\\)$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:20",
-       "08:47",
-       "09:22",
-       "10:02",
-       "10:40",
-       "11:12",
-       "11:45",
-       "12:15",
-       "12:45",
-       "13:31",
-       "14:05",
-       "14:41",
-       "15:16",
-       "15:54"
-      ]
-     },
-     {
-      "l": [
-       "9091"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^S\\. FÉLIX \\(IGREJA\\) - ARRÁBIDASHOPPING$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:06",
-       "08:26",
-       "08:48",
-       "09:13",
-       "09:36",
-       "09:56",
-       "10:31",
-       "11:11",
-       "11:41",
-       "12:11",
-       "12:41",
-       "13:11",
-       "13:41",
-       "14:11",
-       "14:41",
-       "15:11",
-       "15:41"
-      ]
-     },
-     {
-      "l": [
-       "9091"
-      ],
-      "dias": [
-       "2026-12-24"
-      ],
-      "d": "^ARRÁBIDASHOPPING - S\\. FÉLIX \\(IGREJA\\)$",
-      "rfn": "véspera de Natal, GaiaShopping",
-      "rf": [
-       "08:16",
-       "08:36",
-       "08:56",
-       "09:16",
-       "09:36",
-       "09:56",
-       "10:21",
-       "10:51",
-       "11:21",
-       "11:51",
-       "12:21",
-       "12:51",
-       "13:21",
-       "13:51",
-       "14:21",
-       "14:51",
-       "15:21",
-       "15:51"
       ]
      }
     ]
