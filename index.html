@@ -1791,7 +1791,8 @@ async function rtLoad(){if(RT.busy)return RT.busy;RT.busy=(async()=>{const k0=Ma
 // no artefacto o browser não deixa ler outros sites: ao fim de 2 falhas deixa de tentar e fica a simulação
 function rtStart(){if(RT.iv)return;const go=()=>{if(RT.err>=2){clearInterval(RT.iv);RT.iv=1;return}if(!document.hidden)rtLoad()};RT.iv=setInterval(go,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RT.err<2)rtLoad()});return rtLoad()}
 // sentido (0|1) no stcp.pt: a ordem dos sentidos no data_stcp.json é a mesma
-function rtDir(ln,h,t){const l=lineObj(ln),hs=l&&l.h&&l.h[t];let d=hs?hs.indexOf(h):-1;if(d<0&&hs)d=hs.findIndex(x=>x.d===h.d);return d}
+/* (Daniel, 24 dez) procura na própria STCP: no mapa aberto a partir da Unir, o lineObj só conhece as linhas da Unir e nenhum autocarro aparecia */
+function rtDir(ln,h,t){const l=((DN.stcp&&DN.stcp.lotes.STCP)||[]).find(x=>x.l===ln),hs=l&&l.h&&l.h[t];let d=hs?hs.indexOf(h):-1;if(d<0&&hs)d=hs.findIndex(x=>x.d===h.d);return d}
 // autocarro (posição real) desta viagem, ou null se não anda na rua
 function rtBus(ln,h,c,t){if(!RT.m)return null;const d=rtDir(ln,h,t);if(d<0)return null;
   const s=c.t.find(v=>v!=null);if(s==null)return null;const a=RT.m.get((RTLN[ln]||ln)+'|'+d+'|'+s%1440);if(!a)return null;
@@ -2174,7 +2175,10 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
   let FRN=null;try{FRN=frMapTick(GDRAWN,VB)}catch(e){console.warn('frota',e)}try{csTick(VB)}catch(e){console.warn('carrinhas',e)}
   declutter(GMAP,[...GMK.values(),...FRMK.values()]);
   gStopsDraw();
-  const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=(!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora')+(FRN&&S.has('unir')?` · Unir: ${FRN.n} em FS ou à espera no terminal · ${FRN.np} parados nas recolhas e nos parques`:'')}
+  const falta=gFalta(S);const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=(!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora')+(FRN&&S.has('unir')?` · Unir: ${FRN.n} em FS ou à espera no terminal · ${FRN.np} parados nas recolhas e nos parques`:'')+(falta.length?` · ${falta.map(o=>NETS[o]?NETS[o][0]:o).join(', ')}: horários ainda por carregar (rede fraca), a tentar outra vez…`:'')}
+// redes ligadas no mapa cujos horários não chegaram a carregar: tenta outra vez de 30 em 30 s
+const GRETRY=new Map();
+function gFalta(S){const F=[...S].filter(o=>NETDATA.has(o)&&!DN[o]);for(const o of F){if(Date.now()-(GRETRY.get(o)||0)<30000)continue;GRETRY.set(o,Date.now());loadNet(o).then(()=>gTick()).catch(()=>{})}return F}
 let GROUTE=null;
 function gTripAttr(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x.c);return esc([x.k,x.l.l,x.t,d,ci,ri==null?'':ri].join('|'))}
 // (Daniel, 12 dez) abre num novo separador: #l<lote>-<linha>@<tipo>|<sentido>|<viagem>|<paragem>
