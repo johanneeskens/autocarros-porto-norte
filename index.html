@@ -2484,7 +2484,7 @@ function frPlan(bi,per){const tr=frEOD(frV(per).get(bi)),R=frRec(bi);const out=[
   for(let i=0;i<tr.length;i++){const x=tr[i],[o,d]=frTO(x,per);out.push({a:x[0],b:x[1],k:'trip',p0:o,p1:d,l:x[4],ch:x[5],tr:x});
     const y=tr[i+1];if(!y){const t=FRTT(d,R.g);out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+t,b:1e9,k:'rec',p0:R.g});break}
     const o1=frTO(y,per)[0]||d,gap=y[0]-x[1],tb=FRTT(d,R.g),ti=FRTT(R.g,o1);
-    const Q=gap>60?frParque(bi,d,o1,gap):null;/* (Daniel, 24 dez) espera longa: vai para o parque mais próximo, não para a recolha dele se ficar mais longe, e volta 5 min antes da partida */
+    const Q=gap>60?frParque(bi,d,o1,gap,x[1],per):null;/* (Daniel, 24 dez) espera longa: vai para o parque mais próximo, não para a recolha dele se ficar mais longe, e volta 5 min antes da partida */
     if(Q){const t1=FRTT(d,Q.g),t2=FRTT(Q.g,o1);out.push({a:x[1],b:x[1]+t1,k:'fs',p0:d,p1:Q.g,to:'suporte',sn:Q.n,l:x[4]});out.push({a:x[1]+t1,b:y[0]-t2-5,k:'term',sup:1,pq:Q.r,sn:Q.n,p0:Q.g,l:y[4],nx:y});out.push({a:y[0]-t2-5,b:y[0]-5,k:'fs',p0:Q.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
     else if(gap>60&&gap>=tb+ti+10&&!Q){/* (Daniel, 19 dez) mais de 1 h de espera: volta à recolha se der tempo de ir e voltar (mais de 2 h, sempre que der) */out.push({a:x[1],b:x[1]+tb,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+tb,b:y[0]-ti-5,k:'rec',p0:R.g});out.push({a:y[0]-ti-5,b:y[0]-5,k:'fs',p0:R.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
     else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));if(o1!==frTm(y[2])){/* (Daniel, 20 dez) a próxima parte do terminal provisório de um aviso: vai logo para lá e espera lá (no terminal normal não pode ficar) */out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]});frEspera(out,x[1]+t,y[0],o1,y[4],y)}else{frEspera(out,x[1],y[0]-t,d,x[4],y);out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}}
@@ -2497,15 +2497,23 @@ const FRSUPS=[{g:[41.1382625,-8.6016094],n:'parque de Gaia',hubs:[[41.1438,-8.60
   {g:[41.1619,-8.6303],n:'parque da Rua General Norton de Matos',hubs:[[41.15948,-8.6287],[41.16135,-8.63002]]}];
 const FRSUP=FRSUPS[0];
 function frEspera(out,a,b,p,l,nx){const S=FRSUPS.find(x=>x.hubs.some(h=>FRKM(h,p)<0.4));const t=S?FRTT(p,S.g):0;
-  if(!S||b-a<20||b-a<2*t+8){out.push({a,b,k:'term',p0:p,l,nx});return}
+  if(!S||b-a<20||b-a>60||b-a<2*t+8){out.push({a,b,k:'term',p0:p,l,nx});return}
   out.push({a,b:a+t,k:'fs',p0:p,p1:S.g,to:'suporte',sn:S.n,l});out.push({a:a+t,b:b-t-3,k:'term',sup:1,sn:S.n,p0:S.g,l,nx});
   out.push({a:b-t-3,b:b-3,k:'fs',p0:S.g,p1:p,to:'terminal',l});out.push({a:b-3,b,k:'term',p0:p,l,nx})}
 /* parque mais próximo para uma espera longa: parques de espera e recolhas da mesma operadora; null = a recolha do próprio autocarro é a melhor (ou não há tempo) */
 let FROPR=null;const frPq=(a,bi)=>{const y=a.w&&a.w.get(bi);return y?y[0]:1e6};
-function frParque(bi,d,o1,gap){if(!FROPR||FROPR.b!==CHP.b){const m=new Map();for(const b of CHP.b)if(b[4]!=null){if(!m.has(b[2]))m.set(b[2],new Set());m.get(b[2]).add(b[4])}FROPR={b:CHP.b,m}}
-  const b=CHP.b[bi],R=frRec(bi),c=g=>FRTT(d,g)+FRTT(g,o1);let q=null,k=c(R.g);
-  const L=FRSUPS.map(x=>({g:x.g,n:x.n,r:x.n}));for(const i of FROPR.m.get(b[2])||[]){const r=CHP.r[i];if(r&&i!==b[4])L.push({g:[r[1],r[2]],r:r[0],n:'parque de '+r[0].replace(/ \(terminal\)$/,'')})}
-  for(const x of L){const z=c(x.g);if(z<k-2&&gap>=z+10){k=z;q=x}}return q}
+/* (Daniel, 24 dez) no parque de Gaia cabem 25 a 30 autocarros: contam primeiro as esperas curtas; das outras entram as que chegam primeiro e as que sobram vão para o parque seguinte mais perto */
+const FRCAP={[FRSUPS[0].n]:30};let FRCHEIO=new Map(),FRSEMCAP=false;
+function frCheio(per){const iso=String(per).split('#')[1]||'';if(FRCHEIO.v!==FRV)FRCHEIO.clear();/* chapas ou avisos novos: refazer */let S=FRCHEIO.get(iso);if(S)return S;S=new Set();if(!iso)return S;const d=parseDate(iso),C=[],E=[];FRSEMCAP=true;
+  try{CHP.b.forEach((b,bi)=>{if(b[4]==null)return;const P=frPlan(bi,frPer(d,b[5]));P.forEach((s,i)=>{if(s.k==='term'&&s.sup&&FRCAP[s.sn])(s.pq?E:C).push({n:s.sn,a:P[i-1].a,b:s.b,k:bi+'|'+P[i-1].a})})})}finally{FRSEMCAP=false}
+  E.sort((x,y)=>x.a-y.a||x.b-y.b);for(const e of E){const O=C.filter(o=>o.n===e.n&&o.a<e.b&&o.b>e.a);const mx=Math.max(0,...[e.a,...O.map(o=>o.a).filter(t=>t>e.a)].map(t=>O.filter(o=>o.a<=t&&o.b>t).length));if(mx<FRCAP[e.n])C.push(e);else S.add(e.k)}
+  if(FRCHEIO.size>8)FRCHEIO.clear();FRCHEIO.set(iso,S);FRCHEIO.v=FRV;return S}
+function frParque(bi,d,o1,gap,ini,per){if(!FROPR||FROPR.b!==CHP.b){const m=new Map();for(const b of CHP.b)if(b[4]!=null){if(!m.has(b[2]))m.set(b[2],new Set());m.get(b[2]).add(b[4])}FROPR={b:CHP.b,m}}
+  const b=CHP.b[bi],R=frRec(bi),c=g=>FRTT(d,g)+FRTT(g,o1);let q=null,k=c(R.g);const cheio=!FRSEMCAP&&frCheio(per).has(bi+'|'+ini);
+  const W=FRSUPS.filter(x=>!(cheio&&FRCAP[x.n])).map(x=>({g:x.g,n:x.n,r:x.n})),L=[];for(const i of FROPR.m.get(b[2])||[]){const r=CHP.r[i];if(r&&i!==b[4])L.push({g:[r[1],r[2]],r:r[0],n:'parque de '+r[0].replace(/ \(terminal\)$/,'')})}
+  const melhor=A=>{for(const x of A){const z=c(x.g);if(z<k-2&&gap>=z+10){k=z;q=x}}};
+  melhor(L);/* mais de 2 h: só recolhas da operadora; os parques de espera são para menos tempo (Daniel, 24 dez), a não ser que não dê para ir a nenhuma recolha */
+  if(gap<=120||(!q&&gap<k+10)){if(!q&&gap<k+10)k=1e9;melhor(W)}return q}
 /* o autocarro chegou mais cedo do que o horário: segue logo o que o plano manda fazer a seguir à viagem (ir para o parque ou para a recolha), em vez de esperar no terminal */
 function frLogo(bi,per,x,fe,t){const P=frPlanC(bi,per),i=P.findIndex(s=>s.k==='trip'&&s.tr===x),n=P[i+1];if(i<0||!n||n.k!=='fs'||(n.to!=='suporte'&&n.to!=='recolha'))return null;const b=fe+(n.b-n.a);return t<b?Object.assign({},n,{a:fe,b}):P[i+2]||null}
 const FRPL=new Map();
