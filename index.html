@@ -2576,6 +2576,10 @@ function csTick(bounds){csLoad();const on=GMAP&&CSD&&gNet().has('unir');const se
       let m=CSMK.get(k);if(!m){m=L.marker(pos,{icon:frPill(k,'csb'),zIndexOffset:-150}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m.on('click',e=>{L.DomEvent.stopPropagation(e);L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(`<div class="gpop">${m._tip}</div>`).openOn(GMAP)});CSMK.set(k,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}m._tip=tip}}
   for(const [k,m] of CSMK)if(!seen.has(k)){m.remove();CSMK.delete(k)}return seen.size}
 function frPill(t,cls){const w=Math.max(30,String(t).length*8+14);return L.divIcon({className:'busi',html:`<span class="busp ${cls}">${esc(t)}</span>`,iconSize:[w,22],iconAnchor:[w/2,11]})}
+/* (Daniel, 24 dez) um autocarro no terminal só leva o número da linha se a viagem de que está à espera existir no horário desse dia; senão aparece só como parado (⏸) */
+let FRHOR=null;
+function frNoHorario(x){const d=rotToday();if(!FRHOR||FRHOR.d!==d||FRHOR.u!==DU){const S=new Set();for(const k in DU.lotes)for(const l of DU.lotes[k]){let t;try{t=gType(k,l)}catch(e){continue}for(const h of l.h[t]||[])for(const c of h.c)for(const v of [c.o0,c.t0&&c.t0.find(z=>z!=null),c.t.find(z=>z!=null)])if(v!=null)S.add(l.l+'|'+((v%1440)+1440)%1440)}FRHOR={d,u:DU,S}}
+  for(let q=-5;q<=5;q++)if(FRHOR.S.has(x[4]+'|'+((x[0]+q)%1440+1440)%1440))return true;return false}
 function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet().has('unir');const d=new Date(),tn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;const seen=new Set();let n=0;const parked=new Map();
   if(on)CHP.b.forEach((b,bi)=>{if(b[3]==null)return;const st=frState(bi,d,tn);const s=st.s;
     if(drawn.has(String(b[0])))return;/* já está desenhado em viagem (também quando a acaba depois da hora) */
@@ -2591,6 +2595,7 @@ function frMapTick(drawn,bounds){if(!GMAP||!CHP||!CHP.v)return 0;const on=gNet()
       n++}else if(st.s.k!=='rec')n++
     if(st.s.k==='rec'){const R=frRec(bi);if(R){const a=parked.get(R.n)||{R,l:[]};a.l.push(bi);parked.set(R.n,a)}return}
     let pos=frPos(st);if(!pos)return;if(bounds&&!bounds.contains(pos))return;if(st.s.k==='fs'){pos=frPos(st,true);if(!pos)return}const key='b'+bi;seen.add(key);
+    if(st.s.k==='term'&&st.s.nx&&/^\d/.test(String(st.s.nx[4]))&&!frNoHorario(st.s.nx))st.s=Object.assign({},st.s,{l:'⏸',nx:undefined});
     const fs=st.s.k==='fs',lab=fs?String(st.s.lt||'FS').split(/[ \u200b]/)[0]:st.s.l||'⏸';let m=FRMK.get(key);
     const tip=`<b>${frNome(bi)}</b> · ${esc(b[1]||'')}<br>${frSt(st)}`;if(!m||!m._pp){}
     if(!m||m._lab!==lab+fs){if(m)m.remove();m=L.marker(pos,{icon:frPill(lab,fs?'fsb':'tmb'),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tip,{direction:'top'});m._lab=lab+fs;m.on('click',e=>{L.DomEvent.stopPropagation(e);frShowRoute(m);L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(`<div class="gpop"><b>${frNome(bi)}</b><br><small>${esc(b[1]||'')} · ${esc(b[2]||'')}</small><br><small>${frSt({s:m._st})}</small><br><small>Recolha: ${esc((frRec(bi)||{}).n||'—')}${fotoLn(b[1],b[3])}</small>${(()=>{const _n=new Date(),i=motBus(bi,frPer(_n,b[5]),_n.getHours()*60+_n.getMinutes());return i==null?'':`<br><small>👤 Operador: ${motA(i)} · ${motPerfil(i)}</small>`})()}</div>`).openOn(GMAP)});FRMK.set(key,m)}else{m.setLatLng(pos);m.setTooltipContent(tip)}
