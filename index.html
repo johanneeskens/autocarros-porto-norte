@@ -2135,7 +2135,7 @@ function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.f
 function gType(k,l){const d=new Date();if(!MAD(k,l.l)&&nowMin()<180)d.setDate(d.getDate()-1);const a=autoType(d,k).t;return (!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a}
 const gBuild=liveX(gBuild0);
 function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
-  dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
+  dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;/* (25 dez) férias escolares: a madrugada usa o horário balnear, mas as chapas são as de período escolar; as deslocações que elas não fazem não vão ao mapa */if(c.vi&&k==='4N'&&t==='balnear'&&CHP&&autoType(xDate('4N'),'4').t==='escolar'&&!busOf(l.l,t,h,c,ds))return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
   GTRIPS={day:simDay(),T:out,n:gSetsKey()};GPLAN=new Map();return out}
 // (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
 const gSetsOp=()=>[...(OP==='antigas'&&DA?[['antigas',DA]]:[]),['unir',DU],...[...NETDATA].filter(o=>DN[o]).map(o=>[o,DN[o]])];
