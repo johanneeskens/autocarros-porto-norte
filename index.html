@@ -1577,7 +1577,7 @@ const oxKey=(c,ln,v)=>OP+'|'+ln+'|'+c+(v?'|'+v:'');
 // (Daniel, 26 dez) «Há correspondência com:», em todas as paragens da viagem, com ou sem autocarro a passar: os logótipos das outras redes (saíram das «Outras passagens») e as linhas da mesma rede
 // que a partir desta paragem passam a partilhar o percurso com a que se está a ver: param numa das 3 paragens seguintes, não vinham já juntas (nenhuma das 3 anteriores) e ainda lá passam hoje; e também as que deixam de o partilhar ali (a última paragem em comum: param numa das 3 anteriores e em nenhuma das 3 seguintes). oxViz = essas paragens, «anteriores>seguintes»
 const oxViz=(h,rows,k)=>{const f=a=>a.map(r=>h.k[r.i]).filter(Boolean).join(',');return f(rows.slice(Math.max(0,k-3),k))+'>'+f(rows.slice(k+1,k+4))};
-function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)return null;const [A,B]=viz.split('>').map(x=>x?x.split(','):[]),kn=K(n);let j=null,an=false,se=false;
+function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)return null;/* as paragens com o mesmo nome contam como a mesma: a 9058 já está em Aviadores, não se repete em Barrosa (Daniel, 26 dez) */const SK=D._sk,[A,B]=viz.split('>').map(x=>x?x.split(',').flatMap(c=>[c,...oxHom((D.stops||[])[SK&&SK[c]]).map(y=>y.c)]):[]),kn=K(n);let j=null,an=false,se=false;
   for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=Q.indexOf(c);i>=0;i=Q.indexOf(c,i+1)){const a=Q.slice(Math.max(0,i-4),i).some(x=>A.includes(x)),b=Q.slice(i+1,i+5).some(x=>B.includes(x));if(!a&&!b)continue;an=an||a;se=se||b;if(an&&se)return null;/* vêm e seguem juntas */
     if(!j&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
   return j}
@@ -1628,13 +1628,29 @@ const oxChip=(p,x)=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="bac
 const oxCut=(s,L,f)=>{const n=OXALL.has(s.c)?L.length:OXMAX;return L.slice(0,n).map(f).join('')+(L.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${L.length-n} linhas">+${L.length-n}</button>`:'')};
 const oxNum=(a,b)=>a.ln.localeCompare(b.ln,'pt',{numeric:true});
 function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||oxNum(a,b));return A.length?'<small>Outras passagens</small>'+oxCut(s,A,p=>oxChip(p,`<i>${oxTime(p.dl)}</i>`)):''}
+// (Daniel, 26 dez) também há correspondência com as linhas que param noutra paragem com o mesmo nome (código diferente, até 300 m) e vão no mesmo sentido, Centro ou Periferia (ex.: Largo dos Aviadores, 9082 e 9058).
+// Se as duas seguem lado a lado por várias paragens assim, só conta a primeira e a última
+const oxNm=n=>ligN(String(n).replace(/\(provis[^)]*\)/i,''));
+function oxHom(s){if(!s||!s.g)return [];if(s._oxh)return s._oxh;let M=D._oxn;if(!M){M=D._oxn=new Map();for(const x of D.stops||[])if(x.g){const n=oxNm(x.n);if(!M.has(n))M.set(n,[]);M.get(n).push(x)}}
+  return s._oxh=(M.get(oxNm(s.n))||[]).filter(x=>x.c!==s.c&&GDIST(s.g[0],s.g[1],x.g[0],x.g[1])<=300)}
+function oxPar(s,viz,ln0){const V=new Set(viz.split(/[>,]/)),H=oxHom(s).filter(x=>!V.has(x.c))/* sem as que esta viagem também serve logo antes ou depois */,SK=D._sk,O=[],n=nowMin(),kn=K(n);if(!H.length||!TRIPH)return O;const P=c=>c!=null&&SK[c]!=null?D.stops[SK[c]]:null,G=c=>{const x=P(c);return x&&x.g?x.g:null};
+  const [A,B]=viz.split('>').map(x=>x?x.split(','):[]),dir=h=>{if(h._oxd==null){const g=(h.k||[]).map(G).filter(Boolean);h._oxd=tripDir(g[0],g[g.length-1])}return h._oxd};
+  const vec=(p,q)=>p&&q&&(p[0]!==q[0]||p[1]!==q[1])?[(q[1]-p[1])*.753,q[0]-p[0]]:null,td=dir(TRIPH),v0=vec(G(A[A.length-2])||G(A[A.length-1])||s.g,G(B[1])||G(B[0])||s.g);
+  const junto=(h,i,v)=>{if(!v||!v0)return false;const c=(v[0]*v0[0]+v[1]*v0[1])/Math.hypot(...v)/Math.hypot(...v0),d=dir(h);return td&&d?d===td&&c>0:c>.5};
+  const viz1=c=>c==null?null:new Set([c,...oxHom(P(c)).map(x=>x.c)]),pa=viz1(A[A.length-1]),pb=viz1(B[0]),HC=new Set(H.map(x=>x.c));
+  for(const ln of new Set(H.flatMap(x=>x.l.map(l=>l[0])))){const l=lineObj(ln);if(ln===ln0||/^VADIO/.test(ln)||!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)continue;let j=null,no=false;
+    for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=0;i<Q.length&&!no;i++){const me=Q[i]===s.c;if(!me&&!HC.has(Q[i]))continue;const g=G(Q[i]);if(!junto(h,i,vec(G(Q[i-2])||G(Q[i-1])||g,G(Q[i+2])||G(Q[i+1])||g)))continue;
+      if(me||pa&&pb&&Q.slice(Math.max(0,i-3),i).some(c=>pa.has(c))&&Q.slice(i+1,i+4).some(c=>pb.has(c))){no=true;break}/* para mesmo aqui, ou já vinha e segue ao lado */
+      if(!j&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
+    if(j&&!no)O.push(j)}
+  return O}
 function oxHtmlC(s,C,viz){const G=oxLig(s,viz);return G.length||C.length?'<small>Há correspondência com:</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+oxCut(s,C.sort(oxNum),p=>oxChip(p,'')):''}
 function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||document.hidden||!TRIPLN||!D)return;
   if(!LIG){loadLig().then(()=>oxSoon(0));return}
   const mn=Math.floor(Date.now()/60000),t0=performance.now();
   for(const x of el.querySelectorAll('[data-ox]')){
     const c=x.dataset.ox,z=x.dataset.oxv,q=oxKey(c,TRIPLN,z);let v=OXC.get(q);
-    if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(s.l.map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[]}catch(e){console.warn('outras passagens',e)}
+    if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(s.l.map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[];if(s)for(const p of oxPar(s,z,TRIPLN))if(!C.some(x=>x.ln===p.ln))C.push(p)}catch(e){console.warn('outras passagens',e)}
       if(OXC.size>600)OXC.clear();v={mn,o:s?oxHtmlC(s,C,z):'',s,C,z};OXC.set(q,v)}
     else if(!v||v.mn!==mn){
       if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?s.l:[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
