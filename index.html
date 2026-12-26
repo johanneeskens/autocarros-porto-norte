@@ -1575,11 +1575,11 @@ function tripPanel(ln,h,t){
 const OXC=new Map(),OXMAX=6,OXALL=new Set();let OXT=null,OXJ=null;
 const oxKey=(c,ln,v)=>OP+'|'+ln+'|'+c+(v?'|'+v:'');
 // (Daniel, 26 dez) «Há correspondência com:», em todas as paragens da viagem, com ou sem autocarro a passar: os logótipos das outras redes (saíram das «Outras passagens») e as linhas da mesma rede
-// que a partir desta paragem passam a partilhar o percurso com a que se está a ver: param numa das 3 paragens seguintes, não vinham já juntas (nenhuma das 3 anteriores) e ainda lá passam hoje. oxViz = essas paragens, «anteriores>seguintes»
+// que a partir desta paragem passam a partilhar o percurso com a que se está a ver: param numa das 3 paragens seguintes, não vinham já juntas (nenhuma das 3 anteriores) e ainda lá passam hoje; e também as que deixam de o partilhar ali (a última paragem em comum: param numa das 3 anteriores e em nenhuma das 3 seguintes). oxViz = essas paragens, «anteriores>seguintes»
 const oxViz=(h,rows,k)=>{const f=a=>a.map(r=>h.k[r.i]).filter(Boolean).join(',');return f(rows.slice(Math.max(0,k-3),k))+'>'+f(rows.slice(k+1,k+4))};
-function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)return null;const [A,B]=viz.split('>').map(x=>x?x.split(','):[]),kn=K(n);let j=null;
-  for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=Q.indexOf(c);i>=0;i=Q.indexOf(c,i+1)){if(Q.slice(Math.max(0,i-4),i).some(x=>A.includes(x)))return null;
-    if(!j&&Q.slice(i+1,i+5).some(x=>B.includes(x))&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
+function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)return null;const [A,B]=viz.split('>').map(x=>x?x.split(','):[]),kn=K(n);let j=null,an=false,se=false;
+  for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=Q.indexOf(c);i>=0;i=Q.indexOf(c,i+1)){const a=Q.slice(Math.max(0,i-4),i).some(x=>A.includes(x)),b=Q.slice(i+1,i+5).some(x=>B.includes(x));if(!a&&!b)continue;an=an||a;se=se||b;if(an&&se)return null;/* vêm e seguem juntas */
+    if(!j&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
   return j}
 const oxSoon=ms=>{if(!OXT)OXT=setTimeout(oxRun,ms)};
 function oxGet(c,ln,v){const x=OXC.get(oxKey(c,ln,v));oxSoon(30);return x?x.o:''}
@@ -1601,9 +1601,9 @@ function oxNets(s){if(s._oxn&&s._oxnD===LIG)return s._oxn;const R={};if(!s.g||!L
       if(LIGX[n].has(s.c)&&z)E[z]=3000-zm;if(Object.keys(E).length)R[n]=E}
     else for(let i=0;i<L.length;i+=2)if(Math.abs(L[i]/1e5-a)<=.004&&d(L[i],L[i+1])<=100){R[n]=1;break}}
   s._oxnD=LIG;return s._oxn=R}
-// (Daniel, 26 dez) cada logótipo aparece só onde as redes se encontram: nos autocarros, a primeira paragem em comum (nenhuma das 3 anteriores a tinha); na CP e no Metro, só a paragem da viagem que melhor serve cada estação
+// (Daniel, 26 dez) cada logótipo aparece só onde as redes se encontram: nos autocarros, a primeira e a última paragem em comum (nenhuma das 3 anteriores, ou das 3 seguintes, a tem); na CP e no Metro, só a paragem da viagem que melhor serve cada estação
 function oxLig(s,viz){const N=oxNets(s),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),[A,B]=viz.split('>').map(x=>x?x.split(',').map(c=>D.stops[SK[c]]).filter(x=>x&&x!==s).map(oxNets):[]);
-  const R=Object.keys(N).filter(n=>N[n]===1?!A.some(x=>x[n]):Object.keys(N[n]).some(t=>{const p=N[n][t],q=x=>x[n]&&x[n][t]!=null?x[n][t]:-1e9;return !A.some(x=>q(x)>=p)&&!B.some(x=>q(x)>p)}));
+  const R=Object.keys(N).filter(n=>N[n]===1?!A.some(x=>x[n])||!B.some(x=>x[n]):Object.keys(N[n]).some(t=>{const p=N[n][t],q=x=>x[n]&&x[n][t]!=null?x[n][t]:-1e9;return !A.some(x=>q(x)>=p)&&!B.some(x=>q(x)>p)}));
   const O=['cp','metro','stcp'],q=n=>{const i=O.indexOf(n);return i<0?O.length+Object.keys(NETS).indexOf(n):i};return R.sort((x,y)=>q(x)-q(y))}
 const OXNM={cp:'CP',metro:'Metro do Porto'};
 const oxLogo=n=>{const nm=OXNM[n]||(NETS[n]||[n])[0],src=n==='unir'?'logos/net/unir.png':n==='cp'||n==='metro'||n==='stcp'||n==='busway'||NLOGO.has(n)?`logos/net/${n}.png`:'';
