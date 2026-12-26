@@ -451,7 +451,7 @@ tr.est th.st,tr.est td,.tt td.es1{color:#8a8f98;font-style:italic;font-weight:40
 .trip li.gone{opacity:.75}.trip .late2{color:light-dark(#d9480f,#ffa94d);font-weight:600}.trip .early2{color:light-dark(#c92a2a,#ff6b6b);font-weight:600}.trip li.est .tn{font-weight:400}
 /* (Daniel, 23 dez) outras linhas que passam em cada paragem da viagem */
 .trip .ox{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font:600 13px/1.2 "Barlow",sans-serif}.trip .ox:empty{display:none}.trip .ox small{flex-basis:100%;font:500 12px/1.2 "Barlow",sans-serif;opacity:.75}
-.trip .ox span{display:inline-flex;border-radius:5px;overflow:hidden;white-space:nowrap}.trip .ox b,.trip .ox i{padding:3px 6px;font-style:normal;font-weight:700}.trip .ox i{background:#5f6670;color:#fff}.trip .ox button{all:unset;cursor:pointer;font-weight:700;padding:3px 8px;border:1px solid var(--line);border-radius:5px}.trip .ox button:focus-visible{outline:2px solid var(--lc)}.trip .ox div{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}.trip .ox .oxc{margin-top:6px}.trip .ox .oxl{background:#fff;color:#15171a;border:1px solid var(--line);padding:3px 6px;height:26px;box-sizing:border-box;align-items:center}.trip .oxl img{height:18px;width:auto;max-width:84px;object-fit:contain;display:block}
+.trip .ox span{display:inline-flex;border-radius:5px;overflow:hidden;white-space:nowrap}.trip .ox b,.trip .ox i{padding:3px 6px;font-style:normal;font-weight:700}.trip .ox i{background:#5f6670;color:#fff}.trip .ox button{all:unset;cursor:pointer;font-weight:700;padding:3px 8px;border:1px solid var(--line);border-radius:5px}.trip .ox button:focus-visible{outline:2px solid var(--lc)}.trip .ox div{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}.trip .ox .oxl{background:#fff;color:#15171a;border:1px solid var(--line);padding:3px 6px;height:26px;box-sizing:border-box;align-items:center}.trip .oxl img{height:18px;width:auto;max-width:84px;object-fit:contain;display:block}
 .trip .tn{flex:1;min-width:0;font:600 17px/1.25 "Barlow",sans-serif;display:flex;flex-direction:column;gap:2px}
 .trip .ts{font:500 14px "Barlow",sans-serif;color:var(--mute)}.trip .ts s{opacity:.8}
 .trip .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.trip .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.trip .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}
@@ -1552,7 +1552,7 @@ function tripPanel(ln,h,t){
   if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl'+(sel.sup?' supl':'')+'">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}" data-oxv="${esc(oxViz(h,rows,k))}">${oxGet(h.k[r.i],ln,oxViz(h,rows,k))}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}${h.k&&h.k[r.i]?`<span class="ox oxk" data-ox="${esc(h.k[r.i])}" data-oxv="${esc(oxViz(h,rows,k))}">${oxGet(h.k[r.i],ln,oxViz(h,rows,k))}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
   // (Daniel, 14 dez) linha muito atrasada (+20 min): os botões do centro de comando aparecem logo aqui na viagem
   {let A='';const id=tripId(ln,h,sel.c),x={l:lineObj(ln),h,c:sel.c,co:CO};const C0=ccLoad();
     if(x.l&&!TRIPIGN.has(id)&&C0.short[id]==null){
@@ -1573,12 +1573,13 @@ function tripPanel(ln,h,t){
 // depois as outras linhas da mesma rede que lá passam e quanto falta (a partir de agora) para a próxima de cada uma. O «+N» mostra todas.
 // As contas fazem-se uma linha de cada vez, para não prender o ecrã; ficam guardadas por minuto.
 const OXC=new Map(),OXMAX=6,OXALL=new Set();let OXT=null,OXJ=null;
-const oxKey=(c,ln,v)=>OP+'|'+ln+'|'+c+'|'+v;
-// (Daniel, 26 dez) «Há correspondência com:», por baixo das «Outras passagens»: os logótipos das outras redes (saíram das passagens) e as linhas da mesma rede que a partir desta paragem
-// passam a partilhar o percurso com a que se está a ver: param numa das 3 paragens seguintes e não vinham já juntas (nenhuma das 3 anteriores). oxViz = essas paragens, «anteriores>seguintes»
+const oxKey=(c,ln,v)=>OP+'|'+ln+'|'+c+(v?'|'+v:'');
+// (Daniel, 26 dez) «Há correspondência com:», em todas as paragens da viagem, com ou sem autocarro a passar: os logótipos das outras redes (saíram das «Outras passagens») e as linhas da mesma rede
+// que a partir desta paragem passam a partilhar o percurso com a que se está a ver: param numa das 3 paragens seguintes, não vinham já juntas (nenhuma das 3 anteriores) e ainda lá passam hoje. oxViz = essas paragens, «anteriores>seguintes»
 const oxViz=(h,rows,k)=>{const f=a=>a.map(r=>h.k[r.i]).filter(Boolean).join(',');return f(rows.slice(Math.max(0,k-3),k))+'>'+f(rows.slice(k+1,k+4))};
-function oxJunta(c,viz,ln){const l=lineObj(ln);if(!l)return false;const [A,B]=viz.split('>').map(x=>x?x.split(','):[]);let j=false;
-  for(const h of l.h[liveTypeOf(ln)]||[]){const K=h.k||[];for(let i=K.indexOf(c);i>=0;i=K.indexOf(c,i+1)){if(K.slice(Math.max(0,i-4),i).some(x=>A.includes(x)))return false;if(K.slice(i+1,i+5).some(x=>B.includes(x)))j=true}}
+function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)return null;const [A,B]=viz.split('>').map(x=>x?x.split(','):[]),kn=K(n);let j=null;
+  for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=Q.indexOf(c);i>=0;i=Q.indexOf(c,i+1)){if(Q.slice(Math.max(0,i-4),i).some(x=>A.includes(x)))return null;
+    if(!j&&Q.slice(i+1,i+5).some(x=>B.includes(x))&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
   return j}
 const oxSoon=ms=>{if(!OXT)OXT=setTimeout(oxRun,ms)};
 function oxGet(c,ln,v){const x=OXC.get(oxKey(c,ln,v));oxSoon(30);return x?x.o:''}
@@ -1617,22 +1618,24 @@ function oxMad(s,l,ln,k,n){const D0=st.date,M0=st.manual,d=new Date();d.setHours
   return b}
 function oxNext(s,l,ok){const co=CO,ti=TMHIDE.ini,tf=TMHIDE.fim;TMHIDE.ini=TMHIDE.fim=false;/* os botões «Suprimir» são só da página da paragem */
   try{return nextPass(Object.assign({},s,{l}),60,1).find(p=>ok(p)&&!p.sup&&p.tm!=='fim'&&p.dl>=0&&p.ph!=='dep')}finally{TMHIDE.ini=ti;TMHIDE.fim=tf;CO=co}}
-function oxHtml(s,P,viz){const A=P.sort((a,b)=>a.dl-b.dl||a.ln.localeCompare(b.ln,'pt',{numeric:true})),G=oxLig(s),all=OXALL.has(s.c);
-  const C=P.filter(p=>oxJunta(s.c,viz,p.ln)).sort((a,b)=>a.ln.localeCompare(b.ln,'pt',{numeric:true}));
-  const pl=p=>`<b style="background:${LC(p.k,lineObj(p.ln))};color:${LT(p.k,lineObj(p.ln))}">${esc(p.ln)}</b>`,sp=(p,x)=>`<span title="${esc(p.ln)} → ${esc(p.show)}">${pl(p)}${x}</span>`;
-  const cut=(L,f)=>L.slice(0,all?L.length:OXMAX).map(f).join('')+(!all&&L.length>OXMAX?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${L.length-OXMAX} linhas">+${L.length-OXMAX}</button>`:'');
-  return (A.length?'<small>Outras passagens</small>'+cut(A,p=>sp(p,`<i>${oxTime(p.dl)}</i>`)):'')+(G.length||C.length?'<small class="oxc">Há correspondência com:</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+cut(C,p=>sp(p,'')):'')}
+const oxChip=(p,x)=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="background:${LC(p.k,lineObj(p.ln))};color:${LT(p.k,lineObj(p.ln))}">${esc(p.ln)}</b>${x}</span>`;
+const oxCut=(s,L,f)=>{const n=OXALL.has(s.c)?L.length:OXMAX;return L.slice(0,n).map(f).join('')+(L.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${L.length-n} linhas">+${L.length-n}</button>`:'')};
+const oxNum=(a,b)=>a.ln.localeCompare(b.ln,'pt',{numeric:true});
+function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||oxNum(a,b));return A.length?'<small>Outras passagens</small>'+oxCut(s,A,p=>oxChip(p,`<i>${oxTime(p.dl)}</i>`)):''}
+function oxHtmlC(s,C){const G=oxLig(s);return G.length||C.length?'<small>Há correspondência com:</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+oxCut(s,C.sort(oxNum),p=>oxChip(p,'')):''}
 function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||document.hidden||!TRIPLN||!D)return;
   if(!LIG){loadLig().then(()=>oxSoon(0));return}
   const mn=Math.floor(Date.now()/60000),t0=performance.now();
   for(const x of el.querySelectorAll('[data-ox]')){
-    const c=x.dataset.ox,z=x.dataset.oxv||'>',q=oxKey(c,TRIPLN,z);let v=OXC.get(q);
-    if(!v||v.mn!==mn){
+    const c=x.dataset.ox,z=x.dataset.oxv,q=oxKey(c,TRIPLN,z);let v=OXC.get(q);
+    if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(s.l.map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[]}catch(e){console.warn('outras passagens',e)}
+      if(OXC.size>600)OXC.clear();v={mn,o:s?oxHtmlC(s,C):'',s,C};OXC.set(q,v)}
+    else if(!v||v.mn!==mn){
       if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?s.l:[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
       const J=OXJ;while(J.L.length){if(performance.now()-t0>20){oxSoon(20);return}const l=J.L.shift();try{const p=oxLine(J.s,l);if(p)J.P.push(p)}catch(e){console.warn('outras passagens',e)}}
-      if(OXC.size>600)OXC.clear();v={mn,o:J.s?oxHtml(J.s,J.P,z):''};v.s=J.s;v.P=J.P;v.z=z;OXC.set(q,v);OXJ=null}
+      if(OXC.size>600)OXC.clear();v={mn,o:J.s?oxHtml(J.s,J.P):''};v.s=J.s;v.P=J.P;OXC.set(q,v);OXJ=null}
     if(x._ox!==v.o){x._ox=v.o;x.innerHTML=v.o}}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-oxm]');if(!b)return;OXALL.add(b.dataset.oxm);for(const v of OXC.values())if(v.s&&v.s.c===b.dataset.oxm)v.o=oxHtml(v.s,v.P,v.z);oxSoon(0)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-oxm]');if(!b)return;OXALL.add(b.dataset.oxm);for(const v of OXC.values())if(v.s&&v.s.c===b.dataset.oxm)v.o=v.C?oxHtmlC(v.s,v.C):oxHtml(v.s,v.P);oxSoon(0)});
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh(true)}
 // (Daniel) ao atualizar, a lista e os separadores mantêm a posição do scroll (só volta ao topo ao mudar de viagem)
 function tripRefresh(top){const el=document.getElementById('trip');if(!el||!TRIPH)return;const l=el.querySelector('.trl'),tb=el.querySelector('.trt');const st=l?l.scrollTop:0,sl=tb?tb.scrollLeft:0;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(!n){el.remove();return}el.outerHTML=n;const e2=document.getElementById('trip');if(!e2)return;const l2=e2.querySelector('.trl'),t2=e2.querySelector('.trt');if(t2)t2.scrollLeft=sl;if(l2&&top!==true)l2.scrollTop=st}
