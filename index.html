@@ -1593,11 +1593,17 @@ const LIGW={cp:/ (estacao|est|apeadeiro|apead|cp) /,metro:/ metro /};
 const ligSt=(n,t,s)=>{const x=` ${ligN(s)} `,w=LIGW[n].test(x),z=/^porto\b/i.test(s)?x:` ${ligN(String(s).replace(/\([^)]*\)/g,' '))} `,T=[t,...String(t).split(' - ')].map(y=>` ${ligN(y)} `);return w&&!/ antiga /.test(x)&&T.some(y=>x.includes(y))?2:T.some(y=>z.includes(y))?1:0};
 // (Daniel, 23 dez) paragens mais afastadas que também contam como ligação: Contumil, São Gemil, Escapães, São João de Ver, Monte de Paramos e Giesteira (CP); Parque Maia e Lidador (Metro)
 const LIGX={cp:new Set(['SRC1','SRC2','mai:743','mai:744','smf:867','smf:611','smf:660','esp:115','esp:162','sts_065','sts_066','VNFSTR:933','VNFSTR:934']),metro:new Set(['NSNI1','NSNI2','mai:690','mai:707'])};
-function oxLig(s){if(!s.g||!LIG)return [];const [a,b]=s.g,R=[],me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());
-  const d=(x,y)=>Math.abs(x/1e5-a)>.004?1e9:GDIST(a,b,x/1e5,y/1e5);
+// redes que param junto à paragem s: autocarros {rede:1}; CP e Metro {rede:{estação:pontos}} (mais pontos = o nome bate certo e fica mais perto)
+function oxNets(s){if(s._oxn&&s._oxnD===LIG)return s._oxn;const R={};if(!s.g||!LIG)return R;const [a,b]=s.g,me=D===DU?'unir':(NETDATA.has(OP)?OP:Object.keys(D.lotes)[0].toLowerCase());
+  const d=(x,y)=>Math.abs(x/1e5-a)>.02?1e9:GDIST(a,b,x/1e5,y/1e5);
   for(const n in LIG){if(n===me||ISAO(D)&&n!=='cp'&&n!=='metro'&&n!=='stcp')continue;/* em 2017 ainda não havia Unir */const L=LIG[n];
-    if(n==='cp'||n==='metro'){if(LIGX[n].has(s.c)||L.some(([x,y,t])=>{const m=d(x,y);return m<=200||m<=450&&(q=>q&&m<=(q===2?450:300))(ligSt(n,t,s.n))}))R.push(n)}
-    else for(let i=0;i<L.length;i+=2)if(d(L[i],L[i+1])<=100){R.push(n);break}}
+    if(n==='cp'||n==='metro'){const E={};let z=null,zm=1e9;for(const [x,y,t] of L){const m=d(x,y);if(m<zm){zm=m;z=t}if(m>450)continue;const q=ligSt(n,t,s.n);if(m<=200||q&&m<=(q===2?450:300))E[t]=q*1000-m}
+      if(LIGX[n].has(s.c)&&z)E[z]=3000-zm;if(Object.keys(E).length)R[n]=E}
+    else for(let i=0;i<L.length;i+=2)if(Math.abs(L[i]/1e5-a)<=.004&&d(L[i],L[i+1])<=100){R[n]=1;break}}
+  s._oxnD=LIG;return s._oxn=R}
+// (Daniel, 26 dez) cada logótipo aparece só onde as redes se encontram: nos autocarros, a primeira paragem em comum (nenhuma das 3 anteriores a tinha); na CP e no Metro, só a paragem da viagem que melhor serve cada estação
+function oxLig(s,viz){const N=oxNets(s),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),[A,B]=viz.split('>').map(x=>x?x.split(',').map(c=>D.stops[SK[c]]).filter(x=>x&&x!==s).map(oxNets):[]);
+  const R=Object.keys(N).filter(n=>N[n]===1?!A.some(x=>x[n]):Object.keys(N[n]).some(t=>{const p=N[n][t],q=x=>x[n]&&x[n][t]!=null?x[n][t]:-1e9;return !A.some(x=>q(x)>=p)&&!B.some(x=>q(x)>p)}));
   const O=['cp','metro','stcp'],q=n=>{const i=O.indexOf(n);return i<0?O.length+Object.keys(NETS).indexOf(n):i};return R.sort((x,y)=>q(x)-q(y))}
 const OXNM={cp:'CP',metro:'Metro do Porto'};
 const oxLogo=n=>{const nm=OXNM[n]||(NETS[n]||[n])[0],src=n==='unir'?'logos/net/unir.png':n==='cp'||n==='metro'||n==='stcp'||n==='busway'||NLOGO.has(n)?`logos/net/${n}.png`:'';
@@ -1622,20 +1628,20 @@ const oxChip=(p,x)=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="bac
 const oxCut=(s,L,f)=>{const n=OXALL.has(s.c)?L.length:OXMAX;return L.slice(0,n).map(f).join('')+(L.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${L.length-n} linhas">+${L.length-n}</button>`:'')};
 const oxNum=(a,b)=>a.ln.localeCompare(b.ln,'pt',{numeric:true});
 function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||oxNum(a,b));return A.length?'<small>Outras passagens</small>'+oxCut(s,A,p=>oxChip(p,`<i>${oxTime(p.dl)}</i>`)):''}
-function oxHtmlC(s,C){const G=oxLig(s);return G.length||C.length?'<small>Há correspondência com:</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+oxCut(s,C.sort(oxNum),p=>oxChip(p,'')):''}
+function oxHtmlC(s,C,viz){const G=oxLig(s,viz);return G.length||C.length?'<small>Há correspondência com:</small>'+(G.length?`<div>${G.map(oxLogo).join('')}</div>`:'')+oxCut(s,C.sort(oxNum),p=>oxChip(p,'')):''}
 function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||document.hidden||!TRIPLN||!D)return;
   if(!LIG){loadLig().then(()=>oxSoon(0));return}
   const mn=Math.floor(Date.now()/60000),t0=performance.now();
   for(const x of el.querySelectorAll('[data-ox]')){
     const c=x.dataset.ox,z=x.dataset.oxv,q=oxKey(c,TRIPLN,z);let v=OXC.get(q);
     if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(s.l.map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[]}catch(e){console.warn('outras passagens',e)}
-      if(OXC.size>600)OXC.clear();v={mn,o:s?oxHtmlC(s,C):'',s,C};OXC.set(q,v)}
+      if(OXC.size>600)OXC.clear();v={mn,o:s?oxHtmlC(s,C,z):'',s,C,z};OXC.set(q,v)}
     else if(!v||v.mn!==mn){
       if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?s.l:[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
       const J=OXJ;while(J.L.length){if(performance.now()-t0>20){oxSoon(20);return}const l=J.L.shift();try{const p=oxLine(J.s,l);if(p)J.P.push(p)}catch(e){console.warn('outras passagens',e)}}
       if(OXC.size>600)OXC.clear();v={mn,o:J.s?oxHtml(J.s,J.P):''};v.s=J.s;v.P=J.P;OXC.set(q,v);OXJ=null}
     if(x._ox!==v.o){x._ox=v.o;x.innerHTML=v.o}}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-oxm]');if(!b)return;OXALL.add(b.dataset.oxm);for(const v of OXC.values())if(v.s&&v.s.c===b.dataset.oxm)v.o=v.C?oxHtmlC(v.s,v.C):oxHtml(v.s,v.P);oxSoon(0)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#trip [data-oxm]');if(!b)return;OXALL.add(b.dataset.oxm);for(const v of OXC.values())if(v.s&&v.s.c===b.dataset.oxm)v.o=v.C?oxHtmlC(v.s,v.C,v.z):oxHtml(v.s,v.P);oxSoon(0)});
 function tripSel(ci){TRIPSEL=ci;TRIPPAST=false;tripRefresh(true)}
 // (Daniel) ao atualizar, a lista e os separadores mantêm a posição do scroll (só volta ao topo ao mudar de viagem)
 function tripRefresh(top){const el=document.getElementById('trip');if(!el||!TRIPH)return;const l=el.querySelector('.trl'),tb=el.querySelector('.trt');const st=l?l.scrollTop:0,sl=tb?tb.scrollLeft:0;const n=tripPanel(TRIPLN,TRIPH,TRIPT);if(!n){el.remove();return}el.outerHTML=n;const e2=document.getElementById('trip');if(!e2)return;const l2=e2.querySelector('.trl'),t2=e2.querySelector('.trt');if(t2)t2.scrollLeft=sl;if(l2&&top!==true)l2.scrollTop=st}
