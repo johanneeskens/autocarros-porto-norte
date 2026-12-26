@@ -2405,15 +2405,20 @@ function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%
   let e=paxDig(q,p);const s=paxDig(q,6+p);if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
   if(t==='escolar'&&PXESC.test(nm))for(const [a,b,v] of PXP.esc)if(m%1440>=a&&m%1440<=b&&v>(e??2))e=v;return [e,s]}
 const PXC=new WeakMap();
+// (Daniel, 26 dez) feiras: das 08:00 às 18:00 as viagens com destino a Espinho (segunda-feira) e aos Carvalhos (quarta-feira) levam mais gente: um nível acima
+const PXFEIRA=[[1,/ESPINHO/],[3,/CARVALHOS/]];
+function paxFeira(d,m){const x=((m%1440)+1440)%1440;if(x<480||x>=1080)return 0;const w=new Date(...simDay().split('-').map((v,i)=>+v-(i===1?1:0))).getDay(),z=/^CIRCULAR/.test(d)?d:d.split(/\bVIA\b/)[0].split(' - ').pop();return PXFEIRA.some(f=>f[0]===w&&f[1].test(z))?1:0}
 // passageiros a bordo depois de cada paragem servida: sempre os mesmos para a mesma viagem no mesmo dia
 function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]+(PXP?'':'|x');let r=PXC.get(c);if(r&&r.k===k)return r.L;
   const rnd=simRng('pax|'+simDay()+'|'+ln+'|'+h.d+'|'+c.t[R[0]]),n=R.length,G=new Map(gStops(h).map(p=>[p.ri,p])),km=p=>p?Math.hypot((p.la-41.1496)*111,(p.lo+8.611)*84):null;
   const a=km(G.get(R[0])),z=km(G.get(R[n-1])),dir=a==null||z==null||Math.abs(a-z)<1.5?0:z<a?1:-1,vad=/^VADIO/.test(ln);
-  const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl=paxNiv(o,meio,t),wl=nl==null?1:PXW(nl);
-  let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(.65+rnd()*.6)));
+  const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl0=paxNiv(o,meio,t),fe=paxFeira(c.d||h.d,meio),nl=nl0==null?null:Math.min(5,nl0+fe),wl=nl==null?1:PXW(nl);
+  let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(fe?1.4:1)*(.65+rnd()*.6)));
+  /* o que vem das paragens cortadas por desvios: [peso das entradas, parte das saídas] por paragem servida */
+  const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXW(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
   const kd=dir>0?.5:dir<0?1.1:.8,X=[];let L=0,ch=0;
-  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[pe,ps]=paxPar(o,cod,c.t[R[i]],t),e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*(ps!=null?Math.min(8,PXW(ps)/wl):1+v*.8)):0;
-    let en=(pe!=null?PXW(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(pe>=4&&i<n-1)ch++;L=i===n-1?0:L*(1-sai)+en;X.push(L)}
+  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[pe,ps]=paxPar(o,cod,c.t[R[i]],t),e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*((ps!=null?Math.min(8,PXW(ps)/wl):1+v*.8)+(TR[cod]?TR[cod][1]:0))):0;
+    let en=(pe!=null?PXW(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(pe>=4&&i<n-1)ch++;L=i===n-1?0:L*(1-sai)+en;X.push(L)}
   if(nl==null)topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
   const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));PXC.set(c,{k,L:out});return out}
 // passageiros agora: {n, q} ou null se a viagem não está a andar; força = a viagem está no mapa, mesmo que o relógio desta conta ainda não a dê como saída
@@ -2761,7 +2766,7 @@ function avMais(c,i,m){if(!m)return;for(let q=i;q<c.t.length;q++)if(c.t[q]!=null
 function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
-  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice(),o0:c.o0!=null?c.o0:(c.t0||c.t).find(x=>x!=null)}));/* (Daniel, 20 dez) o0 = partida do horário, para a chapa e o autocarro continuarem a ser encontrados quando um aviso corta o início */const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]);let any=false;const lab=k.map(()=>null);
+  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice(),o0:c.o0!=null?c.o0:(c.t0||c.t).find(x=>x!=null)}));/* (Daniel, 20 dez) o0 = partida do horário, para a chapa e o autocarro continuarem a ser encontrados quando um aviso corta o início */const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]),pxc=(h._pxc||[]).slice();let any=false;const lab=k.map(()=>null);
   const ins=(at,codes,np)=>{np=np||[];codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+(np.includes(cd)?'':' (provisória)'));if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
     const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((cd,j)=>{if(!np.includes(cd))pv.add(at+j)})};
   const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
@@ -2792,7 +2797,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.sai){const a=k.indexOf(g.sai[0]);let b=a<0?-1:k.indexOf(g.sai[1]||g.sai[0],a);if(a<0||b<0)continue;
       const via=/^\d+E$/.test(ln)?[]:(g.via||[]).filter(cd=>SK.has(cd)&&!k.slice(Math.max(0,a-3),b+4).includes(cd));
       const aff=C.filter(c=>hit(c)&&c.t.slice(a,b+1).some(v=>v!=null)&&avInWin(g,c.t.slice(a,b+1).find(v=>v!=null)));if(!aff.length)continue;any=true;
-      for(let i=a;i<=b;i++){sus.add(i);if(g.hi)lab[i]=lab[i]||[g.hi,g.hf]}
+      for(let i=a;i<=b;i++){pxc.push([k[i],via.length?via.slice():pxViz(k,q=>q<a||q>b,i)]);sus.add(i);if(g.hi)lab[i]=lab[i]||[g.hi,g.hf]}
       if(via.length){ins(b+1,via);if(g.hi)via.forEach((_,j)=>{lab[b+1+j]=[g.hi,g.hf]})}
       for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;avMais(c,b+1+via.length,g.mais);if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
       continue}
@@ -2813,15 +2818,18 @@ function avApplyH(h,rules,SK,ln){
     k=k.filter(f);s=s.filter(f);if(e)e=e.filter(f);const l2=lab.filter(f);lab.length=0;lab.push(...l2);C.forEach(c=>{c.t=c.t.filter(f)});
     const P=[...pv].map(i=>map[i]).filter(i=>i>=0),S=[...sus].map(i=>map[i]).filter(i=>i>=0);pv.clear();P.forEach(i=>pv.add(i));sus.clear();S.forEach(i=>sus.add(i))}
   lab.forEach((w,i)=>{if(w&&sus.has(i)&&!pv.has(i))s[i]=s[i]+' (não para das '+w[0]+' às '+w[1]+')'});
-  const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_win:lab,_av:true});if(e)o.e=e;return o}
+  const o=Object.assign({},h,{k,s,c:C,_pv:[...pv],_sus:[...sus],_win:lab,_av:true,_pxc:pxc});if(e)o.e=e;return o}
 /* (Daniel, 14 dez) mapa da linha nos dias de desvio: sem as paragens que o desvio deixa de servir; hoje, fora das horas do desvio, mostra o percurso normal */
 function avMapHide(h,i){if(!h._av)return false;const w=h._win&&h._win[i],sus=(h._sus||[]).includes(i),pv=(h._pv||[]).includes(i);if(!sus&&!pv)return false;
   const fora=!!w&&isLive()&&!avInWin({hi:w[0],hf:w[1]},nowMin());return pv?fora:!fora}
 /* (Daniel, 15 dez) paragens temporariamente desativadas (campo "ob" da paragem: linhas que não param lá por causa de obras) saem do percurso
    dessas linhas em todas as vistas; a viagem segue para a paragem ativa seguinte. Corre depois dos desvios (que podem usar essas paragens como referência). */
+/* (Daniel, 26 dez) passageiros: a procura de uma paragem sem serviço passa para as que a substituem (_pxc = [[cortada, [substitutas]]]); sem substitutas, para a servida antes e a seguinte */
+function pxViz(k,ok,i){let a=i-1,b=i+1;while(a>=0&&!ok(a))a--;while(b<k.length&&!ok(b))b++;return [k[a],k[b]].filter(Boolean)}
+function pxSub(k,drop){const O=[];drop.forEach((x,i)=>{if(!x)return;let b=i+1;const V=[];while(b<k.length&&drop[b])b++;while(b<k.length&&/^vng:25\d\d$/.test(k[b]||''))V.push(k[b++]);O.push([k[i],V.length?V:pxViz(k,q=>!drop[q],i)])});return O}
 function obStrip(h,ob){const k=h.k||[];const drop=k.map(c=>!!(c&&ob.has(c)));if(!drop.some(Boolean))return h;const keep=(_,i)=>!drop[i];
   const map=[];let n=0;drop.forEach(x=>map.push(x?-1:n++));const re=a=>a?a.map(i=>map[i]).filter(i=>i>=0):a;
-  const o=Object.assign({},h,{k:k.filter(keep),s:h.s.filter(keep),c:h.c.map(c=>Object.assign({},c,{t:c.t.filter(keep)})).filter(c=>c.t.filter(v=>v!=null).length>=2)});
+  const o=Object.assign({},h,{_pxc:[...(h._pxc||[]),...pxSub(k,drop)],k:k.filter(keep),s:h.s.filter(keep),c:h.c.map(c=>Object.assign({},c,{t:c.t.filter(keep)})).filter(c=>c.t.filter(v=>v!=null).length>=2)});
   if(h.e)o.e=h.e.filter(keep);if(h._win)o._win=h._win.filter(keep);if(h._pv)o._pv=re(h._pv);if(h._sus)o._sus=re(h._sus);return o}
 function obWrap(j){const by=new Map();for(const s of j.stops||[])for(const ln of s.ob||[]){if(!by.has(ln))by.set(ln,new Set());by.get(ln).add(s.c)}if(!by.size)return;
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const ob=by.get(l.l);if(!ob||l._obw)continue;l._obw=1;const H0=l.h,cache=new WeakMap();
