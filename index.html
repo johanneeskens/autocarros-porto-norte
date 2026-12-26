@@ -2387,25 +2387,34 @@ const PXHI=new Set('5003 5011 5012 5014 5017 6010 6011 6305 7009 8007 8009 8013 
 // procura à hora m (0 a 1): de manhã enche para o Porto, ao fim da tarde para fora
 function paxProc(m,t,dir){const h=(m%1440)/60,g=(c,w)=>Math.exp(-(((h-c)/w)**2)),a=dir>0?1:dir<0?.5:.8,b=dir>0?.55:dir<0?1:.8;
   const base=h>=6&&h<20.5?.36:h>=20.5?Math.max(.14,.36-(h-20.5)*.09):h<5?.3:.18;return Math.min(1,Math.max(base,a*g(7.9,t==='sabado'||t==='domingo'?0.01:1),b*g(17.9,1.5),.55*g(13,1.1))*({sabado:.9,domingo:.8,balnear:.85}[t]||1))}
-// (Daniel, 26 dez) paragens onde entra e sai mais gente: data_procura.json, feito a partir do Excel «Procura nas paragens - Unir» (0 ninguém … 2 normal … 5 enche)
+// (Daniel, 26 dez) paragens onde entra e sai mais gente: data_procura.json, feito a partir do Excel «Entradas e saídas por linha - Unir» (0 quase nula, 1 baixa, 2 normal, 3 acima do normal, 4 alta, 5 muito alta; paragem vazia = nível da linha)
 let PXP=null;(()=>{const f=()=>fetch('data_procura.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)PXP=j}).catch(()=>{});f();setInterval(f,1800000)})();
-const PXW=v=>v<=2?v/2:[1,3,7,14][Math.min(3,Math.floor(v)-2)]+(v%1)*[2,4,7,0][Math.min(3,Math.floor(v)-2)];
+const PXW=v=>v<=2?Math.max(.1,v/2):[1,3,7,14][Math.min(3,Math.floor(v)-2)]+(v%1)*[2,4,7,0][Math.min(3,Math.floor(v)-2)];
 const PXSHOP=/shopping|^parque nascente|fashion outlet|grijó outlet/i,PXESC=/escola(?! de condução| velha)|\besc\b|\besc\.|^eb ?\d|^eb1|^eb [a-z]|colégio|externato|liceu|secundária/i;
-// [entra, sai] numa paragem a esta hora (null = normal)
-function paxPar(cod,ln,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,fds=t==='sabado'||t==='domingo',p=h<6||h>=20?3:h>=16.5?2:h>=10?1:0;let e=null,s=null;
-  const L=PXP.p[cod],o=L&&(L.find(o=>o.l&&o.l.includes(String(ln)))||L.find(o=>!o.l)),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'';
-  if(o){e=o.e[fds?(t==='sabado'?4:5):p];s=fds?null:p===0?o.s[0]:p===2?o.s[1]:null;if(fds&&p===3&&e>3)e=PXSHOP.test(nm)&&(h>=21||h<6)?null:h<6||h>=21?3:e}
+// sentido da linha no Excel: v = nível geral da linha, p = paragens; 12 algarismos = entrada e saída, cada uma [manhã, normal, tarde, noite, sábado, domingo], - = vazio
+const paxSen=(ln,d)=>{const L=PXP&&PXP.L[ln];return L?L[PXP.D[ln+'|'+d]||0]||null:null};
+const paxPer=(m,t)=>{const h=(m%1440)/60;return t==='sabado'?4:t==='domingo'?5:h<6||h>=20?3:h>=16.5?2:h>=10?1:0};
+const paxDig=(s,i)=>s&&s[i]&&s[i]!=='-'?+s[i]:null;
+// nível da linha a esta hora (0 a 5), sem saltos à volta das 10:00 e das 16:30
+function paxNiv(o,m,t){if(!o||!o.v)return null;const f=x=>{const p=paxPer(x,t),a=paxDig(o.v,p),b=paxDig(o.v,6+p);return a==null?b:b==null?a:(a+b)/2},V=[-30,0,30].map(x=>f((m+x+1440)%1440)).filter(x=>x!=null);return V.length?V.reduce((a,b)=>a+b)/V.length:null}
+// parte da lotação que a linha enche no ponto mais cheio: 0 quase nula … 5 muito alta; à noite e de madrugada menos
+const PXO=[.04,.15,.32,.52,.75,1],paxOcp=v=>{const i=Math.min(4,Math.floor(v));return PXO[i]+(PXO[i+1]-PXO[i])*(v-i)};
+const paxNoite=(m,ln)=>{const h=(m%1440)/60;return LOTOF[ln]==='4N'?1:h>=20.5?Math.max(.45,1-(h-20.5)*.16):h<6?.45:h<7?.45+(h-6)*.55:1};
+// [entra, sai] numa paragem a esta hora (null = igual à linha)
+function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,p=paxPer(m,t),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'',q=o&&o.p&&o.p[cod];
+  let e=paxDig(q,p);const s=paxDig(q,6+p);if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
   if(t==='escolar'&&PXESC.test(nm))for(const [a,b,v] of PXP.esc)if(m%1440>=a&&m%1440<=b&&v>(e??2))e=v;return [e,s]}
 const PXC=new WeakMap();
 // passageiros a bordo depois de cada paragem servida: sempre os mesmos para a mesma viagem no mesmo dia
 function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]+(PXP?'':'|x');let r=PXC.get(c);if(r&&r.k===k)return r.L;
   const rnd=simRng('pax|'+simDay()+'|'+ln+'|'+h.d+'|'+c.t[R[0]]),n=R.length,G=new Map(gStops(h).map(p=>[p.ri,p])),km=p=>p?Math.hypot((p.la-41.1496)*111,(p.lo+8.611)*84):null;
   const a=km(G.get(R[0])),z=km(G.get(R[n-1])),dir=a==null||z==null||Math.abs(a-z)<1.5?0:z<a?1:-1,vad=/^VADIO/.test(ln);
-  const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);let topo=Math.min(q[0]+q[1],(q[0]+q[1])*nivel*paxProc(c.t[R[0]],t,dir)*(.65+rnd()*.6));
+  const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl=paxNiv(o,meio,t),wl=nl==null?1:PXW(nl);
+  let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(.65+rnd()*.6)));
   const kd=dir>0?.5:dir<0?1.1:.8,X=[];let L=0,ch=0;
-  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[pe,ps]=paxPar(cod,ln,c.t[R[i]],t),e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*(ps!=null?PXW(ps):1+v*.8)):0;
-    let en=(pe!=null?PXW(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=n*(dir<0?.4:.15)*(pe===0?0:1);if(pe>=4&&i<n-1)ch++;L=i===n-1?0:L*(1-sai)+en;X.push(L)}
-  topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
+  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[pe,ps]=paxPar(o,cod,c.t[R[i]],t),e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*(ps!=null?Math.min(8,PXW(ps)/wl):1+v*.8)):0;
+    let en=(pe!=null?PXW(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(pe>=4&&i<n-1)ch++;L=i===n-1?0:L*(1-sai)+en;X.push(L)}
+  if(nl==null)topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
   const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));PXC.set(c,{k,L:out});return out}
 // passageiros agora: {n, q} ou null se a viagem não está a andar; força = a viagem está no mapa, mesmo que o relógio desta conta ainda não a dê como saída
 function paxNow(ln,t,h,c,ds,forca){if(typeof DU==='undefined'||!c||!h||(ds||D)!==DU||!CHP)return null;const b=busOf(ln,t,h,c,ds);if(!b||!b.mat)return null;const q=lotOf(b.mat);if(!q)return null;
