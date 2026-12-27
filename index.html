@@ -2408,6 +2408,12 @@ function paxNiv(o,m,t){if(!o||!o.v)return null;const f=x=>{const p=paxPer(x,t),a
 // parte da lotação que a linha enche no ponto mais cheio: 0 quase nula … 5 muito alta; à noite e de madrugada menos
 const PXO=[.04,.15,.32,.52,.75,1],paxOcp=v=>{const i=Math.min(4,Math.floor(v));return PXO[i]+(PXO[i+1]-PXO[i])*(v-i)};
 const paxNoite=(m,ln)=>{const h=(m%1440)/60;return LOTOF[ln]==='4N'?1:h>=20.5?Math.max(.45,1-(h-20.5)*.16):h<6?.45:h<7?.45+(h-6)*.55:1};
+// (Daniel, 27 dez) linhas de shopping: a partir das 22:00 vai havendo menos gente (fecham às 23:00). Quem vai para o shopping desaparece mais depressa do que quem sai de lá;
+// nas linhas que só passam por um shopping, ou nas compridas que lá acabam, desce menos. A madrugada (92XX, GATO) fica igual
+const PXFIM={ida:[[1320,1],[1380,.3],[1410,.15]],volta:[[1320,1],[1380,.75],[1410,.45],[1440,.2]],meio:[[1320,1],[1410,.6],[1440,.5]]};
+function paxShop(ln,h,c,R){if(LOTOF[ln]==='4N'||!h.k)return 1;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),e=i=>{const k=SK[h.k[R[i]]];return k!=null&&PXSHOP.test(D.stops[k].n)},n=R.length,cur=h.k.length<=60;
+  let j=-1;const tipo=cur&&e(n-1)?(j=n-1,'ida'):cur&&e(0)?(j=0,'volta'):(j=R.findIndex((x,i)=>e(i)),'meio');if(j<0||c.t[R[j]]==null)return 1;
+  let m=c.t[R[j]]%1440;if(m<360)m+=1440;const V=PXFIM[tipo];if(m<=V[0][0])return 1;for(let i=1;i<V.length;i++)if(m<=V[i][0]){const [a,x]=V[i-1],[b,y]=V[i];return x+(y-x)*(m-a)/(b-a)}return V[V.length-1][1]}
 // [entra, sai] numa paragem a esta hora (null = igual à linha; entra -1 = não entra ninguém, só sai: célula vazia numa coluna já preenchida pelo Daniel, 27 dez)
 function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,p=paxPer(m,t),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'',q=o&&o.p&&o.p[cod];
   let e=paxDig(q,p);const s=paxDig(q,6+p);if(o&&o.z&&o.z[p]&&o.z[p].includes(cod))return [-1,s];if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
@@ -2424,6 +2430,7 @@ function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]
   const a=km(G.get(R[0])),z=km(G.get(R[n-1])),dir=a==null||z==null||Math.abs(a-z)<1.5?0:z<a?1:-1,vad=/^VADIO/.test(ln);
   const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl0=paxNiv(o,meio,t),fe=paxFeira(c.d||h.d,meio),nl=nl0==null?null:Math.min(5,nl0+fe),wl=nl==null?1:PXW(nl);
   let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(fe?1.4:1)*(.65+rnd()*.6)));
+  topo*=paxShop(ln,h,c,R);
   /* o que vem das paragens cortadas por desvios: [peso das entradas, parte das saídas] por paragem servida */
   const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXN(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
   const kd=dir>0?.5:dir<0?1.1:.8,kids=t==='escolar'&&PXKIDS.has(ln)&&paxPer(meio,t)===0,SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),X=[],EN=[],SA=[];let L=0,ch=0;
