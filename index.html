@@ -2411,9 +2411,11 @@ const paxNoite=(m,ln)=>{const h=(m%1440)/60;return LOTOF[ln]==='4N'?1:h>=20.5?Ma
 // (Daniel, 27 dez) linhas de shopping: a partir das 22:00 vai havendo menos gente (fecham às 23:00). Quem vai para o shopping desaparece mais depressa do que quem sai de lá;
 // nas linhas que só passam por um shopping, ou nas compridas que lá acabam, desce menos. A madrugada (92XX, GATO) fica igual
 const PXFIM={ida:[[1320,1],[1380,.3],[1410,.15]],volta:[[1320,1],[1380,.75],[1410,.45],[1440,.2]],meio:[[1320,1],[1410,.6],[1440,.5]]};
+// (Daniel, 27 dez) o Grijó Outlet fecha às 22:00, uma hora antes dos shoppings; depois disso apanham lá o autocarro os funcionários [fecho, fim da saída dos funcionários, quantos no mínimo, quantos no máximo]
+const PXCEDO={'vng:1397':[1320,1400,8,14]};
 function paxShop(ln,h,c,R){if(LOTOF[ln]==='4N'||!h.k)return 1;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),e=i=>{const k=SK[h.k[R[i]]];return k!=null&&PXSHOP.test(D.stops[k].n)},n=R.length,cur=h.k.length<=60;
   let j=-1;const tipo=cur&&e(n-1)?(j=n-1,'ida'):cur&&e(0)?(j=0,'volta'):(j=R.findIndex((x,i)=>e(i)),'meio');if(j<0||c.t[R[j]]==null)return 1;
-  let m=c.t[R[j]]%1440;if(m<360)m+=1440;const V=PXFIM[tipo];if(m<=V[0][0])return 1;for(let i=1;i<V.length;i++)if(m<=V[i][0]){const [a,x]=V[i-1],[b,y]=V[i];return x+(y-x)*(m-a)/(b-a)}return V[V.length-1][1]}
+  let m=c.t[R[j]]%1440;if(m<360)m+=1440;const cd=PXCEDO[h.k[R[j]]];if(cd)m+=1380-cd[0];const V=PXFIM[tipo];if(m<=V[0][0])return 1;for(let i=1;i<V.length;i++)if(m<=V[i][0]){const [a,x]=V[i-1],[b,y]=V[i];return x+(y-x)*(m-a)/(b-a)}return V[V.length-1][1]}
 // [entra, sai] numa paragem a esta hora (null = igual à linha; entra -1 = não entra ninguém, só sai: célula vazia numa coluna já preenchida pelo Daniel, 27 dez)
 function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,p=paxPer(m,t),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'',q=o&&o.p&&o.p[cod];
   let e=paxDig(q,p);const s=paxDig(q,6+p);if(o&&o.z&&o.z[p]&&o.z[p].includes(cod))return [-1,s];if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
@@ -2437,7 +2439,10 @@ function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]
   for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[p0,ps]=paxPar(o,cod,c.t[R[i]],t),pe=i||p0!==-1?p0:null,e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*((ps!=null?Math.min(8,PXW(ps)/wl):kids?(SK[cod]!=null&&PXESC.test(D.stops[SK[cod]].n)?6:.15):1+v*.8)+(TR[cod]?TR[cod][1]:0))):0;
     let en=(pe!=null?PXN(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(pe>=4&&i<n-1)ch++;SA.push(i===n-1?L:L*sai);EN.push(i===n-1?0:en);L=i===n-1?0:L*(1-sai)+en;X.push(L)}
   if(nl==null)topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
-  const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));out.en=EN.map(x=>x/mx*topo);out.sai=SA.map(x=>x/mx*topo);PXC.set(c,{k,L:out});return out}
+  const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));out.en=EN.map(x=>x/mx*topo);out.sai=SA.map(x=>x/mx*topo);
+  if(!vad)R.forEach((x,j)=>{const f=PXCEDO[h.k&&h.k[x]],m=c.t[x]%1440;if(!f||j>=n-1||!(m>=f[0]&&m<f[1]))return;const g=n-1-j,E=(f[2]+simRng('func|'+simDay()+'|'+ln+'|'+h.d+'|'+c.t[x])()*(f[3]-f[2]))*Math.min(1,(f[1]-m)/35);
+    for(let i=j;i<n;i++){out[i]=Math.min(q[0]+q[1],Math.round(out[i]+E*(1-(i-j)/g)));if(i>j)out.sai[i]+=E/g}out.en[j]+=E});
+  PXC.set(c,{k,L:out});return out}
 // passageiros agora: {n, q} ou null se a viagem não está a andar; força = a viagem está no mapa, mesmo que o relógio desta conta ainda não a dê como saída
 function paxNow(ln,t,h,c,ds,forca){if(typeof DU==='undefined'||!c||!h||(ds||D)!==DU||!CHP)return null;const b=busOf(ln,t,h,c,ds);if(!b||!b.mat)return null;const q=lotOf(b.mat);if(!q)return null;
   const D0=D,co0=CO;D=DU;CO=MAD(LOTOF[ln],ln)||/^VADIO/.test(ln)&&h.co===0?0:180;try{const R=servedR(ln,h,c);if(R.length<2)return null;const per=simDelays(ln,h,c,t),d=new Date(),now=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);
