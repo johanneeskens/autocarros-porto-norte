@@ -2270,7 +2270,7 @@ function openMapa(){if(NOLV(D))return;if(GH)sigLoad();document.body.classList.re
   if(!GH){v.innerHTML=`<div class="none">O mapa com os autocarros em circulação só funciona no site do GitHub: <a href="https://johanneeskens.github.io/autocarros-porto-norte/">johanneeskens.github.io/autocarros-porto-norte</a></div>`;return}
   if(GMAP){GMAP.invalidateSize();if(GMOP!==OP&&(OP==='antigas'||GMOP==='antigas')){gClear();gNetBar();$('gnote').textContent=gNote();gFit()}GMOP=OP;gTick(true);return}
   GMOP=OP;
-  if(OP!=='unir'&&NETDATA.has(OP))gNet().add(OP); // aberto a partir de uma rede: essa rede aparece (sem mudar a escolha guardada)
+  if(OP==='unir'||NETDATA.has(OP))gNet().add(OP); // aberto a partir de uma rede: essa rede aparece (sem mudar a escolha guardada). (Daniel, 27 dez) também a Unir: desligada uma vez no botão, ficava escondida para sempre
   v.innerHTML=`<div class="gnet" id="gnet"></div><div class="gbar"><b id="gcnt">A calcular…</b><small id="gnote">${gNote()}</small></div><div id="gmap"></div>`;
   gNetBar();$('gnet').onclick=e=>{const b=e.target.closest('[data-gnet]');if(b)gNetToggle(b.dataset.gnet)};
   Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;if(matchMedia('(hover: none)').matches&&m.dragging&&m.dragging._draggable)m.dragging._draggable.options.clickTolerance=10; /* (Daniel, 21 dez) no telemóvel o dedo mexe-se uns píxeis ao tocar: até 10 px ainda conta como toque (paragens e autocarros) e não como arrastar o mapa */
