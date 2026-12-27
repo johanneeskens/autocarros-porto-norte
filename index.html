@@ -1814,6 +1814,12 @@ function embDw(ln,h,c,i,m,t,cong,u){const k=h.k&&h.k[i];const L=EMB[k];
   if(String(ln)==='9055'&&h.k){const j=h.k.indexOf('vng:824');if(j>=0&&i>=j)return 1*tf*r}
   // restantes: 12 s, mais quanto mais vermelho estiver o trânsito à volta (mais gente a entrar e sair)
   return .2*(.6+.7*(cong||0))*(.85+.3*u)}
+/* (Daniel, 27 dez) quanto mais alto o nível de procura, mais tempo o autocarro fica na paragem e mais atraso leva. Só na Unir, nas linhas do Excel:
+   abrir e fechar portas 5 s, 2,5 s por passageiro que entra e 0,7 s por cada um que sai (nos articulados, com mais portas, 30 % menos); no máximo 2,5 min.
+   Antes das 07:30 nunca passa do tempo normal e à noite fica tudo como estava (não há atrasos). Tempos meus. */
+function embPax(ln,t,h,c,R){if(typeof DU==='undefined'||D!==DU||!PXP||!CHP||!paxSen(ln,h.d)||LOTOF[ln]==='4N')return null;const b=busOf(ln,t,h,c),q=b&&b.mat&&lotOf(b.mat)||[45,35],L=paxPlan(ln,t,h,c,q,R),k=q[0]+q[1]>110?.7:1,o=paxSen(ln,h.d);
+  return R.map((i,j)=>{const m=c.t[i],x=(m%1440)/60,e=L.en[j],s=L.sai[j],v=Math.min(2.5,(e+s>.5?.08:.04)+k*(e*.042+s*.012)),n=paxPar(o,h.k&&h.k[i],m,t)[0];
+    return x<6||x>=21.5?null:{v:x<7.5?Math.min(v,.2):v,f:n==null?1:n<0?.4:[.5,.6,.75,.9,1,1.15][Math.round(n)]}})}
 /* (Daniel, 21 dez) velocidade máxima pelo tipo do autocarro que faz a viagem (chapas); sem autocarro: 68 nas redes urbanas, 75 nas outras */
 function vMaxOf(ln,t,h,c){if(c._vmD===D&&c._vm)return c._vm;let v=null;try{const r=typeof busOf==='function'?busOf(ln,t,h,c):null;if(r&&CHP&&CHP.b){const b=CHP.b.find(x=>x[0]===r.nf&&x[3]===r.mat);const ty=b?String(b[6]||''):'';v=/longo/i.test(ty)?90:/turismo|m[ée]dio/i.test(ty)?80:/interurb/i.test(ty)?75:/urban/i.test(ty)?68:ty?75:null}}catch(e){}
   if(v==null)v=D&&D.lotes&&(D.lotes.STCP||D.lotes.TUB)?68:75;c._vmD=D;c._vm=v;return v}
@@ -1895,11 +1901,11 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
   const VM=vMaxOf(ln,t,h,c);
   if(c._hsD!==D||c._hsR!==R.length||c._hsL!==c._rt){c._hsD=D;c._hsR=R.length;c._hsL=c._rt;c._hs=hotLegs(h,R,c._rt)}const HS=c._hs;if(c._blD!==D||c._blR!==R.length){c._blD=D;c._blR=R.length;c._bl=busLegs(h,R,ln)}const BL=c._bl;
   const SG=c._dn.map((x,q)=>x&&[x[0],soon&&x[1]?(x[2]&&TRN?realLeg(x[2],300):realF(realGet(x[1][0],x[1][1],TRN?300:1500))):null,x[1]?wxAt(x[1][0],x[1][1],c.t[R[q-1]]):wxAt(null,null,c.t[R[q-1]])]);
-  const TD=tripDir(G(R[0]),G(R[R.length-1]));
+  const TD=tripDir(G(R[0]),G(R[R.length-1]));const EP=embPax(ln,t,h,c,R);
   const run=(rnd)=>{const per=new Array(c.t.length).fill(null);const CA={carry:0,start:0,traffic:0,inc:0,queue:0,rec:0,rain:0,obra:0,emb:0,tB:{},qB:{},iB:{},wB:{},oB:{},eB:{}};per.ca=CA;
   // (Daniel) fila: no máximo 2 min à espera numa paragem e 5 min por viagem; se fosse mais, passa o autocarro da frente
   let qT=0;const hold=(i,v)=>{if(!LD||LD[i]==null)return v;const w=LD[i]+.5-K(c.t[i])-v;const mx=qMax(h.k&&h.k[i],c.t[i]);if(w<=0||w>mx||qT+w>5+(mx>2?mx-2:0))return v;qT+=w;return v+w};
-  const st0=rnd()<.3?rnd()*2:0;let E0=0;/* (Daniel, 20 dez) embarque lento no terminal de partida (ex.: Camélias): o que passar de 1,5 min atrasa a partida */if(LG){const x0=embDw(ln,h,c,R[0],c.t[R[0]],t,simPeak(c.t[R[0]],t)*(c._dn[1]?c._dn[1][0]:.4),rnd())-1.5;if(x0>0){E0=x0;CA.emb+=x0;CA.eB[R[0]]=x0}}let dl=hold(R[0],Math.max(st0,cr))+E0,e=0;
+  const st0=rnd()<.3?rnd()*2:0;let E0=0;/* (Daniel, 20 dez) embarque lento no terminal de partida (ex.: Camélias): o que passar de 1,5 min atrasa a partida */if(LG){let x0=embDw(ln,h,c,R[0],c.t[R[0]],t,simPeak(c.t[R[0]],t)*(c._dn[1]?c._dn[1][0]:.4),rnd())*(EP&&EP[0]?EP[0].f:1),x1=EP&&EP[0]?Math.max(x0,EP[0].v):x0;x0=x1-1.5;if(x0>0){E0=x0;CA.emb+=x0;CA.eB[R[0]]=x0}}let dl=hold(R[0],Math.max(st0,cr))+E0,e=0;
   // (Daniel, 12 dez) ~1 em cada 6 motoristas tem pé pesado: ganha tempo mesmo com algum trânsito e pode chegar a ir 6 min adiantado
   const pp=rnd()<.17,eT=pp||rnd()<.35;CA.pp=pp;per[R[0]]=dl;
   // (Daniel) causas do atraso, para o centro de comando
@@ -1911,7 +1917,7 @@ function simDelays(ln,h,c,t,fc,lv){if(lv==null)lv=2;
     // e cada troço acrescenta no máximo 0,8 min por minuto de horário e 4 min, e o trânsito no máximo 20 min na viagem toda (antes chegava a 1–3 h em Gaia)
     const nx=c.t[a]%1440,NT=String(ln)==='5102'||(typeof LOTOF!=='undefined'&&LOTOF[ln]==='4N')||nx>=1290||nx<360/* (Daniel, 20 dez) noite e noturnas: anda ao ritmo de um carro e para pouco */,SN=NT&&String(ln)!=='GATO'/* (Daniel, 26 dez) à noite não há trânsito: nenhuma linha perde tempo nele, só o GATO (nem com a TomTom, que de madrugada tem poucos carros a medir) */,N4=SN&&LOTOF[ln]==='4N'/* as horas das 92XX já são o tempo real de estrada sem trânsito */,rb=LG&&c._rt&&c._rt[q]!=null?Math.max(c._rt[q][0]*(NT?.8:1),c._rt[q][1]/1000/(VM*.85)*60):null;
     if(rb!=null){const slow=N4?1:SN?Math.min(1,rr??1):rr!=null?rr:1+.25*cong/* trânsito típico simulado: no máximo +25 % (era +90 %, exagerado: a 9088 passava das 2 h; Daniel, 22 dez) */,bad=(rb>2*dt+3||dt-Math.max(0,hx)>4*rb+5),rt0=bad?dt/* troço com dados duvidosos (paragem mal localizada ou espera no horário): cumpre o horário */:Math.max(slow<1?c._rt[q][1]/1000/(VM*.85)*60:0/* a verde nunca passa do limite do autocarro */,rb*slow*(.92+.16*u)),mxh=hx>0&&HS[q].some(x=>x[2]&&x[2].mx),rt=hx>0?Math.max(mxh?0:rt0,(bad?dt:rb)*(.92+.16*u)+hx):N4&&!bad&&dl>0?Math.max(c._rt[q][1]/1000/(VM*.85)*60,rb*.85,Math.min(rt0,dt-dl))/* (Daniel, 26 dez) na madrugada, com a estrada vazia, o motorista atrasado recupera, sem passar do limite do autocarro */:rt0,d0=dl;dl=dl+rt-dt;const dd=dl-d0;if(dd>0&&!SN){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd;
-      /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,SN?0:cong,rnd());if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(bad)x=0;dl+=x}}else{
+      /* (Daniel, 20 dez) tempo de embarque na paragem b (a última é só desembarque) */if(q<R.length-1){let x=embDw(ln,h,c,b,c.t[b],t,SN?0:cong,rnd());const ep=!NT&&EP&&EP[q];if(ep)x*=x>.6?ep.f:1;if(NT&&x<=.6)x*=.35;/* nas paragens lentas o horário já dá cerca de meio minuto; e passados 8 min de embarque na viagem o resto conta a metade (o motorista despacha, há validação em todas as portas) */if(x>.6){x-=.5;if(bad)x=Math.max(0,x-.5);if(ep)x=Math.max(x,ep.v-(bad?.5:0));if(CA.emb>8)x*=.5;CA.emb+=x;CA.eB[b]=(CA.eB[b]||0)+x}else if(ep){x=Math.max(0,ep.v+.14*(SN?0:cong)-(bad?.5:0));if(x>.5){if(CA.emb>8)x=.2+(x-.2)*.5;CA.emb+=x-.2;CA.eB[b]=(CA.eB[b]||0)+x-.2}}else if(bad)x=0;dl+=x}}else{
     let add;if(rr!=null&&!TRN)add=dt*(rr-1)*.6*(.8+.4*u)-(rr<1.15?dt*.1:0);else if(rr!=null){const re=SN?1:rr/(1+.6*simPeak(c.t[a],t));add=re>1?Math.min(4,dt*.8,dt*(re-1)*.35*(.8+.4*u),Math.max(0,20-CA.traffic)):(re<1.15?-dt*.1:0)}
     const d0=dl,lo=Math.min(0,dl)/* (Daniel, 20 dez) se já vem adiantado (velocidade real), não volta a ficar a horas num troço sem dados: segue adiantado até ao terminal */;dl=rr!=null?Math.max(lo,dl+add):Math.max(lo,dl+dt*(SN?0:cong)*(.04+.22*u)-dt*.1*(1-(SN?0:cong)));if(hx>0)dl=Math.max(dl,d0+hx);
     const dd=dl-d0;if(dd>0){CA.traffic+=dd;CA.tB[a]=(CA.tB[a]||0)+dd}else CA.rec+=dd}
@@ -2402,11 +2408,13 @@ function paxNiv(o,m,t){if(!o||!o.v)return null;const f=x=>{const p=paxPer(x,t),a
 // parte da lotação que a linha enche no ponto mais cheio: 0 quase nula … 5 muito alta; à noite e de madrugada menos
 const PXO=[.04,.15,.32,.52,.75,1],paxOcp=v=>{const i=Math.min(4,Math.floor(v));return PXO[i]+(PXO[i+1]-PXO[i])*(v-i)};
 const paxNoite=(m,ln)=>{const h=(m%1440)/60;return LOTOF[ln]==='4N'?1:h>=20.5?Math.max(.45,1-(h-20.5)*.16):h<6?.45:h<7?.45+(h-6)*.55:1};
-// [entra, sai] numa paragem a esta hora (null = igual à linha)
+// [entra, sai] numa paragem a esta hora (null = igual à linha; entra -1 = não entra ninguém, só sai: célula vazia numa coluna já preenchida pelo Daniel, 27 dez)
 function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,p=paxPer(m,t),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'',q=o&&o.p&&o.p[cod];
-  let e=paxDig(q,p);const s=paxDig(q,6+p);if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
+  let e=paxDig(q,p);const s=paxDig(q,6+p);if(o&&o.z&&o.z[p]&&o.z[p].includes(cod))return [-1,s];if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
   if(t==='escolar'&&PXESC.test(nm))for(const [a,b,v] of PXP.esc)if(m%1440>=a&&m%1440<=b&&v>(e??2))e=v;return [e,s]}
-const PXC=new WeakMap();
+const PXC=new WeakMap(),PXN=v=>v<0?0:PXW(v);
+// (Daniel, 27 dez) linhas escolares: a ponta da manhã é dos miúdos, que vão até à escola
+const PXKIDS=new Set('9009 9032 9034 9035 9036 9037 9059 9084 9095'.split(' '));
 // (Daniel, 26 dez) feiras: das 08:00 às 18:00 as viagens com destino a Espinho (segunda-feira) e aos Carvalhos (quarta-feira) levam mais gente: um nível acima
 const PXFEIRA=[[1,/ESPINHO/],[3,/CARVALHOS/]];
 function paxFeira(d,m){const x=((m%1440)+1440)%1440;if(x<480||x>=1080)return 0;const w=new Date(...simDay().split('-').map((v,i)=>+v-(i===1?1:0))).getDay(),z=/^CIRCULAR/.test(d)?d:d.split(/\bVIA\b/)[0].split(' - ').pop();return PXFEIRA.some(f=>f[0]===w&&f[1].test(z))?1:0}
@@ -2417,12 +2425,12 @@ function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]
   const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl0=paxNiv(o,meio,t),fe=paxFeira(c.d||h.d,meio),nl=nl0==null?null:Math.min(5,nl0+fe),wl=nl==null?1:PXW(nl);
   let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(fe?1.4:1)*(.65+rnd()*.6)));
   /* o que vem das paragens cortadas por desvios: [peso das entradas, parte das saídas] por paragem servida */
-  const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXW(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
-  const kd=dir>0?.5:dir<0?1.1:.8,X=[];let L=0,ch=0;
-  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[pe,ps]=paxPar(o,cod,c.t[R[i]],t),e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*((ps!=null?Math.min(8,PXW(ps)/wl):1+v*.8)+(TR[cod]?TR[cod][1]:0))):0;
-    let en=(pe!=null?PXW(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(pe>=4&&i<n-1)ch++;L=i===n-1?0:L*(1-sai)+en;X.push(L)}
+  const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXN(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
+  const kd=dir>0?.5:dir<0?1.1:.8,kids=t==='escolar'&&PXKIDS.has(ln)&&paxPer(meio,t)===0,SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),X=[],EN=[],SA=[];let L=0,ch=0;
+  for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[p0,ps]=paxPar(o,cod,c.t[R[i]],t),pe=i||p0!==-1?p0:null,e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*((ps!=null?Math.min(8,PXW(ps)/wl):kids?(SK[cod]!=null&&PXESC.test(D.stops[SK[cod]].n)?6:.15):1+v*.8)+(TR[cod]?TR[cod][1]:0))):0;
+    let en=(pe!=null?PXN(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(pe>=4&&i<n-1)ch++;SA.push(i===n-1?L:L*sai);EN.push(i===n-1?0:en);L=i===n-1?0:L*(1-sai)+en;X.push(L)}
   if(nl==null)topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
-  const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));PXC.set(c,{k,L:out});return out}
+  const mx=Math.max(...X)||1,out=X.map(x=>Math.round(x/mx*topo));out.en=EN.map(x=>x/mx*topo);out.sai=SA.map(x=>x/mx*topo);PXC.set(c,{k,L:out});return out}
 // passageiros agora: {n, q} ou null se a viagem não está a andar; força = a viagem está no mapa, mesmo que o relógio desta conta ainda não a dê como saída
 function paxNow(ln,t,h,c,ds,forca){if(typeof DU==='undefined'||!c||!h||(ds||D)!==DU||!CHP)return null;const b=busOf(ln,t,h,c,ds);if(!b||!b.mat)return null;const q=lotOf(b.mat);if(!q)return null;
   const D0=D,co0=CO;D=DU;CO=MAD(LOTOF[ln],ln)||/^VADIO/.test(ln)&&h.co===0?0:180;try{const R=servedR(ln,h,c);if(R.length<2)return null;const per=simDelays(ln,h,c,t),d=new Date(),now=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);
