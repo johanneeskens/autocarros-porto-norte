@@ -1583,7 +1583,7 @@ function oxJunta(c,viz,ln){const l=lineObj(ln),n=nowMin();if(!l||MAD(LOTOF[ln],l
   return j}
 const oxSoon=ms=>{if(!OXT)OXT=setTimeout(oxRun,ms)};
 function oxGet(c,ln,v){const x=OXC.get(oxKey(c,ln,v));oxSoon(30);return x?x.o:''}
-const oxTime=m=>m<1?'agora':m<60?m+' min.':Math.round(m/60)+' h';
+const oxTime=m=>m<1?'agora':m<60?m+' min.':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 // onde param as outras redes (data_ligacoes.json, feito pelo ligacoes.py): CP e Metro até 200 m, até 300 m se a paragem tiver o nome da estação, ou até 450 m se também disser «Metro», «Estação» ou «Apeadeiro»; autocarros até 100 m
 let LIG=null,LIGP=null;
 const loadLig=()=>LIGP||(LIGP=fetch('data_ligacoes.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{LIG=j}));
@@ -1627,7 +1627,9 @@ function oxNext(s,l,ok){const co=CO,ti=TMHIDE.ini,tf=TMHIDE.fim;TMHIDE.ini=TMHID
 const oxChip=(p,x)=>`<span title="${esc(p.ln)} → ${esc(p.show)}"><b style="background:${LC(p.k,lineObj(p.ln))};color:${LT(p.k,lineObj(p.ln))}">${esc(p.ln)}</b>${x}</span>`;
 const oxCut=(s,L,f)=>{const n=OXALL.has(s.c)?L.length:OXMAX;return L.slice(0,n).map(f).join('')+(L.length>n?`<button type="button" data-oxm="${esc(s.c)}" aria-label="Mostrar mais ${L.length-n} linhas">+${L.length-n}</button>`:'')};
 const oxNum=(a,b)=>a.ln.localeCompare(b.ln,'pt',{numeric:true});
-function oxHtml(s,P){const A=P.sort((a,b)=>a.dl-b.dl||oxNum(a,b));return A.length?'<small>Outras passagens</small>'+oxCut(s,A,p=>oxChip(p,`<i>${oxTime(p.dl)}</i>`)):''}
+// (Daniel, 27 dez) não se mostram as linhas cuja próxima passagem é só daqui a 2 h ou mais
+const OXLIM=120;
+function oxHtml(s,P){const A=P.filter(p=>p.dl<OXLIM).sort((a,b)=>a.dl-b.dl||oxNum(a,b));return A.length?'<small>Outras passagens</small>'+oxCut(s,A,p=>oxChip(p,`<i>${oxTime(p.dl)}</i>`)):''}
 // (Daniel, 26 dez) também há correspondência com as linhas que param noutra paragem com o mesmo nome (código diferente, até 300 m) e vão no mesmo sentido, Centro ou Periferia (ex.: Largo dos Aviadores, 9082 e 9058).
 // Se as duas seguem lado a lado por várias paragens assim, só conta a primeira e a última
 const oxNm=n=>ligN(String(n).replace(/\(provis[^)]*\)/i,''));
