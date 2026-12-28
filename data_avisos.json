@@ -3,6 +3,265 @@
  "redes": {
   "stcp": [
    {
+    "tit": "Jogo no Estádio do Dragão: a 401, a 404, a 806 e a 19B contornam o estádio (401, 404 e 806 pela Praça das Flores e Corujeira; 19B pelas Antas e Corujeira); a 203 acaba e começa no Monte Aventino e a ZC na Corujeira",
+    "linhas": [
+     "203",
+     "401",
+     "404",
+     "806",
+     "19B",
+     "ZC"
+    ],
+    "quando": "28 de dezembro, das 16:45 às 00:30",
+    "geo": [
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "401"
+      ],
+      "d": "^BOLH",
+      "sai": [
+       "ESR1",
+       "EDRG1"
+      ],
+      "via": [
+       "PRF1",
+       "ABR1"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "401"
+      ],
+      "d": "- BOLH",
+      "sai": [
+       "EDRG2",
+       "ESR2"
+      ],
+      "via": [
+       "FVLH2",
+       "CSC1"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "404"
+      ],
+      "d": "^HOSP",
+      "sai": [
+       "IANT1",
+       "EDRG1"
+      ],
+      "via": [
+       "MAV2",
+       "SCRP2",
+       "ESR2",
+       "PRF1",
+       "ABR1"
+      ],
+      "mais": 4
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "404"
+      ],
+      "d": "^TERMINAL",
+      "sai": [
+       "EDRG2",
+       "IANT2"
+      ],
+      "via": [
+       "FVLH2",
+       "CSC1",
+       "ESR1",
+       "SCRP1",
+       "MAV1"
+      ],
+      "mais": 4
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "806"
+      ],
+      "d": "^MARQU",
+      "sai": [
+       "IANT1",
+       "EDRG1"
+      ],
+      "via": [
+       "MAV2",
+       "SCRP2",
+       "ESR2",
+       "PRF1",
+       "ABR1"
+      ],
+      "mais": 4
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "806"
+      ],
+      "d": "- MARQU",
+      "sai": [
+       "EDRG2",
+       "IANT2"
+      ],
+      "via": [
+       "FVLH2",
+       "CSC1",
+       "ESR1",
+       "SCRP1",
+       "MAV1"
+      ],
+      "mais": 4
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "19B"
+      ],
+      "sai": [
+       "EDRG2",
+       "MEA1"
+      ],
+      "via": [
+       "CRJ1"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "19B"
+      ],
+      "sai": [
+       "ALMD1",
+       "IANT2"
+      ],
+      "via": [
+       "ANT2"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "19B"
+      ],
+      "fim": "CRJ1",
+      "nova": true,
+      "volta": true,
+      "ate_c": "SPA1"
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "203"
+      ],
+      "d": "- EST",
+      "fim": "MAV1",
+      "ps": [
+       "IANT1",
+       "AANT1",
+       "EDRG1",
+       "EDRG5"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "203"
+      ],
+      "d": "^EST",
+      "ini": "MAV2",
+      "ps": [
+       "EDRG2",
+       "AANT2",
+       "IANT2"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "ZC"
+      ],
+      "d": "^ALAMEDA",
+      "ini": "CRJ1",
+      "ps": [
+       "AANT5",
+       "EDRG1"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "ZC"
+      ],
+      "d": "- ALAMEDA",
+      "fim": "CRJ2",
+      "ps": [
+       "EDRG2",
+       "AANT5"
+      ]
+     }
+    ]
+   },
+   {
     "tit": "Concertos de Natal nos Aliados: desvios e términos encurtados das 17:00 às 20:00",
     "linhas": [
      "200",
@@ -3038,6 +3297,99 @@
    }
   ],
   "unir": [
+   {
+    "tit": "Jogo no Estádio do Dragão: as linhas do Dragão acabam e começam na Corujeira",
+    "linhas": [
+     "5003",
+     "5017",
+     "7009",
+     "8013",
+     "8020",
+     "8023",
+     "8025"
+    ],
+    "quando": "28 de dezembro, das 16:45 às 00:30",
+    "geo": [
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "5003",
+       "5017",
+       "7009",
+       "8013",
+       "8020",
+       "8023",
+       "8025"
+      ],
+      "d": "- EST[AÁ]DIO DO DRAG",
+      "fim": "prt:67",
+      "ps": [
+       "prt:80"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "5003",
+       "5017",
+       "7009",
+       "8013",
+       "8020",
+       "8023",
+       "8025"
+      ],
+      "d": "^EST[AÁ]DIO DO DRAG",
+      "ini": "prt:110",
+      "ps": [
+       "prt:165",
+       "prt:119",
+       "prt:126"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "VADIO",
+       "VADIO​"
+      ],
+      "d": "- VADIO EST[AÁ]DIO DO DRAG",
+      "fim": "prt:67",
+      "nova": true,
+      "nopv": [
+       "prt:67"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "VADIO",
+       "VADIO​"
+      ],
+      "d": "^EST[AÁ]DIO DO DRAG",
+      "ini": "prt:110",
+      "nova": true,
+      "nopv": [
+       "prt:110"
+      ]
+     }
+    ]
+   },
    {
     "tit": "Nova linha 6309 Famalicão (CCT) – Pólo Universitário via Variante N14, a partir de 1 de janeiro, só nos dias úteis: por Ferreiros, Continental, Lousado, Hospital da Trofa, Interface Trofa, Soeiro (Z. Ind.), Maia (Fórum) e Via Norte. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro",
     "linhas": [
@@ -6585,6 +6937,50 @@
     ],
     "quando": "desde 2 de março, por tempo indeterminado",
     "url": "https://tub.pt/noticia/1569/"
+   }
+  ],
+  "linhas": [
+   {
+    "tit": "Jogo no Estádio do Dragão: a 102 acaba e começa no Terminal Intermodal de Campanhã",
+    "linhas": [
+     "102"
+    ],
+    "quando": "28 de dezembro, das 16:45 às 00:30",
+    "geo": [
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "102"
+      ],
+      "d": "- PORTO",
+      "fim": "prt_tic",
+      "nova": true,
+      "ate_c": "prt_3689",
+      "ps": [
+       "prt_3694"
+      ]
+     },
+     {
+      "dias": [
+       "2026-12-28"
+      ],
+      "hi": "16:45",
+      "hf": "00:30",
+      "l": [
+       "102"
+      ],
+      "d": "^PORTO",
+      "ini": "prt_tic",
+      "nova": true,
+      "ps": [
+       "prt_3694"
+      ]
+     }
+    ]
    }
   ]
  }

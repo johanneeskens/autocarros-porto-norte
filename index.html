@@ -2834,8 +2834,8 @@ function avApplyH(h,rules,SK,ln){
       if(via.length){ins(b+1,via);if(g.hi)via.forEach((_,j)=>{lab[b+1+j]=[g.hi,g.hf]})}
       for(const c of aff){for(let i=a;i<=b;i++)c.t[i]=null;avMais(c,b+1+via.length,g.mais);if(via.length){let p=-1;for(let i=a-1;i>=0;i--)if(c.t[i]!=null){p=i;break}let n=-1;for(let i=b+1+via.length;i<c.t.length;i++)if(c.t[i]!=null){n=i;break}fill(c,b+1,b+1+via.length,p<0?null:p,n<0?null:n)}}
       continue}
-    if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i0=k.indexOf(cd);/* término provisório novo: conta a hora em que a viagem lá chega (na paragem ate_c), não a da partida */const i=i0<0&&g.fim&&g.ate_c?k.indexOf(g.ate_c):i0;return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
-      let i=k.indexOf(cd);
+    if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i0=g.volta?-1:k.indexOf(cd);/* término provisório novo: conta a hora em que a viagem lá chega (na paragem ate_c), não a da partida */const i=i0<0&&g.fim&&g.ate_c?k.indexOf(g.ate_c):i0;return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
+      let i=g.volta?-1:k.indexOf(cd);/* volta: linha circular que acaba na mesma paragem provisória onde começa */
       if(i<0&&(!g.nova||/^\d+E$/.test(ln)))continue; /* os elétricos não podem ir a paragens fora do carril */
       if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:null/* (Daniel, 19 dez) viagem que só começa depois (ex.: 600 das 05:51 em Carlos Amarante) não passa pela paragem provisória */})}
         aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}
@@ -2878,7 +2878,7 @@ function avHx(v,act,t){const HXS=act.filter(g=>g.hx&&g.hx.tt===t);if(!HXS.length
   return out}
 /* desvios só de alguns dias (ex.: corrida de São Silvestre): a linha só aparece na paragem provisória nesses dias, conforme o dia escolhido no site */
 function avDiaL(st,k){if(st._avd)return st._avd;const X=st._avd=[];let base=st.l,key='',val=base;
-  Object.defineProperty(st,'l',{enumerable:true,configurable:true,set:v=>{base=v;key=''},get:()=>{const d=xDate(k),y=avYmd(d)+base.length;if(y!==key){key=y;const A=[];for(const [g,ln,dst] of X)if(avOnDay(g,d)&&!base.some(x=>x[0]===ln)&&!A.some(x=>x[0]===ln))A.push([ln,dst]);val=A.length?[...base,...A]:base}return val}});return X}
+  Object.defineProperty(st,'l',{enumerable:true,configurable:true,set:v=>{base=v;key=''},get:()=>{const d=xDate(k),y=avYmd(d)+base.length+'|'+X.length;if(y!==key){key=y;const A=[];for(const [g,ln,dst] of X)if(avOnDay(g,d)&&!base.some(x=>x[0]===ln)&&!A.some(x=>x[0]===ln))A.push([ln,dst]);val=A.length?[...base,...A]:base}return val}});return X}
 /* destino da linha numa paragem provisória: o do sentido em que o desvio se faz */
 function avDst(l,H,g){const ds=l.ds||[],fim=x=>(x||'').split(' - ').pop(),A=g.sai||g.entre;
   if(A)for(const t of Object.keys(H||{}))for(const h of H[t]||[]){if(g.d&&!new RegExp(g.d,'i').test(h.d))continue;const a=(h.k||[]).indexOf(A[0]);if(a>=0&&h.k.indexOf(A[1]||A[0],a)>=0)return fim(h.d)}
