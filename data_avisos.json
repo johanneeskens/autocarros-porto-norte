@@ -679,30 +679,6 @@
     "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-av-dr-antonio-macedo-matosinhos"
    },
    {
-    "tit": "Alteração de percurso (obras na R. do Breiner, Porto): do Largo do Priorado segue pela R. de Aníbal Cunha, R. da Boa Hora, R. da Maternidade e R. Adolfo Casais Monteiro. Paragens Cedofeita (CDF1), ISCET (TRH3) e Maternidade (MATR2) sem serviço; para na Torrinha (TRH2) e na Maternidade (MATR3)",
-    "linhas": [
-     "301"
-    ],
-    "quando": "a partir de 21 de dezembro",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-obras-r-do-breiner-porto",
-    "geo": [
-     {
-      "l": [
-       "301"
-      ],
-      "de": "2026-12-21",
-      "sai": [
-       "CDF1",
-       "MATR2"
-      ],
-      "via": [
-       "TRH2",
-       "MATR3"
-      ]
-     }
-    ]
-   },
-   {
     "tit": "Alteração de percurso no sentido ida (obras na Av. O Comércio de Leixões, Matosinhos): pela Av. Eng. Duarte Pacheco, Pr. Guilhermina Suggia, R. Silva Cunha, R. da Misericórdia, R. Sendim e Av. O Comércio de Leixões",
     "linhas": [
      "507"
@@ -3391,6 +3367,16 @@
     ]
    },
    {
+    "tit": "Alteração temporária de percurso (corte parcial na R. Eng. Duarte Pacheco, Maia), nas viagens com origem no Pólo Universitário; o desvio só vem no mapa do aviso",
+    "linhas": [
+     "6305",
+     "6313"
+    ],
+    "quando": "30 de dezembro",
+    "url": "https://vianorbus.eu/2026/12/28/alteracao-temporaria-de-percurso-6305-e-6313/",
+    "fim": "2026-12-30"
+   },
+   {
     "tit": "Nova linha 6309 Famalicão (CCT) – Pólo Universitário via Variante N14, a partir de 1 de janeiro, só nos dias úteis: por Ferreiros, Continental, Lousado, Hospital da Trofa, Interface Trofa, Soeiro (Z. Ind.), Maia (Fórum) e Via Norte. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro",
     "linhas": [
      "6309",
@@ -3691,7 +3677,8 @@
       "sup": true
      }
     ],
-    "fim": "2027-01-01"
+    "fim": "2027-01-01",
+    "url": "https://vianorbus.eu/2026/12/28/horarios-especiais-dia-31-de-dezembro-de-2026-e-1-de-janeiro-de-2027/"
    },
    {
     "tit": "Ano Novo (lote 2: Gondomar, Valongo, Paredes e Santo Tirso): a 31/12 o serviço termina às 21:00 (sem as viagens que começam depois); a 1/1 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
