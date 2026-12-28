@@ -2433,6 +2433,8 @@ function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]
   const nivel=vad?.1:(PXHI.has(ln)?.95:q[1]?.52:.8)*(c.rf?.7:1);const o=paxSen(ln,h.d),t0=c.t[R[0]],meio=t0+(((c.t[R[n-1]]-t0)%1440+1440)%1440)/2,nl0=paxNiv(o,meio,t),fe=paxFeira(c.d||h.d,meio),nl=nl0==null?null:Math.min(5,nl0+fe),wl=nl==null?1:PXW(nl);
   let topo=Math.min(q[0]+q[1],(q[0]+q[1])*(nl!=null?paxOcp(nl)*paxNoite(meio,ln)*(c.rf?.7:1)*(.78+rnd()*.44):nivel*paxProc(t0,t,dir)*(fe?1.4:1)*(.65+rnd()*.6)));
   topo*=paxShop(ln,h,c,R);
+  /* (Daniel, 28 dez) nas linhas de menor procura, uma pequena parte das viagens anda vazia de ponta a ponta (nunca é regra, mas também nunca nula); as linhas de mais procura, os reforços, as viagens da escola e os dias de feira ficam de fora. Sobretudo nas 92XX e nos vadios. Percentagens minhas: 25 % nas 92XX e nos vadios, 4 a 12 % nas outras */
+  if(!PXHI.has(ln)&&!c.rf&&!fe&&!(PXKIDS.has(ln)&&t==='escolar')){const f=nl!=null?nl*paxNoite(meio,ln):nivel*paxProc(t0,t,dir)*5,p=vad||LOTOF[ln]==='4N'?.25:f<.8?.12:f<1.4?.08:f<2?.04:0;if(p&&simRng('vazio|'+simDay()+'|'+ln+'|'+h.d+'|'+t0)()<p)topo=0}
   /* o que vem das paragens cortadas por desvios: [peso das entradas, parte das saídas] por paragem servida */
   const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXN(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
   const kd=dir>0?.5:dir<0?1.1:.8,kids=t==='escolar'&&PXKIDS.has(ln)&&paxPer(meio,t)===0,SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),X=[],EN=[],SA=[];let L=0,ch=0;
