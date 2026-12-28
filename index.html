@@ -2457,8 +2457,10 @@ function paxNow(ln,t,h,c,ds,forca){if(typeof DU==='undefined'||!c||!h||(ds||D)!=
   const D0=D,co0=CO;D=DU;CO=MAD(LOTOF[ln],ln)||/^VADIO/.test(ln)&&h.co===0?0:180;try{const R=servedR(ln,h,c);if(R.length<2)return null;const per=simDelays(ln,h,c,t),d=new Date(),now=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);
     let i=-1,u=-1;R.forEach((r,j)=>{const x=K(c.t[r])+(per&&per[r]||0);if(now>=x)i=j;u=x});if(!forca&&(i<0||now>u))return null;return {n:paxPlan(ln,t,h,c,q,R)[Math.max(0,i)],q}}finally{D=D0;CO=co0}}
 const paxTit='Passageiros a bordo agora (simulado)';
-const paxLn=(p,q)=>{q=p?p.q:q;if(!q)return '';const L=`lotação: ${lotTxt(q)}`;if(!p)return `<br><small class="bus">💺 ${L[0].toUpperCase()+L.slice(1)}</small>`;const s=Math.min(p.n,q[0]),e=p.n-s;
-  return `<br><small class="bus" title="${paxTit}">👥 <b style="font-size:inherit">${p.n?p.n+(p.n===1?' passageiro':' passageiros'):'Sem passageiros'}</b>${p.n?e?` (${s} sentados, ${e} em pé)`:(p.n===1?'':' (todos sentados)'):''} · ${L}</small>`};
+// (Daniel, 28 dez) há sempre quem vá em pé com lugares vagos: com 26 pessoas e 26 assentos, 22 sentadas e 4 em pé. Começa a meio dos assentos, chega a 15 % deles quando há tantas pessoas como assentos, e os vagos acabam à medida que o autocarro enche. Longo curso: nunca em pé
+const paxPe=(n,q)=>{const [s,p]=q;if(!p)return 0;if(n<=s/2)return 0;const v=n<=s?.15*s*Math.pow((n-s/2)/(s/2),1.5):.15*s*Math.max(0,1-(n-s)/(p*.6));return Math.min(p,Math.max(0,n-s)+Math.round(v))};
+const paxLn=(p,q)=>{q=p?p.q:q;if(!q)return '';const L=`lotação: ${lotTxt(q)}`;if(!p)return `<br><small class="bus">💺 ${L[0].toUpperCase()+L.slice(1)}</small>`;const e=paxPe(p.n,q),s=p.n-e;
+  return `<br><small class="bus" title="${paxTit}">👥 <b style="font-size:inherit">${p.n?p.n+(p.n===1?' passageiro':' passageiros'):'Sem passageiros'}</b>${p.n?e?` (${s} sentado${s===1?'':'s'}, ${e} em pé)`:(p.n===1?'':' (todos sentados)'):''} · ${L}</small>`};
 const paxX=(x,f)=>paxNow(x.l.l,x.t,x.h,x.c,x.ds,f);
 const paxCc=x=>{const p=paxX(x,true);return p?`<br><small class="bus" title="${paxTit} · lotação: ${lotTxt(p.q)}">👥 ${p.n} de ${p.q[0]+p.q[1]}</small>`:''};
 // todos os autocarros em serviço agora (uma vez por minuto): matrícula -> passageiros
