@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-28T11:28Z",
+ "atualizado": "2026-12-28T22:27Z",
  "fonte": "https://hagreve.pt/",
  "greves": [
   {
@@ -31,34 +31,6 @@
     "2027-01-01"
    ],
    "aviso": "Na sequência da greve convocada pelo SMAQ – Sindicato dos Maquinistas, preveem-se perturbações na circulação de comboios nos dias 31 de dezembro e 1 de janeiro, com prováveis impactos na véspera e dia seguinte, em todos os serviços da CP."
-  },
-  {
-   "op": "metro",
-   "de": "2026-12-31",
-   "ate": "2026-12-31",
-   "hi": "00:00",
-   "hf": "23:59",
-   "tit": "31 de dezembro vai ser marcado por várias greves: depois da CP, já há outros serviços que também irão parar - SIC",
-   "sobre": "Greve total dos maquinistas do Metro do Porto, das 04:00 de 31 de dezembro às 04:00 de 2 de janeiro.",
-   "impacto": "",
-   "minimos": "",
-   "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNZ3l3d2VHYmtHUjNDN1JDd3RSekFBWENLalN4OVR6VWRRckZ5NjNtVHFweFVGMU9xSmZlaklTUElWV2xmSHlIRWc4U0huYTBHX21NdnVhRmZMMHlZWnoxSUNvc0ZCeURPTGRkYjhzZi1aMGx2N0xTVTBqWmFWUExsMlZIUWhrUkNHSlB6eE0xSnBYQTN5TDNmTklkdEpGSUphM3BmUFdzNjdSMlRXOHlyeDRBdTlCc1lvSTA5bUVGY1ZyWTkyaUtBSDE5X1hwSUJiSnhCNDNybVhrM2xvdG4wbmxOQjlia18zX3lCN2VEdXc5NkU?oc=5",
-   "empresa": "Metro do Porto",
-   "total": true
-  },
-  {
-   "op": "metro",
-   "de": "2027-01-02",
-   "ate": "2027-01-08",
-   "hi": "00:00",
-   "hf": "23:59",
-   "tit": "Greve parcial no Metro do Porto até 9 de janeiro",
-   "sobre": "Greve parcial dos maquinistas do Metro do Porto, das 04:00 de 2 de janeiro às 04:00 de 9 de janeiro. Pode haver menos metros.",
-   "impacto": "",
-   "minimos": "",
-   "url": "https://24noticias.sapo.pt/atualidade/artigos/metro-do-porto-tera-greve-total-na-passagem-de-ano-e-paralisacao-parcial-ate-9-de-janeiro",
-   "empresa": "Metro do Porto",
-   "total": false
   }
  ],
  "reforco_9058_9092": [
