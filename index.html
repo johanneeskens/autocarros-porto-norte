@@ -406,7 +406,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-
 .pnext li button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:8px 2px;cursor:pointer}
 .pnext li button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pnext .dd{flex:1;min-width:0;font:600 18px/1.2 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile .wq.pvq{background:#ffd200;color:#000}.pcard.pu .tile:has(.pvq) .n{font-size:11cqw;padding:.3cqw 0 .5cqw}.pcard.pu .tile .wq.pvq{font-size:1.5cqw;padding:.15cqw;margin-top:.35cqw}.pvt{display:inline-block;background:#ffd200;color:#000;font:700 11px/1.3 "Barlow",sans-serif;padding:1px 6px;border-radius:4px;margin:0 4px;white-space:nowrap}
+.tile .wq.pvq{background:#ffd200;color:#000}.pcard.pu .tile:has(.pvq) .n{font-size:11cqw;padding:.3cqw 0 .5cqw}.pcard.pu .tile .wq.pvq{font-size:1.5cqw;padding:.15cqw;margin-top:.35cqw}.sod{display:inline-block;border:1px solid currentColor;border-radius:4px;font:600 10.5px/1.3 "Barlow",sans-serif;padding:0 5px;opacity:.75;white-space:nowrap}.pvt{display:inline-block;background:#ffd200;color:#000;font:700 11px/1.3 "Barlow",sans-serif;padding:1px 6px;border-radius:4px;margin:0 4px;white-space:nowrap}
 .tile .wq{display:block;font:700 13px/1.25 "Barlow",sans-serif;margin-top:6px;padding:4px 6px;color:#46bdc6;background:#fff;border-radius:6px;text-align:center}
 .pnext .cais{font:700 15px/1 "Barlow Condensed",sans-serif;padding:3px 7px;border:1.5px solid currentColor;border-radius:6px;white-space:nowrap;color:var(--ink)}
 .pnext .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.pnext .r1{display:flex;gap:10px;align-items:center;min-width:0}.pnext .r2{font:500 15px/1.2 "Barlow",sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}.pnext .r2 s{opacity:.8}.pnext .r2 .late{color:light-dark(#c92a2a,#ff8a80);font-weight:600}.pnext .r2 .early{color:light-dark(#9a6700,#ffe0b2);font-weight:600}.pnext .r2 .ontime{color:light-dark(#2b8a3e,#69db7c);font-weight:600}.pnext .tt{display:flex;flex-direction:column;align-items:flex-end;line-height:1}.pnext .tt small{font-size:14px;color:var(--mute);margin-top:2px}.pnext .tt{font:500 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -995,7 +995,7 @@ function renderView(){
     h.s.forEach((s,ri)=>{
       const ek=h.k&&h.k[ri],es=h.e&&h.e[ri];if(onlyPts&&es)return;
       const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,s,h.d);
-      g+=`<tr class="${es?'est':''}${TR&&TR.ri===ri?' busr':''}"><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const es1=c.z&&c.z.includes(ri),x=onlyPts&&es1&&!ISAO(D)/* (Daniel, 25 dez) Antigas: os pontos de referência são as paragens a negrito da espinha, mesmo com hora estimada */?null:c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}${bc(i)}${MX&&c.o!=null?' mx" style="'+mxS(c):''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${bc(i)}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}${SV&&!SV[i].has(ri)?' cx':''}${es1?' es1':''}${MX&&c.o!=null?' mx" style="'+mxS(c):''}"${SV&&!SV[i].has(ri)?' title="Suprimida no centro de comando"':''}>${hm(x)}</td>`}).join('')+'</tr>';
+      g+=`<tr class="${es?'est':''}${TR&&TR.ri===ri?' busr':''}"><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${ri<h.s.length-1&&soDes(line.l,ek)?' <small class="sod" title="Aqui só se sai do autocarro: não embarca ninguém">só desembarque</small>':''}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const es1=c.z&&c.z.includes(ri),x=onlyPts&&es1&&!ISAO(D)/* (Daniel, 25 dez) Antigas: os pontos de referência são as paragens a negrito da espinha, mesmo com hora estimada */?null:c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}${bc(i)}${MX&&c.o!=null?' mx" style="'+mxS(c):''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${bc(i)}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}${SV&&!SV[i].has(ri)?' cx':''}${es1?' es1':''}${MX&&c.o!=null?' mx" style="'+mxS(c):''}"${SV&&!SV[i].has(ri)?' title="Suprimida no centro de comando"':''}>${hm(x)}</td>`}).join('')+'</tr>';
     });
     return g+'</tbody></table></div>'};
   const hasE=h.e&&h.e.some(x=>x);
@@ -1552,7 +1552,7 @@ function tripPanel(ln,h,t){
   if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl'+(sel.sup?' supl':'')+'">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
-    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}${h.k&&h.k[r.i]?`<span class="ox oxk" data-ox="${esc(h.k[r.i])}" data-oxv="${esc(oxViz(h,rows,k))}">${oxGet(h.k[r.i],ln,oxViz(h,rows,k))}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
+    return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${k<rows.length-1&&soDes(ln,h.k&&h.k[r.i])?' <small class="sod" title="Aqui só se sai do autocarro: não embarca ninguém">só desembarque</small>':''}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}${h.k&&h.k[r.i]?`<span class="ox oxk" data-ox="${esc(h.k[r.i])}" data-oxv="${esc(oxViz(h,rows,k))}">${oxGet(h.k[r.i],ln,oxViz(h,rows,k))}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
   // (Daniel, 14 dez) linha muito atrasada (+20 min): os botões do centro de comando aparecem logo aqui na viagem
   {let A='';const id=tripId(ln,h,sel.c),x={l:lineObj(ln),h,c:sel.c,co:CO};const C0=ccLoad();
     if(x.l&&!TRIPIGN.has(id)&&C0.short[id]==null){
@@ -1640,7 +1640,7 @@ function oxPar(s,viz,ln0){const V=new Set(viz.split(/[>,]/)),H=oxHom(s).filter(x
   const vec=(p,q)=>p&&q&&(p[0]!==q[0]||p[1]!==q[1])?[(q[1]-p[1])*.753,q[0]-p[0]]:null,td=dir(TRIPH),v0=vec(G(A[A.length-2])||G(A[A.length-1])||s.g,G(B[1])||G(B[0])||s.g);
   const junto=(h,i,v)=>{if(!v||!v0)return false;const c=(v[0]*v0[0]+v[1]*v0[1])/Math.hypot(...v)/Math.hypot(...v0),d=dir(h);return td&&d?d===td&&c>0:c>.5};
   const viz1=c=>c==null?null:new Set([c,...oxHom(P(c)).map(x=>x.c)]),pa=viz1(A[A.length-1]),pb=viz1(B[0]),HC=new Set(H.map(x=>x.c));
-  for(const ln of new Set(H.flatMap(x=>x.l.map(l=>l[0])))){const l=lineObj(ln);if(ln===ln0||/^VADIO/.test(ln)||!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)continue;let j=null,no=false;
+  for(const ln of new Set(H.flatMap(x=>oxLs(x).map(l=>l[0])))){const l=lineObj(ln);if(ln===ln0||/^VADIO/.test(ln)||!l||MAD(LOTOF[ln],ln)&&n>=OXMAD1&&n<OXMAD0)continue;let j=null,no=false;
     for(const h of l.h[liveTypeOf(ln)]||[]){const Q=h.k||[];for(let i=0;i<Q.length&&!no;i++){const me=Q[i]===s.c;if(!me&&!HC.has(Q[i]))continue;const g=G(Q[i]);if(!junto(h,i,vec(G(Q[i-2])||G(Q[i-1])||g,G(Q[i+2])||G(Q[i+1])||g)))continue;
       if(me||pa&&pb&&Q.slice(Math.max(0,i-3),i).some(c=>pa.has(c))&&Q.slice(i+1,i+4).some(c=>pb.has(c))){no=true;break}/* para mesmo aqui, ou já vinha e segue ao lado */
       if(!j&&h.c.some(t=>!t.vi&&t.t[i]!=null&&K(t.t[i])>=kn&&servedR(ln,h,t).includes(i)))j={ln,k:LOTOF[ln],show:h.s[h.s.length-1]}}}
@@ -1652,10 +1652,10 @@ function oxRun(){OXT=null;const el=document.getElementById('trip');if(!el||docum
   const mn=Math.floor(Date.now()/60000),t0=performance.now();
   for(const x of el.querySelectorAll('[data-ox]')){
     const c=x.dataset.ox,z=x.dataset.oxv,q=oxKey(c,TRIPLN,z);let v=OXC.get(q);
-    if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(s.l.map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[];if(s)for(const p of oxPar(s,z,TRIPLN))if(!C.some(x=>x.ln===p.ln))C.push(p)}catch(e){console.warn('outras passagens',e)}
+    if(z&&(!v||v.mn!==mn)){if(performance.now()-t0>20){oxSoon(20);return}const s=(D.stops||[]).find(s=>s.c===c);let C=[];try{C=s?[...new Set(oxLs(s).map(l=>l[0]))].filter(l=>l!==TRIPLN&&!/^VADIO/.test(l)).map(l=>oxJunta(c,z,l)).filter(Boolean):[];if(s)for(const p of oxPar(s,z,TRIPLN))if(!C.some(x=>x.ln===p.ln))C.push(p)}catch(e){console.warn('outras passagens',e)}
       if(OXC.size>600)OXC.clear();v={mn,o:s?oxHtmlC(s,C,z):'',s,C,z};OXC.set(q,v)}
     else if(!v||v.mn!==mn){
-      if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?s.l:[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
+      if(!OXJ||OXJ.q!==q||OXJ.mn!==mn){const s=(D.stops||[]).find(s=>s.c===c),M=new Map();for(const l of s?oxLs(s):[])if(l[0]!==TRIPLN&&!/^VADIO/.test(l[0])){if(!M.has(l[0]))M.set(l[0],[]);M.get(l[0]).push(l)}OXJ={q,mn,s,L:[...M.values()],P:[]}}
       const J=OXJ;while(J.L.length){if(performance.now()-t0>20){oxSoon(20);return}const l=J.L.shift();try{const p=oxLine(J.s,l);if(p)J.P.push(p)}catch(e){console.warn('outras passagens',e)}}
       if(OXC.size>600)OXC.clear();v={mn,o:J.s?oxHtml(J.s,J.P):''};v.s=J.s;v.P=J.P;OXC.set(q,v);OXJ=null}
     if(x._ox!==v.o){x._ox=v.o;x.innerHTML=v.o}}}
@@ -2422,6 +2422,8 @@ function paxShop(ln,h,c,R){if(LOTOF[ln]==='4N'||!h.k)return 1;const SK=D._sk||(D
 function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%1440)/60,p=paxPer(m,t),SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),nm=SK[cod]!=null?D.stops[SK[cod]].n:'',q=o&&o.p&&o.p[cod];
   let e=paxDig(q,p);const s=paxDig(q,6+p);if(o&&o.z&&o.z[p]&&o.z[p].includes(cod))return [-1,s];if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
   if(t==='escolar'&&PXESC.test(nm))for(const [a,b,v] of PXP.esc)if(m%1440>=a&&m%1440<=b&&v>(e??2))e=v;return [e,s]}
+// (Daniel, 28 dez) paragens onde uma linha só larga passageiros (ex.: 1614 em Duque de Loulé): no postalete o destino é «Desembarque»; ninguém entra, não contam como ligação nem o planeador manda lá apanhar o autocarro
+const DSB='Desembarque',soDes=(ln,c)=>{if(!c||!D)return false;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),s=D.stops[SK[c]];return !!(s&&s.l&&s.l.some(x=>x[0]===ln&&x[1]===DSB))},oxLs=s=>s.l.filter(l=>l[1]!==DSB);
 const PXC=new WeakMap(),PXN=v=>v<0?0:PXW(v);
 // (Daniel, 27 dez) linhas escolares: a ponta da manhã é dos miúdos, que vão até à escola
 const PXKIDS=new Set('9009 9032 9034 9035 9036 9037 9059 9084 9095'.split(' '));
@@ -2441,7 +2443,7 @@ function paxPlan(ln,t,h,c,q,R){const k=simDay()+'|'+q+'|'+R[0]+'|'+R[R.length-1]
   const SV=new Set(R.map(i=>h.k&&h.k[i])),TR={};for(const [cx,to] of (h._pxc||[])){if(SV.has(cx))continue;const T=to.filter(x=>SV.has(x));if(!T.length)continue;const z=paxPar(o,cx,meio,t)[0],w=z!=null?PXN(z):wl;for(const x of T){const y=TR[x]||(TR[x]=[0,0]);y[0]+=w/T.length;y[1]+=1/T.length}}
   const kd=dir>0?.5:dir<0?1.1:.8,kids=t==='escolar'&&PXKIDS.has(ln)&&paxPer(meio,t)===0,SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),X=[],EN=[],SA=[];let L=0,L1=0,mx=0,ch=0;
   for(let i=0;i<n;i++){const cod=h.k&&h.k[R[i]],[p0,ps]=paxPar(o,cod,c.t[R[i]],t),pe=i||p0!==-1?p0:null,e=EMB[cod],v=e?Math.max(...e.map(y=>y.v)):0,sai=i?Math.min(.85,kd/(n-i)*(.4+rnd()*1.2)*((ps!=null?Math.min(8,PXW(ps)/wl):kids?(SK[cod]!=null&&PXESC.test(D.stops[SK[cod]].n)?6:.15):1+v*.8)+(TR[cod]?TR[cod][1]:0))):0;
-    let en=(pe!=null?PXN(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(pe>=4&&i<n-1)ch++;L1=i===n-1?0:L1*(1-sai)+en;mx=Math.max(mx,L1);en*=paxCedo(c.t[R[i]],ln);SA.push(i===n-1?L:L*sai);EN.push(i===n-1?0:en);L=i===n-1?0:L*(1-sai)+en;X.push(L)}
+    let en=(pe!=null?PXN(pe)*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4):wl*(1+v*.6)*(.3+rnd()*1.4)*Math.pow(1-i/(n-1),dir<0?1.5:.7));if(!i)en+=wl*n*(dir<0?.4:.15)*(pe===0?.1:1);if(TR[cod])en+=TR[cod][0]*(.7+rnd()*.6)*Math.pow(1-i/(n-1),.4);if(i&&soDes(ln,cod))en=0;if(pe>=4&&i<n-1)ch++;L1=i===n-1?0:L1*(1-sai)+en;mx=Math.max(mx,L1);en*=paxCedo(c.t[R[i]],ln);SA.push(i===n-1?L:L*sai);EN.push(i===n-1?0:en);L=i===n-1?0:L*(1-sai)+en;X.push(L)}
   if(nl==null)topo=Math.min(q[0]+q[1],topo*(1+Math.min(.3,ch*.08)));
   mx=mx||1;const out=X.map(x=>Math.round(x/mx*topo));out.en=EN.map(x=>x/mx*topo);out.sai=SA.map(x=>x/mx*topo);
   if(!vad)R.forEach((x,j)=>{const f=PXCEDO[h.k&&h.k[x]],m=c.t[x]%1440;if(!f||j>=n-1||!(m>=f[0]&&m<f[1]))return;const g=n-1-j,E=(f[2]+simRng('func|'+simDay()+'|'+ln+'|'+h.d+'|'+c.t[x])()*(f[3]-f[2]))*Math.min(1,(f[1]-m)/35);
@@ -3779,13 +3781,13 @@ function pjDay(iso){
       if(/^VADIO/.test(l.l))continue;/* os vadios não são carreiras para passageiros no planeador */
       let t;try{t=autoType(dd,k).t;if(!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar'}catch(e){continue}
       const dirs=l.h[t]||[];const co=MAD(k,l.l)?0:180;
-      dirs.forEach((h,di)=>{if(!h||!h.k)return;const cs=h.c||[];
+      dirs.forEach((h,di)=>{if(!h||!h.k)return;const cs=h.c||[];const nb=op==='unir'?h.k.filter(c=>soDes(l.l,c)).map(c=>PJ.IX.get(op+'|'+c)):[];
         cs.forEach((c,ci)=>{if(!c||!c.t)return;const gv=pjGv(op,l.l,iso,c.t.find(x=>x!=null));if(gv&&gv[0]===2)return;/* greve total: não circula */const ti=T.length;let ps=-1,pt=null,pi=-1,n=0,last=-1e9;
           for(let i=0;i<c.t.length;i++){let v=c.t[i];const code=h.k[i];if(v==null||!code)continue;const si=PJ.IX.get(op+'|'+code);if(si==null)continue;
             v=v<co?v+1440:v;if(v<last)v+=1440;last=v;
             if(ps>=0&&si!==ps){dep.push(pt);arr.push(v);fr.push(ps);to.push(si);tr.push(ti);sq.push(pi*1000+i);n++}
             ps=si;pt=v;pi=i}
-          if(n)T.push({iso,op,k,ln:l.l,l,t,di,ci,h,tn:c.tn||null,gv:gv?gv[1]:null,bg:LC(k,l)||(NETS[op]&&NETS[op][1])||'#5eddc1',fg:LT(k,l)||'#15171a'})})})}
+          if(n)T.push({nb:nb,iso,op,k,ln:l.l,l,t,di,ci,h,tn:c.tn||null,gv:gv?gv[1]:null,bg:LC(k,l)||(NETS[op]&&NETS[op][1])||'#5eddc1',fg:LT(k,l)||'#15171a'})})})}
   })}finally{PASSX--;st.date=s0;st.manual=m0}
   const r={dep,arr,fr,to,tr,sq,T};PJ.cache.set(iso,r);return r;
 }
@@ -3814,7 +3816,7 @@ function pjRun(C,src,dst,T0,K=4){
     const d=C.dep[c];if(d>END||d>=BK[1]||d>BA+60)break;/* depois de haver ligação direta, nada que parta mais tarde a melhora; e a lista só mostra até 60 min depois da mais rápida */
     const t=C.tr[c],f=C.fr[c],u=C.to[c],a=C.arr[c];
     for(let k=1;k<=K;k++){
-      if(TB[k][t]<0){const r=A[k-1][f];if(r<INF&&r+(k>1&&WK[k-1][f]<0?1:0)<=d)TB[k][t]=c}
+      if(TB[k][t]<0&&!C.T[t].nb.includes(f)){const r=A[k-1][f];if(r<INF&&r+(k>1&&WK[k-1][f]<0?1:0)<=d)TB[k][t]=c}
       if(TB[k][t]>=0&&a<AV[k][u]){AV[k][u]=a;P[k][u]=c;
         if(a<A[k][u]){A[k][u]=a;WK[k][u]=-1}
         if(DW[u]>=0&&a+DW[u]<BK[k]){BK[k]=a+DW[u];if(BK[k]<BA)BA=BK[k]}
