@@ -3367,7 +3367,7 @@
     ]
    },
    {
-    "tit": "Alteração temporária de percurso (corte parcial na R. Eng. Duarte Pacheco, Maia), nas viagens com origem no Pólo Universitário; o desvio só vem no mapa do aviso. Só neste dia, no sentido Pólo Universitário, passam por Eng. Duarte Pacheco e param na R. Central do Sobreiro (mai:749), em vez de Maia (Estádio) e da Av. Dom Manuel II",
+    "tit": "Alteração temporária de percurso (corte parcial na R. Eng. Duarte Pacheco, Maia): desvio pela R. Central do Sobreiro, com paragem em Maia (Sobreiro) mai:749, nos dois sentidos. No sentido Pólo Universitário não passam por Maia (Estádio) nem pela Av. Dom Manuel II",
     "linhas": [
      "6305",
      "6313"
@@ -3391,6 +3391,23 @@
       ],
       "via": [
        "mai:508",
+       "mai:749"
+      ]
+     },
+     {
+      "l": [
+       "6305",
+       "6313"
+      ],
+      "d": "^P[ÓO]LO UNIV",
+      "dias": [
+       "2026-12-30"
+      ],
+      "entre": [
+       "mai:177",
+       "mai:75"
+      ],
+      "via": [
        "mai:749"
       ]
      }
