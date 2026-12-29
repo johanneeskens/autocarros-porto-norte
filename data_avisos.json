@@ -3,7 +3,7 @@
  "redes": {
   "stcp": [
    {
-    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303)",
+    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303). A 11M passa pela Batalha, na paragem da 904 e da 905, em vez dos Aliados, de S. Bento e da Ribeira",
     "linhas": [
      "200",
      "201",
@@ -34,6 +34,7 @@
      "8M",
      "9M",
      "10M",
+     "11M",
      "12M",
      "13M"
     ],
@@ -1082,11 +1083,71 @@
       "hf": "08:00",
       "d": "ALIADOS$",
       "fim": "SBNT3"
+     },
+     {
+      "l": [
+       "11M"
+      ],
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "00:00",
+      "hf": "08:00",
+      "d": "^HOSP",
+      "sai": [
+       "AAL11",
+       "GNR1"
+      ],
+      "via": [
+       "BTLH5",
+       "ESPL1",
+       "QSPL1"
+      ],
+      "mais": 3,
+      "ps": [
+       "AAL11",
+       "SBNT4",
+       "MSIL1",
+       "RBR1",
+       "ELVG1",
+       "PLU1",
+       "GNR1"
+      ]
+     },
+     {
+      "l": [
+       "11M"
+      ],
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "00:00",
+      "hf": "08:00",
+      "d": "^QUINTA",
+      "sai": [
+       "GNR2",
+       "PRDJ3"
+      ],
+      "via": [
+       "QSPL2",
+       "ESPL2",
+       "BTLH5"
+      ],
+      "mais": 3,
+      "ps": [
+       "GNR2",
+       "PLU2",
+       "ELVG2",
+       "RBR2",
+       "MSIL2",
+       "SBNT3",
+       "PRDJ3"
+      ]
      }
     ]
    },
    {
-    "tit": "Noite de Passagem de Ano com mais autocarros: das 21:00 às 00:30, a 600 de 12 em 12 minutos, a 701 e a 702 de 15 em 15, a 501 e a 502 de 25 em 25 e a 200, 305, 602, 700, 800 e 801 de 30 em 30; das 00:30 às 06:00, rede da madrugada de 15 a 60 minutos. O elétrico 22 acaba mais cedo (hora por anunciar)",
+    "tit": "Véspera de Ano Novo com horário próprio e noite com mais autocarros: das 21:00 às 00:30, a 600 de 12 em 12 minutos, a 701 e a 702 de 15 em 15, a 501 e a 502 de 25 em 25 e a 200, 305, 602, 700, 800 e 801 de 30 em 30; das 00:30 às 06:00, rede da madrugada de 15 a 60 minutos. O elétrico 22 acaba mais cedo (hora por anunciar)",
     "linhas": [
      "200",
      "305",
@@ -1107,11 +1168,13 @@
      "7M",
      "8M",
      "9M",
+     "10M",
+     "11M",
      "12M",
      "13M",
      "22E"
     ],
-    "quando": "noite de 31 de dezembro para 1 de janeiro",
+    "quando": "31 de dezembro e madrugada de 1 de janeiro",
     "fim": "2027-01-01 06:00",
     "url": "https://stcp.pt/pt/noticias/stcp-mobiliza-operacao-especial-para-assegurar-transporte-durante-toda-a-noite-de-ano-novo"
    },
