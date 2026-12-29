@@ -649,7 +649,9 @@ const QFA=[['vng:2076',3],['vng:1568',1],['vng:1311',1],['vng:1550',.7]],QFR=[['
 const QFD=[...QFP,['vng:711',1.3]],QF3=[...QFP,['vng:711',1.2],['vng:331',.4],['vng:702',.7]],QFG=[...QFP,['vng:711',2.3]];/* (Daniel, 27 dez) a 9054, a 9055 e a 9060 a sair dos Carvalhos não param na vng:331 */
 const QF={'9023':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9043':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9053':{p:[QF3,'vng:1993'],c:['vng:732',QFA]},'9054':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9055':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9056':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9057':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9060':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9062':{p:[QFD,'vng:1774'],c:['vng:331',QFA]},'9064':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9065':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9510':{p:[QF3,'vng:1891'],c:['vng:732',QFA]}};
 // (Daniel, 22 dez) 2026: as viagens que acabam ou começam em D. João II fazem-no no terminal (vng:1756); as do Porto passam na vng:2072/vng:255. Dois sentidos à parte, para cada um ter o seu percurso no mapa
-function termWrap(j){const K='vng:1756',L=Object.values(j.lotes).flat().find(l=>l.l==='2026');if(!L||L._tw)return;L._tw=1;
+/* (Daniel, 29 dez) a 9065 também */
+function termWrap(j){for(const ln of ['2026','9065'])termWrap1(j,ln)}
+function termWrap1(j,ln){const K='vng:1756',L=Object.values(j.lotes).flat().find(l=>l.l===ln);if(!L||L._tw)return;L._tw=1;
   const cut=(h,C,ks)=>{const q=Object.assign({},h,{c:C.map(c=>Object.assign({},c,{t:ks.map(i=>c.t[i])}))});for(const p of ['k','s','e'])if(h[p])q[p]=ks.map(i=>h[p][i]);return q};
   for(const t in L.h)L.h[t]=L.h[t].flatMap(h=>{const i=(h.k||[]).indexOf(K),n=h.k?h.k.length-1:0;if(i<=0||i===n)return [h];const all=h.k.map((_,q)=>q),B=h.c.filter(c=>c.t[i]!=null),A=h.c.filter(c=>c.t[i]==null);if(!B.length)return [cut(h,A,all.filter(q=>q!==i))];
     const fim=B[0].t.slice(0,i).some(v=>v!=null),P=h.d.split(' - '),via=(/ VIA .*$/.exec(h.d)||[''])[0],lb=fim?P[0]+' - '+h.s[i]+via:h.s[i]+' - '+P[1];
@@ -1057,7 +1059,7 @@ function stopDeps(s,ln,dest,tt,arr){
   const line=lineObj(ln),tn=(s.t||{})[ln];if(!line)return null;
   const t=tt||stopType(ln);const hs=line.h[t]||[];
   // (Daniel) a paragem é procurada pelo código na grelha (pontos com hora e paragens estimadas da espinha); senão pelo nome do ponto
-  let cand=hs.map((h,i)=>{let ri=h.k?h.k.indexOf(s.c):-1;if(ri<0&&tn)ri=h.s.indexOf(tn);return {h,i,ri}}).filter(x=>x.ri>=0);
+  let cand=hs.map((h,i)=>{let ri=h.k?h.k.indexOf(s.c):-1;if(ri<0&&tn){ri=h.s.indexOf(tn);if(ri>=0&&h.k&&h.k[ri]==='vng:1756'&&(s.c==='vng:255'||s.c==='vng:2072'))ri=-1}return {h,i,ri}}).filter(x=>x.ri>=0);
   if(!cand.length&&!tn)return null;
   const tdl=(s.td||{})[ln];if(tdl){const f=cand.filter(x=>tdl.includes(x.h.d));if(f.length)cand=f}
   const dt=TK(dest);
