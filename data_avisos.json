@@ -1940,6 +1940,27 @@
   ],
   "busway": [
    {
+    "tit": "Alteração de horário: a viagem das 08:00 de Aguada de Baixo (Poente) para a Escola Básica e Secundária de Anadia passa para as 07:45 e chega às 08:10 (dias úteis do período escolar)",
+    "linhas": [
+     "12"
+    ],
+    "quando": "a partir de 4 de janeiro de 2027",
+    "url": "https://busway-cira.pt/avisos/horarios/2026/linha-12-alteracao-de-horario/",
+    "geo": [
+     {
+      "l": [
+       "12"
+      ],
+      "de": "2027-01-04",
+      "tp": [
+       "08:00"
+      ],
+      "o": "Aguada de Baixo",
+      "mv": -15
+     }
+    ]
+   },
+   {
     "tit": "Alteração de percurso na Tocha (Cantanhede), por obras de reordenamento urbano: passa a parar nos novos abrigos do Largo da Feira",
     "linhas": [
      "18"
@@ -2308,6 +2329,114 @@
    }
   ],
   "cavado": [
+   {
+    "tit": "Feira Semanal de Barcelos: Av. da Liberdade cortada todo o dia, desvio pela R. Cândido da Cunha nos dois sentidos. Paragens Hospital, Bagoeira, Senhor da Cruz e Av. dos Combatentes sem serviço",
+    "linhas": [
+     "106",
+     "111",
+     "112",
+     "115",
+     "212",
+     "213",
+     "215",
+     "216"
+    ],
+    "quando": "31 de dezembro, todo o dia",
+    "fim": "2026-12-31",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Feira-Semanal-Barcelos.pdf",
+    "geo": [
+     {
+      "l": [
+       "106",
+       "111",
+       "112",
+       "115",
+       "212",
+       "213",
+       "215",
+       "216"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "sai": [
+       "bcl_1080"
+      ]
+     },
+     {
+      "l": [
+       "106",
+       "111",
+       "112",
+       "115",
+       "212",
+       "213",
+       "215",
+       "216"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "sai": [
+       "bcl_028"
+      ]
+     },
+     {
+      "l": [
+       "106",
+       "111",
+       "112",
+       "115",
+       "212",
+       "213",
+       "215",
+       "216"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "sai": [
+       "bcl_027-2"
+      ]
+     },
+     {
+      "l": [
+       "106",
+       "111",
+       "112",
+       "115",
+       "212",
+       "213",
+       "215",
+       "216"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "sai": [
+       "urb_282"
+      ]
+     },
+     {
+      "l": [
+       "106",
+       "111",
+       "112",
+       "115",
+       "212",
+       "213",
+       "215",
+       "216"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "sai": [
+       "urb_262"
+      ]
+     }
+    ]
+   },
    {
     "tit": "Natal e Ano Novo: sem serviço a 25/12 e 1/1; a 24 e 31/12 suprimidas várias viagens entre as 16:00 e as 21:00",
     "linhas": [
@@ -7689,6 +7818,122 @@
    }
   ],
   "tub": [
+   {
+    "tit": "Alteração temporária de percurso (obras na R. de Baixo, Merelim), nos dois sentidos: depois do Pingo Doce, pela R. Quinta do Carreiro, Variante do Cávado, Caminho Ponte Sobremoure e R. da Goja. Paragens Baixo I, Baixo II e Ramoa sem serviço; paragens provisórias na R. Quinta do Carreiro e na R. do Carmo (EN201), que servem os dois sentidos",
+    "linhas": [
+     "2",
+     "3",
+     "9",
+     "52",
+     "98",
+     "949"
+    ],
+    "quando": "a partir de 4 de janeiro de 2027, sem fim previsto",
+    "url": "https://tub.pt/noticia/1799/",
+    "geo": [
+     {
+      "l": [
+       "2",
+       "3",
+       "9",
+       "52",
+       "949",
+       "98"
+      ],
+      "de": "2027-01-04",
+      "sai": [
+       "24",
+       "26"
+      ],
+      "via": [
+       "PV1799A",
+       "PV1799B"
+      ]
+     },
+     {
+      "l": [
+       "2",
+       "3",
+       "9",
+       "52",
+       "949"
+      ],
+      "de": "2027-01-04",
+      "sai": [
+       "92",
+       "36"
+      ],
+      "via": [
+       "PV1799B",
+       "PV1799A"
+      ]
+     },
+     {
+      "l": [
+       "98"
+      ],
+      "de": "2027-01-04",
+      "sai": [
+       "64",
+       "36"
+      ],
+      "via": [
+       "PV1799B",
+       "PV1799A"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Desativação temporária da paragem S. Martinho (Viaduto), n.º 2172, debaixo do viaduto da R. de São Martinho, por obras de pavimentação",
+    "linhas": [
+     "5",
+     "50",
+     "52",
+     "85",
+     "94",
+     "98",
+     "949"
+    ],
+    "quando": "a partir das 08:30 de 4 de janeiro de 2027, sem fim previsto",
+    "url": "https://tub.pt/noticia/1800/",
+    "geo": [
+     {
+      "l": [
+       "5",
+       "50",
+       "52",
+       "85",
+       "94",
+       "98",
+       "949"
+      ],
+      "dias": [
+       "2027-01-04"
+      ],
+      "hi": "08:30",
+      "hf": "03:00",
+      "sai": [
+       "2172"
+      ]
+     },
+     {
+      "l": [
+       "5",
+       "50",
+       "52",
+       "85",
+       "94",
+       "98",
+       "949"
+      ],
+      "de": "2027-01-05",
+      "sai": [
+       "2172"
+      ]
+     }
+    ]
+   },
    {
     "tit": "Natal e Ano Novo: a 24/12 horário de sábado e sem viagens a partir das 18:00; a 31/12 horário de sábado e sem viagens a partir das 19:00; a 25/12 e 1/1 o serviço começa às 10:00, com horário especial nas linhas 2, 7, 40, 41, 45, 66, 95 e 96",
     "linhas": [
