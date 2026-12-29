@@ -3317,6 +3317,11 @@ const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 // (Daniel, 13 dez) avenidas com corredor bus: o OSRM (carros) manda os autocarros às voltas pelas ruas ao lado; entre duas paragens
 // seguidas encostadas à avenida (≤45 m) o traçado segue a direito pelo eixo da avenida. Vale para todas as redes.
 const CORR=[
+  // (Daniel, 29 dez) 9502, 9503 e 9509 em Silvalde: Rua Nova dos Loureiros em frente pela passagem de nível da linha do Vouga (o OSRM não a atravessa e dava a volta pela Rua Central); a 9509 vira logo a seguir para a Travessa de S. Tiago
+  {d:15,e:0,o:1,p:[[40.987133,-8.630445],[40.987135,-8.630393],[40.987137,-8.629914],[40.987138,-8.629716],[40.987127,-8.62893],[40.987123,-8.6286],[40.987112,-8.627327],[40.987139,-8.625591],[40.98716,-8.625374],[40.987186,-8.62528],[40.987161,-8.625206],[40.98716,-8.625166],[40.987172,-8.62512],[40.987191,-8.625086],[40.987249,-8.625005],[40.987306,-8.624876],[40.987467,-8.624329],[40.987495,-8.624191],[40.98759,-8.624059]]},
+  {d:15,e:0,o:1,p:[[40.987739,-8.624352],[40.987691,-8.624255],[40.987625,-8.624229],[40.987566,-8.624232],[40.987517,-8.624259],[40.987467,-8.624329],[40.987306,-8.624876],[40.987265,-8.625077],[40.987263,-8.625179],[40.987277,-8.625284],[40.987186,-8.62528],[40.98716,-8.625374],[40.987139,-8.625591],[40.987112,-8.627327],[40.987123,-8.6286],[40.987127,-8.62893],[40.987138,-8.629716],[40.987137,-8.629914],[40.987135,-8.630385]]},
+  {d:15,e:0,o:1,p:[[40.987133,-8.630445],[40.987135,-8.630393],[40.987137,-8.629914],[40.987138,-8.629716],[40.987127,-8.62893],[40.987123,-8.6286],[40.987123,-8.628623],[40.987355,-8.62874],[40.987408,-8.628756],[40.987461,-8.628744],[40.987501,-8.628709],[40.987637,-8.628543],[40.987699,-8.628447],[40.987729,-8.628403],[40.987759,-8.628368],[40.987872,-8.628299],[40.987982,-8.62822],[40.988054,-8.628131],[40.988098,-8.628027],[40.988137,-8.627899],[40.988178,-8.62774],[40.988252,-8.627545],[40.988409,-8.627252],[40.988511,-8.627116],[40.988744,-8.626866],[40.98877,-8.626804],[40.988857,-8.626882]]},
+  {d:15,e:0,o:1,p:[[40.988863,-8.626888],[40.988808,-8.626833],[40.98877,-8.626804],[40.988744,-8.626866],[40.988511,-8.627116],[40.988409,-8.627252],[40.988252,-8.627545],[40.988178,-8.62774],[40.988137,-8.627899],[40.988098,-8.628027],[40.988054,-8.628131],[40.987982,-8.62822],[40.987872,-8.628299],[40.987759,-8.628368],[40.987729,-8.628403],[40.987699,-8.628447],[40.987637,-8.628543],[40.987501,-8.628709],[40.987461,-8.628744],[40.987408,-8.628756],[40.987355,-8.62874],[40.987123,-8.628623],[40.987123,-8.6286],[40.987127,-8.62893],[40.987138,-8.629716],[40.987137,-8.629914],[40.987135,-8.630385]]},
   // (Daniel, 24 dez) 33 JES sentido Quatro Caminhos: Junta Freg. Vilar Paraíso → Vilar Paraíso → Tv. Touce sempre pela Via 12 e pela rotunda (o OSRM encostava a paragem à Rua José Gomes Soares e dava a volta por São Martinho D'Além); só neste sentido
   {d:15,e:0,o:1,m:40,p:[[41.108612,-8.619172],[41.108499,-8.619414],[41.108487,-8.619485],[41.108439,-8.619727],[41.108365,-8.620122],[41.108094,-8.621583],[41.10808,-8.621665],[41.107975,-8.622198],[41.107941,-8.622419],[41.107921,-8.622581],[41.107906,-8.622799],[41.107907,-8.622916],[41.107923,-8.622933],[41.107952,-8.622996],[41.10797,-8.623079],[41.107976,-8.623154],[41.107977,-8.623236],[41.107972,-8.623318],[41.107958,-8.623396],[41.107934,-8.62347],[41.107904,-8.623535],[41.107883,-8.623567],[41.10785,-8.623714],[41.107835,-8.623865],[41.107887,-8.624172]]},
   // (24 dez) 33 JES sentido Areinho: S. Tiago → Silva Monteiro → Colégio do Sardão pela rotunda da Avenida Vasco da Gama, Rua do Clube de Futebol e em frente (o OSRM voltava à avenida entre a Silva Monteiro e o Colégio do Sardão); só neste sentido
@@ -3505,20 +3510,22 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
 function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
-  const key='rd54:'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
-  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd54:'+hk+':'+pts.length}}
+  const nv=pts.some(p=>p[0]>40.9868&&p[0]<40.9935&&p[1]>-8.6310&&p[1]<-8.6235)?'c':'';const key='rd54'+nv+':'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
+  let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd54'+nv+':'+hk+':'+pts.length}}
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-3]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
 // (Daniel, 22 dez) carreiras de bairro sem voltas a mais: o traçado de cada troço já vem feito no data_stcp.json (rdx) e não se pede ao OSRM
 function rdxPath(ll){const f=p=>(+p[0]).toFixed(5)+','+(+p[1]).toFixed(5),o=[];if(ll.length<2)return null;for(let i=1;i<ll.length;i++){const a=f(ll[i-1]),b=f(ll[i]);if(a===b)continue;const g=RDX[a+'|'+b];if(!g)return null;o.push(...g)}return o.length>1?o:null}
 function roadCached(ll){const x=rdxPath(ll);if(x)return x;const r=roadKey(ll);if(!r)return null;try{const c=localStorage.getItem(r.ck);if(c)return JSON.parse(c)}catch(e){}return null}
 /* (Daniel, 14 dez) o autocarro não anda às voltinhas para apanhar paragens: se o traçado volta a um ponto por onde já passou
    (volta ao quarteirão, ida e volta pela mesma rua), corta-se essa volta, desde que não haja nela nenhuma paragem longe do ponto de corte */
+// (Daniel, 29 dez) paragens onde o autocarro entra mesmo, mesmo que a entrada seja curta: Espinhoshopping (esp:141)
+const KEEPLOOP=[[40.993162,-8.624391]];
 function deLoop(out,pts){const D=(a,b)=>avDist(a,b);let i=0,cuts=0;
   while(i<out.length-2){let acc=0,best=-1;
     for(let j=i+1;j<out.length&&acc<=2500;j++){acc+=D(out[j-1],out[j]);if(acc>120&&D(out[i],out[j])<20)best=j}
     if(best>0){const seg=out.slice(i+1,best),keep=[out[i],out[best]];
       const stopIn=pts.some(p=>!p.via&&seg.some(q=>D(q,p)<15)&&D(p,out[i])>60&&D(p,out[best])>60);
-      const viaIn=pts.some(p=>p.via&&seg.some(q=>D(q,p)<30)); // volta pedida à mão (VIAS): não se corta
+      const viaIn=pts.some(p=>(p.via||KEEPLOOP.some(k=>D(k,p)<5))&&seg.some(q=>D(q,p)<30)); // volta pedida à mão (VIAS): não se corta
       if(!stopIn&&!viaIn){out.splice(i+1,best-i-1);cuts++;continue}}
     i++}
   return cuts}
