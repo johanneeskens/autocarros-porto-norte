@@ -40,7 +40,7 @@ input[type=search]{width:min(260px,70vw)}
 .op small{font:500 13px Barlow,sans-serif;margin-left:8px;opacity:.75}
 .opv{padding:24px max(4vw,16px) 48px}.opv h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}.opv p{color:var(--mute);margin:0}
 body.mapa .top:has(#types),body.mapa #vsw,body.mapa #main,body.mapa #ligv,body.mapa #opv,body.mapa #load,body.cc .top:has(#types),body.cc #vsw,body.cc #main,body.cc #ligv,body.cc #opv,body.cc #load,body.av .top:has(#types),body.av #vsw,body.av #main,body.av #ligv,body.av #opv,body.av #load,body.fr .top:has(#types),body.fr #vsw,body.fr #main,body.fr #ligv,body.fr #opv,body.fr #load{display:none!important}
-#fotov{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}#fotov .fbox{background:#fff;color:#202124;border-radius:14px;max-width:min(720px,96vw);max-height:90vh;overflow:auto;padding:16px 18px;position:relative;font:500 14px/1.45 system-ui}#fotov .fx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:20px;cursor:pointer}#fotov .cht{width:100%;margin-top:10px;font-size:13px}#fotov .cht td{padding:4px 6px;vertical-align:top}#fotov .chtr td{background:#fef7e0;color:#7a5900}#fotov .fimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0}#fotov figure{margin:0}#fotov img{width:100%;border-radius:8px;display:block}#fotov figcaption{font-size:11.5px;color:#5f6368;margin-top:4px}.frf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.frf select,.frf input{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.frf #frq{flex:1;min-width:200px}.frw{overflow-x:auto}.frt td{vertical-align:top}.frt tr.frres td{color:var(--mute)}.frt .frman{color:#b45309;font-weight:600}
+#fotov{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}#fotov .fbox{background:#fff;color:#202124;border-radius:14px;max-width:min(720px,96vw);max-height:90vh;overflow:auto;padding:16px 18px;position:relative;font:500 14px/1.45 system-ui}#fotov .fx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:20px;cursor:pointer}#fotov .cht{width:100%;margin-top:10px;font-size:13px}#fotov .cht td{padding:4px 6px;vertical-align:top}#fotov .chtr td{background:#fef7e0;color:#7a5900}#fotov .fimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0}#fotov figure{margin:0}#fotov img{width:100%;border-radius:8px;display:block}#fotov figcaption{font-size:11.5px;color:#5f6368;margin-top:4px}.busp.fsb{background:#3c4043!important;color:#fff!important}.frf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.frf select,.frf input{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.frf #frq{flex:1;min-width:200px}.frw{overflow-x:auto}.frt td{vertical-align:top}.frt tr.frres td{color:var(--mute)}.frt .frman{color:#b45309;font-weight:600}
 .rfm{display:inline-block;font:700 11px/1 Barlow,sans-serif;background:#e8710a;color:#fff;border-radius:4px;padding:2px 4px;margin-right:2px;vertical-align:middle}
 .avl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;max-width:820px}.avl li{border:1px solid var(--line);border-left:4px solid #f5a300;border-radius:10px;padding:10px 12px;background:var(--bg)}.avl b{display:block}.avl .avq{color:var(--mute);font-size:13px;margin-top:2px}.avl .avln{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.avl .avln span{font:700 12px/1 Barlow,sans-serif;border:1px solid var(--line);border-radius:5px;padding:3px 6px}.avl a{font-size:13px}
 .lot .beta{display:block;width:max-content;margin:3px 0 0;font:700 10px/1 "Barlow",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#0074c8;color:#fff;border-radius:5px;padding:3px 6px}
@@ -2157,7 +2157,7 @@ let GNET=null,GWANT=null,GPLAN=new Map();const GHBB=new WeakMap();
 const GNETA=new Set(['antigas']);let GMOP=null;
 function gNet(){if(OP==='antigas')return GNETA;if(!GNET){let a=null;try{a=JSON.parse(localStorage.getItem('mapa-redes')||'null')}catch(e){}GNET=new Set(Array.isArray(a)?a:['unir','stcp'])}return GNET}
 function gNetSave(){if(OP==='antigas')return;try{localStorage.setItem('mapa-redes',JSON.stringify([...gNet()]))}catch(e){}}
-function gNetBar(){const b=document.getElementById('gnet');if(!b)return;const S=gNet();b.innerHTML=[OP==='antigas'?'antigas':'unir'/* (Daniel, 26 dez) nas Antigas Operadoras não há Unir: a Unir só veio depois delas */,...NETDATA].map(o=>{const [nm,c]=NETS[o]||[o,'#888'];const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),bl=parseInt(c.slice(5,7),16),lt=.299*r+.587*g+.114*bl>170;return `<button type="button" data-gnet="${o}" class="${S.has(o)?'on':''}${lt?' lt':''}" style="--c:${c}" aria-pressed="${S.has(o)}">${esc(nm)}</button>`}).join('')}
+function gNetBar(){const b=document.getElementById('gnet');if(!b)return;const S=gNet();b.innerHTML=[OP==='antigas'?'antigas':'unir'/* (Daniel, 26 dez) nas Antigas Operadoras não há Unir: a Unir só veio depois delas */,...NETDATA].map(o=>{const [nm,c]=NETS[o]||[o,'#888'];const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),bl=parseInt(c.slice(5,7),16),lt=.299*r+.587*g+.114*bl>170;return `<button type="button" data-gnet="${o}" class="${S.has(o)?'on':''}${lt?' lt':''}" style="--c:${c}" aria-pressed="${S.has(o)}">${esc(nm)}</button>${o==='unir'?`<button type="button" data-gfs class="${gFS()?'on':''}" style="--c:#3c4043" aria-pressed="${gFS()}" title="Autocarros da Unir em FS">FS</button>`:''}`}).join('')}
 function gNetToggle(o){const S=gNet();if(S.has(o))S.delete(o);else S.add(o);gNetSave();gNetBar();
   if(S.has(o)&&o!=='unir'&&o!=='antigas'&&!DN[o]){const c=document.getElementById('gcnt');if(c)c.textContent='A carregar '+(NETS[o]?NETS[o][0]:o)+'…';loadNet(o).then(()=>gTick()).catch(()=>gTick())}else gTick()}
 // caixa (sul, oeste, norte, este) das paragens de um sentido, para saber depressa se pode estar à vista
@@ -2180,6 +2180,8 @@ function gPlan(x,mn){let p=GPLAN.get(x.c);if(p&&p.mn===mn)return p;p={mn,T:null}
   const id=tripId(x.l.l,x.h,x.c),sh=ccHas()?ccLoad().short[id]:null;
   p.dst=sh!=null?x.h.s[sh]+' (encurtada)':(x.c.d?String(x.c.d):x.h.d).split(' - ').pop().replace(/\s+VIA\s.*$/i,'');
   p.P=P;p.T=T;p.per=per;return p}
+// (Daniel, 29 dez) plano provisório, só com o horário: o autocarro aparece logo no mapa e o gPrep() troca-o pelo plano com os atrasos
+function gProv(x){const P=gStops(x.h),T=[];if(P.length>1)P.forEach((q,j)=>{const v=x.c.t[q.ri];if(v!=null)T.push([j,K(v)])});const p={mn:-1,prov:1,T:T.length>1?T:null,P,per:null,dst:(x.c.d?String(x.c.d):x.h.d).split(' - ').pop().replace(/\s+VIA\s.*$/i,'')};GPLAN.set(x.c,p);return p}
 const GP=new WeakMap();
 function gStops(h){let P=GP.get(h);if(P)return P;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i])));
   P=(h.k||[]).map((c,i)=>{const s=c&&SK[c]!=null?D.stops[SK[c]]:null;return s&&s.g?{c,ri:i,n:h.s[i],e:h.e&&h.e[i],la:s.g[0],lo:s.g[1]}:null}).filter(Boolean);GP.set(h,P);return P}
@@ -2187,7 +2189,7 @@ function gType(k,l){const d=new Date();if(!MAD(k,l.l)&&nowMin()<180)d.setDate(d.
 const gBuild=liveX(gBuild0);
 function gBuild0(){const out=[];const D0=D;try{for(const [op,ds] of gSetsOp()){D=ds;for(const k of Object.keys(ds.lotes))for(const l of ds.lotes[k]){const t=gType(k,l);const dirs=l.h[t];if(!dirs)continue;const co=MAD(k)?0:180;const KK=v=>((v-co)%1440+1440)%1440;
   dirs.forEach(h=>h.c.forEach(c=>{let f=-1,e=-1;c.t.forEach((v,i)=>{if(v!=null){if(f<0)f=i;e=i}});if(f<0||e===f)return;/* (25 dez) férias escolares: a madrugada usa o horário balnear, mas as chapas são as de período escolar; as deslocações que elas não fazem não vão ao mapa */if(c.vi&&k==='4N'&&t==='balnear'&&CHP&&autoType(xDate('4N'),'4').t==='escolar'&&!busOf(l.l,t,h,c,ds))return;out.push({ds,op,k,l,t,h,c,co,dep:KK(c.t[f]),arr:KK(c.t[e]),f})}))}}}finally{D=D0}
-  GTRIPS={day:simDay(),T:out,n:gSetsKey()};GPLAN=new Map();return out}
+  const mais=GTRIPS&&GTRIPS.day===simDay()&&GTRIPS.n!==gSetsKey();/* só chegou mais uma rede: as contas das outras mantêm-se */GTRIPS={day:simDay(),T:out,n:gSetsKey()};if(!mais)GPLAN=new Map();return out}
 // (Daniel, 13 dez) o mapa ao vivo mostra todas as redes com horários (Unir + GTFS)
 const gSetsOp=()=>[...(OP==='antigas'?(DA?[['antigas',DA]]:[]):[['unir',DU]]),...[...NETDATA].filter(o=>DN[o]).map(o=>[o,DN[o]])];
 const gSets=()=>gSetsOp().map(x=>x[1]);
@@ -2200,17 +2202,54 @@ function farDest(j){const N=x=>String(x||'').toUpperCase().replace(/[\s.]/g,'');
   for(const s of j.stops||[]){if(!s.l)continue;const by={};s.l.forEach(x=>(by[x[0]]=by[x[0]]||[]).push(x));
     for(const ln in by){if(by[ln].length<2)continue;const t=T.get(s.c+'|'+ln);if(!t)continue;const ok=by[ln].filter(x=>t.has(N(x[1])));if(ok.length&&ok.length<by[ln].length)s.l=s.l.filter(x=>x[0]!==ln||ok.includes(x))}}}
 const RDX={};
-async function loadNet(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);if(d.rdx)Object.assign(RDX,d.rdx);if(op==='stcp')try{farDest(d)}catch(e){console.warn('destinos',e)}try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;if(op==='stcp')try{await Promise.race([rtStart(),new Promise(r=>setTimeout(r,2500))])}catch(e){}return d}
+const NLP=new Map();/* o mesmo ficheiro nunca se pede duas vezes ao mesmo tempo */
+function loadNet(op){if(NLP.has(op))return NLP.get(op);const p=loadNet0(op).finally(()=>NLP.delete(op));NLP.set(op,p);return p}
+async function loadNet0(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);if(d.rdx)Object.assign(RDX,d.rdx);if(op==='stcp')try{farDest(d)}catch(e){console.warn('destinos',e)}try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;if(GMAP)setTimeout(()=>gTick(),0);/* não espera pelas posições GPS */if(op==='stcp')try{await Promise.race([rtStart(),new Promise(r=>setTimeout(r,2500))])}catch(e){}return d}
 // (Daniel, 29 dez: «O mapa do site está muito lento») as contas pesadas (atrasos, traçado na estrada, passageiros) fazem-se aos poucos, 10 ms de cada vez, para o mapa nunca prender;
 //  ao abrir, os autocarros vão aparecendo; depois, enquanto o plano do minuto novo não está feito, o autocarro continua a andar com o do minuto anterior
+// (Daniel, 29 dez: «mete uma opção para ver as Foras de Serviço») botão «FS» do mapa, desligado à partida e guardado no browser: autocarros da Unir que andam em vazio agora
+//  (da recolha para o terminal, entre terminais, para o parque e de volta à recolha). Os que estão parados não aparecem. As contas são por fatias, uma vez por minuto (fsStep).
+let GFSON=null,FSL=null,FSJ=null,FSSEL=null,FSLINE=null;const FSMK=new Map(),FSRD=new Map();let FSQ=[],FSQRUN=false;
+function gFS(){if(GFSON==null){GFSON=false;try{GFSON=localStorage.getItem('mapa-fs')==='1'}catch(e){}}return GFSON&&OP!=='antigas'}
+function fsToggle(){GFSON=!gFS();try{localStorage.setItem('mapa-fs',GFSON?'1':'0')}catch(e){}if(!GFSON){FSL=FSJ=null}gNetBar();gTick()}
+// o troço em FS em que o autocarro bi vai agora ({s,a,b,per}, em minutos do plano dele), com a hora real a que acabou a viagem anterior; null se está em viagem ou parado
+function fsUm(bi,d,tn,mn){if(!CHP.b[bi]||CHP.b[bi][3]==null)return null;let {per,t}=frState(bi,d,tn),P=frPlanC(bi,per);
+  if(t>tn){/* serviço da véspera; se o autocarro já entrou ao serviço de hoje (madrugada), vale o de hoje */const h=frPer(d,CHP.b[bi][5]),Q=frPlanC(bi,h);if(Q.length>1&&tn>=Q[1].a){per=h;P=Q;t=tn}}
+  for(let i=0;i<P.length;i++){const s=P[i];if(s.a>t+20)break;if(s.b<t-30||!s.p0||!s.p1)continue;const vz=s.k==='trip'&&/^(FS|VAZIO|RECOLHA)/i.test(String(s.tr[4]));if(s.k!=='fs'&&!vz)continue;
+    let v=0;const y=i>0&&P[i-1].k==='trip'?P[i-1].tr:null;if(y&&s.a-y[1]<=2){const e=frFimReal(bi,y,mn);if(e!=null){v=((e-s.a+720)%1440+1440)%1440-720;if(v<-20||v>30)v=0}}
+    const a=s.a+v,b=s.b+v;if(t<a||t>=b)continue;
+    const n=P.slice(i+1).find(z=>z.k==='trip');if(n&&!/^(FS|VAZIO|RECOLHA)/i.test(String(n.tr[4]))&&t>=n.a)continue;/* já devia estar na viagem seguinte */
+    if(tn<300&&P.some(z=>z.k==='trip'&&/^VADIO/i.test(String(z.tr[4]))&&tn>=z.a%1440&&tn<z.b%1440))continue;/* de madrugada, já vai como vadio */
+    if(FRKM(s.p0,s.p1)<.15)continue;return {bi,s:vz?{k:'fs',p0:s.p0,p1:s.p1,to:/^RECOLHA/i.test(s.tr[4])?'recolha':'terminal'}:s,a,b,dt:t-tn}}
+  return null}
+// 0 = feito para este minuto, 1 = há mais, 2 = acabou agora
+function fsStep(mn){if(!CHP||!CHP.v)return 0;if(FSL&&FSL.mn===mn&&FSL.b===CHP.b)return 0;if(!FSJ||FSJ.b!==CHP.b||mn-FSJ.mn>1){const d=new Date();FSJ={mn,b:CHP.b,d,tn:d.getHours()*60+d.getMinutes()+.5,i:0,l:[],w:0}}
+  const J=FSJ,N=J.b.length;/* primeiro os planos dos parques, poucos de cada vez */const y=new Date(J.d);y.setDate(y.getDate()-1);const W=J.tn<300?2*N:N;if(J.w<W){for(let k=0;k<8&&J.w<W;k++){const w=J.w++,b=J.b[w%N];if(b[4]!=null)try{frPlanS(w%N,frPer(w<N?J.d:y,b[5]))}catch(e){}}return 1}
+  for(let k=0;k<4&&J.i<J.b.length;k++){try{const x=fsUm(J.i++,J.d,J.tn,mn);if(x)J.l.push(x)}catch(e){console.warn('FS',e)}}if(J.i<J.b.length)return 1;FSL=J;FSJ=null;return 2}
+// pela estrada: traçado já guardado ou pedido (só os que estão à vista); enquanto não chega, em linha reta
+function fsRoad(s,ask){const k=s.p0.join()+'|'+s.p1.join();let r=FSRD.get(k);if(r===undefined){let c=null;try{c=roadCached([s.p0,s.p1])}catch(e){}r=c&&c.length>1?fsPoly(c):0;FSRD.set(k,r)}
+  if(r===0&&ask&&!FSQ.some(x=>x.k===k)){FSQ.push({k,s});fsQ()}return r||null}
+function fsPoly(pp){const cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+FRKM(pp[i-1],pp[i]));return {pp,cum}}
+async function fsQ(){if(FSQRUN)return;FSQRUN=true;try{while(FSQ.length){const x=FSQ[0];let r=null;try{const c=await roadPath([x.s.p0,x.s.p1]);if(c&&c.length>1)r=fsPoly(c)}catch(e){}FSRD.set(x.k,r);FSQ.shift();if(r&&FSSEL!=null)fsRoute();await new Promise(r=>setTimeout(r,1100))}}finally{FSQRUN=false}}
+function fsPos(s,f,ask){const g=fsRoad(s,ask);if(!g)return [s.p0[0]+(s.p1[0]-s.p0[0])*f,s.p0[1]+(s.p1[1]-s.p0[1])*f];const c=g.cum,t=c[c.length-1]*f;let i=1;while(i<c.length-1&&c[i]<t)i++;const a=g.pp[i-1],b=g.pp[i],q=Math.max(0,Math.min(1,(t-c[i-1])/Math.max(1e-9,c[i]-c[i-1])));return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]}
+function fsClear(){FSSEL=null;if(FSLINE){FSLINE.remove();FSLINE=null}}
+function fsRoute(){const m=FSMK.get(FSSEL);if(!m||!GMAP)return;const s=m._fs.s,g=fsRoad(s,true);if(FSLINE&&FSLINE._s===s&&FSLINE._g===g)return;if(FSLINE)FSLINE.remove();FSLINE=L.layerGroup().addTo(GMAP);FSLINE._s=s;FSLINE._g=g;L.polyline(g?g.pp:[s.p0,s.p1],{color:'#3c4043',weight:4,opacity:.85,dashArray:'6 8'}).addTo(FSLINE);L.circleMarker(s.p1,{radius:6,color:'#3c4043',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(FSLINE)}
+function fsPop(x){const b=CHP.b[x.bi],n=new Date(),i=motBus(x.bi,frPer(n,b[5]),n.getHours()*60+n.getMinutes());return `<div class="gpop"><span class="busp fsb">FS</span> <b>${frNome(x.bi)}</b><br><small>${esc(b[1]||'')} · ${esc(b[2]||'')}</small><br><small>${frSt({s:x.s})} · chega às ${hm(((Math.round(x.b)%1440)+1440)%1440)}</small><br><small>💺 Lotação: ${lotTxt(lotOf(b[3]))}</small><br><small>Recolha: ${esc((frRec(x.bi)||{}).n||'—')}${fotoLn(b[1],b[3])}</small>${i==null?'':`<br><small>👤 Operador: ${motA(i)} · ${motPerfil(i)}</small>`}</div>`}
+function fsSelect(bi){const m=FSMK.get(bi);if(!m)return;gClear(true);FSSEL=bi;fsRoute();L.popup({autoPan:false}).setLatLng(m.getLatLng()).setContent(fsPop(m._fs)).openOn(GMAP)}
+// desenha os FS à vista; devolve quantos andam em FS (null = desligado ou ainda por calcular)
+function fsDraw(now,VB){const on=gFS()&&FSL,seen=new Set();let n=0;if(on)for(const x of FSL.l){const t=now+x.dt;let f=(t-x.a)/Math.max(1,x.b-x.a);if(f<-.05||f>1.1)continue;n++;f=Math.max(0,Math.min(1,f));
+    const g=FSRD.get(x.s.p0.join()+'|'+x.s.p1.join()),lt=[x.s.p0[0],x.s.p1[0]],ln=[x.s.p0[1],x.s.p1[1]];if(!g&&(Math.max(...lt)<VB.getSouth()||Math.min(...lt)>VB.getNorth()||Math.max(...ln)<VB.getWest()||Math.min(...ln)>VB.getEast()))continue;
+    let pos=fsPos(x.s,f,false);if(!VB.contains(pos))continue;if(GMAP.getZoom()>=12)pos=fsPos(x.s,f,true);seen.add(x.bi);
+    let m=FSMK.get(x.bi);const tt=`<b>FS</b> · ${frNome(x.bi)}<br>${frSt({s:x.s})}`;if(!m){m=L.marker(pos,{icon:L.divIcon({className:'busi',html:'<span class="busp fsb">FS</span>',iconSize:[34,22],iconAnchor:[17,11]}),zIndexOffset:-200}).addTo(GMAP).bindTooltip(tt,{direction:'top'});m.on('click',e=>{L.DomEvent.stopPropagation(e);fsSelect(x.bi)});FSMK.set(x.bi,m)}else{m.setLatLng(pos);if(m._tt!==tt)m.setTooltipContent(tt)}m._tt=tt;m._fs=x;if(FSSEL===x.bi)fsRoute()}
+  for(const [k,m] of FSMK)if(!seen.has(k)){m.remove();FSMK.delete(k);if(FSSEL===k)fsClear()}return on?n:null}
 const GGOK=new WeakSet();let GPJ=null,GPT0=0;
-function gPrep(L,mn){const go=!GPJ;GPJ={L,mn,i:0,novo:L.some(x=>!GPLAN.has(x.c)||!GGOK.has(x.h))};if(go){GPT0=performance.now();gPrepRun()}}
+function gPrep(L,mn){const go=!GPJ;GPJ={L,mn,i:0,novo:L.some(x=>{const p=GPLAN.get(x.c);return !p||p.prov||!GGOK.has(x.h)})};if(go){GPT0=performance.now();gPrepRun()}}
 function gPrepRun(){const J=GPJ;if(!J)return;if(!GMAP||document.hidden||!document.body.classList.contains('mapa')){GPJ=null;return}
   const t0=performance.now(),co0=CO,D0=D;let fim=false;
-  try{while(performance.now()-t0<10){if(J.i<J.L.length){const x=J.L[J.i++];CO=x.co;D=x.ds;try{const p=gPlan(x,J.mn);if(p.P)gGeom(x.h,p.P,false,x.c)}catch(e){console.warn('mapa',e)}GGOK.add(x.h)}
-    else{CO=co0;D=D0;if(gNet().has('unir')&&!paxStep())continue;fim=true;break}}}finally{CO=co0;D=D0}
-  if(fim){GPJ=null;if(J.L.length)gTick();return}
-  if(J.novo&&t0-GPT0>700){GPT0=t0;GPJ=null;gTick();return}/* a abrir: mostra os que já estão prontos e segue com os que faltam */
+  try{while(performance.now()-t0<(J.novo?24:10)){if(J.i<J.L.length){const x=J.L[J.i++];CO=x.co;D=x.ds;try{const p=gPlan(x,J.mn);if(p.P)gGeom(x.h,p.P,false,x.c)}catch(e){console.warn('mapa',e)}GGOK.add(x.h)}
+    else{CO=co0;D=D0;if(gFS()){const q=fsStep(J.mn);if(q===1)continue;if(q===2)J.fs=1}if(gNet().has('unir')&&!paxStep())continue;fim=true;break}}}finally{CO=co0;D=D0}
+  if(fim){GPJ=null;if(J.L.length||J.fs)gTick();return}
+  if(J.novo&&t0-GPT0>1500){GPT0=t0;GPJ=null;gTick();return}/* a abrir: acerta os que já têm os atrasos e segue com os que faltam */
   setTimeout(gPrepRun,4)}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(NOLV(D))return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);
@@ -2221,20 +2260,21 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     let p=GPLAN.get(x.c);
     // fora do ecrã: só conta (pelo plano, se já houver, senão pelo horário) e não mexe em nada
     if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr){n++;}continue}}
-    if(kp){if(!p||p.mn!==mn)p=gPlan(x,mn)}else if(!p||mn-p.mn>=(far&&x.op!=='stcp'?3:1)||!GGOK.has(x.h)){PEND.push(x);if(!p||!GGOK.has(x.h)){if(tn>=x.dep&&tn<=x.arr)n++;if(p&&p.T&&GMK.has(x.c))on.add(x.c);continue}}const {T,P,per}=p;if(!T)continue;
+    if(kp){if(!p||p.mn!==mn)p=gPlan(x,mn)}else if(!p||mn-p.mn>=(far&&x.op!=='stcp'?3:1)||!GGOK.has(x.h)){PEND.push(x);if(!p)p=gProv(x)}const {T,P,per}=p;if(!T)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;n++;const w=per&&per.rt?rtPos(T,tn):dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
-    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=gGeom(x.h,P,GBB&&GBB.contains(pos),x.c);let red=false;if(G){let u=f;if(!(per&&per.rt)&&!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}if(per&&per.rt){const H=RT.h.get(x.c);if(H&&H.off)pos=[H.la,H.lo]}
+    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=!kp&&!GGOK.has(x.h)?null:gGeom(x.h,P,GBB&&GBB.contains(pos),x.c);let red=false;if(G){let u=f;if(!(per&&per.rt)&&!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}if(per&&per.rt){const H=RT.h.get(x.c);if(H&&H.off)pos=[H.la,H.lo]}
     if(!kp&&(pos[0]<vs||pos[0]>vn||pos[1]<vw||pos[1]>ve))continue;
     const dd=per?Math.round(per[P[j1].ri]||0):0,dst=p.dst;
     const info={x,per,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null,sem:red};on.add(x.c);
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m);ch=true}else{const o=m.getLatLng();if(o.lat!==pos[0]||o.lng!==pos[1])m.setLatLng(pos)}
-    m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}${per&&per.rt?' · 📡 GPS':''}`;if(m._tt!==tt){m._tt=tt;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'})}
+    m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${p.prov?'A calcular o atraso…':dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}${per&&per.rt?' · 📡 GPS':''}`;if(m._tt!==tt){m._tt=tt;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'})}
     if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
-  gPrep(PEND,mn);
+  if(PEND.length>1&&RT.t)PEND.sort((a,b)=>RT.h.has(b.c)-RT.h.has(a.c));/* primeiro os que têm GPS */gPrep(PEND,mn);
   for(const [c,m] of GMK)if(!on.has(c)){m.remove();GMK.delete(c);ch=true;if(GSEL===c)gClear()}
-  declutter(GMAP,GMK.values());
+  let nfs=null;try{nfs=fsDraw(now,VB)}catch(e){console.warn('FS',e)}
+  declutter(GMAP,[...GMK.values(),...FSMK.values()]);
   gStopsDraw();
-  const falta=gFalta(S);const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=(!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora')+(S.has('unir')&&PXA?` · 👥 ${PXA.n.toLocaleString('pt-PT')} passageiros a bordo`:'')+(falta.length?` · ${falta.map(o=>NETS[o]?NETS[o][0]:o).join(', ')}: horários ainda por carregar (rede fraca), a tentar outra vez…`:'')}
+  const falta=gFalta(S);const cnt=document.getElementById('gcnt');if(cnt)cnt.textContent=(!S.size?'Nenhuma rede ligada':n?`${n} autocarros em circulação`:'Nenhum autocarro em circulação agora')+(nfs!=null?` · ${nfs} em FS`:gFS()?' · FS a calcular…':'')+(S.has('unir')&&PXA?` · 👥 ${PXA.n.toLocaleString('pt-PT')} passageiros a bordo`:'')+(falta.length?` · ${falta.map(o=>NETS[o]?NETS[o][0]:o).join(', ')}: ${falta.every(o=>NLP.has(o)&&Date.now()-(GRETRY.get(o)||0)<20000)?'a carregar…':'horários ainda por carregar (rede fraca), a tentar outra vez…'}`:'')}
 // redes ligadas no mapa cujos horários não chegaram a carregar: tenta outra vez de 30 em 30 s
 const GRETRY=new Map();
 function gFalta(S){const F=[...S].filter(o=>NETDATA.has(o)&&!DN[o]);for(const o of F){if(Date.now()-(GRETRY.get(o)||0)<30000)continue;GRETRY.set(o,Date.now());loadNet(o).then(()=>gTick()).catch(()=>{})}return F}
@@ -2246,13 +2286,13 @@ function gTripURL(x,ri){const d=(x.l.h[x.t]||[]).indexOf(x.h),ci=x.h.c.indexOf(x
 // Ao desselecionar volta à vista que estava antes (o mapa da rede).
 let GVIEW=null,GFPAN=false;
 function gFollow(pos){if(!GMAP)return;const c=GMAP.getCenter(),pt=GMAP.latLngToContainerPoint(pos),sz=GMAP.getSize();if(Math.abs(pt.x-sz.x/2)<2&&Math.abs(pt.y-sz.y/2)<2)return;GFPAN=true;GMAP.panTo(pos,{animate:true,duration:.8})}
-function gClear(keep){GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup();if(!keep&&GVIEW&&GMAP){const v=GVIEW;GVIEW=null;GMAP.setView(v[0],v[1])}}
+function gClear(keep){fsClear();GSEL=null;if(GROUTE){GROUTE.remove();GROUTE=null}GMAP&&GMAP.closePopup();if(!keep&&GVIEW&&GMAP){const v=GVIEW;GVIEW=null;GMAP.setView(v[0],v[1])}}
 // (Daniel, 13 dez) o balão abre ao selecionar e de novo em cada paragem a que o autocarro chega; fecha sozinho ao fim de 6 s
 let GPT=null;
 function gPopup(m,op){const i=m._info;if(!i)return;const x=i.x;const D0=D;D=x.ds;try{const co=x.co;const H=v=>hm((Math.round(v)+co)%1440);
   const html=`<div class="gpop"><span class="busp" style="background:${LC(x.k,x.l)};color:${LT(x.k,x.l)}">${esc(x.l.l)}</span> ${x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}<b>${esc(TC(i.dst))}</b><br><small>Partiu às ${hm(x.c.t[x.f]%1440)} de ${esc(TC(x.h.s[x.f]))}</small><br>${i.dd>=1?`<span style="color:#e8710a">${i.dd} min atrasado</span>`:i.dd<=-1?`<span style="color:#d93025">${-i.dd} min adiantado</span>`:'<span style="color:#188038">A horas</span>'}${i.dd>=1&&i.per&&i.per.ca?(()=>{const c=ccCause({per:i.per,x});return c?`<br><small>Motivo: ${c}</small>`:''})():''}<br><small>${i.stp?`🚏 Parado em ${esc(i.stp.e?i.stp.n:TC(i.stp.n))} (entrada e saída de passageiros)`:i.sem?`🚦 Parado no semáforo · próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`:`Próxima paragem: ${esc(i.nx.e?i.nx.n:TC(i.nx.n))} às ${H(i.nxt)}`}</small>${i.per&&i.per.rt?`<br><small>${rtTxt(i.per)}</small>`:''}${(()=>{const b=busOf(x.l.l,x.t,x.h,x.c,x.ds);return b?'<br>'+busLn(b)+paxLn(paxX(x,true),lotOf(b.mat)):''})()}<br><a href="${gTripURL(x,i.stp?i.stp.ri:i.nx.ri)}" target="_blank" rel="noopener">Abrir horário desta viagem (linha ${esc(x.l.l)})</a></div>`;
   if(m.getPopup())m.setPopupContent(html);else m.bindPopup(html,{autoPan:false});if(op&&!m.isPopupOpen())m.openPopup();if(op){clearTimeout(GPT);GPT=setTimeout(()=>{if(m.isPopupOpen())m.closePopup()},6000)}}finally{D=D0}}
-function gSelect(c){const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!GVIEW&&GMAP)GVIEW=[GMAP.getCenter(),GMAP.getZoom()];GSEL=c;const {x,P:PA}=m._info,sk=spKey(x.h,x.c),P=spPts(sk,PA);const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
+function gSelect(c){{const p=GPLAN.get(c);if(p&&p.prov){const w=GWANT;GWANT=c;try{gTick()}finally{GWANT=w}}}/* ainda sem atrasos: faz já as contas deste */const m=GMK.get(c);if(!m||!m._info)return;gClear(true);if(!GVIEW&&GMAP)GVIEW=[GMAP.getCenter(),GMAP.getZoom()];GSEL=c;const {x,P:PA}=m._info,sk=spKey(x.h,x.c),P=spPts(sk,PA);const col=(()=>{const D0=D;D=x.ds;try{return LC(x.k,x.l)}finally{D=D0}})();
   GROUTE=L.layerGroup().addTo(GMAP);const ll=P.map(p=>[p.la,p.lo]);const straight=L.polyline(ll,{color:col,weight:4,opacity:.7,dashArray:'6 8'}).addTo(GROUTE);
   P.forEach(p=>L.circleMarker([p.la,p.lo],{radius:5.5,color:col,weight:2.5,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.e?p.n:TC(p.n)),{direction:'right'}).bindPopup(`<b>${esc(p.e?p.n:TC(p.n))}</b><br>${esc(NETC(p.c))}<br><a href="${gTripURL(x,p.ri)}" target="_blank" rel="noopener">🕑 Esta viagem nesta paragem</a><br><a href="${PURL}#${AOP(x.ds)}${HK(p.c,x.ds)}">🚏 Abrir paragem (todas as linhas)</a>`).addTo(GROUTE));
   const g=GROUTE;roadPath(ll).then(rd=>{if(rd&&!GGEO.get(sk)){GGEO.set(sk,pathGeom(rd,PA,sk.ok));gTick()}if(!rd||GROUTE!==g)return;straight.remove();L.polyline(rd,{color:'#15171a',weight:9,opacity:.85}).addTo(g).bringToBack();L.polyline(rd,{color:col,weight:5}).addTo(g)}).catch(()=>{});
@@ -2292,11 +2332,12 @@ function openMapa(){if(NOLV(D))return;if(GH)sigLoad();document.body.classList.re
   GMOP=OP;
   if(OP==='unir'||NETDATA.has(OP))gNet().add(OP); // aberto a partir de uma rede: essa rede aparece (sem mudar a escolha guardada). (Daniel, 27 dez) também a Unir: desligada uma vez no botão, ficava escondida para sempre
   v.innerHTML=`<div class="gnet" id="gnet"></div><div class="gbar"><b id="gcnt">A calcular…</b><small id="gnote">${gNote()}</small></div><div id="gmap"></div>`;
-  gNetBar();$('gnet').onclick=e=>{const b=e.target.closest('[data-gnet]');if(b)gNetToggle(b.dataset.gnet)};
-  Promise.all([...NETDATA].filter(o=>gNet().has(o)).map(o=>loadNet(o).catch(()=>null))).then(()=>loadLeaflet()).then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;if(matchMedia('(hover: none)').matches&&m.dragging&&m.dragging._draggable)m.dragging._draggable.options.clickTolerance=10; /* (Daniel, 21 dez) no telemóvel o dedo mexe-se uns píxeis ao tocar: até 10 px ainda conta como toque (paragens e autocarros) e não como arrastar o mapa */
+  gNetBar();$('gnet').onclick=e=>{if(e.target.closest('[data-gfs]')){fsToggle();return}const b=e.target.closest('[data-gnet]');if(b)gNetToggle(b.dataset.gnet)};
+  /* (Daniel, 29 dez: «Está a demorar muito a carregar as linhas no mapa») o mapa abre logo com a Unir; cada rede entra assim que chega */[...NETDATA].filter(o=>gNet().has(o)).forEach(o=>{GRETRY.set(o,Date.now());loadNet(o).then(()=>gTick()).catch(()=>{})});
+  loadLeaflet().then(()=>{const m=L.map('gmap',{preferCanvas:true});GMAP=m;if(matchMedia('(hover: none)').matches&&m.dragging&&m.dragging._draggable)m.dragging._draggable.options.clickTolerance=10; /* (Daniel, 21 dez) no telemóvel o dedo mexe-se uns píxeis ao tocar: até 10 px ainda conta como toque (paragens e autocarros) e não como arrastar o mapa */
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'basetile',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     if(TT_KEY){const tr=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key='+TT_KEY,{maxZoom:19,opacity:.85,attribution:'Trânsito &copy; TomTom'});L.control.layers(null,{'Trânsito em tempo real (TomTom)':tr},{collapsed:false}).addTo(m)}
-    addLocate(m,()=>gClear(true));gFit();m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,GMK.values());return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
+    addLocate(m,()=>gClear(true));gFit();m.on('click',()=>gClear());m.on('moveend',()=>{if(GFPAN){GFPAN=false;declutter(m,[...GMK.values(),...FSMK.values()]);return}gTick(true)});gTick(true);GIV=setInterval(gTick,4000)}).catch(()=>{v.innerHTML='<p class="obs">Não foi possível carregar o mapa.</p>'})}
 function closeMapa(){const B=document.body.classList;if(!B.contains('mapa')&&!B.contains('cc')&&!B.contains('av')&&!B.contains('fr')){if(D)renderLots();return}B.remove('mapa');B.remove('cc');B.remove('av');B.remove('fr');$('mapv').hidden=true;$('ccv').hidden=true;$('avv').hidden=true;$('frv').hidden=true;renderLots()}
 // (Daniel, 14 dez) Alterações de serviço: avisos reais dos operadores (desvios, horários, supressões), por rede
 // (Daniel, 16 dez) chapas de motorista e autocarro de cada viagem da Unir (esboço do lote 4 e subcontratação da UTC/JES): data_chapas.json
@@ -2669,8 +2710,10 @@ function frEspera(out,a,b,p,l,nx){const S=FRSUPS.find(x=>x.hubs.some(h=>FRKM(h,p
 let FROPR=null;const frPq=(a,bi)=>{const y=a.w&&a.w.get(bi);return y?y[0]:1e6};
 /* (Daniel, 24 dez) no parque de Gaia cabem 25 a 30 autocarros: contam primeiro as esperas curtas; das outras entram as que chegam primeiro e as que sobram vão para o parque seguinte mais perto */
 const FRCAP={[FRSUPS[0].n]:30};let FRCHEIO=new Map(),FRSEMCAP=false;
+/* plano sem contar com os lugares do parque: guardado, para o mapa o poder preparar aos poucos (fsStep) */
+const FRPS=new Map();function frPlanS(bi,per){if(FRPS.v!==FRV){FRPS.clear();FRPS.v=FRV}const k=per+'|'+bi;let p=FRPS.get(k);if(p)return p;const o=FRSEMCAP;FRSEMCAP=true;try{p=frPlan(bi,per)}finally{FRSEMCAP=o}if(FRPS.v!==FRV){FRPS.clear();FRPS.v=FRV}if(FRPS.size>6000)FRPS.clear();FRPS.set(k,p);return p}
 function frCheio(per){const iso=String(per).split('#')[1]||'';if(FRCHEIO.v!==FRV)FRCHEIO.clear();/* chapas ou avisos novos: refazer */let S=FRCHEIO.get(iso);if(S)return S;S=new Set();if(!iso)return S;const d=parseDate(iso),C=[],E=[];FRSEMCAP=true;
-  try{CHP.b.forEach((b,bi)=>{if(b[4]==null)return;const P=frPlan(bi,frPer(d,b[5]));P.forEach((s,i)=>{if(s.k==='term'&&s.sup&&FRCAP[s.sn])(s.pq?E:C).push({n:s.sn,a:P[i-1].a,b:s.b,k:bi+'|'+P[i-1].a})})})}finally{FRSEMCAP=false}
+  try{CHP.b.forEach((b,bi)=>{if(b[4]==null)return;const P=frPlanS(bi,frPer(d,b[5]));P.forEach((s,i)=>{if(s.k==='term'&&s.sup&&FRCAP[s.sn])(s.pq?E:C).push({n:s.sn,a:P[i-1].a,b:s.b,k:bi+'|'+P[i-1].a})})})}finally{FRSEMCAP=false}
   E.sort((x,y)=>x.a-y.a||x.b-y.b);for(const e of E){const O=C.filter(o=>o.n===e.n&&o.a<e.b&&o.b>e.a);const mx=Math.max(0,...[e.a,...O.map(o=>o.a).filter(t=>t>e.a)].map(t=>O.filter(o=>o.a<=t&&o.b>t).length));if(mx<FRCAP[e.n])C.push(e);else S.add(e.k)}
   if(FRCHEIO.size>8)FRCHEIO.clear();FRCHEIO.set(iso,S);FRCHEIO.v=FRV;return S}
 function frParque(bi,d,o1,gap,ini,per){if(!FROPR||FROPR.b!==CHP.b){const m=new Map();for(const b of CHP.b)if(b[4]!=null){if(!m.has(b[2]))m.set(b[2],new Set());m.get(b[2]).add(b[4])}FROPR={b:CHP.b,m}}
