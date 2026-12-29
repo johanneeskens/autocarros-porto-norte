@@ -2318,10 +2318,36 @@ function gPrepRun(){const J=GPJ;if(!J)return;if(!GMAP||document.hidden||!documen
   if(fim){GPJ=null;if(J.L.length||J.fs)gTick();return}
   if(J.novo&&t0-GPT0>1500){GPT0=t0;GPJ=null;gTick();return}/* a abrir: acerta os que já têm os atrasos e segue com os que faltam */
   setTimeout(gPrepRun,4)}
+/* (Daniel, 29 dez: «o 903 e o 9004 andam a ultrapassar-se um ao outro. Não é devido») na mesma rua e no mesmo sentido ninguém passa ninguém no mapa, seja de que rede for:
+   guarda-se quem vai à frente e o de trás espera atrás dele até os percursos se separarem; depois recupera aos poucos, sem saltar.
+   Se o de trás é um da STCP com posição real, é o simulado da frente que segue adiante dele. Entre dois com posição real, valem as posições reais.
+   E: [{c,G:{pp,cum},s,rt}] (s = metros ao longo do traçado); O: memória (uma por mapa). Muda o s de cada um */
+const ovNew=()=>({t:0,o:new Map(),s:new Map()}),OVG=ovNew(),OVD=15;
+function ovSeg(c,d){let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}return lo}
+function ovAt(G,d){if(G.pp.length<2)return G.pp[0];const c=G.cum,p=G.pp,i=ovSeg(c,d),f=c[i+1]>c[i]?Math.max(0,Math.min(1,(d-c[i])/(c[i+1]-c[i]))):0;return [p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]}
+function ovHd(G,d){const c=G.cum,a=ovAt(G,Math.max(0,d-6)),b=ovAt(G,Math.min(c[c.length-1],d+6));return Math.atan2((b[1]-a[1])*.754,b[0]-a[0])}
+// onde fica o ponto q no traçado G, até 400 m para cada lado de s; null se não está nessa rua (mais de 14 m) ou vai noutro sentido
+function ovOn(G,s,q,hd){const c=G.cum,p=G.pp,n=c.length-1,kx=Math.cos(q[0]*Math.PI/180)*111195,ky=111195;let B=null;
+  for(let i=ovSeg(c,s-400);i<n&&c[i]<=s+400;i++){const ax=(p[i][1]-q[1])*kx,ay=(p[i][0]-q[0])*ky,bx=(p[i+1][1]-p[i][1])*kx,by=(p[i+1][0]-p[i][0])*ky,L2=bx*bx+by*by,f=L2?Math.max(0,Math.min(1,-(ax*bx+ay*by)/L2)):0,m=Math.hypot(ax+f*bx,ay+f*by);
+    if(m>14||B&&m>B.m-.5)continue;const d=c[i]+f*(c[i+1]-c[i]);if(Math.cos(ovHd(G,d)-hd)<.77)continue;B={m,d}}
+  return B&&B.d}
+function ovOrdem(E,O){const t=Date.now(),dt=(t-O.t)/1000;if(!(dt>=0&&dt<45)){O.o.clear();O.s.clear()}O.t=t;
+  for(const e of E){const q=O.s.get(e.c);e.p=q&&q.G===e.G?q.s:null;e.h=0;if(e.p!=null){if(q.h>0&&e.s>e.p){const v=e.p+22*dt;if(e.s>v){e.s=v;e.h=1}}else if(q.h<0&&e.s<e.p){e.s=e.p;e.h=-1}}e.q=ovAt(e.G,e.s);e.a=ovHd(e.G,e.s)}
+  const mv=(e,s)=>{e.s=Math.max(0,Math.min(e.G.cum[e.G.cum.length-1],s));e.q=ovAt(e.G,e.s);e.a=ovHd(e.G,e.s)};
+  const C=new Map(),V=[];E.forEach((e,i)=>{e.i=i;const y=Math.floor(e.q[0]/.004),x=Math.floor(e.q[1]/.005);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const j of C.get((y+u)+','+(x+v))||[])V.push([E[j],e]);const k=y+','+x;if(C.has(k))C.get(k).push(i);else C.set(k,[i])});
+  let mx=true;for(let z=0;z<5&&mx;z++){mx=false;for(const [a,b] of V){let M=O.o.get(a.c),r=M&&M.get(b.c),sg=1;if(!r){const N=O.o.get(b.c);r=N&&N.get(a.c);if(r)sg=-1}
+      const d=ovOn(a.G,a.s,b.q,b.a);if(d==null)continue;const g=(d-a.s)*sg;/* >0: o segundo vai à frente */
+      if(!r){if(Math.abs(g)<4)continue;if(!M)O.o.set(a.c,M=new Map());M.set(b.c,{v:g>0?1:-1,t});continue}
+      if(t-r.t>60000){r.v=g>0?1:-1;r.t=t;continue}r.t=t;if(g*r.v>=OVD-.5)continue;
+      const [F,L]=r.v*sg>0?[a,b]:[b,a];
+      if(F.rt&&L.rt){if(g*r.v<-OVD)r.v=-r.v;continue}
+      if(F.rt){const w=ovOn(L.G,L.s,F.q,F.a);if(w==null||w+OVD<=L.s+.5)continue;mv(L,w+OVD);L.h=-1}
+      else{const w=ovOn(F.G,F.s,L.q,L.a);if(w==null)continue;const n=Math.max(F.p??-1e9,w-OVD);if(n>=F.s-.5)continue;mv(F,n);F.h=1}mx=true}}
+  O.s=new Map(E.map(e=>[e.c,{G:e.G,s:e.s,h:e.h}]));if(O.o.size>400)for(const [k,M] of O.o){for(const [j,r] of M)if(t-r.t>60000)M.delete(j);if(!M.size)O.o.delete(k)}}
 function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if(NOLV(D))return;if(!GTRIPS||GTRIPS.day!==simDay()||GTRIPS.n!==gSetsKey())gBuild();
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,mn=Math.floor(Date.now()/60000);
   const S=gNet(),on=new Set();const co0=CO,D0=D;let n=0,ch=!!fd;SGT0=performance.now();
-  const PEND=[];/* planos em falta ou de um minuto que já passou: faz-os o gPrep(), aos poucos */const far=GMAP.getZoom()<12;
+  const DES=[];/* autocarros a desenhar */const PEND=[];/* planos em falta ou de um minuto que já passou: faz-os o gPrep(), aos poucos */const far=GMAP.getZoom()<12;
   const VB=GMAP.getBounds().pad(.15),vs=VB.getSouth(),vw=VB.getWest(),vn=VB.getNorth(),ve=VB.getEast();const GBB=GMAP.getZoom()>=12?VB:null;GQ=GQ.filter(()=>false);
   try{for(const x of GTRIPS.T){const kp=x.c===GSEL||x.c===GWANT;if(!kp&&!S.has(x.op))continue;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-(/^VADIO/.test(x.l.l)?20:3)||tn>x.arr+40)continue;CO=x.co;D=x.ds;if(x.op==='stcp'&&rtSem(x.l.l,x.h,x.c,x.t))continue;
     let p=GPLAN.get(x.c);
@@ -2329,10 +2355,12 @@ function gTick(fd){if(!GMAP||!document.body.classList.contains('mapa'))return;if
     if(!kp){const bb=gHbb(x.h);if(bb[2]<vs||bb[0]>vn||bb[3]<vw||bb[1]>ve){if(p?p.T&&tn>=p.T[0][1]&&tn<=p.T[p.T.length-1][1]:tn>=x.dep&&tn<=x.arr){n++;}continue}}
     if(kp){if(!p||p.mn!==mn)p=gPlan(x,mn)}else if(!p||mn-p.mn>=(far&&x.op!=='stcp'?3:1)||!GGOK.has(x.h)){PEND.push(x);if(!p)p=gProv(x)}const {T,P,per}=p;if(!T)continue;
     if(tn<T[0][1]||tn>T[T.length-1][1])continue;n++;const w=per&&per.rt?rtPos(T,tn):dwellPos(T,tn,P,x.l.l+'|'+x.c.t[x.f]);const a=w.a,f=w.f;const j0=T[a][0],j1=T[a+1][0];
-    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=!kp&&!GGOK.has(x.h)?null:gGeom(x.h,P,GBB&&GBB.contains(pos),x.c);let red=false;if(G){let u=f;if(!(per&&per.rt)&&!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}pos=G.at(G.sd[j0]+(G.sd[j1]-G.sd[j0])*u)}if(per&&per.rt){const H=RT.h.get(x.c);if(H&&H.off)pos=[H.la,H.lo]}
+    let pos=[P[j0].la+(P[j1].la-P[j0].la)*f,P[j0].lo+(P[j1].lo-P[j0].lo)*f];const G=!kp&&!GGOK.has(x.h)?null:gGeom(x.h,P,GBB&&GBB.contains(pos),x.c);let red=false,gs=null;if(G){let u=f;if(!(per&&per.rt)&&!w.stop&&f>0&&f<1&&SIG){if(G.sg===undefined&&performance.now()-SGT0<25)G.sg=sigAlong(G.pp,G.cum);const q=sigSeg(G.sg,G.sd[j0],G.sd[j1]);if(q.length){const r=sigWarp(q,f,w.mt,x.l.l+'|'+x.c.t[x.f]);u=r.u;red=r.red}}gs=G.sd[j0]+(G.sd[j1]-G.sd[j0])*u;pos=G.at(gs)}if(per&&per.rt){const H=RT.h.get(x.c);if(H&&H.off){pos=[H.la,H.lo];gs=null}}
     if(!kp&&(pos[0]<vs||pos[0]>vn||pos[1]<vw||pos[1]>ve))continue;
     const dd=per?Math.round(per[P[j1].ri]||0):0,dst=p.dst;
-    const info={x,per,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null,sem:red};on.add(x.c);
+    const info={x,per,P,T,a,dd,dst,nx:P[j1],nxt:T[a+1][1],stp:w.stop?P[f>=1?j1:j0]:null,sem:red};on.add(x.c);DES.push({x,pl:p,info,pos,f,j0,j1,c:x.c,G,s:gs,rt:!!(per&&per.rt)})}
+    if(GMAP.getZoom()>=13){const E=DES.filter(e=>e.G&&e.s!=null&&e.G.cum.length>1);try{ovOrdem(E,OVG);for(const e of E)if(e.h)e.pos=e.q}catch(z){console.warn('ordem',z)}}
+    for(const {x,pl:p,info,pos,f,j0,j1} of DES){CO=x.co;D=x.ds;const {per,dd,dst}=info;
     let m=GMK.get(x.c);if(!m){m=L.marker(pos,{icon:busPill(x.l.l,x.k,x.l)}).addTo(GMAP);m.on('click',()=>gSelect(x.c));GMK.set(x.c,m);ch=true}else{const o=m.getLatLng();if(o.lat!==pos[0]||o.lng!==pos[1])m.setLatLng(pos)}
     m._info=info;const tt=`<b>${esc(x.l.l)}</b> → ${esc(TC(dst))}<br>${p.prov?'A calcular o atraso…':dd>=1?dd+' min atrasado':dd<=-1?(-dd)+' min adiantado':'A horas'}${per&&per.rt?' · 📡 GPS':''}`;if(m._tt!==tt){m._tt=tt;if(m.getTooltip())m.setTooltipContent(tt);else m.bindTooltip(tt,{direction:'top'})}
     if(GSEL===x.c){const sk=f>=1?j1:j0;const nw=m._sk!==undefined&&m._sk!==sk;m._sk=sk;gPopup(m,nw);gFollow(pos)}}}finally{CO=co0;D=D0}
@@ -3254,7 +3282,7 @@ function busLayer(m,P,h,col,ll){
   const dist=(a,b)=>{const x=(b[1]-a[1])*R*Math.cos((a[0]+b[0])/2*R),y=(b[0]-a[0])*R;return Math.hypot(x,y)*6371000};
   const use=k=>{if(cur)cur.sg=sg;cur=GS.get(k);({path,cum,sd,sg}=cur)}; // um traçado por feitio de viagem (spKey)
   function setPath(pp,key){if(cur)cur.sg=sg;cur=null;path=pp;sg=undefined;cum=[0];for(let i=1;i<pp.length;i++)cum.push(cum[i-1]+dist(pp[i-1],pp[i]));
-    sd=[];let k=0;P.forEach(p=>{if(key.ok&&!key.ok(p.ri)){sd.push(cum[k]);return}const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])});GS.set(key,cur={path,cum,sd,sg})}
+    sd=[];let k=0;P.forEach(p=>{if(key.ok&&!key.ok(p.ri)){sd.push(cum[k]);return}const q=[p.la,p.lo];let b=k,bd=Infinity;for(let i=k;i<pp.length;i++){const d=dist(q,pp[i]);if(d<bd){bd=d;b=i}if(bd<80&&d>bd+400)break}k=b;sd.push(cum[b])});GS.set(key,cur={path,pp:path,cum,sd,sg})}
   function at(d){let lo=0,hi=cum.length-1;while(hi-lo>1){const mi=(lo+hi)>>1;if(cum[mi]<=d)lo=mi;else hi=mi}const f=cum[hi]>cum[lo]?(d-cum[lo])/(cum[hi]-cum[lo]):0;return [path[lo][0]+(path[hi][0]-path[lo][0])*f,path[lo][1]+(path[hi][1]-path[lo][1])*f]}
   for(const k of spKeys(h))setPath(spPts(k,P).map(p=>[p.la,p.lo]),k);
   // (Daniel) dentro de cada troço, o tempo reparte-se pela lentidão real (TomTom): onde está vermelho o autocarro anda devagar ou quase parado
@@ -3265,15 +3293,16 @@ function busLayer(m,P,h,col,ll){
     return d=>{const z=Math.min(N,Math.max(0,(d-d0)/(d1-d0)*N));let acc=0;for(let i=0;i<N;i++){if(z<i+1)return (acc+w[i]*(z-i))/W;acc+=w[i]}return 1}}
   // (Daniel) em vez do 🚌, etiqueta com o número da linha na cor do lote (4N com letras pretas)
   const icon=busPill(curLine().l,st.lote,curLine());
-  const mk={};
+  const mk={},OV=ovNew();
   function tick(){
     if(m!==LMAP){clearInterval(iv);return}if(!m._container.isConnected||document.hidden||tapado())return;
-    const live=isLive();const d=new Date();const tn=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);const on=new Set();const t0=performance.now(),ln0=curLine().l,ty0=live?effType(curLine()).t:null;
+    const live=isLive();const d=new Date();const tn=K(d.getHours()*60+d.getMinutes()+d.getSeconds()/60);const on=new Set(),DES=[];const t0=performance.now(),ln0=curLine().l,ty0=live?effType(curLine()).t:null;
     if(live)h.c.forEach((c,ci)=>{/* (29 dez) só as que podem andar na rua; enquanto os atrasos não estão calculados, o autocarro segue o horário */{const a=c.t.find(v=>v!=null);if(a==null||K(a)>tn+1)return;let b=a;for(let i=c.t.length-1;i>=0;i--)if(c.t[i]!=null){b=c.t[i];break}if(K(b)<tn-90)return}
       const per=rtOn(ln0)||simPronto(c,false)||!TPJ&&performance.now()-t0<12&&segPrep(8)?simDelays(ln0,h,c,ty0):null;if(!per&&rtSem(curLine().l,h,c,effType(curLine()).t))return;const sv=new Set(servedR(curLine().l,h,c));const T=[];P.forEach((p,j)=>{const v=c.t[p.ri];if(v!=null&&sv.has(p.ri))T.push([j,K(v)+(per&&per[p.ri]!=null?per[p.ri]:0)])});if(T.length<2)return;
       if(tn<T[0][1]||tn>T[T.length-1][1])return;use(spKey(h,c));const w=per&&per.rt?rtPos(T,tn):dwellPos(T,tn,P,curLine().l+'|'+c.t[P[T[0][0]].ri]);const a=w.a;
-      const j0=T[a][0],j1=T[a+1][0];let u=w.f,red=false;if(!(per&&per.rt)&&!w.stop&&u>0&&u<1&&SIG){if(sg===undefined)sg=sigAlong(path,cum);const q=sigSeg(sg,sd[j0],sd[j1],segFr(sd[j0],sd[j1]));if(q.length){const r=sigWarp(q,u,w.mt,curLine().l+'|'+c.t[P[T[0][0]].ri]);u=r.u;red=r.red}}const pos=at(segDist(sd[j0],sd[j1],u));on.add(ci);
-      const dd=per?Math.round(per[P[T[a+1][0]].ri]||0):0;const tip=`Partida ${hm(c.t[P[T[0][0]].ri])} · para ${esc(P[T[T.length-1][0]].n)} · ${dd>=1?'+'+dd+' min':'a horas'}${w.stop?' · 🚏 parado na paragem':red?' · 🚦 parado no semáforo':''}${per&&per.rt?' · 📡 GPS':''}`;if(!mk[ci]){mk[ci]=L.marker(pos,{icon,zIndexOffset:1000}).addTo(m).bindTooltip(tip,{direction:'top'})}else{mk[ci].setLatLng(pos);mk[ci].setTooltipContent(tip)}});
+      const j0=T[a][0],j1=T[a+1][0];let u=w.f,red=false;if(!(per&&per.rt)&&!w.stop&&u>0&&u<1&&SIG){if(sg===undefined)sg=sigAlong(path,cum);const q=sigSeg(sg,sd[j0],sd[j1],segFr(sd[j0],sd[j1]));if(q.length){const r=sigWarp(q,u,w.mt,curLine().l+'|'+c.t[P[T[0][0]].ri]);u=r.u;red=r.red}}const gs=segDist(sd[j0],sd[j1],u);on.add(ci);
+      const dd=per?Math.round(per[P[T[a+1][0]].ri]||0):0;const tip=`Partida ${hm(c.t[P[T[0][0]].ri])} · para ${esc(P[T[T.length-1][0]].n)} · ${dd>=1?'+'+dd+' min':'a horas'}${w.stop?' · 🚏 parado na paragem':red?' · 🚦 parado no semáforo':''}${per&&per.rt?' · 📡 GPS':''}`;if(gs>=0)DES.push({ci,c,G:GS.get(spKey(h,c)),s:gs,rt:!!(per&&per.rt),tip})});
+    try{ovOrdem(DES,OV)}catch(z){console.warn('ordem',z)}for(const {ci,G,s,tip} of DES){const pos=ovAt(G,s);if(!mk[ci]){mk[ci]=L.marker(pos,{icon,zIndexOffset:1000}).addTo(m).bindTooltip(tip,{direction:'top'})}else{mk[ci].setLatLng(pos);mk[ci].setTooltipContent(tip)}}
     for(const ci in mk)if(!on.has(+ci)){mk[ci].remove();delete mk[ci]}
     declutter(m,Object.values(mk))}
   m.on('zoomend',()=>declutter(m,Object.values(mk)));const iv=setInterval(tick,3000);tick();
