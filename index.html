@@ -2985,7 +2985,7 @@ function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map
     for(const g of LR)for(const cd of [...(g.via||[]),g.nova&&g.ini,g.nova&&g.fim].filter(Boolean)){const st=SK.get(cd);if(!st)continue;const ja=st.l.find(x=>x[0]===l.l);
       /* o desvio tira a paragem de um sentido e põe-na no outro (11M no Tribunal de Gaia): o destino passa a ser o do sentido do desvio */
       if(ja&&!g.dias&&g.sai&&LR.some(y=>y!==g&&!y.dias&&!y.hi&&(y.sai||[]).includes(cd))){ja[1]=avDst(l,H00,g);continue}
-      if(!ja){const dst=avDst(l,H00,g);if(g.dias){avDiaL(st,k).push([g,l.l,dst]);continue}st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
+      if(!ja){const dst=avDst(l,H00,g);if(g.dias||(g.de&&g.de>avYmd(new Date()))/* desvio que ainda não começou: a linha só aparece a partir desse dia */){avDiaL(st,k).push([g,l.l,dst]);continue}st.l.push([l.l,dst]);(st.avp=st.avp||[]).push(l.l)}}
     const H0=l.h,cache=new Map();
     const val=(o,t)=>{const v=o[t];if(!Array.isArray(v)||(!st.date&&!LIVEX))return v;const d=xDate(k);const act=LR.filter(g=>avOnDay(g,d));if(!act.length)return v;
       const key=avYmd(d)+'|'+t+'|'+(st.manual?1:0)+(LIVEX?1:0)+(PASSX?1:0);if(cache.size>40)cache.clear();
@@ -3496,7 +3496,9 @@ const VIAS=[[[41.078862,-8.624717],[41.079902,-8.620873],[[41.079454,-8.621525]]
   [[41.113562,-8.587391],[41.116562,-8.587766],[[41.113354,-8.584768]],1],
   [[41.116562,-8.587766],[41.119788,-8.586953],[[41.117458,-8.587368]],1],
   // (Daniel, 29 dez) 9094 sentido Carvalhos: segue de Vila Maior até ao Nó de Gião/Louredo para entrar na A32 (o OSRM entrava em Canedo)
-  [[40.996294,-8.471424],[41.096982,-8.588124],[[40.988755,-8.463453]],1]];
+  [[40.996294,-8.471424],[41.096982,-8.588124],[[40.988755,-8.463453]],1],
+  // (29 dez, aviso TUB 1799) corte da Rua de Baixo (Merelim): Rua Quinta do Carreiro <-> Rua do Carmo pela Variante do Cávado, Caminho Ponte Sobremoure e Rua da Goja, nos dois sentidos
+  [[41.565692,-8.4497],[41.5715,-8.45232],[[41.5692798,-8.4457971],[41.571976,-8.44489],[41.572355,-8.449071]]]];
 function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4;const o=[pts[0]];
   for(let i=1;i<pts.length;i++){for(const[A,B,W,O1,NX]of VIAS){if(NX&&!(pts[i+1]&&eq(pts[i+1],NX)))continue;const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B)){if(!(o.length>1&&o[o.length-2].via&&eq(o[o.length-2],W[0])))o.push(...W.map(V))/* a mesma volta não se faz duas vezes seguidas */}else if(!O1&&eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
