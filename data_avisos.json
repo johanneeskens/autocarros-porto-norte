@@ -4437,7 +4437,7 @@
     "url": "https://vianorbus.eu/2026/12/22/nova-oferta-entre-a-trofa-e-o-porto-a-partir-de-1-de-janeiro-de-2027/"
    },
    {
-    "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço; a 9091 (sentido S. Félix) faz desvio por Coimbrões, com paragem provisória B.V. Coimbrões (do lado oposto à das 9016 e 9017), e não passa na Rotunda Eng. Edgar Cardoso (desativada por obras)",
+    "tit": "Obras na A44 (Valadares, Gaia): no sentido periferia, as paragens A44 e Cerâmica Valadares ficam sem serviço; a 9091 (sentido S. Félix) faz desvio por Coimbrões, com paragem provisória B.V. Coimbrões (do lado oposto à das 9016 e 9017), e a 9091 (sentido Arrábidashopping) vai pela Via Eng. Edgar Cardoso, Cemitério Santa Marinha, B.V. Coimbrões (paragem da 9016) e Rua dos Bombeiros Voluntários de Coimbrões; a paragem Rotunda Eng. Edgar Cardoso está desativada por obras nos dois sentidos",
     "linhas": [
      "9088",
      "9089",
@@ -4478,6 +4478,22 @@
       "via": [
        "vng:2512"
       ],
+      "de": "2026-12-20"
+     },
+     {
+      "l": [
+       "9091"
+      ],
+      "d": "- ARR",
+      "sai": [
+       "vng:2298",
+       "vng:2298"
+      ],
+      "via": [
+       "vng:1577",
+       "vng:1992"
+      ],
+      "mais": 3,
       "de": "2026-12-20"
      }
     ]
