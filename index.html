@@ -2546,7 +2546,7 @@ function paxPar(o,cod,m,t){if(!PXP||!cod||m==null)return [null,null];const h=(m%
   let e=paxDig(q,p);const s=paxDig(q,6+p);if(o&&o.z&&o.z[p]&&o.z[p].includes(cod))return [-1,s];if(p>3&&e>3&&(h<6||h>=21))e=PXSHOP.test(nm)?null:3;
   if(t==='escolar'&&PXESC.test(nm))for(const [a,b,v] of PXP.esc)if(m%1440>=a&&m%1440<=b&&v>(e??2))e=v;return [e,s]}
 // (Daniel, 28 dez) paragens onde uma linha só larga passageiros (ex.: 1614 em Duque de Loulé): no postalete o destino é «Desembarque»; ninguém entra, não contam como ligação nem o planeador manda lá apanhar o autocarro
-const DSB='Desembarque',soDes=(ln,c)=>{if(!c||!D)return false;const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),s=D.stops[SK[c]];return !!(s&&s.l&&s.l.some(x=>x[0]===ln&&x[1]===DSB))},oxLs=s=>s.l.filter(l=>l[1]!==DSB);
+const DSB='Desembarque',soDes=(ln,c)=>{if(!c||!D)return false;if(c==='prt:48'&&/^VADIO/.test(ln))return true;/* (29 dez) Duque de Loulé é só desembarque em todas, vadios também */const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),s=D.stops[SK[c]];return !!(s&&s.l&&s.l.some(x=>x[0]===ln&&x[1]===DSB))},oxLs=s=>s.l.filter(l=>l[1]!==DSB);
 const PXC=new WeakMap(),PXN=v=>v<0?0:PXW(v);
 // (Daniel, 27 dez) linhas escolares: a ponta da manhã é dos miúdos, que vão até à escola
 const PXKIDS=new Set('9009 9032 9034 9035 9036 9037 9059 9084 9095'.split(' '));
