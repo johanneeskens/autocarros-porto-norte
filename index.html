@@ -2254,7 +2254,7 @@ function farDest(j){const N=x=>String(x||'').toUpperCase().replace(/[\s.]/g,'');
 const RDX={};
 const NLP=new Map();/* o mesmo ficheiro nunca se pede duas vezes ao mesmo tempo */
 function loadNet(op){if(NLP.has(op))return NLP.get(op);const p=loadNet0(op).finally(()=>NLP.delete(op));NLP.set(op,p);return p}
-async function loadNet0(op){if(DN[op])return DN[op];const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);if(d.rdx)Object.assign(RDX,d.rdx);if(op==='stcp')try{farDest(d)}catch(e){console.warn('destinos',e)}try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;if(GMAP)setTimeout(()=>gTick(),0);/* não espera pelas posições GPS */if(op==='stcp')try{await Promise.race([rtStart(),new Promise(r=>setTimeout(r,2500))])}catch(e){}return d}
+async function loadNet0(op){if(DN[op])return DN[op];if(op!=='stcp'&&NETDATA.has(op))rdfLoad('data_rd2.json');const r=await fetch('data_'+op+'.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();d.stops=d.stops||[];tripDays(d);if(d.rdx)Object.assign(RDX,d.rdx);if(op==='stcp')try{farDest(d)}catch(e){console.warn('destinos',e)}try{await AVP}catch(e){}try{avWrap(op,d)}catch(e){console.warn('avisos',e)}shWrap(d);DN[op]=d;if(GMAP)setTimeout(()=>gTick(),0);/* não espera pelas posições GPS */if(op==='stcp')try{await Promise.race([rtStart(),new Promise(r=>setTimeout(r,2500))])}catch(e){}return d}
 // (Daniel, 29 dez: «O mapa do site está muito lento») as contas pesadas (atrasos, traçado na estrada, passageiros) fazem-se aos poucos, 10 ms de cada vez, para o mapa nunca prender;
 //  ao abrir, os autocarros vão aparecendo; depois, enquanto o plano do minuto novo não está feito, o autocarro continua a andar com o do minuto anterior
 // (Daniel, 29 dez: «mete uma opção para ver as Foras de Serviço») botão «FS» do mapa, desligado à partida e guardado no browser: autocarros da Unir que andam em vazio agora
@@ -3569,11 +3569,13 @@ function rdxPath(ll){const f=p=>(+p[0]).toFixed(5)+','+(+p[1]).toFixed(5),o=[];i
 /* (Daniel, 30 dez: «Não há maneira, mesmo não clicando num botão do autocarro, ele seguir a estrada ao invés de parecer que está a planar?») traçados já feitos de todas as linhas: data_rd.json
    {v: versão do roadKey, P: pontos, L: [de, para, forma…] por par de paragens, S: formas (polyline), R: {chave: [formas]} para as rotas que não usam o troço normal}. Feito por horarios-site/tracados.
    Se a versão do roadKey mudar (rd55…), o ficheiro deixa de contar e volta-se a pedir ao OSRM até ser refeito */
-let RDF=null;function rdfLoad(){return fetch('data_rd.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.P)return;const P=new Map(j.P.split(' ').map((k,i)=>[k,i])),L=new Map();for(let i=0;i<j.L.length;i+=3)L.set(j.L[i]*1e6+j.L[i+1],j.L[i+2]);RDF={v:j.v,P,L,S:j.S,R:j.R};GGNO=new WeakMap();GGPA=new WeakMap();try{if(GMAP)gTick(true)}catch(e){}}).catch(()=>{})}
-setTimeout(rdfLoad,300);
+// data_rd.json = Unir, STCP e vadios; data_rd2.json = outras operadoras, só lido quando se liga uma delas
+const RDFS=[],RDFP=new Set();function rdfLoad(f){if(RDFP.has(f))return;RDFP.add(f);return fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.P)return;const P=new Map(j.P.split(' ').map((k,i)=>[k,i])),L=new Map();for(let i=0;i<j.L.length;i+=3)L.set(j.L[i]*1e6+j.L[i+1],j.L[i+2]);RDFS.push({v:j.v,P,L,S:j.S,R:j.R});GGNO=new WeakMap();GGPA=new WeakMap();try{if(GMAP)gTick(true)}catch(e){}}).catch(()=>{RDFP.delete(f)})}
+setTimeout(rdfLoad,300,'data_rd.json');
 function rdfDec(e){const o=[];let i=0,a=0,b=0;const n=()=>{let r=0,s=0,c;do{c=e.charCodeAt(i++)-63;r|=(c&31)<<s;s+=5}while(c>=32);return r&1?~(r>>1):r>>1};while(i<e.length){a+=n();b+=n();o.push([a/1e5,b/1e5])}return o}
 // parcial: aceita troços em falta (em linha reta) até um terço do percurso; null = não há
-function rdfPath(ll,parcial){if(!RDF)return null;const rk=roadKey(ll);if(!rk||!rk.ck.startsWith(RDF.v))return null;const o=[],junta=e=>{const p=rdfDec(e);if(o.length){const u=o[o.length-1];if(u[0]===p[0][0]&&u[1]===p[0][1])p.shift()}for(const q of p)o.push(q)};
+function rdfPath(ll,parcial){if(!RDFS.length)return null;const rk=roadKey(ll);if(!rk)return null;for(const p of parcial?[false,true]:[false])for(const F of RDFS){const o=rk.ck.startsWith(F.v)?rdfDe(F,rk,ll,p):null;if(o)return o}return null}
+function rdfDe(RDF,rk,ll,parcial){const o=[],junta=e=>{const p=rdfDec(e);if(o.length){const u=o[o.length-1];if(u[0]===p[0][0]&&u[1]===p[0][1])p.shift()}for(const q of p)o.push(q)};
   const R=RDF.R[rk.ck];if(R){for(const i of R)junta(RDF.S[i]);return o.length>1?o:null}
   const f=p=>p[0].toFixed(5)+','+p[1].toFixed(5),k=ll.map(p=>f(RPT.get(p[0]+','+p[1])||p)).filter((x,i,a)=>!i||x!==a[i-1]),I=[];let falta=0;
   for(let i=1;i<k.length;i++){const a=RDF.P.get(k[i-1]),b=RDF.P.get(k[i]),s=a==null||b==null?null:RDF.L.get(a*1e6+b);if(s==null)falta++;I.push(s??null)}
