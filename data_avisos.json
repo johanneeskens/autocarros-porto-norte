@@ -3,7 +3,7 @@
  "redes": {
   "stcp": [
    {
-    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303), e o elétrico 22 não circula a partir das 18:00. A 11M passa pela Batalha, na paragem da 904 e da 905, em vez dos Aliados, de S. Bento e da Ribeira",
+    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303), e o elétrico 22 não circula a partir das 18:00. A 11M deixa os Aliados, S. Bento e a Ribeira e segue pela Ponte do Infante: para Quinta Bela Vista pelo Bolhão, R. Formosa e Batalha (na paragem da 904 e da 905); para o Hosp. S. João pelas Fontainhas, R. D. João IV e R. Fernandes Tomás, sem passar na Batalha",
     "linhas": [
      "200",
      "201",
@@ -1137,11 +1137,18 @@
        "GNR1"
       ],
       "via": [
+       "JNOT2",
+       "BLRB1",
+       "MCBL5",
+       "SCAT2",
        "BTLH5",
        "ESPL1",
-       "QSPL1"
+       "QSPL1",
+       "JMRR1",
+       "GENT2",
+       "DSRR1"
       ],
-      "mais": 3,
+      "mais": 6,
       "ps": [
        "TRD5",
        "AAL11",
@@ -1164,16 +1171,26 @@
       "hf": "08:00",
       "d": "^QUINTA",
       "sai": [
-       "GNR2",
+       "HGAI1",
        "TRD1"
       ],
       "via": [
+       "HGAI2",
+       "CMG2",
+       "GENT3",
+       "JMRR2",
        "QSPL2",
        "ESPL2",
-       "BTLH5"
+       "BLM1",
+       "BLFZ1",
+       "JNOT1"
       ],
       "mais": 3,
       "ps": [
+       "HGAI1",
+       "TRBG1",
+       "CHP2",
+       "GENT5",
        "GNR2",
        "PLU2",
        "ELVG2",
@@ -1181,6 +1198,7 @@
        "MSIL2",
        "SBNT3",
        "PRDJ3",
+       "TRD6",
        "TRD1"
       ]
      },
