@@ -3531,7 +3531,9 @@ function addVias(pts){const eq=(a,b)=>Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[
   for(let i=1;i<pts.length;i++){for(const[A,B,W,O1,NX]of VIAS){if(NX&&!(pts[i+1]&&eq(pts[i+1],NX)))continue;const V=w=>{w=w.slice();w.via=1;return w};if(eq(pts[i-1],A)&&eq(pts[i],B)){if(!(o.length>1&&o[o.length-2].via&&eq(o[o.length-2],W[0])))o.push(...W.map(V))/* a mesma volta não se faz duas vezes seguidas */}else if(!O1&&eq(pts[i-1],B)&&eq(pts[i],A))o.push(...W.slice().reverse().map(w=>V(w.length>2?[w[0],w[1],(w[2]+180)%360]:w)))}o.push(pts[i])}return o}
 // (Daniel, 16 dez) paragens numa saída da autoestrada: o traçado não entra lá, segue pela via (A44, vng:2143 e vng:2144)
 const NOROUTE=[[41.105612,-8.626197],[41.105315,-8.626593],[41.159337,-8.580999]/* Corujeira prt:110 (desvio, Daniel 21 dez) */];
-function roadKey(ll){const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
+// (Daniel, 30 dez) as paragens estão do lado certo da rua (g); o traçado continua a ser pedido pelo ponto antigo, no eixo (r), para os percursos não mudarem
+const RPT=new Map();
+function roadKey(ll){ll=ll.map(p=>RPT.get(p[0]+','+p[1])||p);const nr=p=>NOROUTE.some(q=>Math.abs(p[0]-q[0])<2e-4&&Math.abs(p[1]-q[1])<2e-4);ll=ll.filter((p,i)=>i===0||i===ll.length-1||!nr(p));const pts=addVias(ll.filter((p,i)=>i===0||p[0]!==ll[i-1][0]||p[1]!==ll[i-1][1]));if(pts.length<2)return null;
   const nv=pts.some(p=>p[0]>40.9868&&p[0]<40.9935&&p[1]>-8.6310&&p[1]<-8.6235)?'c':pts.some(p=>Math.abs(p[0]-41.049437)<2e-5&&Math.abs(p[1]+8.652657)<2e-5)?'a':'';const key='rd54'+nv+':'+pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(';');
   let hk=0;for(let i=0;i<key.length;i++)hk=(hk*31+key.charCodeAt(i))|0;return {pts,ck:'rd54'+nv+':'+hk+':'+pts.length}}
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^rd([6-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-3]):/.test(k))localStorage.removeItem(k)}}catch(e){} // traçados antigos (antes da correção das autoestradas)
@@ -3774,6 +3776,7 @@ setInterval(()=>{if(document.hidden||tapado()||!D||!isToday()||st.view!=='par')r
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async j=>{
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
+  for(const s of j.stops||[])if(s.r&&s.g)RPT.set(s.g[0]+','+s.g[1],s.r);
   D=j;DU=j;tripDays(j);/* (Daniel, 22 dez) também na Unir: os vadios marcados (c.gv, ex.: «T» = só na véspera de uma madrugada com GATO) só aparecem nos dias certos */hjWrap(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
