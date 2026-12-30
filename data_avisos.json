@@ -1,9 +1,9 @@
 {
- "atualizado": "2026-12-29",
+ "atualizado": "2026-12-30",
  "redes": {
   "stcp": [
    {
-    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303). A 11M passa pela Batalha, na paragem da 904 e da 905, em vez dos Aliados, de S. Bento e da Ribeira",
+    "tit": "Passagem de Ano no Porto: por causa dos cortes nos Aliados, as linhas do centro acabam e começam no Carmo e na Cordoaria (200, 201, 207, 208, 300 a 303, 501, 12M e 13M), no Bolhão (202, 304, 305, 600, 703, 801, 2M, 3M, 4M, 5M, 7M, 8M e 9M), na Batalha (904, 905 e 10M), em Alexandre Herculano (207, 300, 301 e 400), em S. Bento (901, 906 e 1M) e no Campo 24 de Agosto (302 e 303), e o elétrico 22 não circula a partir das 18:00. A 11M passa pela Batalha, na paragem da 904 e da 905, em vez dos Aliados, de S. Bento e da Ribeira",
     "linhas": [
      "200",
      "201",
@@ -36,10 +36,11 @@
      "10M",
      "11M",
      "12M",
-     "13M"
+     "13M",
+     "22E"
     ],
     "quando": "das 18:00 de 31 de dezembro às 08:00 de 1 de janeiro",
-    "url": "https://stcp.pt/pt/noticias/stcp-mobiliza-operacao-especial-para-assegurar-transporte-durante-toda-a-noite-de-ano-novo",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-percurso-espetaculo-e-concerto-passagem-ano-2026/2027-porto",
     "geo": [
      {
       "l": [
@@ -169,7 +170,12 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "ALIADOS$",
-      "fim": "CORD4"
+      "fim": "CORD7",
+      "nova": true,
+      "nopv": [
+       "CORD7"
+      ],
+      "ate_c": "HSA3"
      },
      {
       "l": [
@@ -439,11 +445,11 @@
       "hi": "18:00",
       "hf": "03:00",
       "d": "^AV",
-      "ini": "BLRB1",
+      "ini": "BLRB2",
       "ate_c": "GCRT1",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -456,11 +462,11 @@
       "hi": "03:00",
       "hf": "08:00",
       "d": "^AV",
-      "ini": "BLRB1",
+      "ini": "BLRB2",
       "ate_c": "GCRT1",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -473,11 +479,11 @@
       "hi": "18:00",
       "hf": "03:00",
       "d": "ALIADOS$",
-      "fim": "BLRB1",
+      "fim": "BLRB2",
       "ate_c": "PRR7",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -490,11 +496,11 @@
       "hi": "03:00",
       "hf": "08:00",
       "d": "ALIADOS$",
-      "fim": "BLRB1",
+      "fim": "BLRB2",
       "ate_c": "PRR7",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -579,11 +585,11 @@
       "hi": "18:00",
       "hf": "03:00",
       "d": "^CORD",
-      "ini": "BLRB1",
+      "ini": "BLRB3",
       "ate_c": "GCRT3",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -596,11 +602,11 @@
       "hi": "03:00",
       "hf": "08:00",
       "d": "^CORD",
-      "ini": "BLRB1",
+      "ini": "BLRB3",
       "ate_c": "GCRT3",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -613,11 +619,11 @@
       "hi": "18:00",
       "hf": "03:00",
       "d": "CORDOARIA$",
-      "fim": "BLRB1",
+      "fim": "BLRB3",
       "ate_c": "GCRT2",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -630,11 +636,11 @@
       "hi": "03:00",
       "hf": "08:00",
       "d": "CORDOARIA$",
-      "fim": "BLRB1",
+      "fim": "BLRB3",
       "ate_c": "GCRT2",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -648,11 +654,11 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "^AV",
-      "ini": "BLRB1",
+      "ini": "BLRB2",
       "ate_c": "GCRT1",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -666,11 +672,11 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "ALIADOS$",
-      "fim": "BLRB1",
+      "fim": "BLRB2",
       "ate_c": "PRR7",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB2"
       ]
      },
      {
@@ -717,11 +723,11 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "^AV",
-      "ini": "BLRB1",
+      "ini": "BLRB3",
       "ate_c": "BLFZ1",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -734,11 +740,11 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "ALIADOS$",
-      "fim": "BLRB1",
+      "fim": "BLRB3",
       "ate_c": "JNOT1",
       "nova": true,
       "nopv": [
-       "BLRB1"
+       "BLRB3"
       ]
      },
      {
@@ -859,7 +865,23 @@
      },
      {
       "l": [
-       "7M",
+       "7M"
+      ],
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "00:00",
+      "hf": "08:00",
+      "d": "^AV",
+      "ini": "MCBL4",
+      "nova": true,
+      "nopv": [
+       "MCBL4"
+      ],
+      "ate_c": "SCAT1"
+     },
+     {
+      "l": [
        "8M"
       ],
       "dias": [
@@ -872,7 +894,23 @@
      },
      {
       "l": [
-       "7M",
+       "7M"
+      ],
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "00:00",
+      "hf": "08:00",
+      "d": "ALIADOS$",
+      "fim": "MCBL4",
+      "nova": true,
+      "nopv": [
+       "MCBL4"
+      ],
+      "ate_c": "BLM1"
+     },
+     {
+      "l": [
        "8M"
       ],
       "dias": [
@@ -910,11 +948,11 @@
       "hi": "00:00",
       "hf": "08:00",
       "d": "ALIADOS$",
-      "fim": "MCBL5",
+      "fim": "MCBL3",
       "nova": true,
       "ate_c": "SLZ2",
       "nopv": [
-       "MCBL5"
+       "MCBL3"
       ]
      },
      {
@@ -1095,7 +1133,7 @@
       "hf": "08:00",
       "d": "^HOSP",
       "sai": [
-       "AAL11",
+       "TRD5",
        "GNR1"
       ],
       "via": [
@@ -1105,6 +1143,7 @@
       ],
       "mais": 3,
       "ps": [
+       "TRD5",
        "AAL11",
        "SBNT4",
        "MSIL1",
@@ -1126,7 +1165,7 @@
       "d": "^QUINTA",
       "sai": [
        "GNR2",
-       "PRDJ3"
+       "TRD1"
       ],
       "via": [
        "QSPL2",
@@ -1141,13 +1180,25 @@
        "RBR2",
        "MSIL2",
        "SBNT3",
-       "PRDJ3"
+       "PRDJ3",
+       "TRD1"
       ]
+     },
+     {
+      "l": [
+       "22E"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "hi": "18:00",
+      "hf": "03:00",
+      "sup": 1
      }
     ]
    },
    {
-    "tit": "Véspera de Ano Novo com horário próprio e noite com mais autocarros: das 21:00 às 00:30, a 600 de 12 em 12 minutos, a 701 e a 702 de 15 em 15, a 501 e a 502 de 25 em 25 e a 200, 305, 602, 700, 800 e 801 de 30 em 30; das 00:30 às 06:00, rede da madrugada de 15 a 60 minutos (a 10M de 30 em 30, alternada com a 9206). O elétrico 22 acaba mais cedo (hora por anunciar)",
+    "tit": "Véspera de Ano Novo com horário próprio e noite com mais autocarros: das 21:00 às 00:30, a 600 de 12 em 12 minutos, a 701 e a 702 de 15 em 15, a 501 e a 502 de 25 em 25 e a 200, 305, 602, 700, 800 e 801 de 30 em 30; das 00:30 às 06:00, rede da madrugada de 15 a 60 minutos (a 10M de 30 em 30, alternada com a 9206)",
     "linhas": [
      "200",
      "305",
@@ -1171,76 +1222,68 @@
      "10M",
      "11M",
      "12M",
-     "13M",
-     "22E"
+     "13M"
     ],
     "quando": "31 de dezembro e madrugada de 1 de janeiro",
     "fim": "2027-01-01 06:00",
     "url": "https://stcp.pt/pt/noticias/stcp-mobiliza-operacao-especial-para-assegurar-transporte-durante-toda-a-noite-de-ano-novo"
    },
    {
-    "tit": "Concertos de Natal nos Aliados: desvios e términos encurtados das 17:00 às 20:00",
+    "tit": "Concertos de Ano Novo nos Aliados: a 200, 201, 208 e 501 começam no Carmo e acabam na Cordoaria; a 202, 304, 600 e 703 começam e acabam na Trindade; a 400 acaba em Alexandre Herculano; a 901 e a 906 em S. Bento; a 904 e a 905 contornam o centro. A 1/1, a 305 e a 801 para a Cordoaria vão pela R. da Alegria e Poveiros. A 2 e 3/1, a 305 e a 801 acabam no Bolhão, a 207 fica dividida em duas partes, a 300 e a 301 não circulam na Baixa e o elétrico 22 não circula",
     "linhas": [
      "200",
      "201",
      "202",
+     "207",
      "208",
+     "300",
+     "301",
      "304",
+     "305",
      "400",
      "501",
      "600",
      "703",
+     "801",
      "901",
      "904",
      "905",
-     "906"
+     "906",
+     "22E"
     ],
-    "quando": "3 de janeiro, das 17:00 às 20:00 (substitui a data de 19 de dezembro)",
-    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/varias-linhas-alteracao-de-percurso-concertos-de-natal---porto",
+    "quando": "1 de janeiro, das 15:00 às 19:00, e 2 e 3 de janeiro, das 16:00 às 21:00",
+    "url": "https://stcp.pt/pt/viajar/alteracoes-de-servico/alteracao-de-percurso-concertos-de-ano-novo-porto",
     "geo": [
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "200"
+      ],
+      "d": "^BOLH",
+      "ini": "CMO1"
+     },
+     {
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "200"
       ],
       "d": "BOLH[AÃ]O$",
-      "sai": [
-       "AAL8",
-       "JNOT2"
-      ],
-      "via": [
-       "SDB5"
-      ],
-      "ps": [
-       "AAL8",
-       "JNOT2",
-       "TRD1"
-      ]
-     },
-     {
-      "dias": [
-       "2027-01-03"
-      ],
-      "hi": "17:00",
-      "hf": "20:00",
-      "l": [
-       "201",
-       "208",
-       "501"
-      ],
-      "d": "ALIADOS$",
       "fim": "CORD7"
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "201",
        "208",
@@ -1251,10 +1294,24 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "ALIADOS$",
+      "fim": "CORD7"
+     },
+     {
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "202"
       ],
@@ -1263,10 +1320,27 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "202"
+      ],
+      "d": "ALIADOS$",
+      "fim": "TRD2",
+      "ate_c": "PRR7",
+      "nova": true,
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "304",
        "600"
@@ -1276,24 +1350,57 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
-       "202",
        "304",
        "600"
       ],
       "d": "ALIADOS$",
-      "fim": "TRD5"
+      "fim": "TRD1",
+      "ate_c": "PRR5",
+      "nova": true,
+      "nopv": [
+       "TRD1"
+      ]
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "703"
+      ],
+      "d": "^CORD",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "703"
+      ],
+      "d": "CORDOARIA$",
+      "fim": "TRD2",
+      "ate_c": "GCRT2",
+      "nova": true,
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "400"
       ],
@@ -1307,10 +1414,10 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "400"
       ],
@@ -1319,34 +1426,10 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
-      "l": [
-       "703"
-      ],
-      "d": "^CORDOARIA",
-      "ini": "TRD2"
-     },
-     {
-      "dias": [
-       "2027-01-03"
-      ],
-      "hi": "17:00",
-      "hf": "20:00",
-      "l": [
-       "703"
-      ],
-      "d": "CORDOARIA$",
-      "fim": "TRD5"
-     },
-     {
-      "dias": [
-       "2027-01-03"
-      ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "901",
        "906"
@@ -1356,10 +1439,10 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "901",
        "906"
@@ -1369,10 +1452,10 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "904",
        "905"
@@ -1390,29 +1473,286 @@
      },
      {
       "dias": [
-       "2027-01-03"
+       "2027-01-01"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "15:00",
+      "hf": "19:00",
       "l": [
        "904",
        "905"
       ],
       "d": "TRINDADE$",
       "sai": [
-       "AAL5",
+       "DQL1",
        "AAL5"
       ],
       "ps": [
+       "DQL1",
+       "ALXH3",
+       "BTLH1",
+       "PRDJ3",
        "AAL5"
       ]
      },
      {
       "dias": [
+       "2027-01-01"
+      ],
+      "hi": "15:00",
+      "hf": "19:00",
+      "l": [
+       "305",
+       "801"
+      ],
+      "d": "CORDOARIA$",
+      "sai": [
+       "BLM1",
+       "MCBL5"
+      ],
+      "ps": [
+       "BLM1",
+       "MCBL5"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
        "2027-01-03"
       ],
-      "hi": "17:00",
-      "hf": "20:00",
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "200"
+      ],
+      "d": "^BOLH",
+      "ini": "CMO1"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "200"
+      ],
+      "d": "BOLH[AÃ]O$",
+      "fim": "CORD7"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "^AV",
+      "ini": "CMO1"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "201",
+       "208",
+       "501"
+      ],
+      "d": "ALIADOS$",
+      "fim": "CORD7"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "202"
+      ],
+      "d": "^AV",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "202"
+      ],
+      "d": "ALIADOS$",
+      "fim": "TRD2",
+      "ate_c": "PRR7",
+      "nova": true,
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "304",
+       "600"
+      ],
+      "d": "^AV",
+      "ini": "TRD1"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "304",
+       "600"
+      ],
+      "d": "ALIADOS$",
+      "fim": "TRD1",
+      "ate_c": "PRR5",
+      "nova": true,
+      "nopv": [
+       "TRD1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "703"
+      ],
+      "d": "^CORD",
+      "ini": "TRD2"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "703"
+      ],
+      "d": "CORDOARIA$",
+      "fim": "TRD2",
+      "ate_c": "GCRT2",
+      "nova": true,
+      "nopv": [
+       "TRD2"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "400"
+      ],
+      "d": "^TRINDADE",
+      "ini": "ALXH3",
+      "nova": true,
+      "ate_c": "SLZ1",
+      "nopv": [
+       "ALXH3"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "400"
+      ],
+      "d": "TRINDADE$",
+      "fim": "ALXH3"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "^TRINDADE",
+      "ini": "SBNT4"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "901",
+       "906"
+      ],
+      "d": "TRINDADE$",
+      "fim": "SBNT3"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "904",
+       "905"
+      ],
+      "d": "^TRINDADE",
+      "sai": [
+       "AAL10",
+       "LPDZ1"
+      ],
+      "ps": [
+       "AAL10",
+       "SBNT2",
+       "LPDZ1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
       "l": [
        "904",
        "905"
@@ -1420,13 +1760,159 @@
       "d": "TRINDADE$",
       "sai": [
        "DQL1",
-       "BTLH1"
+       "AAL5"
       ],
       "ps": [
        "DQL1",
        "ALXH3",
-       "BTLH1"
+       "BTLH1",
+       "PRDJ3",
+       "AAL5"
       ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "305"
+      ],
+      "d": "^CORD",
+      "ini": "MCBL3",
+      "nova": true,
+      "ate_c": "SCAT2",
+      "nopv": [
+       "MCBL3"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "801"
+      ],
+      "d": "^CORD",
+      "ini": "MCBL3",
+      "nova": true,
+      "ate_c": "SCAT1",
+      "nopv": [
+       "MCBL3"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "305",
+       "801"
+      ],
+      "d": "CORDOARIA$",
+      "fim": "MCBL5"
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "207"
+      ],
+      "d": "^CAMP",
+      "sai": [
+       "BTLH1",
+       "GGF1"
+      ],
+      "ps": [
+       "BTLH1",
+       "PRDJ3",
+       "PRFL1",
+       "GGF1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "207"
+      ],
+      "d": "CAMPANH[AÃ]$",
+      "sai": [
+       "SBNT2",
+       "LPDZ1"
+      ],
+      "ps": [
+       "SBNT2",
+       "LPDZ1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "300"
+      ],
+      "sai": [
+       "BTLH1",
+       "GGF2"
+      ],
+      "ps": [
+       "BTLH1",
+       "PRDJ3",
+       "PRFL1",
+       "GGF2"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "301"
+      ],
+      "sai": [
+       "SBNT2",
+       "LPDZ1"
+      ],
+      "ps": [
+       "SBNT2",
+       "LPDZ1"
+      ]
+     },
+     {
+      "dias": [
+       "2027-01-02",
+       "2027-01-03"
+      ],
+      "hi": "16:00",
+      "hf": "21:00",
+      "l": [
+       "22E"
+      ],
+      "sup": 1
      }
     ]
    },
@@ -2329,6 +2815,66 @@
    }
   ],
   "cavado": [
+   {
+    "tit": "Desvio por obras na EN201 em Frossos, nos dois sentidos (paragens Frossos Igreja, Frossos Lameira e Merelim S. Pedro Cortinhas suspensas)",
+    "linhas": [
+     "105",
+     "206",
+     "207",
+     "213"
+    ],
+    "quando": "4 a 8 de janeiro de 2027",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-Obras-EN201-Frossos-Braga-versao-2027.pdf",
+    "geo": [
+     {
+      "l": [
+       "105",
+       "206",
+       "207",
+       "213"
+      ],
+      "de": "2027-01-04",
+      "ate": "2027-01-08",
+      "sai": [
+       "brg_191-1",
+       "brg_189-1"
+      ],
+      "ps": [
+       "brg_189-1",
+       "brg_190-1",
+       "brg_191-1"
+      ]
+     },
+     {
+      "l": [
+       "105",
+       "206",
+       "207",
+       "213"
+      ],
+      "de": "2027-01-04",
+      "ate": "2027-01-08",
+      "sai": [
+       "brg_189",
+       "brg_1084"
+      ],
+      "ps": [
+       "brg_1083",
+       "brg_1084",
+       "brg_189"
+      ]
+     }
+    ]
+   },
+   {
+    "tit": "Alteração de percurso em Famalicão: deixam de passar na Rotunda do Mercado e vão diretamente à Central Rodoviária pela rotunda do Bairro das Lameiras",
+    "linhas": [
+     "109",
+     "115"
+    ],
+    "quando": "a partir de 1 de janeiro de 2027",
+    "url": "https://aitc.cimcavado.pt/wp-content/uploads/2026/12/AVISO-LINHA-109-LINHA-115-Ajuste-Percurso-V.N.-Famalicao.pdf"
+   },
    {
     "tit": "Feira Semanal de Barcelos: Av. da Liberdade cortada todo o dia, desvio pela R. Cândido da Cunha nos dois sentidos. Paragens Hospital, Bagoeira, Senhor da Cruz e Av. dos Combatentes sem serviço",
     "linhas": [
@@ -7886,6 +8432,26 @@
       ]
      }
     ]
+   },
+   {
+    "tit": "Horários de domingos e feriados a 1 e 2 de janeiro (no sábado, dia 2, não se faz o horário de sábado)",
+    "linhas": [
+     "1",
+     "2",
+     "4",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14"
+    ],
+    "quando": "1 e 2 de janeiro de 2027",
+    "fim": "2027-01-02",
+    "url": "https://www.cm-viana-castelo.pt/areas-de-atividade/mobilidade/transportes/tuviana"
    }
   ],
   "tub": [
