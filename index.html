@@ -594,6 +594,8 @@ function autoType(d,k=(st.view==='par'?null:st.lote)){
   if(xd===24&&k!=null){if(k==='1')return {t:'domingo',why:'Véspera de Natal'};if(k==='2'||k==='3'||k==='5')return {t:'sabado',why:'Véspera de Natal'}}
   const w=d.getDay(),h=holiday(d);
   if(w===0||h)return {t:'domingo',why:h||'Domingo'};
+  // TUViana: no sábado, 2 de janeiro de 2027, fazem-se os horários de domingos e feriados (aviso da Câmara de Viana, 30 dez)
+  if(k==='TUViana'&&localISO(d)==='2027-01-02')return {t:'domingo',why:'Fim de semana de Ano Novo'};
   if(w===6)return {t:'sabado',why:'Sábado'};
   const m=d.getMonth()+1;
   if(INI()){const fe=ferEsc(d);return {t:'escolar',why:fe?'Férias escolares ('+fe+')':m>=6&&m<=9?'Verão, com a folha de dias úteis':'Dia útil'}}
@@ -2941,7 +2943,7 @@ function avMais(c,i,m){if(!m)return;for(let q=i;q<c.t.length;q++)if(c.t[q]!=null
 function avDist(a,b){const R=Math.PI/180;return Math.hypot((b[1]-a[1])*Math.cos((a[0]+b[0])/2*R)*111320,(b[0]-a[0])*110540)}
 // aplica as regras do dia a um sentido: as paragens novas entram como colunas da espinha (sem hora nas viagens que não as servem)
 function avApplyH(h,rules,SK,ln){
-  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice(),o0:c.o0!=null?c.o0:(c.t0||c.t).find(x=>x!=null)}));/* (Daniel, 20 dez) o0 = partida do horário, para a chapa e o autocarro continuarem a ser encontrados quando um aviso corta o início */const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]),pxc=(h._pxc||[]).slice();let any=false;const lab=k.map(()=>null);
+  let k=h.k.slice(),s=h.s.slice(),e=h.e?h.e.slice():null,C=h.c.map(c=>Object.assign({},c,{t:c.t.slice(),o0:c.o0!=null?c.o0:(c.t0||c.t).find(x=>x!=null)}));/* (Daniel, 20 dez) o0 = partida do horário, para a chapa e o autocarro continuarem a ser encontrados quando um aviso corta o início */const pv=new Set(h._pv||[]),sus=new Set(h._sus||[]),pxc=(h._pxc||[]).slice();let any=false;const nvs=new Set();const lab=k.map(()=>null);
   const ins=(at,codes,np)=>{np=np||[];codes.forEach((cd,j)=>{const st=SK.get(cd);k.splice(at+j,0,cd);s.splice(at+j,0,(st?st.n:cd)+(np.includes(cd)?'':' (provisória)'));if(e)e.splice(at+j,0,0);lab.splice(at+j,0,null);C.forEach(c=>c.t.splice(at+j,0,null))});
     const P=new Set();pv.forEach(i=>P.add(i>=at?i+codes.length:i));pv.clear();P.forEach(i=>pv.add(i));const S2=new Set();sus.forEach(i=>S2.add(i>=at?i+codes.length:i));sus.clear();S2.forEach(i=>sus.add(i));codes.forEach((cd,j)=>{if(!np.includes(cd))pv.add(at+j)})};
   const g2=(i)=>{const st=SK.get(k[i]);return st&&st.g};
@@ -2979,7 +2981,7 @@ function avApplyH(h,rules,SK,ln){
     if(g.ini||g.fim){const cd=g.ini||g.fim;const aff=C.filter(c=>hit(c)&&avInWin(g,(()=>{const i0=g.volta?-1:k.indexOf(cd);/* término provisório novo: conta a hora em que a viagem lá chega (na paragem ate_c), não a da partida */const i=i0<0&&g.fim&&g.ate_c?k.indexOf(g.ate_c):i0;return i>=0&&c.t[i]!=null?c.t[i]:avDep(c)})()));if(!aff.length)continue;
       let i=g.volta?-1:k.indexOf(cd);/* volta: linha circular que acaba na mesma paragem provisória onde começa */
       if(i<0&&(!g.nova||/^\d+E$/.test(ln)))continue; /* os elétricos não podem ir a paragens fora do carril */
-      if(g.ini){if(i<0){/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:null/* (Daniel, 19 dez) viagem que só começa depois (ex.: 600 das 05:51 em Carlos Amarante) não passa pela paragem provisória */})}
+      if(g.ini){if(i>=0&&g.nova&&nvs.has(cd))aff.forEach(c=>{if(c.t[i]!=null)return;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){c.t[i]=c.t[q];break}});/* (30 dez) a mesma paragem provisória já posta por outro aviso do mesmo dia (400 a 1/1) */if(i<0){nvs.add(cd);/* paragem provisória: entra antes da primeira paragem que fica */const r=g.ate_c?k.indexOf(g.ate_c):1;const at=r<0?1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}c.t[i]=p>=0?c.t[p]:null/* (Daniel, 19 dez) viagem que só começa depois (ex.: 600 das 05:51 em Carlos Amarante) não passa pela paragem provisória */})}
         aff.forEach(c=>{for(let q=0;q<i;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}
       else{if(i<0){const r=g.ate_c?k.indexOf(g.ate_c)+1:k.length-1;const at=r<=0?k.length-1:r;ins(at,[cd],g.nopv);i=at;aff.forEach(c=>{let p=-1;for(let q=i-1;q>=0;q--)if(c.t[q]!=null){p=q;break}let n=-1;for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){n=q;break}c.t[i]=null;if(n>=0)fill(c,i,i+1,p>=0?p:null,n)/* hora pela distância; viagem que acaba antes não vai ao término provisório */})}
         aff.forEach(c=>{for(let q=i+1;q<c.t.length;q++)if(c.t[q]!=null){c.t[q]=null;sus.add(q);if(g.hi)lab[q]=lab[q]||[g.hi,g.hf]}});if(g.hi&&pv.has(i))lab[i]=[g.hi,g.hf];any=true}}
