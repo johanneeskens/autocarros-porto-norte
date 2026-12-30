@@ -647,7 +647,12 @@ function bwWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(!l.bw||l
 //  p = [paragens da feira com os minutos até à seguinte], paragem onde retoma o percurso normal; c = última paragem do percurso normal, [minutos até cada paragem da feira].
 const QFA=[['vng:2076',3],['vng:1568',1],['vng:1311',1],['vng:1550',.7]],QFR=[['vng:1550',.8]],QFP=[['vng:1550',.9],['vng:722',.9]],QFU=[['vng:1550',2.1]];
 const QFD=[...QFP,['vng:711',1.3]],QF3=[...QFP,['vng:711',1.2],['vng:331',.4],['vng:702',.7]],QFG=[...QFP,['vng:711',2.3]];/* (Daniel, 27 dez) a 9054, a 9055 e a 9060 a sair dos Carvalhos não param na vng:331 */
-const QF={'9023':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9043':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9053':{p:[QF3,'vng:1993'],c:['vng:732',QFA]},'9054':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9055':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9056':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9057':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9060':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9062':{p:[QFD,'vng:1774'],c:['vng:331',QFA]},'9064':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9065':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9071':{p:[QFR,'vng:249'],c:['vng:722',QFU]}/* (Daniel, 30 dez) faltava: chega e sai como a 9043 */,'9505':{p:[QFG,'vng:1396'],c:['vng:1032',QFA]},'9510':{p:[QF3,'vng:1891'],c:['vng:732',QFA]}};
+const QF={'9023':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9043':{p:[QFR,'vng:249'],c:['vng:722',QFU]},'9053':{p:[QF3,'vng:1993'],c:['vng:732',QFA]},'9054':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9055':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9056':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9057':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9060':{p:[QFG,'vng:1370'],c:['vng:331',QFA]},'9062':{p:[QFD,'vng:1774'],c:['vng:331',QFA]},'9064':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9065':{p:[QFD,'vng:1543'],c:['vng:331',QFA]},'9071':{p:[QFR,'vng:249'],c:['vng:722',QFU]}/* (Daniel, 30 dez) faltava: chega e sai como a 9043 */,'9505':{p:[[...QFP,['vng:711',1.2]],'vng:962'],c:['vng:1032',QFA]},'9510':{p:[QF3,'vng:1891'],c:['vng:732',QFA]}};
+// (Daniel, 30 dez) os vadios também não vão à Interface às quartas: começam e acabam em Cruz de Carrais (Escola), pelo caminho mais curto que as outras linhas já fazem
+//  saídas: [paragem onde retoma o percurso, paragens até lá]; chegadas: [última paragem normal, paragens até ao fim], pela ordem em que se procuram
+const QFVS=[['vng:1543',[['vng:1550',.9],['vng:722',.8]]],['vng:1370',[['vng:1550',.9],['vng:722',.5],['vng:711',1.4]]],['vng:902',[['vng:1550',.9],['vng:722',.5],['vng:711',.9],['vng:962',.6],['vng:1396',1.3]]],['vng:491',[['vng:1550',.8],['vng:249',.3]]],['vng:808',[['vng:1550',.9],['vng:722',1],['vng:2074',.9],['vng:351',.4]]]];/* minutos de estrada reais: a viagem inteira atrasa-se o que faltar */
+const QFVC=[['vng:1239',[['vng:793',.4],['vng:1550',.5]]],['vng:1330',[['vng:793',.8],['vng:1550',.5]]],['vng:1032',[['vng:778',.8],['vng:793',.4],['vng:1550',.5]]],['vng:1568',[['vng:1311',1.1],['vng:1550',.5]]],['vng:486',[['vng:480',.6],['vng:722',.3],['vng:1550',.7]]]];
+const qfVad=k=>{const a=QFVS.find(v=>k.includes(v[0])),b=QFVC.find(v=>k.includes(v[0]));return {p:a?[a[1],a[0]]:[[],''],c:b||['',[]]}};
 // (Daniel, 22 dez) 2026: as viagens que acabam ou começam em D. João II fazem-no no terminal (vng:1756); as do Porto passam na vng:2072/vng:255. Dois sentidos à parte, para cada um ter o seu percurso no mapa
 /* (Daniel, 29 dez) a 9065 também */
 function termWrap(j){for(const ln of ['2026','9065'])termWrap1(j,ln)}
@@ -667,17 +672,17 @@ function hjWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(l._hj)co
 function qfWrap(j){const SN=new Map((j.stops||[]).map(s=>[s.c,s.n])),IT='vng:2075',in7=v=>{const m=((v%1440)+1440)%1440;return m>=420&&m<=1170};/* até às 19:30 (Daniel, 23 dez): margem para viagens adiantadas, com a feira ainda a desmontar */
   /* (Daniel, 23 dez) também com o tipo de dia escolhido à mão: conta o dia da semana do dia selecionado */
   const on=k=>{try{return xDate(k).getDay()===3}catch(e){return false}};
-  const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];
+  const feira=(h,Q)=>{const k=h.k||[],n=k.length-1,dep=k[0]===IT,arr=k[n]===IT;if(!dep&&!arr)return [h];const vd=!Q;if(vd)Q=qfVad(k);
     const V=dep?Q.p[0]:Q.c[1],x=dep?k.indexOf(Q.p[1]):k.lastIndexOf(Q.c[0]);if(x<0)return [h];const tot=V.reduce((a,v)=>a+v[1],0);
     const tx=c=>{if(c.t[x]!=null)return c.t[x];let a=x,b=x;while(a>=0&&c.t[a]==null)a--;while(b<=n&&c.t[b]==null)b++;return a<0||b>n?null:Math.round(c.t[a]+(c.t[b]-c.t[a])*(x-a)/(b-a))};/* hora em falta na paragem: a meio das vizinhas */
-    const vai=c=>dep?c.t[0]!=null&&tx(c)!=null&&in7(c.t[0]):c.t[n]!=null&&tx(c)!=null&&in7(c.t[n]);const F=h.c.filter(vai);if(!F.length)return [h];
+    const vai=c=>dep?c.t[0]!=null&&tx(c)!=null&&in7(c.t[0]):c.t[n]!=null&&tx(c)!=null&&in7(c.t[n]);const F=h.c.filter(vai);if(!F.length)return [h];const mais=c=>vd&&dep?Math.max(0,Math.round(tot-(tx(c)-c.t[0]))):0;
     const vk=V.map(v=>v[0]),vs=vk.map((c,i)=>i===(dep?0:V.length-1)?'CRUZ DE CARRAIS (ESCOLA)':SN.get(c)||c),ve=vk.map((c,i)=>i===(dep?0:V.length-1)?0:1);
     const mix=(a,b)=>dep?[...b,...a.slice(x)]:[...a.slice(0,x+1),...b];
-    const horas=c=>{let ac=0;if(dep){const a=c.t[0],g=tx(c)-a;return V.map(v=>{const r=Math.round(a+g*ac/tot);ac+=v[1];return r})}
+    const horas=c=>{let ac=0;if(dep){const a=c.t[0],g=tx(c)+mais(c)-a;return V.map(v=>{const r=Math.round(a+g*ac/tot);ac+=v[1];return r})}
       const a=tx(c),g=Math.max(c.t[n]-a,Math.ceil(tot-.3));return V.map(v=>{ac+=v[1];return Math.round(a+g*ac/tot)})};
-    const q=Object.assign({},h,{qf:1,k:mix(k,vk),s:mix(h.s,vs),c:F.map(c=>Object.assign({},c,{t:mix(c.t,horas(c)),_rt:null,_rtL:null}))});if(h.e)q.e=mix(h.e,ve);
+    const q=Object.assign({},h,{qf:1,k:mix(k,vk),s:mix(h.s,vs),c:F.map(c=>Object.assign({},c,{t:mix(mais(c)?c.t.map(v=>v==null?v:v+mais(c)):c.t,horas(c)),_rt:null,_rtL:null}))});if(vd){q.lb=h.d.replace('INTERFACE CARVALHOS','CRUZ DE CARRAIS');for(const c of q.c)c.d=q.lb}if(h.e)q.e=mix(h.e,ve);
     const R=h.c.filter(c=>!vai(c));return R.length?[q,Object.assign({},h,{c:R})]:[q]};/* o percurso da feira aparece primeiro */
-  for(const l of (j.lotes['4']||[])){const Q=QF[l.l];if(!Q||l._qf)continue;l._qf=1;const cache=new WeakMap();
+  for(const l of (j.lotes['4']||[])){const Q=QF[l.l];if(!Q&&!/^VADIO/.test(l.l)||l._qf)continue;l._qf=1;const cache=new WeakMap();
     l.h=new Proxy(l.h,{get:(o,t)=>{const v=o[t];if((t!=='escolar'&&t!=='balnear')||!Array.isArray(v)||!on('4'))return v;if(!cache.has(v))cache.set(v,v.flatMap(h=>feira(h,Q)));return cache.get(v)}})}}
 // (Daniel, 21 dez) calendário das férias escolares (ano letivo 2026/2027); noutros anos, só o Natal (16 dez a 3 jan)
 const FERESC=[['2023-12-18','2024-01-02','Natal'],['2024-02-12','2024-02-14','Carnaval'],['2024-03-25','2024-04-05','Páscoa'],['2026-12-16','2027-01-03','Natal'],['2027-02-08','2027-02-10','Carnaval'],['2027-03-22','2027-04-04','Páscoa']];
@@ -1076,6 +1081,7 @@ function tripDest(ln,dir,e,dst){
   // viagem que acaba antes do fim do horário desse sentido -> mostra onde acaba
   // viagem que vai até ao fim: só muda se o destino do postalete for o fim desse sentido noutro tipo de dia (ex.: 9025 Jardim do Morro)
   if(!e||!e.n)return dst;
+  if(/^VADIO/.test(ln)&&/^cruz de carrais/i.test(e.n)&&/INTERFACE CARVALHOS/i.test(dst))return dst.replace(/INTERFACE CARVALHOS/i,'CRUZ DE CARRAIS');/* quartas-feiras */
   const b=TK(String(dst).split(/\s+via\s+/i)[0]);
   if(e.full){
     if(ovl(TK(e.n),b)>0)return dst;
@@ -1093,8 +1099,8 @@ let TMHIDE={ini:false,fim:false};try{const o=JSON.parse(localStorage.getItem('tm
 const tmHideSave=()=>{try{localStorage.setItem('tm-hide',JSON.stringify(TMHIDE))}catch(e){}};
 const nextPass=passX(nextPass0);
 // (Daniel, 21 dez) os vadios entram nas próximas passagens de todas as paragens por onde passam (não nos postaletes, só no «VADIO · Desembarque» das recolhas)
-function vadX(s){if(!D||!D.lotes)return [];if(!D._vdx){const M=new Map();for(const k in D.lotes)for(const l of D.lotes[k]){if(!/^VADIO/.test(l.l))continue;for(const t in l.h)for(const h of (l.h[t]||[])){const dst=String(h.d).split(' - ').pop();for(const c of new Set(h.k||[])){if(!M.has(c))M.set(c,new Map());M.get(c).set(l.l+'|'+dst,[l.l,dst])}}}Object.defineProperty(D,'_vdx',{value:M,enumerable:false})}
-  const m=D._vdx.get(s.c);if(!m)return [];const own=new Set(s.l.map(x=>x[0]));return [...m.values()].filter(([ln])=>!own.has(ln))}
+function vadX(s){if(!D||!D.lotes)return [];const K0=(()=>{try{return xDate('4').getDay()===3?'_vdxq':'_vdx'}catch(e){return '_vdx'}})();/* à quarta os vadios dos Carvalhos têm outras paragens */if(!D[K0]){const M=new Map();for(const k in D.lotes)for(const l of D.lotes[k]){if(!/^VADIO/.test(l.l))continue;for(const t in l.h)for(const h of (l.h[t]||[])){const dst=String(h.d).split(' - ').pop();for(const c of new Set(h.k||[])){if(!M.has(c))M.set(c,new Map());M.get(c).set(l.l+'|'+dst,[l.l,dst])}}}Object.defineProperty(D,K0,{value:M,enumerable:false})}
+  const m=D[K0].get(s.c);if(!m)return [];const own=new Set(s.l.map(x=>x[0]));return [...m.values()].filter(([ln])=>!own.has(ln))}
 /* um = 1: só interessa a próxima passagem de cada linha (as «Outras passagens» da viagem); só se fazem as contas às viagens que o podem ser */
 function nextPass0(s,max,um){
   const n=nowMin(),out=[],seen=new Set(),past=[],tmN={ini:0,fim:0};
