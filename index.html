@@ -2900,10 +2900,10 @@ function frPlan(bi,per){const tr=frEOD(frV(per).get(bi)),R=frRec(bi);const out=[
   for(let i=0;i<tr.length;i++){const x=tr[i],[o,d]=frTO(x,per);out.push({a:x[0],b:x[1],k:'trip',p0:o,p1:d,l:x[4],ch:x[5],tr:x});
     const y=tr[i+1];if(!y){const t=FRTT(d,R.g);out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+t,b:1e9,k:'rec',p0:R.g});break}
     const O1=frTO(y,per),o1=O1[0]||d,gap=y[0]-x[1],tb=FRTT(d,R.g),ti=FRTT(R.g,o1);
-    const mg=gap>60?10:13;/* (Daniel, 31 dez, caso do 4178) em todas as linhas, a partir de 30 min de espera (antes só acima de 1 h) e só se ficar lá pelo menos 8 min */const Q=gap>=30?frParque(bi,d,o1,gap,x[1],per):null;/* (Daniel, 24 dez) espera longa: vai para o parque mais próximo, não para a recolha dele se ficar mais longe, e volta 5 min antes da partida */
+    const mg=gap>60?10:13;/* (Daniel, 31 dez, caso do 4178) em todas as linhas, a partir de 30 min de espera (antes só acima de 1 h) e só se ficar lá pelo menos 8 min */const fc=gap<=120&&frFica(d);const Q=gap>=30&&!fc?frParque(bi,d,o1,gap,x[1],per):null;/* (Daniel, 24 dez) espera longa: vai para o parque mais próximo, não para a recolha dele se ficar mais longe, e volta 5 min antes da partida */
     const ch=()=>!FRSEMCAP&&frCheio(per).has(bi+'|'+x[1]);/* parque cheio */
     if(Q){const t1=FRTT(d,Q.g),t2=FRTT(Q.g,o1);out.push({a:x[1],b:x[1]+t1,k:'fs',p0:d,p1:Q.g,to:'suporte',sn:Q.n,l:x[4]});out.push({a:x[1]+t1,b:y[0]-t2-5,k:'term',sup:1,pq:Q.r,sn:Q.n,p0:Q.g,l:y[4],nx:y});out.push({a:y[0]-t2-5,b:y[0]-5,k:'fs',p0:Q.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
-    else if(gap>=30&&gap>=tb+ti+mg&&!Q){/* (Daniel, 19 dez) mais de 1 h de espera: volta à recolha se der tempo de ir e voltar (mais de 2 h, sempre que der) */out.push({a:x[1],b:x[1]+tb,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+tb,b:y[0]-ti-5,k:'rec',p0:R.g});out.push({a:y[0]-ti-5,b:y[0]-5,k:'fs',p0:R.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
+    else if(gap>=30&&!fc&&!(Q===0)&&gap>=tb+ti+mg&&!Q){/* (Daniel, 19 dez) mais de 1 h de espera: volta à recolha se der tempo de ir e voltar (mais de 2 h, sempre que der) */out.push({a:x[1],b:x[1]+tb,k:'fs',p0:d,p1:R.g,to:'recolha',l:x[4]});out.push({a:x[1]+tb,b:y[0]-ti-5,k:'rec',p0:R.g});out.push({a:y[0]-ti-5,b:y[0]-5,k:'fs',p0:R.g,p1:o1,to:'terminal',l:y[4]});out.push({a:y[0]-5,b:y[0],k:'term',p0:o1,l:y[4],nx:y})}
     else if(FRKM(d,o1)>0.4){const t=Math.min(gap,FRTT(d,o1));if(O1[2]){/* (Daniel, 20 dez) a próxima parte do terminal provisório de um aviso: vai logo para lá e espera lá (no terminal normal não pode ficar) */out.push({a:x[1],b:x[1]+t,k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]});frEspera(out,x[1]+t,y[0],o1,y[4],y,ch)}else{frEspera(out,x[1],y[0]-t,d,x[4],y,ch);out.push({a:y[0]-t,b:y[0],k:'fs',p0:d,p1:o1,to:'terminal',l:y[4]})}}
     else frEspera(out,x[1],y[0],d,y[4],y,ch)}
   return out}
@@ -2913,9 +2913,16 @@ const FRSUPS=[{g:[41.1382625,-8.6016094],n:'parque de Gaia',hubs:[[41.1438,-8.60
   {g:[41.1554,-8.5867],n:'parque da Praça das Flores',hubs:[[41.14944,-8.58608],[41.16231,-8.582]]},
   {g:[41.1619,-8.6303],n:'parque da Rua General Norton de Matos',hubs:[[41.15948,-8.6287],[41.16135,-8.63002]]},
   /* (Daniel, 24 dez) Carvalhos: Rua Padre Tomás Aquino, junto à feira (paragem vng:2076); para a interface, o centro, a escola e os Bombeiros */
-  {g:[41.06368,-8.56667],n:'parque da Rua Padre Tomás Aquino',hubs:[[41.06401,-8.56899],[41.0664,-8.5751],[41.0683,-8.5742],[41.07264,-8.57877]]}];
+  {g:[41.06368,-8.56667],n:'parque da Rua Padre Tomás Aquino',hubs:[[41.06401,-8.56899],[41.0664,-8.5751],[41.0683,-8.5742],[41.07264,-8.57877]]},
+  /* (Daniel, 31 dez) quem fica na Câmara de Gaia (9021, 9087, 9092) espera na Daniel Serrão (49JV+F4P) e quem fica em João de Deus no parque da Lavandeira (4CC3+H9P); fix: até 2 h é sempre este parque */
+  {g:[41.131213,-8.607172],n:'parque da Daniel Serrão',fix:1,hubs:[[41.13053,-8.60645]]},
+  {g:[41.121463,-8.596547],n:'parque da Lavandeira',fix:1,hubs:[[41.12624,-8.60539],[41.12525,-8.60575]]}];
+/* (Daniel, 31 dez) em D. João II há espaço: as esperas até 2 h fazem-se no terminal */
+const FRFICA=[[41.11955,-8.60605]],frFica=p=>!!p&&FRFICA.some(h=>FRKM(h,p)<0.3);
+/* o parque do terminal onde o autocarro está (o de terminal mais próximo, até 400 m) */
+const frHub=p=>{let q=null,k=0.4;for(const x of FRSUPS)for(const h of x.hubs){const z=FRKM(h,p);if(z<k){k=z;q=x}}return q};
 const FRSUP=FRSUPS[0];
-function frEspera(out,a,b,p,l,nx,ch){let S=FRSUPS.find(x=>x.hubs.some(h=>FRKM(h,p)<0.4));if(S&&FRCAP[S.n]&&ch&&ch())S=null;const t=S?FRTT(p,S.g):0;
+function frEspera(out,a,b,p,l,nx,ch){let S=p?frHub(p):null;if(S&&FRCAP[S.n]&&ch&&ch())S=null;const t=S?FRTT(p,S.g):0;
   if(!S||b-a<20||b-a>60||b-a<2*t+8){out.push({a,b,k:'term',p0:p,l,nx});return}
   out.push({a,b:a+t,k:'fs',p0:p,p1:S.g,to:'suporte',sn:S.n,l});out.push({a:a+t,b:b-t-3,k:'term',sup:1,sn:S.n,p0:S.g,l,nx});
   out.push({a:b-t-3,b:b-3,k:'fs',p0:S.g,p1:p,to:'terminal',l});out.push({a:b-3,b,k:'term',p0:p,l,nx})}
@@ -2930,7 +2937,7 @@ function frCheio(per){const iso=String(per).split('#')[1]||'';if(FRCHEIO.v!==FRV
   E.sort((x,y)=>x.a-y.a||x.b-y.b);for(const e of E){const O=C.filter(o=>o.n===e.n&&o.a<e.b&&o.b>e.a);const mx=Math.max(0,...[e.a,...O.map(o=>o.a).filter(t=>t>e.a)].map(t=>O.filter(o=>o.a<=t&&o.b>t).length));if(mx<FRCAP[e.n])C.push(e);else S.add(e.k)}
   if(FRCHEIO.size>8)FRCHEIO.clear();FRCHEIO.set(iso,S);FRCHEIO.v=FRV;return S}
 function frParque(bi,d,o1,gap,ini,per){if(!FROPR||FROPR.b!==CHP.b){const m=new Map();for(const b of CHP.b)if(b[4]!=null){if(!m.has(b[2]))m.set(b[2],new Set());m.get(b[2]).add(b[4])}FROPR={b:CHP.b,m}}
-  const b=CHP.b[bi],R=frRec(bi),c=g=>FRTT(d,g)+FRTT(g,o1),mg=gap>60?10:13;let q=null,k=c(R.g);const cheio=!FRSEMCAP&&frCheio(per).has(bi+'|'+ini);
+  const b=CHP.b[bi],R=frRec(bi),c=g=>FRTT(d,g)+FRTT(g,o1),mg=gap>60?10:13;const H=gap<=120&&d?frHub(d):null;if(H&&H.fix)return gap>=c(H.g)+mg?{g:H.g,n:H.n,r:H.n}:0/* fica no terminal */;let q=null,k=c(R.g);const cheio=!FRSEMCAP&&frCheio(per).has(bi+'|'+ini);
   const W=FRSUPS.filter(x=>!(cheio&&FRCAP[x.n])&&(x===FRSUP||x.hubs.some(h=>FRKM(h,d)<0.4)))/* (Daniel, 24 dez) Praça das Flores só para quem está em Campanhã ou no Estádio do Dragão; Norton de Matos só para a Casa da Música */.map(x=>({g:x.g,n:x.n,r:x.n})),L=[];for(const i of FROPR.m.get(b[2])||[]){const r=CHP.r[i];if(r&&i!==b[4])L.push({g:[r[1],r[2]],r:r[0],n:'parque de '+r[0].replace(/ \(terminal\)$/,'')})}
   const melhor=A=>{for(const x of A){const z=c(x.g);if(z<k-2&&gap>=z+mg){k=z;q=x}}};
   melhor(L);/* mais de 2 h: só recolhas da operadora; os parques de espera são para menos tempo (Daniel, 24 dez), a não ser que não dê para ir a nenhuma recolha */
