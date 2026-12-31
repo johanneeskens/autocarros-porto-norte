@@ -2670,7 +2670,7 @@ setTimeout(()=>pjGrv().then(()=>grRedes()).catch(()=>{}),2500);
 const GRH=new WeakMap(),GRC=new WeakMap();
 // (Daniel, 31 dez 10:54: «Mete a encher os autocarros que passem em estações de comboio e metro») basta uma estação: posições em R das paragens junto a qualquer estação da rede n, uma por estação
 // cidades para onde os autocarros levam as pessoas nos dias de greve: [nome, lat, lon, raio em km]; o Porto é o concelho todo (prt:)
-const GRCID=[['Gaia',41.126,-8.609,1.6],['Espinho',41.005,-8.64,1.2],['Valongo',41.1895,-8.496,1.3],['Ermesinde',41.216,-8.5525,1.2],['Paredes',41.205,-8.331,1.2],['Penafiel',41.207,-8.284,1.3]];
+const GRCID=[['Gaia',41.126,-8.609,1.6],['Espinho',41.005,-8.64,1.2],['Valongo',41.1895,-8.496,1.3],['Ermesinde',41.216,-8.5525,1.2],['Paredes',41.205,-8.331,1.2],['Penafiel',41.207,-8.284,1.3],['Trofa',41.335,-8.553,1.3],['Famalicão',41.4085,-8.519,1.5],['Maia',41.2325,-8.622,1.4],['Matosinhos',41.1835,-8.687,1.5],['Matosinhos',41.186,-8.66,1.3]];
 // cidade de cada paragem servida pela viagem (null = nenhuma)
 function grCid(h,R){const G=new Map(gStops(h).map(x=>[x.ri,x]));return R.map(r=>{if(/^prt:/.test(h.k&&h.k[r]||''))return 'Porto';const p=G.get(r);if(!p)return null;const z=GRCID.find(([,a,b,k])=>Math.hypot((p.la-a)*111,(p.lo-b)*84)<=k);return z?z[0]:null})}
 const GRU=new WeakMap();
