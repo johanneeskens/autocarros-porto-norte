@@ -785,6 +785,8 @@ const SJS={'9015':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9202':['JdM',[[14
  '9025':['JdM',[[1260,1440,15,0],[1440,1800,30,15]]],'SJ':['JdM',[[1440,1800,20,0]]]};
 /* (Daniel, 21 dez) na passagem de ano a linha especial SJ chama-se SPDA (Serviço Passagem de Ano), com o mesmo percurso; volta a SJ depois de 1/1/2027 */
 const SJL=new Date()<new Date(2027,0,2)?'SPDA':'SJ';if(SJL!=='SJ')SJS[SJL]=SJS.SJ;
+/* (Daniel, 31 dez: «Serviço especial de passagem de ano do lote 4 da Unir estendido até às 8 da manhã») na passagem de ano as linhas da madrugada mantêm a frequência até às 08:00 (no São João continuam a acabar às 06:00) */
+const SJFIM=(x,ny)=>x===1800&&ny?1920:x;
 const SJCOORD={'9058':'9082 (alternada)','9082':'9088 (juntas de 15 em 15 minutos)','9088':'9082 (juntas de 15 em 15 minutos)','9026':'9029 (juntas de 15 em 15 minutos)','9029':'9026 (juntas de 15 em 15 minutos)','9050':'9051 (juntas de 15 em 15 minutos)','9051':'9050 (juntas de 15 em 15 minutos)','9015':'9202 depois da meia-noite','9202':'9015','9055':'9201 depois da meia-noite','9201':'9055','9025':'9206 depois da meia-noite','9206':'9025'};
 // linha especial de madrugada S. Félix / Serzedo / Gulpilhares: [nome, paragem ida, paragem volta, minutos desde Jardim do Morro, 1 = paragem intermédia (espinha só no site, horas estimadas pela distância)]
 // (Daniel, 14 dez) Chavinha: paragem Vilar do Paraíso da 9089 (vng:2257 no sentido Porto, vng:2259 no outro)
@@ -794,7 +796,7 @@ const SJLINE=[['JARDIM DO MORRO','vng:546','vng:1011',0,0],['GENERAL TORRES','vn
 const SJSTOP={'9209':{c:'vng:2510',n:'Jardim do Morro (São João)',a:'Rua Cabo Borges',z:'VNG1',g:[41.135997,-8.608104],f:'Santa Marinha',m:'Vila Nova de Gaia',l:[['9209','Avintes (P. Vermelho)']]}};
 const sjHH=m=>{m=((m%1440)+1440)%1440;return m===0?'a meia-noite':'as '+hm(m)};
 function sjNoteOf(ln){const s=SJS[ln];if(!s)return '';const hb=SJHUB[s[0]][0];
-  const w=s[1].map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
+  const w=s[1].map(([a,b,f])=>[a,SJFIM(b,sjEvt()==='ny'&&LOTOF[ln]==='4N'),f]).map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
   return `${sjEvt()==='ny'?'Passagem de ano (noite de 31 de dezembro de 2026 para 1 de janeiro de 2027)':'Noite de São João (23 para 24 de junho de 2027)'}: ${ln===SJL?'linha especial de madrugada Jardim do Morro, João de Deus, Barrosa, Rasa, Chavinha, Vilar do Paraíso, Igreja Gulpilhares, Pedrinhas Brancas, Serzedo, Corvadelo e São Félix, ':''}partidas de ${TC(hb)} ${w}${SJCOORD[ln]?', coordenada com a '+SJCOORD[ln]:''}. No outro sentido, as partidas são do fim da linha às mesmas horas.`}
 function sjBuild(j){
   /* (Daniel, 14 dez) o serviço especial só aparece nos postaletes a partir da semana de São João (segunda, 21 de junho de 2027) */
@@ -832,7 +834,7 @@ function sjBuild(j){
       if(!tp)for(const c of h.c){let m=0;for(let q=a;q<=b;q++)if(c.t[q]!=null)m++;if(m>bs){bs=m;tp=c}}
       if(!tp)continue;
       let f=-1;for(let q=a;q<=b;q++)if(tp.t[q]!=null){f=q;break}if(f<0)continue;const b0=tp.t[f];
-      const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of;x<s1;x+=fr)C.push({t:tp.t.slice(a,b+1).map(v=>v==null?null:(x+((v-b0)%1440+1440)%1440)%1440),_a:x,_sj:1});
+      const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of,z=SJFIM(s1,k==='4N'&&SJL!=='SJ');x<z;x+=fr)C.push({t:tp.t.slice(a,b+1).map(v=>v==null?null:(x+((v-b0)%1440+1440)%1440)%1440),_a:x,_sj:1});
       C.sort((p,q)=>p._a-q._a);
       let d=h.d;if(i>0&&i<n-1){const m=/^(.*?) - (.*?)( VIA .*)?$/.exec(h.d),nm=(!named&&hko)||hre.test(NZ(h.s[i]))?hn:String(h.s[i]).toLocaleUpperCase('pt'),via=m&&m[3]&&!hre.test(NZ(m[3]))?m[3]:'';if(m)d=outb?nm+' - '+m[2]+via:m[1]+' - '+nm+via}
       const e=h.e?h.e.slice(a,b+1):null;if(e){e[0]=0;e[e.length-1]=0}
@@ -848,7 +850,7 @@ function sjBuild(j){
 // dia de serviço: lote 4 dia 23 (até às 03:00 do dia 24) e dia 24 (das 03:00 às 06:00); madrugada (4N) dia 24
 function sjMode(k){if(!st.date&&!LIVEX)return null;const d=xDate(k);/* (Daniel, 21 dez) passagem de ano: a madrugada faz o serviço especial do São João na noite de 31/12 para 1/1 */if(k==='4N'&&d.getFullYear()===NYD[0]&&d.getMonth()===NYD[1]&&d.getDate()===NYD[2])return 'n24';if(d.getFullYear()!==SJY||d.getMonth()!==5)return null;const x=d.getDate();if(k==='4N')return x===24?'n24':null;return x===23?'d23':x===24?'d24':null}
 const SJWIN={d23:[1260,1620],d24:[1620,1800],n24:[1440,1800]};
-const SJNOTE={d23:'Noite de São João: a partir das 21:00 esta linha faz só o serviço especial (separador «Serviço especial São João»); as viagens normais terminam às 21:00.',d24:'Noite de São João: até às 06:00 esta linha faz só o serviço especial (separador «Serviço especial São João»).',n24:'Noite de São João: esta noite a linha faz só o serviço especial, sem os horários normais da rede madrugada (separador «Serviço especial São João»).',ny:'Passagem de ano: esta noite a linha faz só o serviço especial, sem os horários normais da rede madrugada (separador «Serviço especial Passagem de Ano»).'};
+const SJNOTE={d23:'Noite de São João: a partir das 21:00 esta linha faz só o serviço especial (separador «Serviço especial São João»); as viagens normais terminam às 21:00.',d24:'Noite de São João: até às 06:00 esta linha faz só o serviço especial (separador «Serviço especial São João»).',n24:'Noite de São João: esta noite a linha faz só o serviço especial, sem os horários normais da rede madrugada (separador «Serviço especial São João»).',ny:'Passagem de ano: esta noite, até às 08:00, a linha faz só o serviço especial, sem os horários normais da rede madrugada (separador «Serviço especial Passagem de Ano»).'};
 function sjRemap(S,T){if(!S||!S.length)return T.map(()=>[]);
   return T.map(h=>{let best=null,bs=0;for(const s of S){if(s.s===h.s||(s.s.length===h.s.length&&s.d===h.d)){best=s;bs=1e9;break}const ks=new Set(s.k||[]);let m=0;for(const c of (h.k||[]))if(ks.has(c))m++;if(m>bs){bs=m;best=s}}
     if(!best)return [];if(bs===1e9)return best.c.map(c=>c);const ix=new Map();(best.k||[]).forEach((c,q)=>{if(!ix.has(c))ix.set(c,q)});
@@ -859,12 +861,13 @@ function sjWrap(j){for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){if
   const val=(o,t)=>{if(t==='sjoao'&&!only&&k==='4'&&!LIVEX&&!PASSX&&sjDay()){/* (Daniel, 14 dez) nos dias 23 e 24 o separador junta o horário normal (antes das 21:00 / depois das 06:00) e o serviço especial */
       let nt=autoType(parseDate(st.date),k).t,base=val(o,nt);if(!base&&nt==='balnear')base=val(o,'escolar');const ck='sjc|'+st.date;const hit=cache.get(ck);if(hit&&hit[0]===base)return hit[1];
       const nrm=(base||[]).map(h=>Object.assign({},h,{_sjn:1})),spc=(o.sjoao||[]).map(h=>Object.assign({},h,{d:h.d+' · SÃO JOÃO'}));const r=parseDate(st.date).getDate()===23?nrm.concat(spc):spc.concat(nrm);cache.set(ck,[base,r]);return r}
+    if(t==='sjoao'&&k==='4N'&&SJL!=='SJ'&&sjEvt()==='sj'&&Array.isArray(o[t])){let v=cache.get('sj06');if(!v)cache.set('sj06',v=o[t].map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a<1800)})));return v}
     if(typeof t!=='string'||t==='sjoao')return o[t];const m=sjMode(k);const live=!!(LIVEX||PASSX);
     if(only){if(m!=='n24'||!live||!['balnear','escolar','sabado','domingo'].includes(t))return undefined}
     else if(!m)return o[t];
     const v=only?(o.sjoao||[]).map(h=>Object.assign({},h,{c:[]})):o[t];if(!Array.isArray(v))return v;
-    const key=m+'|'+t+'|'+live;if(cache.has(key))return cache.get(key);
-    const [w0,w1]=SJWIN[m],add=live?sjRemap((o.sjoao||[]).map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a>=w0&&c._a<w1)})),v):v.map(()=>[]);
+    const ny=k==='4N'&&xDate(k).getMonth()===0,key=m+'|'+t+'|'+live+'|'+ny;if(cache.has(key))return cache.get(key);
+    const [w0,w1]=SJWIN[m],add=live?sjRemap((o.sjoao||[]).map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a>=w0&&c._a<SJFIM(w1,ny))})),v):v.map(()=>[]);
     const S=c=>kk(c.t[c.t.findIndex(x=>x!=null)]);
     /* (Daniel) a partir das 21:00 as linhas do serviço especial deixam de ser complementadas pelos horários normais: as viagens em curso terminam às 21:00 */
     const cut=(h,c)=>{const t=c.t.map((x,i)=>x!=null&&kk(x)<kk(1260)?x:null);let z=-1;t.forEach((x,i)=>{if(x!=null&&!(h.e&&h.e[i]))z=i});const u=t.map((x,i)=>i<=z?x:null);return u.filter(x=>x!=null).length>1?Object.assign({},c,{t:u}):null};
@@ -965,7 +968,7 @@ function renderView(){if(!tapado())SUJO=false;
   if(st.dir>=hs.length)st.dir=0;
   const ttl=TTL(t);
   const dd=parseDate(st.date);
-  const dlab=t==='sjoao'&&!sjDay()&&!nyDay()?(sjEvt()==='ny'?'noite de 31 de dezembro de 2026 para 1 de janeiro de 2027 (00:00 às 06:00)':'noite de 23 para 24 de junho de 2027 (21:00 às 06:00)'):dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',...(INI()?{year:'numeric'}:{})});
+  const dlab=t==='sjoao'&&!sjDay()&&!nyDay()?(sjEvt()==='ny'?'noite de 31 de dezembro de 2026 para 1 de janeiro de 2027 (00:00 às 08:00)':'noite de 23 para 24 de junho de 2027 (21:00 às 06:00)'):dd.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',...(INI()?{year:'numeric'}:{})});
   let html=`<div class="band${line.bg?' inv':''}"><span class="plate">${esc(line.l)}</span><div><h2>${esc(line.nm||hs[0]?.d||line.ds[0]||'')}</h2><p>${esc(LNAME(st.lote))}${st.lote==='4N'||INI()&&st.lote==='4'?'':' · '+esc(line.g)}${line.old?' · antiga '+esc(line.old):''}${line.new?' · nova linha':''} · ${esc(ttl)} · ${esc(dlab)}${st.manual?'':' ('+esc(a.why)+')'}</p></div></div>`;
   if(note)html+=`<p class="obs">${esc(note)}</p>`;
   for(const o of ((line.obs||{})[t]||[]))html+=`<p class="obs">${esc(o)}</p>`;
