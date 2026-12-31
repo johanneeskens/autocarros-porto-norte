@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-30",
+ "atualizado": "2026-12-31",
  "redes": {
   "stcp": [
    {
@@ -4910,53 +4910,6 @@
    }
   ],
   "unir": [
-   {
-    "tit": "Alteração temporária de percurso (corte parcial na R. Eng. Duarte Pacheco, Maia): desvio pela R. Central do Sobreiro, com paragem em Maia (Sobreiro) mai:749, nos dois sentidos. No sentido Pólo Universitário não passam por Maia (Estádio) nem pela Av. Dom Manuel II",
-    "linhas": [
-     "6305",
-     "6313"
-    ],
-    "quando": "30 de dezembro",
-    "url": "https://vianorbus.eu/2026/12/28/alteracao-temporaria-de-percurso-6305-e-6313/",
-    "fim": "2026-12-30",
-    "geo": [
-     {
-      "l": [
-       "6305",
-       "6313"
-      ],
-      "d": "- P[ÓO]LO UNIV",
-      "dias": [
-       "2026-12-30"
-      ],
-      "sai": [
-       "mai:544",
-       "mai:185"
-      ],
-      "via": [
-       "mai:508",
-       "mai:749"
-      ]
-     },
-     {
-      "l": [
-       "6305",
-       "6313"
-      ],
-      "d": "^P[ÓO]LO UNIV",
-      "dias": [
-       "2026-12-30"
-      ],
-      "entre": [
-       "mai:177",
-       "mai:75"
-      ],
-      "via": [
-       "mai:749"
-      ]
-     }
-    ]
-   },
    {
     "tit": "Nova linha 6309 Famalicão (CCT) – Pólo Universitário via Variante N14, a partir de 1 de janeiro, só nos dias úteis: por Ferreiros, Continental, Lousado, Hospital da Trofa, Interface Trofa, Soeiro (Z. Ind.), Maia (Fórum) e Via Norte. Substitui as linhas 6313 e 6316, que se mantêm até 31 de dezembro",
     "linhas": [
