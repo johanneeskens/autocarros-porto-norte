@@ -657,13 +657,15 @@ const QFVC=[['vng:1239',[['vng:793',.4],['vng:1550',.5]]],['vng:1330',[['vng:793
 const qfVad=k=>{const a=QFVS.find(v=>k.includes(v[0])),b=QFVC.find(v=>k.includes(v[0]));return {p:a?[a[1],a[0]]:[[],''],c:b||['',[]]}};
 // (Daniel, 22 dez) 2026: as viagens que acabam ou começam em D. João II fazem-no no terminal (vng:1756); as do Porto passam na vng:2072/vng:255. Dois sentidos à parte, para cada um ter o seu percurso no mapa
 /* (Daniel, 29 dez) a 9065 também */
+/* (Daniel, 31 dez) horário das férias escolares do Lote 5: j.fl[lote] = {h: {linha: {sentido: viagens}}, v: {vadios desses dias}} */
+function flPrep(j){for(const k in j.fl||{})for(const l of (j.lotes[k]||[])){if(l._F)continue;const F=j.fl[k],X=F.h[l.l],V=F.v&&F.v[l.l];if(V)l._F=V;else if(X)l._F=(l.h.escolar||[]).map(h=>{const c=X[h.d];return c&&c.length?Object.assign({},h,{c:c.every(x=>x.t.length===h.k.length)?c:h.c}):null}).filter(Boolean)}}
 function termWrap(j){for(const ln of ['2026','9065'])termWrap1(j,ln)}
 function termWrap1(j,ln){const K='vng:1756',L=Object.values(j.lotes).flat().find(l=>l.l===ln);if(!L||L._tw)return;L._tw=1;
   const cut=(h,C,ks)=>{const q=Object.assign({},h,{c:C.map(c=>Object.assign({},c,{t:ks.map(i=>c.t[i])}))});for(const p of ['k','s','e'])if(h[p])q[p]=ks.map(i=>h[p][i]);return q};
-  for(const t in L.h)L.h[t]=L.h[t].flatMap(h=>{const i=(h.k||[]).indexOf(K),n=h.k?h.k.length-1:0;if(i<=0||i===n)return [h];const all=h.k.map((_,q)=>q),B=h.c.filter(c=>c.t[i]!=null),A=h.c.filter(c=>c.t[i]==null);if(!B.length)return [cut(h,A,all.filter(q=>q!==i))];
+  const wr=H=>H.flatMap(h=>{const i=(h.k||[]).indexOf(K),n=h.k?h.k.length-1:0;if(i<=0||i===n)return [h];const all=h.k.map((_,q)=>q),B=h.c.filter(c=>c.t[i]!=null),A=h.c.filter(c=>c.t[i]==null);if(!B.length)return [cut(h,A,all.filter(q=>q!==i))];
     const fim=B[0].t.slice(0,i).some(v=>v!=null),P=h.d.split(' - '),via=(/ VIA .*$/.exec(h.d)||[''])[0],lb=fim?P[0]+' - '+h.s[i]+via:h.s[i]+' - '+P[1];
     const q=cut(h,B,all.filter(q=>fim?q<=i&&h.k[q]!=='vng:2072':q>=i));q.lb=lb;for(const c of q.c)if(!c.d)c.d=lb;if(!fim)q.e=(q.e||q.k.map(()=>0)).map((v,x)=>x===1?1:v);
-    return A.length?[cut(h,A,all.filter(q=>q!==i)),q]:[q]})}
+    return A.length?[cut(h,A,all.filter(q=>q!==i)),q]:[q]});for(const t in L.h)L.h[t]=wr(L.h[t]);if(L._F)L._F=wr(L._F)}
 // (Daniel, 22 dez) horários que mudam numa data (6305 e 6310 a partir de 1/1/2027): l.hj = {desde, ds, h}; até à véspera vale l.h, a partir desse dia l.hj.h, também com o tipo de dia escolhido à mão
 //  viagens com c.de / c.ate (vadios): só a partir desse dia / só até esse dia
 function hjWrap(j){for(const k in j.lotes)for(const l of j.lotes[k]){if(l._hj)continue;
@@ -697,6 +699,9 @@ const FERTR={'9048':{'VENDAS DE GRIJÓ - CENTRO REABILITAÇÃO':[472,475,497,729
 function ferWrap(j){const ferOn=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{const d=xDate(k),m=d.getMonth()+1;return !!ferEsc(d)&&!(m>=6&&m<=9)}catch(e){return false}};
   const verOn=k=>{if(!LIVEX&&(st.manual||!st.date))return false;try{return ferVer(xDate(k))}catch(e){return false}};/* lote 4: no verão estas carreiras já não têm horário (época balnear) */
   for(const k in FERNO)for(const l of (j.lotes[k]||[])){if(!FERNO[k].includes(l.l)||l._fe)continue;l._fe=1;const hid=t=>k==='4'?t==='escolar'&&ferOn(k):typeof t==='string'&&(ferOn(k)||verOn(k));l.h=new Proxy(l.h,{get:(o,t)=>hid(t)?undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}
+  /* (Daniel, 31 dez) Lote 5: nas férias escolares (Natal, Carnaval e Páscoa) vale o horário próprio (j.fl, preparado no flPrep); as linhas que não estão lá não andam */
+  for(const k in j.fl||{})for(const l of (j.lotes[k]||[])){if(l._fl)continue;l._fl=1;const F=l._F,hid=t=>t==='escolar'&&!F&&ferOn(k);
+    l.h=new Proxy(l.h,{get:(o,t)=>t==='escolar'&&o[t]&&ferOn(k)?F||undefined:o[t],has:(o,t)=>hid(t)?false:t in o,ownKeys:o=>Reflect.ownKeys(o).filter(t=>!hid(t)),getOwnPropertyDescriptor:(o,t)=>hid(t)?undefined:Reflect.getOwnPropertyDescriptor(o,t)})}
   for(const k in j.lotes)for(const l of j.lotes[k]){const F=FERTR[l.l];if(!F||l._ft)continue;l._ft=1;const cache=new WeakMap();l.h=new Proxy(l.h,{get:(o,t)=>{const v=o[t];if(t!=='escolar'||!Array.isArray(v)||!ferOn(k))return v;if(!cache.has(v))cache.set(v,v.map(h=>{const X=F[h.d];if(!X)return h;const c=h.c.filter(c=>{const f=c.t.findIndex(x=>x!=null);return !X.includes(c.t[f])&&!(c.d&&X.includes(c.d))});return c.length===h.c.length?h:Object.assign({},h,{c})}));return cache.get(v)}})}}
 // (Daniel, 21 dez) «Unir - Início da Operação» (1/11/2023 a 1/9/2024): dados em data_inicio.json
 // l.de = dia em que a linha começa; l.ate = {tipo: dia em que deixa de andar}; as carreiras de período escolar (FERNO) param nas férias escolares e a partir de 15/6/2024
@@ -3933,7 +3938,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   /* (Daniel, 15 dez) os desvios da Unir (Alterações de serviço com geo) também mudam os horários, paragens e mapas da Unir */
   try{await AVP}catch(e){}
   for(const s of j.stops||[])if(s.r&&s.g)RPT.set(s.g[0]+','+s.g[1],s.r);
-  D=j;DU=j;tripDays(j);/* (Daniel, 22 dez) também na Unir: os vadios marcados (c.gv, ex.: «T» = só na véspera de uma madrugada com GATO) só aparecem nos dias certos */hjWrap(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
+  D=j;DU=j;tripDays(j);/* (Daniel, 22 dez) também na Unir: os vadios marcados (c.gv, ex.: «T» = só na véspera de uma madrugada com GATO) só aparecem nos dias certos */hjWrap(j);flPrep(j);termWrap(j);sjBuild(j);dayOnly(j);ferWrap(j);bwWrap(j);qfWrap(j);xmasWrap(j);sjWrap(j);camWrap(j);sjOffWrap(j);try{avWrap('unir',j)}catch(e){console.warn('avisos',e)}try{obWrap(j)}catch(e){console.warn('obras',e)}shWrap(j);indexStops();{const n=Object.values(D.lotes).reduce((a,x)=>a+x.length,0);$('opn').textContent=n+' linhas';}$('load').remove();$('main').hidden=false;
   if(!D.lotes[st.lote])st.lote='1';
   const wantA=/^#a-/.test(location.hash)?'antigas':/^#i-/.test(location.hash)?'unirini':'';
   if(wantA||!fromHash()){if(st.saved&&lotes().some(l=>l.l===st.saved)){st.line=st.saved}else pickFirst()}
