@@ -830,6 +830,8 @@ function sjBuild(j){
   if(SJPOST){for(const x of SJL==='SJ'?Object.values(SJSTOP):[])if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x)}else if(j.stops){const SC=new Set(Object.values(SJSTOP).map(x=>x.c));j.stops=j.stops.filter(s=>!SC.has(s.c))}
   const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math.PI/180;
   const dist=(c,la,lo)=>{const s=SK.get(c);if(!s||!s.g)return Infinity;return Math.hypot((s.g[1]-lo)*Math.cos(la*R),s.g[0]-la)};
+  /* (Daniel, 14 e 31 dez) a 9051 do serviço especial vai a D. João II: também nos postaletes de Santo Ovídio e de D. João II */if(SJPOST)for(const o of j.stops||[]){const i=o.l.findIndex(x=>x[0]==='9051'&&/^Carvalhos/.test(x[1]));if(i>=0)o.l.splice(i+1,0,['9051','D. João II (Metro) via Sermonde']);if(o.td&&o.td['9051']&&!o.td['9051'].some(x=>/^D\. JOÃO II \(METRO\)/.test(x)))o.td['9051'].push('D. JOÃO II (METRO) - VENDAS DE GRIJÓ VIA SERMONDE','VENDAS DE GRIJÓ - D. JOÃO II (METRO) VIA SERMONDE')}
+  if(SJPOST)for(const [c,d] of [['vng:939','D. João II (Metro) via Sermonde'],['vng:1756','Vendas de Grijó via Sermonde'],['vng:255','Vendas de Grijó via Sermonde'],['vng:1203','Vendas de Grijó via Sermonde']]){const o=SK.get(c);if(o&&!o.l.some(x=>x[0]==='9051')){o.l.push(['9051',d]);o.l.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'pt',{numeric:true}))}}
   // linha especial
   if(!(j.lotes['4N']||[]).some(l=>l.l===SJL)){
     const mk=(rev)=>{const L=rev?[...SJLINE].reverse():SJLINE,T=L[L.length-1][3];return {d:rev?'SÃO FÉLIX - JARDIM DO MORRO':'JARDIM DO MORRO - SÃO FÉLIX',s:L.map(x=>x[0]),k:L.map(x=>rev?x[2]:x[1]),e:L.map(x=>x[4]||0),co:0,c:[{t:L.map(x=>Math.round(rev?T-x[3]:x[3]))}]}};
@@ -840,13 +842,14 @@ function sjBuild(j){
   const SJEXT={'9051':'9050'};const LB=new Map();for(const k of ['4','4N'])for(const l of (j.lotes[k]||[]))LB.set(l.l,l);
   const sjExt=(h,g)=>{if(!h.k||!g||!g.k)return h;const tp=c=>c.t.filter(v=>v!=null).length;
     const iN=x=>g.s.findIndex(y=>NZ(y)===NZ(x));/* só no mesmo sentido: o outro extremo da linha tem de vir antes (ou depois) na 9050 */
+    /* (Daniel, 31 dez 22:30) a 9051 acaba nos Bombeiros (vng:50), onde a 9050 não para no sentido de D. João II: segue das Bombas dos Carvalhos */const h0=h;if(h.k[h.k.length-1]==='vng:50'&&!g.k.includes('vng:50',g.k.indexOf('vng:1561')+1)&&h.k[h.k.length-2]==='vng:1561'&&g.k.includes('vng:1561')){const z=a=>a&&a.slice(0,-1);h=Object.assign({},h,{s:z(h.s),k:z(h.k),e:z(h.e),c:h.c.map(c=>Object.assign({},c,{t:z(c.t)}))})}
     const lk=h.k[h.k.length-1],jl=g.k.indexOf(lk);
-    if(jl>=0&&jl<g.k.length-1&&iN(h.s[0])>=0&&iN(h.s[0])<jl){const gc=g.c.find(c=>c.t[jl]!=null&&c.t[g.k.length-1]!=null);if(!gc)return h;const R=g.k.length;
+    if(jl>=0&&jl<g.k.length-1&&iN(h.s[0])>=0&&iN(h.s[0])<jl){const gc=g.c.find(c=>c.t[jl]!=null&&c.t[g.k.length-1]!=null);if(!gc)return h0;const R=g.k.length;
       return Object.assign({},h,{s:[...h.s,...g.s.slice(jl+1)],k:[...h.k,...g.k.slice(jl+1)],e:h.e&&g.e?[...h.e,...g.e.slice(jl+1)]:h.e,c:h.c.map(c=>{const l=c.t[c.t.length-1];return {t:[...c.t,...gc.t.slice(jl+1,R).map(v=>l==null||v==null?null:(l+((v-gc.t[jl])%1440+1440)%1440)%1440)]}})})}
     const fk=h.k[0],jf=g.k.indexOf(fk);
-    if(jf>0&&iN(h.s[h.s.length-1])>jf){const gc=g.c.find(c=>c.t[jf]!=null&&c.t[0]!=null);if(!gc)return h;
+    if(jf>0&&iN(h.s[h.s.length-1])>jf){const gc=g.c.find(c=>c.t[jf]!=null&&c.t[0]!=null);if(!gc)return h0;
       return Object.assign({},h,{s:[...g.s.slice(0,jf),...h.s],k:[...g.k.slice(0,jf),...h.k],e:h.e&&g.e?[...g.e.slice(0,jf),...h.e]:h.e,c:h.c.map(c=>{const f=c.t[0];return {t:[...gc.t.slice(0,jf).map(v=>f==null||v==null?null:(f-((gc.t[jf]-v)%1440+1440)%1440+1440)%1440),...c.t]}})})}
-    return h};
+    return h0};
   for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){const sp=SJS[l.l];if(!sp||l.h.sjoao)continue;
     const bt=['balnear','escolar','sabado','domingo'].find(t=>Array.isArray(l.h[t])&&l.h[t].length);if(!bt)continue;
     const src=SJEXT[l.l]&&LB.get(SJEXT[l.l]),gs=src&&(src.h[bt]||[]);const HS=gs?l.h[bt].map(h=>{for(const g of gs){const r=sjExt(h,g);if(r!==h)return r}return h}):l.h[bt];
