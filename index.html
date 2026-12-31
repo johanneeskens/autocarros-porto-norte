@@ -3993,9 +3993,9 @@ async function atrNotify(t,b,url,tag){atrToast(t,b,url);if(!atrCan())return;cons
 // carrega os horários de todas as redes (só da primeira vez; ~20 MB) para vigiar todas as operadoras
 function atrLoad(){if(!ATRLOAD)ATRLOAD=Promise.all([...NETDATA].map(o=>loadNet(o).catch(()=>null)));return ATRLOAD}
 // (Daniel, 14 dez) mais leve: primeiro uma conta rápida sem filas (nível 0); só as viagens que aí já vão com 12+ min seguem para a conta completa (as filas somam no máximo 5 min)
-// (Daniel, 31 dez) sem avisos de atraso da STCP: os atrasos são os reais e não há nada a fazer no centro de comando
-const ATR_SEM=new Set(['stcp']);
-function atrOne(x,now){if(ATR_SEM.has(x.op))return null;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+60)return null;CO=x.co;D=x.ds;
+// (Daniel, 31 dez) sem avisos de atraso da STCP: os atrasos são os reais e não há nada a fazer no centro de comando; as carreiras de bairro (1B a 19B) são nossas e continuam a avisar
+const atrSem=x=>x.op==='stcp'&&!/^\d+B$/.test(x.l.l);
+function atrOne(x,now){if(atrSem(x))return null;const tn=((now-x.co)%1440+1440)%1440;if(tn<x.dep-3||tn>x.arr+60)return null;CO=x.co;D=x.ds;
   const R=servedR(x.l.l,x.h,x.c);if(R.length<2)return null;const last=R[R.length-1];
   const p0=simDelays(x.l.l,x.h,x.c,x.t,false,0);if(!p0)return null;/* (Daniel, 14 dez) conta também quem ainda está no terminal depois da hora (atraso da viagem anterior): avisa logo, e não só quando parte */if(tn<K(x.c.t[R[0]])||tn>K(x.c.t[last])+(p0[last]||0)+6)return null;
   let n0=R.find(i=>K(x.c.t[i])+(p0[i]||0)>=tn);if(n0==null)n0=last;if((p0[n0]||0)<ATR_MIN-8)return null;
