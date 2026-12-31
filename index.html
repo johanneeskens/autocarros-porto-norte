@@ -797,18 +797,32 @@ const SJSTOP={'9209':{c:'vng:2510',n:'Jardim do Morro (São João)',a:'Rua Cabo 
 const sjHH=m=>{m=((m%1440)+1440)%1440;return m===0?'a meia-noite':'as '+hm(m)};
 function sjNoteOf(ln){const s=SJS[ln];if(!s)return '';const hb=SJHUB[s[0]][0];
   const w=s[1].map(([a,b,f])=>[a,SJFIM(b,sjEvt()==='ny'&&LOTOF[ln]==='4N'),f]).map(([a,b,f])=>`de ${f===60?'hora a hora':f+' em '+f+' minutos'} entre ${sjHH(a)} e ${sjHH(b)}`).join(' e ');
+  if(sjEvt()==='ny'&&LOTOF[ln]==='4N')return `Passagem de ano (noite de 31 de dezembro de 2026 para 1 de janeiro de 2027): ${ln===SJL?'linha especial de madrugada Parque das Camélias, Jardim do Morro (como a 9207), João de Deus, Barrosa, Rasa, Chavinha, Vilar do Paraíso, Igreja Gulpilhares, Pedrinhas Brancas, Serzedo, Corvadelo e São Félix, ':ln==='9202'?'pela Ponte do Infante, como a 9207, entre o Jardim do Morro e as Camélias, ':''}partidas do Parque das Camélias ${w}. No outro sentido, as partidas são do fim da linha às mesmas horas.`;
   return `${sjEvt()==='ny'?'Passagem de ano (noite de 31 de dezembro de 2026 para 1 de janeiro de 2027)':'Noite de São João (23 para 24 de junho de 2027)'}: ${ln===SJL?'linha especial de madrugada Jardim do Morro, João de Deus, Barrosa, Rasa, Chavinha, Vilar do Paraíso, Igreja Gulpilhares, Pedrinhas Brancas, Serzedo, Corvadelo e São Félix, ':''}partidas de ${TC(hb)} ${w}${SJCOORD[ln]?', coordenada com a '+SJCOORD[ln]:''}. No outro sentido, as partidas são do fim da linha às mesmas horas.`}
+/* (Daniel, 31 dez, 16:14) passagem de ano: «Podes estender todas as linhas ao Parque das Camélias, visto que não há corte da Ponte do Infante. O SPDA estende também ao Parque das Camélias, fazendo, a partir do Jardim do Morro, o mesmo traçado da 9207».
+   Percurso normal de cada linha, com as partidas das duas pontas às horas do serviço especial, até às 08:00. A 9202, que passa na Ponte Luiz I (cortada), segue também pela Ponte do Infante como a 9207 (escolha minha) */
+function nyBuild(l,W,out,LB){const t7=LB.get('9207'),H7=(t7&&(t7.h.domingo||t7.h.balnear))||[],full=h=>h.c.filter(c=>c.t[0]!=null&&c.t[c.t.length-1]!=null)[0];
+  const df=(a,b)=>((a-b)%1440+1440)%1440,ext=l._sjonly||l.l==='9202',src=ext?out:(l.h.domingo||l.h.balnear||[]),R=[];
+  for(const h of src){const c0=full(h);if(!c0)continue;let S=h.s.slice(),K=h.k.slice(),E=(h.e||h.s.map(()=>0)).slice(),T=c0.t.map(v=>v==null?null:df(v,c0.t[0])),d=h.d;
+    if(ext){const ida=K[0]==='vng:546',q=ida?'vng:546':'vng:1011',g=H7.find(x=>x.k.includes(q)&&x.k[ida?0:x.k.length-1]==='prt:11'),g0=g&&full(g);if(!g0)continue;const i=g.k.indexOf(q),b=g0.t[i];
+      if(ida){const f=df(b,g0.t[0]);S=[...g.s.slice(0,i),...S];K=[...g.k.slice(0,i),...K];E=[...g.e.slice(0,i),...E];T=[...g0.t.slice(0,i).map(v=>v==null?null:df(v,g0.t[0])),...T.map(v=>v==null?null:v+f)]}
+      else{const f=T[T.length-1];S.push(...g.s.slice(i+1));K.push(...g.k.slice(i+1));E.push(...g.e.slice(i+1));T.push(...g0.t.slice(i+1).map(v=>v==null?null:f+df(v,b)))}
+      d=d.replace('JARDIM DO MORRO','PORTO (CAMÉLIAS)')}
+    const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of,z=SJFIM(s1,1);x<z;x+=fr)C.push({t:T.map(v=>v==null?null:(x+v)%1440),_a:x,_sj:1,xg:1});
+    C.sort((p,q)=>p._a-q._a);R.push(Object.assign({},h,{d,co:SJCO,s:S,k:K,e:E,c:C}))}
+  return R.length?R:null}
 function sjBuild(j){
   /* (Daniel, 14 dez) o serviço especial só aparece nos postaletes a partir da semana de São João (segunda, 21 de junho de 2027) */
   const SJPOST=new Date()>=new Date(SJY,5,21)||(new Date()>=new Date(2026,11,28)&&new Date()<new Date(2027,0,2));/* (Daniel, 21 dez) também na semana da passagem de ano */
-  if(SJPOST){for(const x of Object.values(SJSTOP))if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x)}else if(j.stops){const SC=new Set(Object.values(SJSTOP).map(x=>x.c));j.stops=j.stops.filter(s=>!SC.has(s.c))}
+  if(SJPOST){for(const x of SJL==='SJ'?Object.values(SJSTOP):[])if(!(j.stops||[]).some(s=>s.c===x.c))(j.stops=j.stops||[]).push(x)}else if(j.stops){const SC=new Set(Object.values(SJSTOP).map(x=>x.c));j.stops=j.stops.filter(s=>!SC.has(s.c))}
   const SK=new Map((j.stops||[]).map(s=>[s.c,s]));const R=Math.PI/180;
   const dist=(c,la,lo)=>{const s=SK.get(c);if(!s||!s.g)return Infinity;return Math.hypot((s.g[1]-lo)*Math.cos(la*R),s.g[0]-la)};
   // linha especial
   if(!(j.lotes['4N']||[]).some(l=>l.l===SJL)){
     const mk=(rev)=>{const L=rev?[...SJLINE].reverse():SJLINE,T=L[L.length-1][3];return {d:rev?'SÃO FÉLIX - JARDIM DO MORRO':'JARDIM DO MORRO - SÃO FÉLIX',s:L.map(x=>x[0]),k:L.map(x=>rev?x[2]:x[1]),e:L.map(x=>x[4]||0),co:0,c:[{t:L.map(x=>Math.round(rev?T-x[3]:x[3]))}]}};
-    (j.lotes['4N']=j.lotes['4N']||[]).push({l:SJL,g:'MADRUGADA',old:'',obs:{},new:1,ds:['JARDIM DO MORRO - SÃO FÉLIX','SÃO FÉLIX - JARDIM DO MORRO'],h:{balnear:[mk(0),mk(1)]},_sjonly:1});
-    const sl=(o,d)=>{if(SJPOST&&o&&!o.l.some(x=>x[0]===SJL&&x[1]===d))o.l.push([SJL,d])};SJLINE.forEach(x=>{if(x[0]!=='SÃO FÉLIX')sl(SK.get(x[1]),'São Félix');if(x[0]!=='JARDIM DO MORRO')sl(SK.get(x[2]),'Jardim do Morro')})}
+    (j.lotes['4N']=j.lotes['4N']||[]).push({l:SJL,g:'MADRUGADA',old:'',obs:{},new:1,ds:['JARDIM DO MORRO - SÃO FÉLIX','SÃO FÉLIX - JARDIM DO MORRO'],h:{balnear:[mk(0),mk(1)]},_sjonly:1});if(SJL!=='SJ'){const N=j.lotes['4N'][j.lotes['4N'].length-1];N.ds=['PORTO (CAMÉLIAS) - SÃO FÉLIX','SÃO FÉLIX - PORTO (CAMÉLIAS)']}
+    const sl=(o,d)=>{if(SJPOST&&o&&!o.l.some(x=>x[0]===SJL&&x[1]===d))o.l.push([SJL,d])};SJLINE.forEach(x=>{if(x[0]!=='SÃO FÉLIX')sl(SK.get(x[1]),'São Félix');if(x[0]!=='JARDIM DO MORRO'||SJL!=='SJ')sl(SK.get(x[2]),SJL==='SJ'?'Jardim do Morro':'Porto (Camélias)')});
+    /* passagem de ano: a SPDA e a 9202 também nos postaletes da 9207 entre o Jardim do Morro e as Camélias */if(SJL!=='SJ'){const pd=(c,ln,d)=>{const o=SK.get(c);if(o&&!o.l.some(x=>x[0]===ln&&x[1]===d))o.l.push([ln,d])};for(const c of ['prt:11','prt:98','vng:1564','vng:871'])pd(c,SJL,'São Félix');for(const c of ['vng:1421','vng:257','prt:48'])pd(c,SJL,'Porto (Camélias)');for(const c of ['prt:98','vng:1564','vng:871','vng:546'])pd(c,'9202','Aguda');for(const c of ['vng:1011','vng:1421','vng:257','prt:48'])pd(c,'9202','Porto (Camélias)')}}
   // (Daniel, 14 dez) a 9051 estende-se a D. João II nessa noite (ligação ao metro), pelo percurso da 9050 a partir dos Carvalhos
   const SJEXT={'9051':'9050'};const LB=new Map();for(const k of ['4','4N'])for(const l of (j.lotes[k]||[]))LB.set(l.l,l);
   const sjExt=(h,g)=>{if(!h.k||!g||!g.k)return h;const tp=c=>c.t.filter(v=>v!=null).length;
@@ -834,7 +848,7 @@ function sjBuild(j){
       if(!tp)for(const c of h.c){let m=0;for(let q=a;q<=b;q++)if(c.t[q]!=null)m++;if(m>bs){bs=m;tp=c}}
       if(!tp)continue;
       let f=-1;for(let q=a;q<=b;q++)if(tp.t[q]!=null){f=q;break}if(f<0)continue;const b0=tp.t[f];
-      const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of,z=SJFIM(s1,k==='4N'&&SJL!=='SJ');x<z;x+=fr)C.push({t:tp.t.slice(a,b+1).map(v=>v==null?null:(x+((v-b0)%1440+1440)%1440)%1440),_a:x,_sj:1});
+      const C=[];for(const [s0,s1,fr,of] of W)for(let x=s0+of;x<s1;x+=fr)C.push({t:tp.t.slice(a,b+1).map(v=>v==null?null:(x+((v-b0)%1440+1440)%1440)%1440),_a:x,_sj:1});
       C.sort((p,q)=>p._a-q._a);
       let d=h.d;if(i>0&&i<n-1){const m=/^(.*?) - (.*?)( VIA .*)?$/.exec(h.d),nm=(!named&&hko)||hre.test(NZ(h.s[i]))?hn:String(h.s[i]).toLocaleUpperCase('pt'),via=m&&m[3]&&!hre.test(NZ(m[3]))?m[3]:'';if(m)d=outb?nm+' - '+m[2]+via:m[1]+' - '+nm+via}
       const e=h.e?h.e.slice(a,b+1):null;if(e){e[0]=0;e[e.length-1]=0}
@@ -844,7 +858,7 @@ function sjBuild(j){
         if(outb){S2=[hn,...S2];if(K2)K2=[hko2,...K2];if(E2)E2=[0,...E2];C.forEach(c=>{c.t=[c._a%1440,...c.t.map(v=>v==null?null:(v+mx)%1440)]})}
         else{S2=[...S2,hn];if(K2)K2=[...K2,hki2];if(E2)E2=[...E2,0];C.forEach(c=>{const l=c.t.filter(v=>v!=null).pop();c.t=[...c.t,(l+mx)%1440]})}}
       out.push(Object.assign({},h,{d,co:SJCO,s:S2,k:K2,e:E2,c:C}))}
-    if(out.length)l.h.sjoao=out;
+    if(out.length)l.h.sjoao=out;if(k==='4N'&&SJL!=='SJ')l._ny=nyBuild(l,W,out,LB);
     if(l._sjonly)delete l.h.balnear}
 }
 // dia de serviço: lote 4 dia 23 (até às 03:00 do dia 24) e dia 24 (das 03:00 às 06:00); madrugada (4N) dia 24
@@ -861,13 +875,14 @@ function sjWrap(j){for(const k of ['4','4N'])for(const l of (j.lotes[k]||[])){if
   const val=(o,t)=>{if(t==='sjoao'&&!only&&k==='4'&&!LIVEX&&!PASSX&&sjDay()){/* (Daniel, 14 dez) nos dias 23 e 24 o separador junta o horário normal (antes das 21:00 / depois das 06:00) e o serviço especial */
       let nt=autoType(parseDate(st.date),k).t,base=val(o,nt);if(!base&&nt==='balnear')base=val(o,'escolar');const ck='sjc|'+st.date;const hit=cache.get(ck);if(hit&&hit[0]===base)return hit[1];
       const nrm=(base||[]).map(h=>Object.assign({},h,{_sjn:1})),spc=(o.sjoao||[]).map(h=>Object.assign({},h,{d:h.d+' · SÃO JOÃO'}));const r=parseDate(st.date).getDate()===23?nrm.concat(spc):spc.concat(nrm);cache.set(ck,[base,r]);return r}
-    if(t==='sjoao'&&k==='4N'&&SJL!=='SJ'&&sjEvt()==='sj'&&Array.isArray(o[t])){let v=cache.get('sj06');if(!v)cache.set('sj06',v=o[t].map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a<1800)})));return v}
+    /* passagem de ano: horário próprio (l._ny), com as linhas até às Camélias */const NY=k==='4N'&&l._ny;if(t==='sjoao'&&NY&&sjEvt()==='ny')return NY;
     if(typeof t!=='string'||t==='sjoao')return o[t];const m=sjMode(k);const live=!!(LIVEX||PASSX);
+    if(NY&&m==='n24'&&xDate(k).getMonth()===0&&['balnear','escolar','sabado','domingo'].includes(t)&&(live||!only))return live?NY:undefined;
     if(only){if(m!=='n24'||!live||!['balnear','escolar','sabado','domingo'].includes(t))return undefined}
     else if(!m)return o[t];
     const v=only?(o.sjoao||[]).map(h=>Object.assign({},h,{c:[]})):o[t];if(!Array.isArray(v))return v;
-    const ny=k==='4N'&&xDate(k).getMonth()===0,key=m+'|'+t+'|'+live+'|'+ny;if(cache.has(key))return cache.get(key);
-    const [w0,w1]=SJWIN[m],add=live?sjRemap((o.sjoao||[]).map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a>=w0&&c._a<SJFIM(w1,ny))})),v):v.map(()=>[]);
+    const key=m+'|'+t+'|'+live;if(cache.has(key))return cache.get(key);
+    const [w0,w1]=SJWIN[m],add=live?sjRemap((o.sjoao||[]).map(h=>Object.assign({},h,{c:h.c.filter(c=>c._a>=w0&&c._a<w1)})),v):v.map(()=>[]);
     const S=c=>kk(c.t[c.t.findIndex(x=>x!=null)]);
     /* (Daniel) a partir das 21:00 as linhas do serviço especial deixam de ser complementadas pelos horários normais: as viagens em curso terminam às 21:00 */
     const cut=(h,c)=>{const t=c.t.map((x,i)=>x!=null&&kk(x)<kk(1260)?x:null);let z=-1;t.forEach((x,i)=>{if(x!=null&&!(h.e&&h.e[i]))z=i});const u=t.map((x,i)=>i<=z?x:null);return u.filter(x=>x!=null).length>1?Object.assign({},c,{t:u}):null};
@@ -2776,7 +2791,7 @@ function motPlan(iso){let P=MPC.get(iso);if(P)return P;if(!MOT||!MOT.e||!iso)ret
     const m0=MOT.m[g.d[0]]||[],op=String(m0[10]||'').split('-')[0];GR.push({op,rc:m0[6],free,fol});
     const nx=()=>free.length?free.shift():null;
     for(const c of vac.concat(exl)){const i=nx();if(i==null){ND.push([c,0,GR.length-1]);continue}P.c[c]=i;P.s[i]=['S',c]}
-    for(const [c,gg] of Object.entries((MOT.e.x||{})[iso]||{})){if(gg!==gi)continue;const i=nx();if(i==null){ND.push([c,1,GR.length-1]);continue}P.x[c]=i;P.s[i]=['S',c]}});
+    for(const [c,gg] of Object.entries((MOT.e.x||{})[iso]||{})){if(gg!==gi)continue;/* motorista escolhido à mão para essa chapa (passagem de ano: descansado desde o meio-dia de 31/12) */const pm=((MOT.e.xm||{})[iso]||{})[c],pq=pm!=null?free.indexOf(pm):-1;const i=pq>=0?free.splice(pq,1)[0]:nx();if(i==null){ND.push([c,1,GR.length-1]);continue}P.x[c]=i;P.s[i]=['S',c]}});
   /* (Daniel, 21 dez: todos folgam 2 vezes por semana) sem reservas livres no grupo: vem um reserva da mesma operadora, primeiro da mesma recolha; só em último caso quem está de folga */
   for(const [c,isx,k] of ND){const a=GR[k];let b=GR.find(h=>h!==a&&h.op===a.op&&h.rc===a.rc&&h.free.length)||GR.find(h=>h!==a&&h.op===a.op&&h.free.length);
     const i=b?b.free.shift():a.fol.shift();if(i==null)continue;(isx?P.x:P.c)[c]=i;P.s[i]=['S',c]}
@@ -2889,7 +2904,7 @@ function frAvSup(m,rd){try{const AV=AVD0||AVD;if(!AV||!rd)return;const dt=parseD
       /* a saída da recolha (FS) passa para antes da primeira viagem que fica */const i0=I[0];if(!ok[i0]&&keep[i0]&&/^FS$/i.test(String(tr[i0][4]))&&i0<f&&!I.some(j=>j>i0&&j<f&&ok[j])){const x=tr[i0],d=x[1]-x[0];tr[i0]=Object.assign(x.slice(),{0:tr[f][0]-3-d,1:tr[f][0]-3});ok[i0]=true}}
     const out=tr.filter((x,i)=>ok[i]);if(out.length)m.set(bi,out);else m.delete(bi)}}catch(e){}}
 // (Daniel, 21 dez) passagem de ano: a madrugada faz o serviço especial (como no São João); as viagens normais das linhas com serviço especial saem das chapas
-function frNY(m){for(const [bi,tr] of [...m]){const o=tr.filter(x=>!(((SJS[x[4]]&&LOTOF4N(x[4]))||SJOFF.has(x[4]))&&x[0]<480));if(o.length===tr.length)continue;const C=new Set(o.filter(x=>!FRNC.test(String(x[4]))).map(x=>x[5]));const o2=o.filter(x=>C.has(x[5]));if(o2.length)m.set(bi,o2);else m.delete(bi)}}
+function frNY(m){for(const [bi,tr] of [...m]){const o=tr.filter(x=>/-RF-/.test(x[5])/* chapas próprias do serviço especial (x[dia]) */||!(((SJS[x[4]]&&LOTOF4N(x[4]))||SJOFF.has(x[4]))&&x[0]<480));if(o.length===tr.length)continue;const C=new Set(o.filter(x=>!FRNC.test(String(x[4]))).map(x=>x[5]));const o2=o.filter(x=>C.has(x[5]));if(o2.length)m.set(bi,o2);else m.delete(bi)}}
 const LOTOF4N=ln=>/^92\d\d$/.test(ln);
 const frRec=bi=>{const b=CHP.b[bi],r=b&&b[4]!=null?CHP.r[b[4]]:null;return r?{n:r[0],g:[r[1],r[2]]}:null};
 const frTm=i=>i==null?null:CHP.tm[i];
