@@ -10054,7 +10054,7 @@
     "fim": "2027-01-01"
    },
    {
-    "tit": "Ano Novo (lote 4: Vila Nova de Gaia e Espinho): a 31/12 horário normal, sem fim antecipado, com pausa em todas as linhas das 23:30 às 00:30 (fogo de artifício), também nas da madrugada, e com horário especial em cinco linhas das 21:00 às 23:30 e a partir das 00:30: 9011 de 35 em 35 minutos e depois de 30 em 30 até às 03:47, 9015 de 30 em 30 até às 03:25, 9082 (Chamorra - Jardim do Morro) de 30 em 30 até às 04:00, 9083 de 20 em 20 até às 04:45 e 9001 (Areinho - João de Deus) de 25 em 25 e depois de 30 em 30 até às 03:57; a partir das 00:30 a 9011, a 9015, a 9082 e a 9001 alternam com a 9203, a 9202, a 9207 e a 9205; viagens a mais das 22:15 às 23:30 na 9005, 9016, 9020, 9022, 9025, 9026, 9029, 9030, 9031, 9039, 9044, 9050, 9051 (até D. João II), 9055, 9058 e 9088, e das 00:30 às 06:00 na 9020 e na 9055 (de 15 em 15 minutos), na 9025 e na 9039 (de 30 em 30) e na 9030 e na 9031 (de hora a hora); a 1/1 horário de domingos e feriados, sem as viagens que começam antes das 08:00 (a rede de madrugada faz serviço especial na noite de 31/12 para 1/1, até às 08:00, com todas as linhas a irem ao Parque das Camélias)",
+    "tit": "Ano Novo (lote 4: Vila Nova de Gaia e Espinho): a 31/12 horário normal, sem fim antecipado, com pausa em todas as linhas das 23:30 às 00:30 (fogo de artifício), também nas da madrugada, e com horário especial em cinco linhas das 21:00 às 23:30 e a partir das 00:30: 9011 de 35 em 35 minutos e depois de 30 em 30 até às 03:47, 9015 de 30 em 30 até às 03:25, 9082 (Chamorra - Jardim do Morro) de 30 em 30 até às 04:00, 9083 de 20 em 20 até às 04:45 e 9001 (Areinho - João de Deus) de 25 em 25 e depois de 30 em 30 até às 03:57; a partir das 00:30 a 9011, a 9015, a 9082 e a 9001 alternam com a 9203, a 9202, a 9207 e a 9205; viagens a mais das 22:15 às 23:30 na 9005, 9016, 9020, 9022, 9025, 9026, 9029, 9030, 9031, 9039, 9044, 9050, 9051 (até D. João II), 9055, 9058 e 9088, e das 00:30 às 06:00 na 9020 e na 9055 (de 15 em 15 minutos), na 9025 e na 9039 (de 30 em 30) e na 9030 e na 9031 (de hora a hora); a 9031 das 23:15 de Louredo e a 9088, a 9090 e a 9514 das 23:30 para o Porto acabam às 23:55, antes do fogo de artifício; a 1/1 horário de domingos e feriados, sem as viagens que começam antes das 08:00 (a rede de madrugada faz serviço especial na noite de 31/12 para 1/1, até às 08:00, com todas as linhas a irem ao Parque das Camélias)",
     "linhas": [
      "9001",
      "9002",
@@ -14020,7 +14020,7 @@
        ],
        "t": [
         "1335,1336,1337,1338,1338,1339,1340,1340,1341,1343,1344,1345,1348,1351,1352,1353,1354,1355,1356,1357,1357,1358,1361,1362,1362,1363,1363,1363,1364,1364,1364,1365,1367,1367,1368,1369,1370,1370,1371,1374,1375,1377,1378,,1389,1392",
-        "1395,1396,1397,1398,1398,1399,1400,1400,1401,1403,1404,1405,1408,1411,1412,1413,1414,1415,1416,1417,1417,1418,1421,1422,1422,1423,1423,1423,1424,1424,1424,1425,1427,1427,1428,1429,1430,1430,1431,1434,1435,1437,1438,,9,12",
+        "1395,1396,1397,1398,1398,1399,1400,1400,1401,1403,1404,1405,1408,1411,1412,1413,1414,1415,1416,1417,1417,1418,1421,1422,1422,1423,1423,1423,1424,1424,1424,1425,1427,1427,1428,1429,1430,1430,1431,1434,1435,,,,,",
         "32,33,34,35,35,36,37,37,38,40,41,42,45,48,49,50,51,52,53,54,54,55,58,59,59,60,60,60,61,61,61,62,64,64,65,66,67,67,68,71,72,74,75,,86,89",
         "92,93,94,95,95,96,97,97,98,100,101,102,105,108,109,110,111,112,113,114,114,115,118,119,119,120,120,120,121,121,121,122,124,124,125,126,127,127,128,131,132,134,135,,146,149",
         "152,153,154,155,155,156,157,157,158,160,161,162,165,168,169,170,171,172,173,174,174,175,178,179,179,180,180,180,181,181,181,182,184,184,185,186,187,187,188,191,192,194,195,,206,209"
@@ -19732,6 +19732,69 @@
       "hf": "00:30",
       "sup": true,
       "pausa": 1
+     },
+     {
+      "l": [
+       "9088"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "- PORTO",
+      "tp": [
+       "23:30"
+      ],
+      "enc": "vng:1003",
+      "fm": "23:55",
+      "ch": "SEL-U047",
+      "vz": [
+       1470,
+       1471,
+       881,
+       881
+      ]
+     },
+     {
+      "l": [
+       "9090"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "- PORTO",
+      "tp": [
+       "23:30"
+      ],
+      "enc": "vng:713",
+      "fm": "23:55",
+      "ch": "JES-U012",
+      "vz": [
+       1470,
+       1471,
+       882,
+       882
+      ]
+     },
+     {
+      "l": [
+       "9514"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "- PORTO",
+      "tp": [
+       "23:30"
+      ],
+      "enc": "esp:45",
+      "fm": "23:55",
+      "ch": "AVF-U049",
+      "vz": [
+       1447,
+       1469,
+       883,
+       4
+      ]
      }
     ],
     "fim": "2027-01-01"
