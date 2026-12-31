@@ -2668,6 +2668,10 @@ function grRedes(){const d=grIso();if(GRS&&GRS.d===d&&GRS.g===PJG&&GRS.a===AVD)r
   for(const a of (AVD&&AVD.redes&&AVD.redes.unir)||[])for(const g of a.geo||[])if(/greve/i.test(g.rfn||'')&&(g.dias||[]).includes(d))r.add(/metro/i.test(g.rfn)?'metro':'cp');if(r.size)loadLig();GRS={d,g:PJG,a:AVD,r:[...r]};return GRS.r}
 setTimeout(()=>pjGrv().then(()=>grRedes()).catch(()=>{}),2500);
 const GRH=new WeakMap(),GRC=new WeakMap();
+// (Daniel, 31 dez 10:54: «Mete a encher os autocarros que passem em estações de comboio e metro») basta uma estação: posições em R das paragens junto a qualquer estação da rede n, uma por estação
+const GRU=new WeakMap();
+function grUma(n,h,R){const k=n+'|'+R[0]+'|'+R[R.length-1]+'|'+R.length,z=GRU.get(h)||{};if(z.L!==LIG){z.L=LIG;z.m={}}if(z.m[k])return z.m[k];GRU.set(h,z);const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),B={};
+  R.forEach((x,i)=>{const s=D.stops[SK[h.k&&h.k[x]]],E=s&&oxNets(s)[n];for(const e in E||{})if(GRL[n].some(S=>S.has(e))&&(!B[e]||E[e]>B[e][1]))B[e]=[i,E[e]]});return z.m[k]=[...new Set(Object.values(B).map(x=>x[0]))].sort((a,b)=>a-b)}
 // paragens da viagem junto a estações da rede n: [posição em R, estação, quantas estações da mesma linha ainda há à frente, se liga a outra], uma paragem por estação (a que a serve melhor)
 function grEst(n,h,R){const k=n+'|'+R[0]+'|'+R[R.length-1]+'|'+R.length,z=GRH.get(h)||{};if(z.L!==LIG){z.L=LIG;z.m={}}if(z.m[k])return z.m[k];GRH.set(h,z);const SK=D._sk||(D._sk=Object.fromEntries((D.stops||[]).map((x,i)=>[x.c,i]))),B={};
   R.forEach((x,i)=>{const s=D.stops[SK[h.k&&h.k[x]]],E=s&&oxNets(s)[n];for(const e in E||{})if(!B[e]||E[e]>B[e][1])B[e]=[i,E[e]]});
@@ -2686,6 +2690,10 @@ function paxTroco(ln,t,h,c,q,R,B){if(!LIG||/^VADIO/.test(ln)||LOTOF[ln]==='4N')r
     if(mx)for(let j=0;j<m-1;j++)for(let i=H[j][0];i<H[j+1][0];i++)T[i]=Math.max(T[i],X[j]/mx*fo)}
   {const k=j=>h.k&&h.k[R[j]],lim=x=>PXCAM.has(x)||PXAV.has(ln)&&PXDJ.has(x),cm=x=>x==='prt:11'||x==='prt:49';let z=-1;if(cm(k(n-1))){z=R.findIndex((_,j)=>lim(k(j)));if(z>=0)for(let i=z;i<n-1;i++)T[i]=Math.max(T[i],[.75,.9][i-z]||1)}
     else if(cm(k(0))){for(let j=n-1;j>0&&z<0;j--)if(lim(k(j)))z=j;for(let i=0;i<z;i++)T[i]=Math.max(T[i],i===z-1&&z>1&&lim(k(i))?.6:i?1:.9)}}
+  /* à volta de cada estação (mesmo que a linha só tenha uma): até 55 % da lotação junto a ela, a descer até ao normal da linha a 25 minutos de viagem, para os dois lados; depois da última, quem vinha das outras estações também vai saindo aos poucos. Percentagens e minutos meus */
+  for(const r of N){const U=grUma(r,h,R),S=T.slice();for(const i of U){const fi=Math.max(.55,i?S[i-1]:0);for(let j=0;j<n-1;j++){const a=c.t[R[j<i?j:i]],b=c.t[R[j<i?i:j]],m=((b-a)%1440+1440)%1440;if(m<25)T[j]=Math.max(T[j],(j<i?.55:fi)*(1-m/25))}}}
+  /* (31 dez, greve da CP) 9045: sem comboios, ninguém sai em Valadares para o apanhar; quem vem de Miramar e de Francelos segue até João de Deus, em Valadares entra mais gente e na volta é igual, ao contrário. Viagens que vêm ou vão à costa até 75 % da lotação, as que começam ou acabam em Valadares até 55 % (percentagens minhas) */
+  if(ln==='9045'&&N.includes('cp')){const k=j=>h.k&&h.k[R[j]],v=R.findIndex((_,j)=>k(j)==='vng:1730'),jd=x=>x==='vng:1571';if(v>=0&&jd(k(n-1)))for(let i=v;i<n-1;i++)T[i]=Math.max(T[i],v?.75:i?.55:.5);else if(v>0&&jd(k(0)))for(let i=0;i<v;i++)T[i]=Math.max(T[i],(v<n-1?.75:.55)*(i?1:.9))}
   if(!T.some(x=>x)){GRC.set(c,{B,g:GRS,L:B});return B}
   const cap=q[0]+q[1],f=m=>m<60?.45:m<360?0:m>=1230?Math.max(.5,1-(m-1230)/420):m<420?0:m<450?(m-420)/30:1/* antes das 07:00 continua o máximo de 12 a 14 */;
   const L=B.map((x,i)=>T[i]?Math.max(x,Math.min(cap,Math.round(x+T[i]*f(mi(i))*Math.max(0,cap*top-x)))):x);GRC.set(c,{B,g:GRS,L});return L}
