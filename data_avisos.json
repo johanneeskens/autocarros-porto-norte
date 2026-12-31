@@ -5070,7 +5070,7 @@
     ]
    },
    {
-    "tit": "Ano Novo (lote 1: Matosinhos, Maia e Trofa): a 31/12 o serviço termina às 18:00 (sem as viagens que começam depois), menos a 5017, que anda de 30 em 30 minutos das 21:00 às 04:00, com pausa das 23:30 às 00:30 (fogo de artifício); a 1/1 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
+    "tit": "Ano Novo (lote 1: Matosinhos, Maia e Trofa): a 31/12 o serviço termina às 18:00 (sem as viagens que começam depois), menos a 5017, que anda de 30 em 30 minutos das 21:00 às 04:00, com pausa das 23:30 às 00:30 (fogo de artifício); os autocarros que vão em viagem às 23:55 param cerca de 10 minutos (antes de entrarem na autoestrada) e depois seguem; a 1/1 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
     "linhas": [
      "5001",
      "5002",
@@ -6325,13 +6325,43 @@
        ],
        "nm": 1
       }
+     },
+     {
+      "l": [
+       "5017"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^LEÇA \\(MARGINAL\\) - ESTÁDIO DO DRAGÃO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "mat:436",
+      "mais": 10,
+      "ch": "RES-RF-217"
+     },
+     {
+      "l": [
+       "5017"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^ESTÁDIO DO DRAGÃO - LEÇA \\(MARGINAL\\)$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "mat:624",
+      "mais": 8,
+      "ch": "RES-RF-215"
      }
     ],
     "fim": "2027-01-01",
     "url": "https://vianorbus.eu/2026/12/28/horarios-especiais-dia-31-de-dezembro-de-2026-e-1-de-janeiro-de-2027/"
    },
    {
-    "tit": "Ano Novo (lote 2: Gondomar, Valongo, Paredes e Santo Tirso): a 31/12 o serviço termina às 21:00 (sem as viagens que começam depois), menos a 7007, a 7008, a 8004, a 8017 e a 8025, que andam de 30 em 30 minutos das 21:00 às 04:00, com pausa das 23:30 às 00:30 (fogo de artifício); a 1/1 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
+    "tit": "Ano Novo (lote 2: Gondomar, Valongo, Paredes e Santo Tirso): a 31/12 o serviço termina às 21:00 (sem as viagens que começam depois), menos a 7007, a 7008, a 8004, a 8017 e a 8025, que andam de 30 em 30 minutos das 21:00 às 04:00, com pausa das 23:30 às 00:30 (fogo de artifício); os autocarros que vão em viagem às 23:55 param cerca de 10 minutos (antes de entrarem na autoestrada) e depois seguem; a 1/1 oferta de domingos e feriados, sem as viagens que começam antes das 08:00",
     "linhas": [
      "6601",
      "6602",
@@ -9885,6 +9915,156 @@
        ],
        "nm": 1
       }
+     },
+     {
+      "l": [
+       "7007"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^MILHUNDOS - PÓLO UNIVERSITÁRIO VIA VALONGO$",
+      "tp": [
+       "23:00"
+      ],
+      "par": "vlg:484",
+      "mais": 11,
+      "ch": "NEX-RF-226"
+     },
+     {
+      "l": [
+       "7007"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^MILHUNDOS - PÓLO UNIVERSITÁRIO VIA VALONGO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "prd:650",
+      "mais": 7,
+      "ch": "NEX-RF-227"
+     },
+     {
+      "l": [
+       "7007"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PÓLO UNIVERSITÁRIO - MILHUNDOS VIA VALONGO$",
+      "tp": [
+       "23:20"
+      ],
+      "par": "prd:514",
+      "mais": 10,
+      "ch": "AVP-RF-225"
+     },
+     {
+      "l": [
+       "7008"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^LORDELO \\(IGREJA\\) - PÓLO UNIVERSITÁRIO VIA A4$",
+      "tp": [
+       "23:00"
+      ],
+      "par": "vlg:484",
+      "mais": 23,
+      "ch": "NEX-RF-233"
+     },
+     {
+      "l": [
+       "7008"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^LORDELO \\(IGREJA\\) - PÓLO UNIVERSITÁRIO VIA A4$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vlg:178",
+      "mais": 10,
+      "ch": "NEX-RF-232"
+     },
+     {
+      "l": [
+       "7008"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PÓLO UNIVERSITÁRIO - LORDELO \\(IGREJA\\) VIA A4$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vlg:220",
+      "mais": 6,
+      "ch": "NEX-RF-230"
+     },
+     {
+      "l": [
+       "8017"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^ALTO DE BARREIROS - PORTO \\(CAMPANHÃ\\) VIA C\\. SAÚDE$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "gon:201",
+      "mais": 10,
+      "ch": "NEX-RF-239"
+     },
+     {
+      "l": [
+       "8017"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PORTO \\(CAMPANHÃ\\) - ALTO DE BARREIROS VIA C\\. SAÚDE$",
+      "tp": [
+       "23:15"
+      ],
+      "par": "gon:1009",
+      "mais": 10,
+      "ch": "NEX-RF-235"
+     },
+     {
+      "l": [
+       "8025"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^ERMESINDE \\(ESTAÇÃO\\) - ESTÁDIO DO DRAGÃO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "gon:815",
+      "mais": 10,
+      "ch": "NEX-RF-242"
+     },
+     {
+      "l": [
+       "8025"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^ESTÁDIO DO DRAGÃO - ERMESINDE \\(ESTAÇÃO\\)$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vlg:500",
+      "mais": 10,
+      "ch": "NEX-RF-237"
      }
     ],
     "fim": "2027-01-01"
@@ -10054,7 +10234,7 @@
     "fim": "2027-01-01"
    },
    {
-    "tit": "Ano Novo (lote 4: Vila Nova de Gaia e Espinho): a 31/12 horário normal, sem fim antecipado, com pausa em todas as linhas das 23:30 às 00:30 (fogo de artifício), também nas da madrugada, e com horário especial em cinco linhas das 21:00 às 23:30 e a partir das 00:30: 9011 de 35 em 35 minutos e depois de 30 em 30 até às 03:47, 9015 de 30 em 30 até às 03:25, 9082 (Chamorra - Jardim do Morro) de 30 em 30 até às 04:00, 9083 de 20 em 20 até às 04:45 e 9001 (Areinho - João de Deus) de 25 em 25 e depois de 30 em 30 até às 03:57; a partir das 00:30 a 9011, a 9015, a 9082 e a 9001 alternam com a 9203, a 9202, a 9207 e a 9205; viagens a mais das 22:15 às 23:30 na 9005, 9016, 9020, 9022, 9025, 9026, 9029, 9030, 9031, 9039, 9044, 9050, 9051 (até D. João II), 9055, 9058 e 9088, e das 00:30 às 06:00 na 9020 e na 9055 (de 15 em 15 minutos), na 9025 e na 9039 (de 30 em 30) e na 9030 e na 9031 (de hora a hora); a 9031 das 23:15 de Louredo e a 9088, a 9090 e a 9514 das 23:30 para o Porto param das 23:55 às 00:05 e depois seguem viagem; a 1/1 horário de domingos e feriados, sem as viagens que começam antes das 08:00 (a rede de madrugada faz serviço especial na noite de 31/12 para 1/1, até às 08:00, com todas as linhas a irem ao Parque das Camélias)",
+    "tit": "Ano Novo (lote 4: Vila Nova de Gaia e Espinho): a 31/12 horário normal, sem fim antecipado, com pausa em todas as linhas das 23:30 às 00:30 (fogo de artifício), também nas da madrugada, e com horário especial em cinco linhas das 21:00 às 23:30 e a partir das 00:30: 9011 de 35 em 35 minutos e depois de 30 em 30 até às 03:47, 9015 de 30 em 30 até às 03:25, 9082 (Chamorra - Jardim do Morro) de 30 em 30 até às 04:00, 9083 de 20 em 20 até às 04:45 e 9001 (Areinho - João de Deus) de 25 em 25 e depois de 30 em 30 até às 03:57; a partir das 00:30 a 9011, a 9015, a 9082 e a 9001 alternam com a 9203, a 9202, a 9207 e a 9205; viagens a mais das 22:15 às 23:30 na 9005, 9016, 9020, 9022, 9025, 9026, 9029, 9030, 9031, 9039, 9044, 9050, 9051 (até D. João II), 9055, 9058 e 9088, e das 00:30 às 06:00 na 9020 e na 9055 (de 15 em 15 minutos), na 9025 e na 9039 (de 30 em 30) e na 9030 e na 9031 (de hora a hora); os autocarros que vão em viagem às 23:55 param cerca de 10 minutos (antes de entrarem na autoestrada) e depois seguem; a 1/1 horário de domingos e feriados, sem as viagens que começam antes das 08:00 (a rede de madrugada faz serviço especial na noite de 31/12 para 1/1, até às 08:00, com todas as linhas a irem ao Parque das Camélias)",
     "linhas": [
      "9001",
      "9002",
@@ -19792,6 +19972,261 @@
       "par": "esp:45",
       "mais": 10,
       "ch": "AVF-U049"
+     },
+     {
+      "l": [
+       "9005"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^JOÃO DE DEUS - FRANCELOS$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:1586",
+      "mais": 10,
+      "ch": "MGC-RF-104"
+     },
+     {
+      "l": [
+       "9015"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^AFURADA - PORTO \\(CAMÉLIAS\\)$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:1421",
+      "mais": 10,
+      "ch": "JES-RF-201"
+     },
+     {
+      "l": [
+       "9015"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PORTO \\(CAMÉLIAS\\) - AFURADA$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:343",
+      "mais": 10,
+      "ch": "UTC-RF-214"
+     },
+     {
+      "l": [
+       "9029"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - CANEDO VIA VESSADA$",
+      "tp": [
+       "23:25"
+      ],
+      "par": "smf:1368",
+      "mais": 10,
+      "ch": "MGC-U114"
+     },
+     {
+      "l": [
+       "9030"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - CANEDO \\(L\\. MOTA\\)$",
+      "tp": [
+       "23:15"
+      ],
+      "par": "vng:1186",
+      "mais": 10,
+      "ch": "UTC-RF-313"
+     },
+     {
+      "l": [
+       "9031"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - LOUREDO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:902",
+      "mais": 10,
+      "ch": "JES-RF-307"
+     },
+     {
+      "l": [
+       "9044"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - OLIVAL \\(IGREJA\\)$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:458",
+      "mais": 10,
+      "ch": "MGC-RF-311"
+     },
+     {
+      "l": [
+       "9050"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - VENDAS DE GRIJÓ VIA MOSTEIRO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:776",
+      "mais": 10,
+      "ch": "JES-RF-304"
+     },
+     {
+      "l": [
+       "9058"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PORTO \\(CAMÉLIAS\\) - ESPINHOSHOPPING$",
+      "tp": [
+       "23:25"
+      ],
+      "par": "vng:247",
+      "mais": 10,
+      "ch": "UTC-U082"
+     },
+     {
+      "l": [
+       "9068"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^CIRCULAR AREINHO VIA GENERAL TORRES$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:1451",
+      "mais": 10,
+      "ch": "MGC-U013"
+     },
+     {
+      "l": [
+       "9088"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^SERZEDO - PORTO \\(CAMÉLIAS\\) VIA VALADARES$",
+      "tp": [
+       "23:00"
+      ],
+      "par": "prt:48",
+      "mais": 10,
+      "ch": "JES-RF-116"
+     },
+     {
+      "l": [
+       "9091"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^S\\. FÉLIX \\(IGREJA\\) - ARRÁBIDASHOPPING$",
+      "tp": [
+       "23:26"
+      ],
+      "par": "vng:1678",
+      "mais": 10,
+      "ch": "UTC-U201"
+     },
+     {
+      "l": [
+       "9091"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^ARRÁBIDASHOPPING - S\\. FÉLIX \\(IGREJA\\)$",
+      "tp": [
+       "23:26"
+      ],
+      "par": "vng:2019",
+      "mais": 10,
+      "ch": "UTC-U191"
+     },
+     {
+      "l": [
+       "9092"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^CÂMARA GAIA - ESPINHO-VOUGA VIA MARGINAL$",
+      "tp": [
+       "23:20"
+      ],
+      "par": "vng:1317",
+      "mais": 10,
+      "ch": "UTC-U017"
+     },
+     {
+      "l": [
+       "9512"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^D\\. JOÃO II \\(METRO\\) - ESPINHO-VOUGA VIA HOSPITAL$",
+      "tp": [
+       "23:15"
+      ],
+      "par": "esp:106",
+      "mais": 10,
+      "ch": "MGC-U149"
+     },
+     {
+      "l": [
+       "9514"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^PORTO \\(CAMÉLIAS\\) - AEROPORTO MACEDA VIA ESPINHO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "esp:102",
+      "mais": 10,
+      "ch": "AVF-U110"
+     },
+     {
+      "l": [
+       "VADIO​​​"
+      ],
+      "dias": [
+       "2026-12-31"
+      ],
+      "d": "^SERZEDO - VADIO OLIVEIRA DO DOURO$",
+      "tp": [
+       "23:30"
+      ],
+      "par": "vng:1064",
+      "mais": 10,
+      "ch": "JES-U144"
      }
     ],
     "fim": "2027-01-01"
