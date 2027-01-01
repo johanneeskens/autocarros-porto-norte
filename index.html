@@ -776,10 +776,10 @@ const SJY=2027,SJCO=1260;
 // (Daniel, 21 dez: «a rede de madrugada terá serviço especial, como no São João») passagem de ano 2026/2027: madrugada de 1/1/2027 (dia de serviço do 4N)
 const NYD=[2027,0,1];function nyDay(){if(typeof DU==='undefined'||D!==DU||!st.date)return false;const d=parseDate(st.date);return d.getFullYear()===NYD[0]&&d.getMonth()===NYD[1]&&d.getDate()===NYD[2]}
 const sjEvt=()=>{let d=new Date();try{if(st.date)d=parseDate(st.date)}catch(e){}return d.getMonth()===11||d.getMonth()===0?'ny':'sj'};const SJEV={sj:'São João',ny:'Passagem de Ano'};
-const SJHUB={JdM:['JARDIM DO MORRO',41.13571,-8.60808,/MORRO/,'vng:546','vng:1011'],DJ:['D. JOÃO II (METRO)',41.11961,-8.60637,/JO[AÃ]O II/],SO:['SANTO OVÍDIO',41.11581,-8.60674,/OV[IÍ]DIO/],JdD:['JOÃO DE DEUS',41.12519,-8.60568,/JO[AÃ]O DE DEUS/]};
+const SJHUB={JdM:['JARDIM DO MORRO',41.13571,-8.60808,/MORRO/,'vng:546','vng:1011'],DJ:['D. JOÃO II (METRO)',41.11961,-8.60637,/JO[AÃ]O II/],/* (Daniel, 1 jan 2027) a 9204 já não para em D. João II: começa e acaba na Av. D. João II */AV:['AV. D. JOÃO II',41.13287,-8.59931,/AV.*JO[AÃ]O II/],SO:['SANTO OVÍDIO',41.11581,-8.60674,/OV[IÍ]DIO/],JdD:['JOÃO DE DEUS',41.12519,-8.60568,/JO[AÃ]O DE DEUS/]};
 const SJS={'9015':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9202':['JdM',[[1440,1800,30,15]]],
  '9039':['JdM',[[1260,1440,15,0],[1440,1800,30,0]]],'9209':['JdM',[[1470,1800,30,0]]],
- '9026':['DJ',[[1260,1440,30,0]]],'9029':['DJ',[[1260,1440,30,15]]],'9204':['DJ',[[1440,1800,30,0]]],
+ '9026':['DJ',[[1260,1440,30,0]]],'9029':['DJ',[[1260,1440,30,15]]],'9204':['AV',[[1440,1800,30,0]]],
  '9055':['DJ',[[1260,1440,10,0],[1440,1800,15,0]]],'9201':['DJ',[[1440,1800,15,8]]],
  '9058':['JdM',[[1260,1440,15,8]]],'9207':['JdM',[[1440,1800,30,0]]],
  '9050':['DJ',[[1260,1440,30,0]]],'9051':['DJ',[[1260,1440,30,15]]],'9211':['DJ',[[1440,1800,30,0]]],
@@ -3173,7 +3173,7 @@ function avHx(v,act,t){const HXS=act.filter(g=>g.hx&&g.hx.tt===t);if(!HXS.length
 function avDiaL(st,k){if(st._avd)return st._avd;const X=st._avd=[];let base=st.l,key='',val=base;
   Object.defineProperty(st,'l',{enumerable:true,configurable:true,set:v=>{base=v;key=''},get:()=>{const y=avYmd(xDate(k))+avYmd(xDate(k,'1M'))+base.length+'|'+X.length;if(y!==key){key=y;const A=[];for(const [g,ln,dst] of X)if(avOnDay(g,xDate(k,ln))&&!base.some(x=>x[0]===ln)&&!A.some(x=>x[0]===ln))A.push([ln,dst]);val=A.length?[...base,...A]:base}return val}});return X}
 /* destino da linha numa paragem provisória: o do sentido em que o desvio se faz */
-function avDst(l,H,g){const ds=l.ds||[],fim=x=>(x||'').split(' - ').pop(),A=g.sai||g.entre;
+function avDst(l,H,g){if(g.hx)return g.hx.d.split(' - ').pop();const ds=l.ds||[],fim=x=>(x||'').split(' - ').pop(),A=g.sai||g.entre;
   if(A)for(const t of Object.keys(H||{}))for(const h of H[t]||[]){if(g.d&&!new RegExp(g.d,'i').test(h.d))continue;const a=(h.k||[]).indexOf(A[0]);if(a>=0&&h.k.indexOf(A[1]||A[0],a)>=0)return fim(h.d)}
   return fim(ds[0])}
 function avWrap(op,j){const R=avRulesOf(op);if(!R.length)return;const SK=new Map((j.stops||[]).map(s=>[s.c,s]));
@@ -3514,6 +3514,10 @@ const DECK=[[41.13898,-8.60911],[41.14074,-8.60957]];
 // (Daniel, 13 dez) avenidas com corredor bus: o OSRM (carros) manda os autocarros às voltas pelas ruas ao lado; entre duas paragens
 // seguidas encostadas à avenida (≤45 m) o traçado segue a direito pelo eixo da avenida. Vale para todas as redes.
 const CORR=[
+  // (Daniel, 1 jan 2027) Valbom: os autocarros andam sempre pela Rua Dr. Joaquim Manuel da Costa, também para Gondomar (o OSRM julga-a de sentido único e dava voltas pelas ruas ao lado); 8004, 8019 e 8036
+  {d:15,e:0,o:1,m:60,p:[[41.14234,-8.57174],[41.14225,-8.57164],[41.14175,-8.57104],[41.14091,-8.56963],[41.1407,-8.56911],[41.14045,-8.56806],[41.14039,-8.56785],[41.14024,-8.56756],[41.14021,-8.56743],[41.14025,-8.56656],[41.1403,-8.56627],[41.14066,-8.56483],[41.14083,-8.56424],[41.14094,-8.56402],[41.14106,-8.56346],[41.14116,-8.56279],[41.14117,-8.5625],[41.14115,-8.56211],[41.14113,-8.5619],[41.14108,-8.56171],[41.14102,-8.56131],[41.14095,-8.56092],[41.14094,-8.56069],[41.14105,-8.56012],[41.14104,-8.55979],[41.14106,-8.55927],[41.14123,-8.55698]]},
+  {d:15,e:0,o:1,m:60,p:[[41.14234,-8.57174],[41.14225,-8.57164],[41.14175,-8.57104],[41.14091,-8.56963],[41.1407,-8.56911],[41.14045,-8.56806],[41.14039,-8.56785],[41.14024,-8.56756],[41.14021,-8.56743],[41.14025,-8.56656],[41.1403,-8.56627],[41.14066,-8.56483],[41.14083,-8.56424],[41.14094,-8.56402],[41.14106,-8.56346],[41.14116,-8.56279],[41.14117,-8.5625],[41.14115,-8.56211],[41.14113,-8.5619],[41.14108,-8.56171],[41.14097,-8.56164],[41.13971,-8.56081],[41.13942,-8.56075]]},
+  {d:15,e:0,o:1,m:60,p:[[41.13942,-8.56075],[41.13971,-8.56081],[41.14097,-8.56164],[41.14108,-8.56171],[41.14102,-8.56131],[41.14095,-8.56092],[41.14094,-8.56069],[41.14105,-8.56012],[41.14104,-8.55979],[41.14106,-8.55927],[41.14123,-8.55698]]},
   // (Daniel, 29 dez) 9502, 9503 e 9509 em Silvalde: Rua Nova dos Loureiros em frente pela passagem de nível da linha do Vouga (o OSRM não a atravessa e dava a volta pela Rua Central); a 9509 vira logo a seguir para a Travessa de S. Tiago
   {d:15,e:0,o:1,p:[[40.987133,-8.630445],[40.987135,-8.630393],[40.987137,-8.629914],[40.987138,-8.629716],[40.987127,-8.62893],[40.987123,-8.6286],[40.987112,-8.627327],[40.987139,-8.625591],[40.98716,-8.625374],[40.987186,-8.62528],[40.987161,-8.625206],[40.98716,-8.625166],[40.987172,-8.62512],[40.987191,-8.625086],[40.987249,-8.625005],[40.987306,-8.624876],[40.987467,-8.624329],[40.987495,-8.624191],[40.98759,-8.624059]]},
   {d:15,e:0,o:1,p:[[40.987739,-8.624352],[40.987691,-8.624255],[40.987625,-8.624229],[40.987566,-8.624232],[40.987517,-8.624259],[40.987467,-8.624329],[40.987306,-8.624876],[40.987265,-8.625077],[40.987263,-8.625179],[40.987277,-8.625284],[40.987186,-8.62528],[40.98716,-8.625374],[40.987139,-8.625591],[40.987112,-8.627327],[40.987123,-8.6286],[40.987127,-8.62893],[40.987138,-8.629716],[40.987137,-8.629914],[40.987135,-8.630385]]},
