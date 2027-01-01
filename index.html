@@ -575,7 +575,7 @@ const $=id=>document.getElementById(id);
 let D=null;let CO=180;const K=v=>((v-CO)%1440+1440)%1440;
 const st={view:'h',lq:'',lote:'1',line:null,type:null,manual:false,dir:0,mode:'grid',stop:0,date:null,q:'',ps:-1,pl:0,pq:''};
 try{const s=JSON.parse(localStorage.getItem('hor-state')||'{}');if(s.mode)st.mode=s.mode;if(s.lote)st.lote=s.lote;if(s.line)st.saved=s.line;const fresh=s.ts&&Date.now()-s.ts<15*60000;if(fresh&&s.type){st.type=s.type;st.manual=!!s.manual}if(fresh&&s.date)st.sdate=s.date;}catch(e){}
-const save=()=>{if(INI())return;try{localStorage.setItem('hor-state',JSON.stringify({mode:st.mode,lote:st.lote,line:st.line,type:st.type,manual:st.manual,date:st.date,ts:Date.now()}))}catch(e){}};
+const save=()=>{if(INI())return;try{localStorage.setItem('hor-state',JSON.stringify({mode:st.mode,lote:st.lote,line:st.line,type:st.type,manual:st.manual,date:isToday()?null:st.date/* (1 jan 2027) o dia de hoje não se guarda: recarregar depois da meia-noite ficava na véspera */,ts:Date.now()}))}catch(e){}};
 function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 function holiday(d){
@@ -614,7 +614,9 @@ const isToday=()=>st.date===localISO(new Date());
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const lotes=()=>D.lotes[st.lote];
 const curLine=()=>lotes().find(l=>l.l===st.line);
-function isLive(){if(!isToday())return false;const line=curLine();const a=autoType(svcDate()).t;const at=(line&&!line.h[a]&&a==='balnear'&&line.h.escolar&&!lotHasBal(st.lote))?'escolar':a;return effType(line).t===at}
+function isLive(){if(!isToday())return false;const line=curLine();const a=autoType(svcDate()).t;const at=(line&&!line.h[a]&&a==='balnear'&&line.h.escolar&&!lotHasBal(st.lote))?'escolar':a,ef=effType(line).t;return ef===at||ef==='sjoao'&&sjVivo(line,st.lote)}
+/* (Daniel, 1 jan 2027) a noite especial (Passagem de Ano, São João) também é tempo real no próprio dia: o separador dela é «sjoao», mas é o que anda na rua */
+function sjVivo(l,k){return !!(isToday()&&l&&l.h.sjoao&&(nyDay()&&k==='4N'||sjDay()))}
 function svcDate(){const d=parseDate(st.date);if(isToday()&&!MAD(st.lote,st.line)&&nowMin()<180)d.setDate(d.getDate()-1);return d}
 function effType(line){
   const a=autoType(svcDate());
@@ -1096,7 +1098,7 @@ function indexStops(){
 const lineObj=ln=>{const k=LOTOF[ln];return k?D.lotes[k].find(l=>l.l===ln):null};
 function stopFor(ln,tn,dirName){const c=STOPAT[ln+'|'+tn];if(!c)return null;if(c.length===1)return c[0];const dt=TK(String(dirName||'').split(' - ').pop());let b=c[0],bs=-1;for(const i of c){const sc=Math.max(...D.stops[i].l.filter(x=>x[0]===ln).map(x=>ovl(TK(x[1]),dt)),0);if(sc>bs){bs=sc;b=i}}return b}
 function stopType(ln){const l=lineObj(ln);const k=LOTOF[ln];let t=st.manual?st.type:autoType(svcDate(),k).t;if(t==='sjoao'&&D!==DU)t=autoType(svcDate(),k).t;if(sjDay())t=l&&l.h.sjoao?'sjoao':autoType(svcDate(),k).t;else if(nyDay()&&k==='4N'&&l&&l.h.sjoao)t='sjoao';else if(t==='sjoao')t=autoType(svcDate(),k).t;if(l&&!l.h[t]&&t==='balnear'&&l.h.escolar&&!lotHasBal(k))t='escolar';return t}
-function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate(),k).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a;return stopType(ln)===at}
+function stopLive(ln){if(!isToday())return false;const l=lineObj(ln),k=LOTOF[ln];const a=autoType(svcDate(),k).t;const at=(l&&!l.h[a]&&a==='balnear'&&l.h.escolar&&!lotHasBal(k))?'escolar':a,ef=stopType(ln);return ef===at||ef==='sjoao'&&sjVivo(l,k)}
 function stopDeps(s,ln,dest,tt,arr){
   const line=lineObj(ln),tn=(s.t||{})[ln];if(!line)return null;
   const t=tt||stopType(ln);const hs=line.h[t]||[];
