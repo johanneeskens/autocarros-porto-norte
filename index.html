@@ -1603,7 +1603,7 @@ function tripPanel(ln,h,t){
     return v>=1?`<span class="late">${v} min atrasado${WXI(x.per)}</span> · <s>${sh}</s>`:v<=-1?`<span class="early">${-v} min adiantado</span> · <s>${sh}</s>`:`<span class="ontime">A horas</span>`};
   const rows=sel.R.map(i=>({i,p:sel.pt(i)}));let cur=rows.findIndex(r=>r.p>=nf-0.25);if(cur<0)cur=rows.length;
   const past=sel.started?cur:0;
-  const pxs=!PEN.length&&isToday()&&liveTypeOf(ln)===t?paxNow(ln,t,h,sel.c):null;
+  const pxs=!PEN.length&&isToday()&&(liveTypeOf(ln)===t||t==='sjoao'&&sjVivo(lineObj(ln),LOTOF[ln])/* (Daniel, 1 jan 2027) também na noite especial */)?paxNow(ln,t,h,sel.c):null;
   let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small>${(()=>{const b=busOf(ln,t,h,sel.c);return b?'<br>'+busLn(b)+paxLn(pxs,lotOf(b.mat)):''})()}</div>`;
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}"${x.sup?' title="Suprimida"':''}>${x.started?'<i class="dot"></i>':''}${x.c&&x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}${x.sup?'<s>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}${x.sup?'</s>':''}</button>`).join('')}</div>`;
   if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
