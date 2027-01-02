@@ -1037,11 +1037,11 @@ function renderView(){if(!tapado())SUJO=false;
     const n=nowMin(),today=isLive();
     let g=`<div class="scroll"><table class="tt"><thead><tr><th class="st" scope="col">Paragem</th>${h.c.map((c,i)=>`<th scope="col" class="${i===nx?'nowc':''}${bc(i)}" ${c.n?`title="${esc(c.n)}"`:''}>${c.rf?'<b class="rfm" title="Viagem de reforço">R</b>':''}${c.sh?`<b class="shm" title="Partida ${c.sh<0?'antecipada':'atrasada'} ${Math.abs(c.sh)} min no centro de comando (era ${hm(c.t0[c.t0.findIndex(v=>v!=null)]%1440)})">${c.sh>0?'+':'−'}${Math.abs(c.sh)}</b>`:''}${MX?iniChip(iniOf(h,c),mark(c)?`<sup>${mark(c)}</sup>`:''):(c.rf?'':mark(c))||(c.rf||c.sh?'':'&nbsp;')}</th>`).join('')}</tr></thead><tbody>`;
     const ends=h.c.map(c=>{let f=-1,l=-1;c.t.forEach((v,k)=>{if(v!=null){if(f<0)f=k;l=k}});return [f,l]});
-    const SV=(ccHas()||CHP)&&isToday()?h.c.map(c=>new Set(servedR(line.l,h,c))):null; // (Daniel, 14 dez) horas suprimidas/encurtadas no centro de comando ficam riscadas
+    const SV=(ccHas()||CHP||RT.d)&&isToday()?h.c.map(c=>new Set(servedR(line.l,h,c))):null; // (Daniel, 14 dez) horas suprimidas/encurtadas no centro de comando ficam riscadas
     h.s.forEach((s,ri)=>{
       const ek=h.k&&h.k[ri],es=h.e&&h.e[ri];if(onlyPts&&es)return;
       const psI=ek&&SK[ek]!=null?SK[ek]:stopFor(line.l,s,h.d);
-      g+=`<tr class="${es?'est':''}${TR&&TR.ri===ri?' busr':''}"><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${ri<h.s.length-1&&soDes(line.l,ek)?' <small class="sod" title="Aqui só se sai do autocarro: não embarca ninguém">só desembarque</small>':''}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const es1=c.z&&c.z.includes(ri),x=onlyPts&&es1&&!ISAO(D)/* (Daniel, 25 dez) Antigas: os pontos de referência são as paragens a negrito da espinha, mesmo com hora estimada */?null:c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}${bc(i)}${MX&&c.o!=null?' mx" style="'+mxS(c):''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${bc(i)}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}${SV&&!SV[i].has(ri)?' cx':''}${es1?' es1':''}${MX&&c.o!=null?' mx" style="'+mxS(c):''}"${SV&&!SV[i].has(ri)?' title="Suprimida no centro de comando"':''}>${hm(x)}</td>`}).join('')+'</tr>';
+      g+=`<tr class="${es?'est':''}${TR&&TR.ri===ri?' busr':''}"><th class="st" scope="row" data-s="${ri}" title="Ver partidas desta paragem por hora">${esc(s)}${ri<h.s.length-1&&soDes(line.l,ek)?' <small class="sod" title="Aqui só se sai do autocarro: não embarca ninguém">só desembarque</small>':''}${PBTN(psI)}</th>`+h.c.map((c,i)=>{const es1=c.z&&c.z.includes(ri),x=onlyPts&&es1&&!ISAO(D)/* (Daniel, 25 dez) Antigas: os pontos de referência são as paragens a negrito da espinha, mesmo com hora estimada */?null:c.t[ri];if(x==null)return `<td class="e${i===nx?' nowc':''}${bc(i)}${MX&&c.o!=null?' mx" style="'+mxS(c):''}">·</td>`;const past=today&&nx>=0&&i<nx;return `<td class="${i===nx?'nowc':''}${bc(i)}${past?' past':''}${(ri===ends[i][0]||ri===ends[i][1])?' b':''}${SV&&!SV[i].has(ri)?' cx':''}${es1?' es1':''}${MX&&c.o!=null?' mx" style="'+mxS(c):''}"${SV&&!SV[i].has(ri)?' title="Suprimida"':''}>${hm(x)}</td>`}).join('')+'</tr>';
     });
     return g+'</tbody></table></div>'};
   const hasE=h.e&&h.e.some(x=>x);
@@ -1149,7 +1149,7 @@ function nextPass0(s,max,um){
     const nf=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60})();
     for(const d of r.dirs){const dv=d.h.dn?TC(d.h.d.split(' - ').pop()):dst;const jan=um?new Set(d.times.map((x,q)=>[kk(x)-kk(n),q]).filter(z=>z[0]>=-25).sort((a,b)=>a[0]-b[0]).filter((z,i,A)=>z[0]<0||A.filter(y=>y[0]>=0).indexOf(z)<3).map(z=>z[1])):null;d.times.forEach((x,q)=>{
       if(jan?!jan.has(q):kk(x)-kk(n)<-60)return;/* já passou há mais de uma hora: não vale a pena simular */
-      if(d.cols&&(ccHas()||CHP)&&!servedR(ln,d.h,d.cols[q]).includes(d.ri)){
+      if(d.cols&&(ccHas()||CHP||RT.d)&&!servedR(ln,d.h,d.cols[q]).includes(d.ri)){
         // (Daniel, 14 dez) viagem suprimida no centro de comando: fica na lista, riscada («Suprimida»)
         const C0=ccLoad();if((C0.sup&&C0.sup[tripId(ln,d.h,d.cols[q])])||noBus(ln,d.h,d.cols[q])){const dz=kk(x)-kk(n),kz=ln+'|'+d.d+'|'+x;if(dz>=0&&!seen.has(kz)){seen.add(kz);out.push({ln,k,dst,show:FDEST(tripDest(ln,d.d,d.ends[q],dv),dst,fd),j,x,dl:dz,sup:true,lv:null,fv:null,gd:d.i,gs:d.ri,rf:d.cols&&d.cols[q]&&d.cols[q].rf})}}
         return}
@@ -1588,7 +1588,7 @@ function tripPanel(ln,h,t){
   const PEN=[],T0=performance.now(),pede=(c,fc)=>{if(simPronto(c,fc)||rtOn(ln))return simDelays(ln,h,c,t,fc);if(GSEG&&GSEG.sk===segKey()&&performance.now()-T0<12)return simDelays(ln,h,c,t,fc);PEN.push([c,fc]);return null};
   /* só contam as que podem ainda andar na rua (até 90 min depois da chegada do horário) e as 8 próximas partidas */const PX=new Set(h.c.map(c=>[c,c.t.find(v=>v!=null)]).filter(x=>x[1]!=null&&K(x[1])>nf).sort((a,b)=>K(a[1])-K(b[1])).slice(0,12).map(x=>x[0]));
   const C=h.c.map((c,ci)=>{{const f=c.t.find(v=>v!=null);if(f==null)return null;if(K(f)>nf){if(!PX.has(c))return null}else{let u=-1;c.t.forEach((v,i)=>{if(v!=null)u=i});if(K(c.t[u])<nf-90)return null}}let R=servedR(ln,h,c);
-    if(R.length<2&&CS[tripId(ln,h,c)]){R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;const f=R[0];const pt=i=>K(c.t[i]);if(nf>K(c.t[R[R.length-1]]))return null;return {ci,c,R,per:[],started:false,fc:false,pt,end:pt(R[R.length-1]),dep:K(c.t[f]),sup:true}}
+    if(R.length<2&&(CS[tripId(ln,h,c)]||rtSup(ln,h,c))){R=[];c.t.forEach((v,i)=>{if(v!=null)R.push(i)});if(R.length<2)return null;const f=R[0];const pt=i=>K(c.t[i]);if(nf>K(c.t[R[R.length-1]]))return null;return {ci,c,R,per:[],started:false,fc:false,pt,end:pt(R[R.length-1]),dep:K(c.t[f]),sup:true}}
     if(R.length<2)return null;
     const f=R[0],l=R[R.length-1];const started=nf>=K(c.t[f]);const fc=!started&&K(c.t[f])-nf<=180;if(started&&rtSem(ln,h,c,t))return null;const per=(started?pede(c,false):fc?pede(c,true):null)||[];const pt=i=>K(c.t[i])+(per[i]!=null?per[i]:0);
     return {ci,c,R,per,started,fc,pt,end:pt(l),dep:K(c.t[f])}}).filter(Boolean);
@@ -1606,7 +1606,8 @@ function tripPanel(ln,h,t){
   const pxs=!PEN.length&&isToday()&&(liveTypeOf(ln)===t||t==='sjoao'&&sjVivo(lineObj(ln),LOTOF[ln])/* (Daniel, 1 jan 2027) também na noite especial */)?paxNow(ln,t,h,sel.c):null;
   let o=`<section class="trip" id="trip"><div class="trh"><span class="plate">${esc(ln)}</span><b>${esc(h.s[sel.R[sel.R.length-1]])}</b><small>desde ${esc(h.s[sel.R[0]])}</small>${(()=>{const b=busOf(ln,t,h,sel.c);return b?'<br>'+busLn(b)+paxLn(pxs,lotOf(b.mat)):''})()}</div>`;
   o+=`<div class="trt" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===sel}" data-trip="${x.ci}"${x.sup?' title="Suprimida"':''}>${x.started?'<i class="dot"></i>':''}${x.c&&x.c.rf?'<b class="rfm" title="Viagem de reforço">R</b> ':''}${x.sup?'<s>':''}${hm((Math.round(x.pt(x.R[0]))+CO)%1440)}${x.sup?'</s>':''}</button>`).join('')}</div>`;
-  if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
+  if(sel.sup&&rtSup(ln,h,sel.c))o+=`<div class="tact">🚫 <b>Viagem suprimida</b>: o autocarro não aparece no GPS da STCP. Se aparecer, a viagem volta sozinha.</div>`;
+  else if(sel.sup)o+=`<div class="tact">🚫 <b>Viagem suprimida</b> no centro de comando: não se faz. <button class="ccbtn" data-ccunsup="${esc(tripId(ln,h,sel.c))}">Repor viagem</button></div>`;
   if(past>0)o+=`<button class="trp" data-trpast="1">${TRIPPAST?'▴ Esconder':'▾ Mostrar'} paragens anteriores (${past})</button>`;
   o+='<ol class="trl'+(sel.sup?' supl':'')+'">'+rows.map((r,k)=>{if(k<past&&!TRIPPAST)return '';const e=h.e&&h.e[r.i];
     return `<li class="${k<past?'gone':''}${k===cur&&sel.started?' here':''}${e?' est':''}"><i class="tdot"></i><span class="tn"><span>${esc(h.s[r.i])}${k<rows.length-1&&soDes(ln,h.k&&h.k[r.i])?' <small class="sod" title="Aqui só se sai do autocarro: não embarca ninguém">só desembarque</small>':''}${pxs&&pxs.sk&&pxs.sk.has(r.i)&&(k<past||paxTot(pxs))?' '+(k<past?paxCp.replace('não para<','não parou<'):paxCp):''}${h.k&&INC_ST.has(h.k[r.i])?' <span class="cut">⛔ Pode não ser servida</span>':''}${(()=>{const c=h.k&&h.k[r.i];const SK=D._sk||{};return c&&SK[c]!=null?` <a class="pl" href="${PURL}#${AP()}${HK(c)}" target="_blank" rel="noopener" title="Ver todas as linhas na paragem ${esc(c)}">🚏</a>`:""})()}</span><span class="ts">${st2(sel,r.i,k<past)}</span>${k===cur&&sel.started&&r.p-nf<1&&h.k&&h.k[r.i]?`<span class="ox" data-ox="${esc(h.k[r.i])}">${oxGet(h.k[r.i],ln)}</span>`:''}${h.k&&h.k[r.i]?`<span class="ox oxk" data-ox="${esc(h.k[r.i])}" data-oxv="${esc(oxViz(h,rows,k))}">${oxGet(h.k[r.i],ln,oxViz(h,rows,k))}</span>`:''}</span><span class="tv">${k===cur&&sel.started&&r.p-nf<1?`<b class="pass">${k===0?'A partir…':k===rows.length-1?'A chegar…':'A passar…'}</b>`:hm((Math.round(r.p)+CO)%1440)}</span></li>`}).join('')+'</ol>';
@@ -1894,7 +1895,7 @@ const RTURL='https://raw.githubusercontent.com/johanneeskens/autocarros-porto-no
 const RT={t:0,m:null,k:0,err:0,iv:null,busy:null,h:new WeakMap()},RTLN={ZC:'107','1E':'1','18E':'18','22E':'22'};
 const rtFresh=()=>RT.t>0&&Date.now()/1000-RT.t<240;
 const rtOn=ln=>D===DN.stcp&&!!D&&!/^\d+B$/.test(ln)&&rtFresh();
-function rtTake(j){if(!j||!Array.isArray(j.v)||!(j.t>RT.t))return false;const m=new Map();for(const v of j.v){const k=v[0]+'|'+v[1]+'|'+v[2]%1440;const a=m.get(k);if(a)a.push(v);else m.set(k,[v])}RT.m=m;RT.t=j.t;RT.of=new Map();return true}
+function rtTake(j){if(!j||!Array.isArray(j.v)||!(j.t>RT.t))return false;const m=new Map();for(const v of j.v){const k=v[0]+'|'+v[1]+'|'+v[2]%1440;const a=m.get(k);if(a)a.push(v);else m.set(k,[v])}RT.m=m;RT.t=j.t;RT.of=new Map();rtDia(j.d);return true}
 // lê o ficheiro do minuto mais recente; os nomes que ainda não existem (404) ficam 5 min em memória no GitHub, por isso só se pedem minutos já fechados
 async function rtLoad(){if(RT.busy)return RT.busy;RT.busy=(async()=>{const k0=Math.floor((Date.now()/1000-20)/60);
   for(let k=k0;k>k0-4&&k>RT.k;k--){try{const r=await fetch(RTURL+k+'.json');RT.err=0;if(!r.ok)continue;if(rtTake(await r.json())){RT.k=k;if(GTRIPS)for(const x of GTRIPS.T)if(x.op==='stcp'){const p=GPLAN.get(x.c);if(p)p.mn=-1}/* posições novas da STCP: refazer os planos dela */try{if(document.body.classList.contains('mapa'))gTick()}catch(e){console.warn('mapa',e)}}return}catch(e){RT.err++;return}}})().finally(()=>{RT.busy=null});return RT.busy}
@@ -1903,16 +1904,28 @@ function rtStart(){if(RT.iv)return;const go=()=>{if(RT.err>=2){clearInterval(RT.
 // sentido (0|1) no stcp.pt: a ordem dos sentidos no data_stcp.json é a mesma
 /* (Daniel, 24 dez) procura na própria STCP: no mapa aberto a partir da Unir, o lineObj só conhece as linhas da Unir e nenhum autocarro aparecia */
 function rtDir(ln,h,t){const l=((DN.stcp&&DN.stcp.lotes.STCP)||[]).find(x=>x.l===ln),hs=l&&l.h&&l.h[t];let d=hs?hs.indexOf(h):-1;if(d<0&&hs)d=hs.findIndex(x=>x.d===h.d);return d}
+/* (Daniel, 2 jan 2027: «Se vires que o GPS tá a falhar carreiras, suprime.») viagem da STCP que 15 min depois da partida nunca apareceu no GPS: suprimida em todas as vistas.
+   O robô guarda as viagens vistas no dia de serviço (j.d, em minutos desde as 03:00). Se o autocarro aparecer depois, a viagem volta sozinha.
+   Não se julgam: bairro e elétricos, reforços nossos, horas sem leituras (g) e linhas onde andou um autocarro que não se sabe que viagem faz (o). */
+const RTSUPM=15;function rtDia(d){if(!d||!d.u){RT.d=null;return}const u=new Map();for(const k in d.u)u.set(k,new Set(d.u[k]));RT.d={dia:d.dia,u,o:d.o||{},g:d.g||[],x:rtSM(RT.t)}}
+const rtSM=t=>{const q=new Date((t-10800)*1000);return q.getHours()*60+q.getMinutes()};
+// partida do horário oficial (o0: antes de um aviso cortar ou mudar o início), que é a que identifica a viagem no stcp.pt
+const rtPart=c=>c.p0!=null?c.p0:c.o0!=null?c.o0:(c.t0||c.t).find(v=>v!=null);
+const RTDC=new WeakMap();function rtDirH(ln,h){let d=RTDC.get(h);if(d==null){const l=((DN.stcp&&DN.stcp.lotes.STCP)||[]).find(x=>x.l===ln);d=-1;if(l)for(const t in l.h){const i=(l.h[t]||[]).indexOf(h);if(i>=0){d=i;break}}if(d<0)d=rtDir(ln,h,liveTypeOf(ln));RTDC.set(h,d)}return d}
+function rtSup(ln,h,c){const R=RT.d;if(!R||!c||c.rf||!D||D!==DN.stcp||/^\d+[BE]$/.test(ln)||!isToday())return false;const s=rtPart(c);if(s==null)return false;
+  const p=((s-180)%1440+1440)%1440;if(R.x<p+RTSUPM)return false;if(R.dia!==localISO(new Date(Date.now()-10800000)))return false;
+  const k0=rtDirH(ln,h);if(k0<0)return false;const k=(RTLN[ln]||ln)+'|'+k0,U=R.u.get(k);if(U&&U.has(p))return false;
+  if(R.g.some(g=>g[0]<p+RTSUPM&&g[1]>p-2))return false;let z=s;for(const v of c.t)if(v!=null)z=v;const e=p+((z-s)%1440+1440)%1440,O=R.o[k];return !(O&&O[0]<=e+30&&O[1]>=p)}
 // autocarro (posição real) desta viagem, ou null se não anda na rua
 function rtBus(ln,h,c,t){if(!RT.m)return null;const d=rtDir(ln,h,t);if(d<0)return null;
-  const s=c.t.find(v=>v!=null);if(s==null)return null;const a=RT.m.get((RTLN[ln]||ln)+'|'+d+'|'+s%1440);if(!a)return null;
+  const s=rtPart(c);if(s==null)return null;const a=RT.m.get((RTLN[ln]||ln)+'|'+d+'|'+s%1440);if(!a)return null;
   // duas viagens à mesma hora (reforço): a primeira fica com o primeiro autocarro, a segunda com o segundo
-  const same=h.c.filter(x=>x.t.find(v=>v!=null)===s);return a[same.length>1?Math.max(0,same.indexOf(c)):0]||null}
+  const same=h.c.filter(x=>rtPart(x)===s);return a[same.length>1?Math.max(0,same.indexOf(c)):0]||null}
 // autocarros ainda registados numa viagem que partiu há mais de 2 h 30 (o motorista não mudou o serviço): servem para a viagem da mesma linha e sentido que não tem autocarro
 function rtOrf(ln,h,c,t){const d=rtDir(ln,h,t);if(d<0||!RT.m)return null;const q=new Date(RT.t*1000),n=q.getHours()*60+q.getMinutes(),pre=(RTLN[ln]||ln)+'|'+d+'|';
   for(const [k,a] of RT.m)if(k.startsWith(pre))for(const v of a){const g=((n-v[2])%1440+1440)%1440;if(g>150&&g<1380&&(!RT.of.has(v)||RT.of.get(v)===c))return v}return null}
 // atraso real por paragem (minutos): undefined = não há tempo real para esta linha (simula-se); null = o autocarro desta viagem não anda na rua
-function rtDelays(ln,h,c,t){if(!rtOn(ln))return undefined;let H=RT.h.get(c);if(H&&H.day!==simDay())H=null;if(H&&H.rt===RT.t)return H.out;
+function rtDelays(ln,h,c,t){if(!rtOn(ln))return undefined;if(rtSup(ln,h,c))return null;let H=RT.h.get(c);if(H&&H.day!==simDay())H=null;if(H&&H.rt===RT.t)return H.out;
   let v=rtBus(ln,h,c,t),orf=false,out=null;
   if(!v&&!ELET(ln)){const a=c.t.find(x=>x!=null),q=new Date(RT.t*1000),g=((q.getHours()*60+q.getMinutes()-a)%1440+1440)%1440;if(g<120&&(v=rtOrf(ln,h,c,t)))orf=true}
   const sem=()=>{if(H&&H.per&&(H.fim||RT.t-H.seen<=600))out=H.per;else if(ELET(ln))return undefined;H=Object.assign(H||{day:simDay()},{rt:RT.t,out});RT.h.set(c,H);return out};if(!v)return sem();
@@ -2561,7 +2574,7 @@ function vdBus(ln,t,h,c,o,e){const V=CHP.vd&&(CHP.vd[t]||(t==='balnear'?CHP.vd.e
   return best}
 function busOf(ln,t,h,c,ds){if(!CHP||!h||!c||(ds||D)!==DU)return null;let qd=h.d;/* (25 dez) férias escolares: a madrugada usa o horário balnear, mas as chapas do lote 4 são as de período escolar; sem isto o mapa mostrava outro autocarro e o certo ficava parado */if(t==='balnear'&&LOTOF[ln]==='4N'&&CHP.p.escolar&&autoType(xDate('4N'),'4').t==='escolar'){t='escolar';const Q=CHP.p.escolar[ln];if(Q&&!Q[h.d]){/* sentido com outro nome (9207: Espinho-Vouga e EspinhoShopping): vale o que tem a mesma origem ou o mesmo destino */const z=x=>x.replace(/ VIA .*/,'').split(' - '),[o,f]=z(h.d),q=Object.keys(Q).find(x=>{const [a,b]=z(x);return a===o||b===f});if(q)qd=q}}if(t==='escolar'&&CHP.p.balnear&&autoType(xDate(LOTOF[ln]),'4').t==='balnear')t='balnear';/* (25 dez) época balnear nos lotes sem horário próprio: as chapas são as do verão */const tt=c.t0||c.t,f=tt.findIndex(v=>v!=null);if(f<0)return null;const P=CHP.p[t]||CHP.p[t==='balnear'?'escolar':t];const o0=c.o0!=null?c.o0:tt[f];let e=P&&P[ln]&&P[ln][qd]&&P[ln][qd][o0];if(!e&&t==='balnear'){const Z=CHP.p.escolar&&CHP.p.escolar[ln];e=Z&&Z[qd]&&Z[qd][o0]}let xk=null;const e0=e;if((c.rf||c.xg)&&!c.sup)e=null;/* reforço com data: pode sair ao minuto de uma viagem normal que só começa a meio do percurso */if(!e&&(c.rf||c.xg)&&CHP.x)for(const k of (_x=>[_x,...Object.keys(CHP.x).filter(z=>z!==_x)])(localISO(xDate(LOTOF[ln]))/* (22 dez) primeiro o dia que se está a ver */)){if(!CHP.x[k])continue;const X=CHP.x[k].p;const y=X&&X[ln]&&X[ln][h.d]&&X[ln][h.d][tt[f]];if(y){e=y;xk=k;break}} /* (Daniel, 17 dez) reforços com data (greves): autocarro e chapa próprios */if(!e)e=e0;if(!xk&&/^VADIO/.test(ln))e=vdBus(ln,t,h,c,o0,e)||e;if(!e)return null;if(!xk&&!c.rf&&(parIgual(h).has(o0)||parFalta(ln,t,o0))){const y=busPar(ln,t,h,c,o0);if(y)e=y}let _e1=e[1];if(ln==='GATO'&&!xk&&CHP.ga&&CHP.ga[_e1]!=null&&(CHP.p[t]?t:'')==='domingo'&&gatoArt(xDate(LOTOF[ln])))_e1=CHP.ga[_e1];const _rd=xk||(LOTOF[ln]==='4N'?localISO(new Date()):rotToday());/* (25 dez) a madrugada já é do dia seguinte, também entre as 00:00 e as 03:00: senão o mapa mostrava outro autocarro e o certo ficava parado */const _bi=avrBus(rotBi(_e1,_rd),_rd,o0);const b=_bi!=null?CHP.b[_bi]:null;const t2=CHP.p[t]?t:(t==='balnear'?'escolar':t);return {ch:e[0],nf:b?b[0]:null,mod:b?b[1]:null,op:b?b[2]:null,mat:b?b[3]:null,t:xk?t2+'@'+xk:t2}}
 // (Daniel, 16 dez) chapa sem autocarro (falta frota): a viagem é suprimida em todo o lado, para não haver «autocarros fantasma»
-const NBC=new WeakMap();function noBus(ln,h,c,t){if(!CHP||!h||!c)return false;const b5=Math.floor(Date.now()/60000),z=NBC.get(c),m=(LIVEX?1:0)+(PASSX?2:0);/* guardado 5 min: é pedido milhares de vezes */
+const NBC=new WeakMap();function noBus(ln,h,c,t){if(h&&c&&rtSup(ln,h,c))return true;if(!CHP||!h||!c)return false;const b5=Math.floor(Date.now()/60000),z=NBC.get(c),m=(LIVEX?1:0)+(PASSX?2:0);/* guardado 5 min: é pedido milhares de vezes */
   if(z&&z.C===CHP&&z.D===D&&z.t===t&&z.h===h&&z.dt===st.date&&z.m===m&&b5-z.b<5&&(b5%1440>=185||z.b===b5))return z.v;const v=noBus0(ln,h,c,t);NBC.set(c,{C:CHP,D,t,h,dt:st.date,m,b:b5,v});return v}
 function noBus0(ln,h,c,t){let tt=t;if(!tt){try{tt=liveTypeOf(ln)}catch(e){return false}}const b=busOf(ln,tt,h,c);return !!(b&&b.nf==null&&b.mod==null)}
 const busTxt=b=>b?(b.nf==null&&b.mod==null?'🚫 suprimida por falta de material circulante':`🚌 ${b.nf!=null?'Nº '+b.nf+' · ':''}${esc(b.mod)}`):'';
@@ -3156,7 +3169,7 @@ function pxViz(k,ok,i){let a=i-1,b=i+1;while(a>=0&&!ok(a))a--;while(b<k.length&&
 function pxSub(k,drop){const O=[];drop.forEach((x,i)=>{if(!x)return;let b=i+1;const V=[];while(b<k.length&&drop[b])b++;while(b<k.length&&/^vng:25\d\d$/.test(k[b]||''))V.push(k[b++]);O.push([k[i],V.length?V:pxViz(k,q=>!drop[q],i)])});return O}
 function obStrip(h,ob){const k=h.k||[];const drop=k.map(c=>!!(c&&ob.has(c)));if(!drop.some(Boolean))return h;const keep=(_,i)=>!drop[i];
   const map=[];let n=0;drop.forEach(x=>map.push(x?-1:n++));const re=a=>a?a.map(i=>map[i]).filter(i=>i>=0):a;
-  const o=Object.assign({},h,{_pxc:[...(h._pxc||[]),...pxSub(k,drop)],k:k.filter(keep),s:h.s.filter(keep),c:h.c.map(c=>Object.assign({},c,{t:c.t.filter(keep)})).filter(c=>c.t.filter(v=>v!=null).length>=2)});
+  const o=Object.assign({},h,{_pxc:[...(h._pxc||[]),...pxSub(k,drop)],k:k.filter(keep),s:h.s.filter(keep),c:h.c.map(c=>Object.assign({},c,{p0:rtPart(c)/* partida do horário, mesmo que a 1.ª paragem esteja desativada (GPS da STCP) */,t:c.t.filter(keep)})).filter(c=>c.t.filter(v=>v!=null).length>=2)});
   if(h.e)o.e=h.e.filter(keep);if(h._win)o._win=h._win.filter(keep);if(h._pv)o._pv=re(h._pv);if(h._sus)o._sus=re(h._sus);return o}
 function obWrap(j){const by=new Map();for(const s of j.stops||[])for(const ln of s.ob||[]){if(!by.has(ln))by.set(ln,new Set());by.get(ln).add(s.c)}if(!by.size)return;
   for(const k of Object.keys(j.lotes))for(const l of j.lotes[k]){const ob=by.get(l.l);if(!ob||l._obw)continue;l._obw=1;const H0=l.h,cache=new WeakMap();
@@ -3316,7 +3329,7 @@ function renderCCAll(){const v=$('ccv');let L=[];const now=Date.now();
 async function ccFromHash(){if(/^#cc-all/.test(location.hash)){history.replaceState(null,'','#');await openCCAll();return true}const m=/^#cc-([a-z]+)~(.+)$/.exec(location.hash);if(!m)return false;const op=m[1],id=decodeURIComponent(m[2]);history.replaceState(null,'','#');
   if(op!=='unir'&&op!=='antigas'&&!NETDATA.has(op))return false;if(OP!==op||D!==(op==='unir'?DU:op==='antigas'?DA:DN[op]))await setOp(op);
   if(op==='unir'){const k=LOTOF[id.split('|')[0]];if(k)CCF.lote=ccG(k)}CCALL=false;CCFOCUS=id;CCFSCR=true;CCF.min=Math.min(CCF.min,3);openCC();return true}
-function ccAct(x,h,c,id,R,per,arrPrev){const C=ccLoad();if(noBus(x.l.l,h,c,x.t))return '<small>🚫 Falta de material circulante</small>';if(C.sup&&C.sup[id])return `<button class="ccbtn" data-ccunsup="${esc(id)}">Repor viagem</button>`;
+function ccAct(x,h,c,id,R,per,arrPrev){const C=ccLoad();if(rtSup(x.l.l,h,c))return '<small>🚫 Sem autocarro no GPS da STCP</small>';if(noBus(x.l.l,h,c,x.t))return '<small>🚫 Falta de material circulante</small>';if(C.sup&&C.sup[id])return `<button class="ccbtn" data-ccunsup="${esc(id)}">Repor viagem</button>`;
   const H=v=>hm((Math.round(v)+x.co)%1440);const nm=i=>esc(h.e&&h.e[i]?h.s[i]:TC(h.s[i]));
   if(C.start[id]!=null)return `<button class="ccbtn" data-ccunstart="${esc(id)}">Voltar a começar no terminal</button>`;
   const opts=R.slice(1,-1).filter(i=>!(h.e&&h.e[i]));const f0=R[0],sm=(C.shift||{})[id]||0;

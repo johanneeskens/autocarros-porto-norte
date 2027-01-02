@@ -26,10 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Horas de partida já conhecidas
+      - name: Horas de partida já conhecidas e viagens já vistas hoje
         run: |
           mkdir -p dados
           curl -sf -m 20 -o dados/horas.json "https://raw.githubusercontent.com/${{ github.repository }}/dados-stcp/horas.json" || rm -f dados/horas.json
+          curl -sf -m 20 -o dados/dia.json "https://raw.githubusercontent.com/${{ github.repository }}/dados-stcp/dia.json" || rm -f dados/dia.json
       - name: Ler as posições de minuto a minuto (≈ 5 h 40 min)
         env:
           GH_TOKEN: ${{ github.token }}
