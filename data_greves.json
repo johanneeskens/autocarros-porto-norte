@@ -1,5 +1,5 @@
 {
- "atualizado": "2027-01-01T06:53Z",
+ "atualizado": "2027-01-02T06:11Z",
  "fonte": "https://hagreve.pt/",
  "greves": [
   {
@@ -61,7 +61,5 @@
    "total": false
   }
  ],
- "reforco_9058_9092": [
-  "2027-01-01"
- ]
+ "reforco_9058_9092": []
 }
